@@ -193,8 +193,56 @@ def s_gate(a, d, l):
     o += [f'<g transform="rotate(-12 840 200)"><rect x="740" y="150" width="220" height="90" rx="10" fill="none" stroke="#e5007d" stroke-width="8"/>' + txt(850, 210, 'LICENCE?', 38, '#e5007d') + '</g>']
     return ''.join(o)
 
+def s_orbit(a, d, l):
+    o = [f'<circle cx="600" cy="1010" r="560" fill="#7cc8ec"/><circle cx="600" cy="1010" r="520" fill="#4aa8d8"/>',
+         f'<path d="M180 560 q70 -40 130 -10 q40 25 90 10 q-20 40 -80 40 q-60 10 -140 -40z" fill="#10b981" fill-opacity=".8"/><path d="M760 520 q60 -30 120 0 q50 25 80 5 q-10 50 -80 50 q-70 0 -120 -55z" fill="#10b981" fill-opacity=".8"/>']
+    pts = [(220, 250), (380, 170), (560, 130), (740, 150), (900, 220), (1020, 330), (310, 360), (840, 360), (470, 260), (680, 250)]
+    for k, (x, y) in enumerate(pts):
+        c = a if k % 3 else '#f5b400'
+        o += [box(x - 46, y - 8, 36, 16, INK2, 3), box(x + 10, y - 8, 36, 16, INK2, 3), box(x - 12, y - 14, 24, 28, c, 5), f'<circle cx="{x}" cy="{y}" r="4" fill="{WHITE}"/>']
+    o += [f'<path d="M220 250 L380 170 L560 130 L740 150 L900 220 L1020 330" fill="none" stroke="{WHITE}" stroke-opacity=".7" stroke-width="3" stroke-dasharray="3 12" stroke-linecap="round"/>']
+    o += [f'<circle cx="1050" cy="90" r="50" fill="#ffd25a"/>']
+    return ''.join(o)
+def s_tractor(a, d, l):
+    o = [box(0, 520, 1200, 155, '#d9b45a', 0)]
+    for k in range(7): o.append(f'<path d="M{-60 + k * 200} 675 L{140 + k * 200} 520" stroke="#b8923a" stroke-width="10" fill="none"/>')
+    o += [shadow(560, 560, 330), box(330, 360, 330, 120, '#1f8a4c', 16), box(560, 300, 160, 180, '#1f8a4c', 14), box(590, 325, 100, 90, '#cdeffb', 8), box(330, 330, 170, 40, '#ffd25a', 10)]
+    o += [f'<circle cx="400" cy="500" r="85" fill="{INK}"/><circle cx="400" cy="500" r="45" fill="#ffd25a"/><circle cx="660" cy="520" r="55" fill="{INK}"/><circle cx="660" cy="520" r="28" fill="#ffd25a"/>']
+    o += [box(560, 250, 14, 60, INK2, 4), box(760, 440, 220, 14, INK2, 4), box(900, 440, 110, 90, '#1f8a4c', 8)]
+    o += [f'<path d="M150 300 l40 -150 l40 150 z" fill="#ffd25a"/><path d="M100 330 l30 -110 l30 110 z" fill="#f5b400"/>', f'<circle cx="1040" cy="110" r="64" fill="#ffd25a"/>']
+    return ''.join(o)
+def s_basket(a, d, l):
+    o = [box(0, 560, 1200, 115, GREY2, 0), shadow(560, 580, 330)]
+    o += [f'<path d="M330 300 h460 l-50 250 h-360 z" fill="{a}"/><path d="M330 300 h460 l-12 60 h-436 z" fill="{d}"/>', f'<path d="M380 300 q180 -170 360 0" fill="none" stroke="{d}" stroke-width="14"/>']
+    for k, (c, h) in enumerate([('#e5007d', 120), ('#f5a000', 90), ('#10b981', 140), ('#7a5cff', 100)]): o.append(box(400 + k * 80, 300 - h, 56, h, c, 10))
+    for k in range(5): o.append(box(360 + k * 85, 350, 60, 12, WHITE, 6, ' fill-opacity=".35"'))
+    for (x, y, t, c) in [(930, 220, '+3.8%', '#e5007d'), (150, 200, '$', '#f5b400')]:
+        o += [f'<g transform="rotate(-8 {x} {y})">' + box(x - 110, y - 50, 220, 100, WHITE, 18) + box(x - 110, y - 50, 14, 100, c, 7) + txt(x + 8, y + 22, t, 60, c) + '</g>']
+    o += [arrow_up(880, 480, 120, 170, '#e5007d')]
+    return ''.join(o)
+def s_week(a, d, l):
+    o = [box(0, 560, 1200, 115, GREY2, 0), shadow(600, 580, 460)]
+    o += [box(210, 150, 780, 400, WHITE, 24), box(210, 150, 780, 90, a, 24), box(210, 200, 780, 40, a, 0)]
+    for k, dn in enumerate(['M', 'T', 'W', 'T', 'F']): o.append(txt(290 + k * 155, 212, dn, 40, WHITE))
+    vals = [190, 110, 130, 60, 40]
+    cols = [a, '#e5007d', a, a, a]
+    for k in range(5):
+        x = 255 + k * 155; h = 270 - vals[k] * .55
+        o += [box(x, 520 - h, 70, h, cols[k], 10), box(x + 31, 520 - h - 40, 8, 40, INK2, 3)]
+    o += [f'<path d="M290 430 L445 310 L600 360 L755 290 L910 220" fill="none" stroke="{INK2}" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 14"/>']
+    return ''.join(o)
+def s_gauge(a, d, l):
+    o = [box(0, 560, 1200, 115, GREY2, 0), shadow(600, 585, 360)]
+    o += [f'<path d="M260 520 A340 340 0 0 1 940 520" fill="none" stroke="{GREY}" stroke-width="64" stroke-linecap="round"/>',
+          f'<path d="M260 520 A340 340 0 0 1 800 262" fill="none" stroke="{a}" stroke-width="64" stroke-linecap="round"/>',
+          f'<path d="M800 262 A340 340 0 0 1 940 520" fill="none" stroke="#e5007d" stroke-width="64" stroke-linecap="round" stroke-opacity=".55"/>']
+    o += [f'<g transform="rotate(32 600 520)"><rect x="590" y="220" width="20" height="300" rx="10" fill="{INK2}"/></g><circle cx="600" cy="520" r="36" fill="{INK}"/><circle cx="600" cy="520" r="14" fill="{WHITE}"/>']
+    o += [txt(480, 470, '+40%', 84, d, 900), txt(600, 600, 'FASTER', 38, INK2, 800, extra=' letter-spacing="8"')]
+    o += [robot(150, 540, 60, a, d, 'sad'), box(960, 440, 120, 90, WHITE, 14), box(975, 455, 90, 14, a, 6), box(975, 480, 60, 14, l, 6), box(975, 505, 75, 14, l, 6)]
+    return ''.join(o)
+
 SCENES = {'ceo-return': s_ceo_return, 'datacenter': s_datacenter, 'ipo-bell': s_ipo_bell, 'shields': s_shields, 'escape': s_escape, 'two-models': s_two_models,
-          'speed': s_speed, 'laptop': s_laptop, 'todo': s_todo, 'podium': s_podium, 'servers-up': s_servers_up, 'oil': s_oil, 'bull': s_bull, 'store': s_store, 'gate': s_gate}
+          'speed': s_speed, 'laptop': s_laptop, 'todo': s_todo, 'podium': s_podium, 'servers-up': s_servers_up, 'oil': s_oil, 'bull': s_bull, 'store': s_store, 'gate': s_gate, 'orbit': s_orbit, 'tractor': s_tractor, 'basket': s_basket, 'week': s_week, 'gauge': s_gauge}
 
 def picture(topic, scene, uid, badge=None, label=''):
     a, d, l, sky = PAL[topic]; W, H = 1200, 675

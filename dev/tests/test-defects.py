@@ -16,7 +16,7 @@ ok(not re.search(r'<meta name="description" content="[^"]*(coming|soon)', life, 
 stubs = [p.name for p in ROOT.glob('*.html') if 'http-equiv="refresh"' in p.read_text()]
 red = R('_redirects')
 ok(len(stubs) >= 50 and all(f'/{s} ' in red for s in stubs), f'D15: _redirects misses stubs {[s for s in stubs if f"/{s} " not in red][:5]}')
-ok(all(re.search(r' /[a-z0-9-]+/ 301$', l) for l in red.splitlines() if l and not l.startswith('#')), 'D15: every 301 target is a folder address')
+ok(all(re.search(r' /[a-z0-9-]+/ 301$', l) for l in red.splitlines() if l and not l.startswith('#') and not l.startswith('https://www.getdilia.com/')), 'D15: every 301 target is a folder address')
 ok(re.search(r'<span class="l">Pulse</span>', R('news/index.html')) is not None, 'D6: Pulse lockup does not say Pulse')
 ok(re.search(r'<span class="l">Guides</span>', R('blog/index.html')) is not None, 'D6: Guides lockup does not say Guides')
 ok(re.search(r'<h1[ >]', R('news/index.html')) is not None, 'D7: Pulse hub has no h1')
@@ -99,6 +99,14 @@ with sync_playwright() as p:
     ok(m.evaluate("(()=>{const w=document.querySelector('header .wm .w').getBoundingClientRect(),l=document.querySelector('header .wm .l').getBoundingClientRect();return l.top>=w.bottom-2&&l.width>0})()"), 'D17: line name not stacked under the wordmark at 390 px')
     m.goto(B, wait_until='load')
     ok(m.evaluate("document.documentElement.scrollWidth") <= 390, 'Home 390: sideways scroll')
+    # Domain move (28 Nov 2026): canonical on the new domain, sitemap split by area, no old GitHub address in site files
+    import re as _re
+    R = pathlib.Path(__file__).resolve().parents[2]
+    ok('rel="canonical" href="https://getdilia.com/merge-pdf/"' in (R / 'merge-pdf' / 'index.html').read_text(), 'domain: canonical not on getdilia.com')
+    ok(all(f'sitemap-{x}.xml' in (R / 'sitemap.xml').read_text() for x in ('tools', 'life', 'play', 'pulse', 'guides', 'main')), 'sitemap index misses an area (lockup not recognised)')
+    ok('"name":"PDF"' in (R / 'merge-pdf' / 'index.html').read_text(), 'breadcrumb: PDF hub missing on a tool page')
+    ok(not any('github.io' in (R / f).read_text() for f in ('index.html', 'robots.txt', 'sitemap.xml', 'sitemap-tools.xml', 'tools.html')), 'old GitHub address still in site files')
+    ok((R / '_redirects').read_text().count('getdilia.com') >= 2 and 'https://www.getdilia.com/*' in (R / '_redirects').read_text(), 'www redirect missing')
     br.close()
 print(n, 'checks,', len(fails), 'failed')
 for f in fails: print('  FAIL', f)

@@ -2,5 +2,5 @@
 
 PDF tools that run in the browser. Files are never uploaded.
 
-- Live site: https://dilshanchamika9-netizen.github.io/Dilia-Studio/
+- Live site: https://getdilia.com/
 - Project rules and status: `HANDOVER.md`

@@ -96,7 +96,7 @@ def main():
     try: old = json.loads(OUT.read_text())
     except Exception: pass
     sec_ua = os.environ.get('SEC_UA', '').strip()
-    res = build(lambda u: http_json(u, 'Dilia news reader (https://dilshanchamika9-netizen.github.io/Dilia-Studio/)'), lambda u: http_json(u, sec_ua), old, sec_ok=bool(sec_ua), use_hn=False)  # owner decision 25 Nov 2026: no Hacker News; the file is now a fact queue for writing own stories
+    res = build(lambda u: http_json(u, 'Dilia news reader (https://getdilia.com/)'), lambda u: http_json(u, sec_ua), old, sec_ok=bool(sec_ua), use_hn=False)  # owner decision 25 Nov 2026: no Hacker News; the file is now a fact queue for writing own stories
     if not valid(res): print('refusing to write: failed the safety check'); return 1
     same = {k: v for k, v in old.items() if k != 'updated'} == {k: v for k, v in res.items() if k != 'updated'}
     if same and old.get('updated'):  # nothing new: keep the file as is so the job makes no commit and cannot block a release

@@ -1,7 +1,7 @@
 # Dilia Studio — handover
 
 Read this first in every new chat. Repo: `dilshanchamika9-netizen/Dilia-Studio`, branch `main`.
-Live: https://dilshanchamika9-netizen.github.io/Dilia-Studio/ (GitHub Pages, deploy from `main` / root).
+Live: https://getdilia.com/ (Cloudflare Pages project "dilia", production branch `main`, no build command, output `/`; domain bought at Cloudflare Registrar 28 Nov 2026). The old GitHub Pages address only redirects: GitHub Pages serves branch `gh-redirect` (built by `dev/make-redirect-site.py`).
 
 Company files (private): repo `dilia-hq` on the same GitHub account. Read its README.md first: read-first order, precedence, decisions log, task register, standards.
 This project is separate from the Orel dashboard. Never mix code, files or rules between the two.

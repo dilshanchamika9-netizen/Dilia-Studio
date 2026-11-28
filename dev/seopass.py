@@ -6,10 +6,10 @@ Article on guides; FAQPage where the page has a <details> FAQ; BreadcrumbList ev
 Site files: robots.txt, sitemap.xml (index) + sitemap-<area>.xml, _redirects (301 plan for the old flat addresses; live once
 the site moves to Cloudflare in Phase 2, GitHub Pages ignores it).
 
-SITE_URL is the only line to change when the domain goes live (Phase 2)."""
+SITE_URL is https://getdilia.com/ (domain live since 28 Nov 2026; the old GitHub address only redirects to it)."""
 import html, json, pathlib, re
 
-SITE_URL = 'https://dilshanchamika9-netizen.github.io/Dilia-Studio/'
+SITE_URL = 'https://getdilia.com/'
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SKIP = {'dev', 'desktop', 'node_modules', '.git', '.github'}
 START, END = '<!-- seo -->', '<!-- /seo -->'
@@ -86,7 +86,7 @@ def h1_text(s):
 
 
 def area_of(s, url):
-    m = re.search(r'<span class="wm"><span class="w">Dilia</span><span class="l">([^<]*)</span>', s)
+    m = re.search(r'<span class="wm"><span class="w">Dilia</span> ?<span class="l">([^<]*)</span>', s)
     line = m.group(1) if m else None
     if url.startswith('news/'): line = 'Pulse'
     if url.startswith('blog/'): line = 'Guides'
@@ -203,8 +203,8 @@ def run():
     files['sitemap.xml'] = ('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                             + ''.join(f'<sitemap><loc>{SITE_URL}sitemap-{n}.xml</loc></sitemap>\n' for n in sorted(maps)) + '</sitemapindex>\n')
     files['robots.txt'] = 'User-agent: *\nAllow: /\nDisallow: /dev/\n\nSitemap: ' + SITE_URL + 'sitemap.xml\n'
-    files['_redirects'] = ('# 301 plan for the old flat addresses (DR-02 D15). Cloudflare Pages reads this file; GitHub Pages ignores it,\n'
-                           '# so the meta-refresh stubs stay until the move in Phase 2, then they are deleted.\n'
+    files['_redirects'] = ('# www goes to the bare domain; 301 plan for the old flat addresses (DR-02 D15). Cloudflare Pages reads this file.\n'
+                           + 'https://www.getdilia.com/* https://getdilia.com/:splat 301\n'
                            + ''.join(f'{a} {b} 301\n' for a, b in sorted(redirects)))
     files['404.html'] = not_found()
     for n, body in files.items():

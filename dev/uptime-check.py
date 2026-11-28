@@ -3,7 +3,7 @@ Checks: key pages answer 200 with the right text; key files served are byte-iden
 a hijacked host or a defaced page); no page refers to scripts on other sites. Prints a report; exit 1 = problem."""
 import hashlib, os, pathlib, re, subprocess, sys, time, urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SITE = os.environ.get('DILIA_SITE', 'https://dilshanchamika9-netizen.github.io/Dilia-Studio/')
+SITE = os.environ.get('DILIA_SITE', 'https://getdilia.com/')
 PAGES = {'': 'Dilia', 'tools.html': 'Dilia', 'pdf-reader/': 'Dilia PDF', 'merge-pdf/': 'Merge', 'loan-calculator/': 'Loan calculator',
          'public-holidays/': 'Public holidays', 'qr-code-generator/': 'QR', 'blog/': 'How-to guides'}
 SAME = ['index.html', 'tools.html', 'assets/guard.js', 'assets/guard-worker.js', 'assets/reader.js', 'assets/calcmath.js',
