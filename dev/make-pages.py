@@ -1000,7 +1000,7 @@ PRIVACY_MAIN = """<main class="lib wrap legal-doc" id="lib">
 <p><b>Links.</b> If a PDF contains a web link and you click it, the link opens in your normal browser. Dilia PDF does not load it.</p>
 <p><b>Uninstalling.</b> Removing Dilia PDF from Windows Settings removes the app and the data listed above. Your PDF files are never deleted.</p>
 <h2>The Dilia website</h2>
-<p>The tools on the website also run in your browser tab, so your files are not uploaded. The site has no accounts, no ads and no analytics scripts. It is hosted on GitHub Pages, and GitHub may keep ordinary server logs (such as your IP address) under its own privacy statement. Preferences are kept in your browser's own storage and can be cleared in your browser settings.</p>
+<p>The tools on the website also run in your browser tab, so your files are not uploaded. The site has no accounts, no ads and no analytics scripts. It is hosted on Cloudflare Pages, and Cloudflare may keep ordinary server logs (such as your IP address) under its own privacy policy. Preferences are kept in your browser's own storage and can be cleared in your browser settings.</p>
 <h2>Children, health and money</h2>
 <p>Dilia does not collect personal information from anyone, including children. It does not ask for health or financial details. If a PDF you open contains such details, they stay on your device.</p>
 <h2>Sharing</h2>
@@ -1016,7 +1016,7 @@ _pv = base
 _pv = _pv.replace('<title>All Tools - Free Online | Dilia</title>', '<title>Privacy policy | Dilia</title>')
 _pv = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="What Dilia and the Dilia PDF Windows app do with your files and data. Short answer: your files stay on your device.">', _pv, count=1)
 _pv = _pv.replace('<p class="kicker">All Dilia tools</p>', '<p class="kicker">Privacy policy</p>').replace('<h1>Pick a tool.</h1>', '<h1>Your files stay on your device.</h1>')
-_pv = _pv.replace('<p class="sub">Every tool runs in your browser. Tap what you want to do, or search.</p>', '<p class="sub">Last updated 26 November 2026. This page covers the Dilia website and the Dilia PDF app for Windows.</p>')
+_pv = _pv.replace('<p class="sub">Every tool runs in your browser. Tap what you want to do, or search.</p>', '<p class="sub">Last updated 29 November 2026. This page covers the Dilia website and the Dilia PDF app for Windows.</p>')
 _pv = re.sub(r'\s*<label class="search".*?</label>', '', _pv, flags=re.S)
 _pv = _pv.replace('<section class="goals wrap" id="goals" aria-labelledby="gh"></section>\n', '')
 _pv = _pv.replace('<main class="lib wrap" id="lib"></main>', PRIVACY_MAIN)
