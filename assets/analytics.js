@@ -5,6 +5,6 @@
   const s = document.createElement('script');
   s.type = 'module';
   s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
-  s.setAttribute('data-cf-beacon', JSON.stringify({ token: '077653ffec3945e9a28534d846e5fa1f', spa: false }));
+  s.setAttribute('data-cf-beacon', JSON.stringify({ token: '077653ffec3945e9a28534d846e5fa1f', spa: false }));   // public site ID, visible in every page that uses it: pragma: allowlist secret
   document.head.append(s);
 })();
