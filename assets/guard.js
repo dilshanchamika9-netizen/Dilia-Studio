@@ -57,4 +57,20 @@
     P.__guarded = true;
   }
   window.DiliaGuard = { check, qpdf, maxMs: 0 };
+
+  /* connection loss: the workers and libraries below are fetched only when a file is added, so the site's service worker
+     (sw.js) saves them as soon as the page has loaded. Website only: the app reads its files from the computer, and the
+     PDF Reader has its own service worker. */
+  if (/^https?:$/.test(location.protocol) && 'serviceWorker' in navigator && !location.pathname.includes('/pdf-reader/')) {
+    addEventListener('load', () => {
+      const need = ['guard-worker.js', 'vendor/pdf-lib.min.js'];
+      if (window.pdfjsLib) need.push('vendor/pdfjs/pdf.worker.min.mjs');
+      if (document.querySelector('script[src$="filetool.js"]')) need.push('vendor/qpdf.js', 'vendor/qpdf.wasm');
+      const send = () => { const c = navigator.serviceWorker.controller; if (c) c.postMessage({ keep: need.map(f => ROOT + 'assets/' + f) }); };
+      navigator.serviceWorker.register(ROOT + 'sw.js', { scope: ROOT }).then(() => {
+        if (navigator.serviceWorker.controller) send();
+        else navigator.serviceWorker.addEventListener('controllerchange', send, { once: true });
+      }).catch(() => { /* blocked by the browser: tools still work while online */ });
+    });
+  }
 })();
