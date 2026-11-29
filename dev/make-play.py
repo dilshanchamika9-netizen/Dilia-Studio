@@ -799,6 +799,7 @@ PHOL = """<link rel="stylesheet" href="../assets/lifefx.css"><link rel="styleshe
 <p class="lnote" id="phnote" style="margin-top:16px"></p>
 </div></section>
 <div class="wrap"><section class="gtext">
+  <!--hy-links-->
   <h2>About these holidays</h2>
   <p>These are national (country-wide) public holidays from the open-source Vacanza holidays library. Regional, state, school and private-sector holidays can differ, and governments sometimes add or move a day at short notice.</p>
   <p>Holidays that follow the moon, such as Eid, are marked "may shift": the official date is announced close to the day. Long weekends count a holiday joined to the weekend into three or more days off in a row, using that country's usual weekend days.</p>

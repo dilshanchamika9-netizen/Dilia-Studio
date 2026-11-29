@@ -1,0 +1,386 @@
+{
+ "checked": "29 November 2026",
+ "pages": [
+  {
+   "cc": "US",
+   "slug": "united-states",
+   "name": "United States",
+   "the": "the United States",
+   "year": 2027,
+   "source": [
+    "US Office of Personnel Management",
+    "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/"
+   ],
+   "scope": "These are the federal holidays. They apply to federal employees. States, schools, banks and private employers can follow a different list.",
+   "weekend": "",
+   "dates": [
+    "01-01",
+    "01-18",
+    "02-15",
+    "05-31",
+    "06-18",
+    "06-19",
+    "07-04",
+    "07-05",
+    "09-06",
+    "10-11",
+    "11-11",
+    "11-25",
+    "12-24",
+    "12-25",
+    "12-31"
+   ],
+   "title": "US Federal Holidays 2027",
+   "merge": true
+  },
+  {
+   "cc": "DE",
+   "slug": "germany",
+   "name": "Germany",
+   "the": "Germany",
+   "year": 2027,
+   "source": [
+    "Federal Ministry of the Interior",
+    "https://www.bmi.bund.de/EN/topics/constitution/state-symbols/national-holidays/national-holidays-node.html"
+   ],
+   "scope": "Only the holidays observed in all federal states. Most states add their own, so your state may have more.",
+   "weekend": "This page adds no replacement day. Check with your employer.",
+   "dates": [
+    "01-01",
+    "03-26",
+    "03-29",
+    "05-01",
+    "05-06",
+    "05-17",
+    "10-03",
+    "12-25",
+    "12-26"
+   ]
+  },
+  {
+   "cc": "FR",
+   "slug": "france",
+   "name": "France",
+   "the": "France",
+   "year": 2027,
+   "source": [
+    "Service-Public.fr",
+    "https://www.service-public.gouv.fr/particuliers/vosdroits/F2405?lang=en"
+   ],
+   "scope": "National legal holidays. Alsace-Moselle and the overseas territories have extra days, and whether a day is paid time off can depend on your employer.",
+   "weekend": "This page adds no replacement day. Check with your employer.",
+   "dates": [
+    "01-01",
+    "03-29",
+    "05-01",
+    "05-06",
+    "05-08",
+    "05-17",
+    "07-14",
+    "08-15",
+    "11-01",
+    "11-11",
+    "12-25"
+   ]
+  },
+  {
+   "cc": "JP",
+   "slug": "japan",
+   "name": "Japan",
+   "the": "Japan",
+   "year": 2027,
+   "source": [
+    "Cabinet Office of Japan",
+    "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html"
+   ],
+   "scope": "National holidays and substitute holidays. Company closing days, such as the New Year break, can differ.",
+   "weekend": "In Japan a substitute holiday follows a national holiday that falls on a Sunday. The substitute days are in the list.",
+   "dates": [
+    "01-01",
+    "01-11",
+    "02-11",
+    "02-23",
+    "03-21",
+    "03-22",
+    "04-29",
+    "05-03",
+    "05-04",
+    "05-05",
+    "07-19",
+    "08-11",
+    "09-20",
+    "09-23",
+    "10-11",
+    "11-03",
+    "11-23"
+   ]
+  },
+  {
+   "cc": "MX",
+   "slug": "mexico",
+   "name": "Mexico",
+   "the": "Mexico",
+   "year": 2027,
+   "source": [
+    "PROFEDET, Government of Mexico",
+    "https://www.gob.mx/profedet/articulos/sabes-cuales-son-los-dias-de-descanso-obligatorios-163134"
+   ],
+   "scope": "Mandatory rest days under article 74 of the Federal Labour Law. Electoral law can add election days. Banks and schools can follow a different list.",
+   "weekend": "This page adds no replacement day. Check with your employer.",
+   "dates": [
+    "01-01",
+    "02-01",
+    "03-15",
+    "05-01",
+    "09-16",
+    "11-15",
+    "12-25"
+   ]
+  },
+  {
+   "cc": "ZA",
+   "slug": "south-africa",
+   "name": "South Africa",
+   "the": "South Africa",
+   "year": 2027,
+   "source": [
+    "South African Government",
+    "https://www.gov.za/about-sa/public-holidays"
+   ],
+   "scope": "National public holidays. The government can declare extra days, for example for elections.",
+   "weekend": "In South Africa, when a public holiday falls on a Sunday, the following Monday is a public holiday. Those Mondays are in the list.",
+   "dates": [
+    "01-01",
+    "03-21",
+    "03-22",
+    "03-26",
+    "03-29",
+    "04-27",
+    "05-01",
+    "06-16",
+    "08-09",
+    "09-24",
+    "12-16",
+    "12-25",
+    "12-26",
+    "12-27"
+   ]
+  },
+  {
+   "cc": "IE",
+   "slug": "ireland",
+   "name": "Ireland",
+   "the": "Ireland",
+   "year": 2027,
+   "source": [
+    "Citizens Information",
+    "https://www.citizensinformation.ie/en/employment/employment-rights-and-conditions/leave-and-holidays/public-holidays/"
+   ],
+   "scope": "National public holidays. Good Friday is not a public holiday.",
+   "weekend": "For a public holiday, an employer chooses between a paid day off on the day, a paid day off within a month, an extra day of annual leave or an extra day of pay.",
+   "dates": [
+    "01-01",
+    "02-01",
+    "03-17",
+    "03-29",
+    "05-03",
+    "06-07",
+    "08-02",
+    "10-25",
+    "12-25",
+    "12-26"
+   ]
+  },
+  {
+   "cc": "AT",
+   "slug": "austria",
+   "name": "Austria",
+   "the": "Austria",
+   "year": 2027,
+   "source": [
+    "Austrian Economic Chamber (WKO)",
+    "https://www.wko.at/arbeitszeit/arbeiten-feiertage"
+   ],
+   "scope": "Nationwide legal holidays. Provincial patron days and arrangements in collective agreements are not included.",
+   "weekend": "This page adds no replacement day. Check with your employer.",
+   "dates": [
+    "01-01",
+    "01-06",
+    "03-29",
+    "05-01",
+    "05-06",
+    "05-17",
+    "05-27",
+    "08-15",
+    "10-26",
+    "11-01",
+    "12-08",
+    "12-25",
+    "12-26"
+   ]
+  },
+  {
+   "cc": "PT",
+   "slug": "portugal",
+   "name": "Portugal",
+   "the": "Portugal",
+   "year": 2027,
+   "source": [
+    "Labour Code, article 234 (Diário da República)",
+    "https://diariodarepublica.pt/dr/legislacao-consolidada/lei/2009-34546475-73982045"
+   ],
+   "scope": "Mandatory national holidays. Carnival Tuesday and local municipal holidays are optional and not included.",
+   "weekend": "This page adds no replacement day. Check with your employer.",
+   "dates": [
+    "01-01",
+    "03-26",
+    "03-28",
+    "04-25",
+    "05-01",
+    "05-27",
+    "06-10",
+    "08-15",
+    "10-05",
+    "11-01",
+    "12-01",
+    "12-08",
+    "12-25"
+   ]
+  },
+  {
+   "cc": "PL",
+   "slug": "poland",
+   "name": "Poland",
+   "the": "Poland",
+   "year": 2027,
+   "source": [
+    "Act on non-working days (ISAP)",
+    "https://isap.sejm.gov.pl/isap.nsf/download.xsp/WDU20200001920/U/D20201920Lj.pdf"
+   ],
+   "scope": "National non-working holidays.",
+   "weekend": "In Poland, employees whose Saturday is a day off usually get another day off for a holiday that falls on a Saturday. A Sunday holiday gives no extra day.",
+   "dates": [
+    "01-01",
+    "01-06",
+    "03-28",
+    "03-29",
+    "05-01",
+    "05-03",
+    "05-16",
+    "05-27",
+    "08-15",
+    "11-01",
+    "11-11",
+    "12-24",
+    "12-25",
+    "12-26"
+   ]
+  },
+  {
+   "cc": "SE",
+   "slug": "sweden",
+   "name": "Sweden",
+   "the": "Sweden",
+   "year": 2027,
+   "source": [
+    "Swedish Parliament, act 1989:253",
+    "https://www.riksdagen.se/sv/dokument-och-lagar/dokument/betankande/allmanna-helgdagar-m-m_ha01ku19/html/"
+   ],
+   "scope": "Public holidays set by law, other than ordinary Sundays. Midsummer Eve, Christmas Eve and New Year's Eve are often days off but are not in this list.",
+   "weekend": "This page adds no replacement day. Check with your employer.",
+   "dates": [
+    "01-01",
+    "01-06",
+    "03-26",
+    "03-28",
+    "03-29",
+    "05-01",
+    "05-06",
+    "05-16",
+    "06-06",
+    "06-26",
+    "11-06",
+    "12-25",
+    "12-26"
+   ]
+  },
+  {
+   "cc": "NO",
+   "slug": "norway",
+   "name": "Norway",
+   "the": "Norway",
+   "year": 2027,
+   "source": [
+    "Lovdata",
+    "https://lovdata.no/dokument/TARO/tariff/taro-527/KAPITTEL_6"
+   ],
+   "scope": "National public holidays. Extra half or full days given by agreement are not included.",
+   "weekend": "This page adds no replacement day. Check with your employer.",
+   "dates": [
+    "01-01",
+    "03-25",
+    "03-26",
+    "03-28",
+    "03-29",
+    "05-01",
+    "05-06",
+    "05-16",
+    "05-17",
+    "12-25",
+    "12-26"
+   ]
+  },
+  {
+   "cc": "DK",
+   "slug": "denmark",
+   "name": "Denmark",
+   "the": "Denmark",
+   "year": 2027,
+   "source": [
+    "Retsinformation",
+    "https://www.retsinformation.dk/api/pdf/235000"
+   ],
+   "scope": "Public holidays. Constitution Day, Christmas Eve and other days given by agreement are not included.",
+   "weekend": "This page adds no replacement day. Check with your employer.",
+   "dates": [
+    "01-01",
+    "03-25",
+    "03-26",
+    "03-28",
+    "03-29",
+    "05-06",
+    "05-16",
+    "05-17",
+    "12-25",
+    "12-26"
+   ]
+  },
+  {
+   "cc": "EE",
+   "slug": "estonia",
+   "name": "Estonia",
+   "the": "Estonia",
+   "year": 2027,
+   "source": [
+    "Riigi Teataja",
+    "https://riigiteataja.ee/en/akt/513112013017?leiaKehtiv="
+   ],
+   "scope": "National public holidays.",
+   "weekend": "This page adds no replacement day. Check with your employer.",
+   "dates": [
+    "01-01",
+    "02-24",
+    "03-26",
+    "03-28",
+    "05-01",
+    "05-16",
+    "06-23",
+    "06-24",
+    "08-20",
+    "12-24",
+    "12-25",
+    "12-26"
+   ]
+  }
+ ]
+}

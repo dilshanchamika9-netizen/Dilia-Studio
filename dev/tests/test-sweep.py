@@ -8,6 +8,7 @@ SKIP = {'blog', 'assets', 'dev', 'desktop', 'node_modules'}
 pages = [''] + sorted({p.parent.relative_to(ROOT).as_posix() + '/' for p in ROOT.glob('*/index.html') if p.parent.name not in SKIP})
 pages += sorted(p.relative_to(ROOT).as_posix() for p in ROOT.glob('blog/**/index.html'))
 pages += sorted(p.relative_to(ROOT).as_posix() for p in ROOT.glob('news/*/index.html'))
+pages += sorted(p.relative_to(ROOT).as_posix() for p in ROOT.glob('public-holidays/*/*/index.html'))
 pages = [p.replace('index.html', '') for p in pages]
 async def main():
     bad = {}

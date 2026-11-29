@@ -1045,6 +1045,11 @@ for old, new, label in (('studio', 'pdf', 'Dilia PDF'), ('pixel', 'image', 'Dili
 
 exec(compile((ROOT / 'dev' / 'make-lifelight.py').read_text(), 'make-lifelight.py', 'exec'), {'__file__': str(ROOT / 'dev' / 'make-lifelight.py'), '__name__': 'lifelight'})
 exec(compile((ROOT / 'dev' / 'make-play.py').read_text(), 'make-play.py', 'exec'), {'__file__': str(ROOT / 'dev' / 'make-play.py')})
+import subprocess as _sp   # country-year holiday pages: links on /public-holidays/, then the pages (before the menu and SEO pass)
+_hy = __import__('json').loads((ROOT / 'dev' / 'holiday-pages.json').read_text())['pages']
+_f = ROOT / 'public-holidays' / 'index.html'; _t = _f.read_text(); assert _t.count('<!--hy-links-->') == 1
+_f.write_text(_t.replace('<!--hy-links-->', '<link rel="stylesheet" href="../assets/holiday-year.css"><h2>2027 holidays by country</h2>\n  <ul class="hylinks">' + ''.join(f'<li><a href="{p["slug"]}/{p["year"]}/">{p["name"]}</a></li>' for p in sorted(_hy, key=lambda p: p['name'])) + '</ul>'))
+_sp.run(['node', str(ROOT / 'dev' / 'make-holiday-pages.mjs')], check=True)
 
 import importlib.util as _nu
 _s = _nu.spec_from_file_location('navpass', str(ROOT / 'dev' / 'navpass.py')); _n = _nu.module_from_spec(_s); _s.loader.exec_module(_n)
