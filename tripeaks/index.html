@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' data: blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.cloudflareinsights.com 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com data: blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TriPeaks Solitaire - Free, Winnable Deals | Dilia Play</title>
@@ -74,7 +74,7 @@
 <section class="gtext">
   <h2>About TriPeaks</h2>
   <p>Clear all 28 cards from the three peaks. Play any uncovered card that is one rank above or below the open card; Aces and Kings wrap around. When there is no play, draw from the deck. The deck is used once. With Winnable deals on, every deal has been checked by a solver, so a clever route always exists.</p>
-  <p>Your game and times stay in this browser. Nothing is sent anywhere.</p>
+  <p>Your game and times stay in this browser. Nothing you enter is uploaded.</p>
 </section>
 </div>
 </main>
@@ -89,5 +89,6 @@
 <script src="../assets/playgen.js"></script>
 <script src="../assets/playkit.js"></script>
 <script src="../assets/cardgames.js"></script><script src="../assets/cardkit.js"></script><script src="../assets/tripeaks-game.js"></script>
+<script src="../assets/analytics.js" defer></script>
 </body>
 </html>

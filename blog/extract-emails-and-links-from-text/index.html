@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' data: blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.cloudflareinsights.com 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com data: blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>How to Extract Emails, Links and Numbers from a Text | Dilia</title>
@@ -51,7 +51,7 @@
 <main class="ws-page bpage"><article class="wrap bwrap">
 <p class="crumb"><a href="../../tools.html">Tools</a><span>/</span><a href="../">Blog</a></p>
 <h1>How to Extract Emails, Links and Numbers from a Text</h1>
-<p class="lead">Instead of hunting through a long text, Extract from text lists every email, link, number or hashtag in it. Nothing leaves your browser.</p>
+<p class="lead">Instead of hunting through a long text, Extract from text lists every email, link, number or hashtag in it. Your text does not leave your browser.</p>
 <a class="btn go bcta" href="../../text-extractor/">Open Extract from text</a>
 <h2>Steps</h2><ol class="bsteps"><li>Open Extract from text and paste your text.</li><li>Choose what to find.</li><li>Tick "Only once each" to remove repeats, and sort if you like.</li><li>Copy the list or download it.</li></ol>
 <h2>Phone numbers</h2><p>Phone detection is a guess based on digit patterns. Check the list before you use it.</p><h2>Links</h2><p>Trailing full stops and commas are removed from links.</p>
@@ -69,5 +69,6 @@
 <script src="../../assets/palette.js"></script>
 <script src="../../assets/menu.js"></script>
 <script src="../../assets/common.js"></script>
+<script src="../../assets/analytics.js" defer></script>
 </body>
 </html>

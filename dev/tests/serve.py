@@ -2,7 +2,10 @@
 Run from anywhere: python3 dev/tests/serve.py  (keeps running)"""
 import http.server, socketserver, os, pathlib, threading, functools
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-H = [l.strip().split(': ', 1) for l in (ROOT / '_headers').read_text().splitlines() if l.startswith('  ')]
+RULES = []   # [(path pattern, [[name, value]])] like Cloudflare: every matching block applies
+for l in (ROOT / '_headers').read_text().splitlines():
+    if l.startswith('/'): RULES.append((l.strip(), []))
+    elif l.startswith('  ') and RULES: RULES[-1][1].append(l.strip().split(': ', 1))
 PREFIX = '/Dilia-Studio/'   # the live site lives under this path on GitHub Pages; the 404 page links to it absolutely
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -18,8 +21,11 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         super().send_error(code, message, explain)
 class Strict(Quiet):
     def end_headers(self):
-        for k, v in H:
-            if k != 'Strict-Transport-Security': self.send_header(k, v)
+        path = self.path.split('?')[0]
+        for pat, H in RULES:
+            if path.startswith(pat[:-1]) if pat.endswith('*') else path == pat:
+                for k, v in H:
+                    if k != 'Strict-Transport-Security': self.send_header(k, v)
         super().end_headers()
 socketserver.ThreadingTCPServer.allow_reuse_address = True
 def serve(port, cls): socketserver.ThreadingTCPServer(('127.0.0.1', port), functools.partial(cls, directory=str(ROOT))).serve_forever()

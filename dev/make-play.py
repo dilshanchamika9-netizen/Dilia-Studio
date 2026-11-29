@@ -192,7 +192,7 @@ PATH = f'''<div class="wrap">
 <section class="gtext">
   <h2>About the daily path</h2>
   <p>A new board arrives every day at midnight where you are. Everyone in the world gets the same board on the same date, so you can compare times with friends. Boards grow through the week: 5 × 5 on Monday and Tuesday, 6 × 6 midweek and 7 × 7 at the weekend.</p>
-  <p>Every board has exactly one answer. Your line, time and streak are kept in this browser only. Nothing is sent anywhere.</p>
+  <p>Every board has exactly one answer. Your line, time and streak are kept in this browser only. Nothing you enter is uploaded.</p>
 </section>
 </div>'''
 
@@ -223,7 +223,7 @@ SUD = '''<div class="wrap">
 <section class="gtext">
   <h2>About the daily sudoku</h2>
   <p>Three new boards arrive every day at midnight where you are: easy, medium and hard. Everyone gets the same boards on the same date, and each board has exactly one answer.</p>
-  <p>Hints fill one square and are shown in your result. Your board, time and streak are kept in this browser only. Nothing is sent anywhere.</p>
+  <p>Hints fill one square and are shown in your result. Your board, time and streak are kept in this browser only. Nothing you enter is uploaded.</p>
 </section>
 </div>'''
 
@@ -237,7 +237,7 @@ LEVELS = LEVELS.replace('<span class="small"><a href="../path-puzzle/">Path puzz
 LEVELS = LEVELS.replace(LEVELS[LEVELS.index('<section class="gtext">'):LEVELS.index('</section>') + 10], """<section class="gtext">
   <h2>About the path puzzle</h2>
   <p>Draw one line through every square and pass the numbers in order. Levels 1 to 10 are 5 × 5, then 6 × 6 up to level 30, 7 × 7 up to level 60, and 8 × 8 after that. Every level has exactly one answer, and each level is the same for everyone.</p>
-  <p>Your solved levels and best times stay in this browser. Nothing is sent anywhere.</p>
+  <p>Your solved levels and best times stay in this browser. Nothing you enter is uploaded.</p>
 </section>""")
 assert LEVELS.count('id="dnext"') == 1 and 'id="lprev"' in LEVELS
 
@@ -287,7 +287,7 @@ def merge_body(daily):
 <section class="gtext">
   <h2>About {title.lower()}</h2>
   {about}
-  <p>Your game and best score stay in this browser. Nothing is sent anywhere.</p>
+  <p>Your game and best score stay in this browser. Nothing you enter is uploaded.</p>
 </section>
 </div>"""
 PAGES['merge'] = ('Merge - Free Number Tile Puzzle, Reach 2048 | Dilia Play', 'Slide and join number tiles to reach 2048 and beyond. 4x4, 5x5 and 6x6 boards, undo. Free, no ads, no sign-up.', merge_body(False), GAME_JS + '<script src="../assets/merge-game.js"></script>', 'free')
@@ -331,7 +331,7 @@ def mines_body(daily):
 <section class="gtext">
   <h2>About {title.lower()}</h2>
   {about}
-  <p>Your board and times stay in this browser. Nothing is sent anywhere.</p>
+  <p>Your board and times stay in this browser. Nothing you enter is uploaded.</p>
 </section>
 </div>"""
 PAGES['minesweeper'] = ('Minesweeper - Free, No Guessing Mode | Dilia Play', 'Classic minesweeper: beginner, intermediate, expert and custom boards. No guessing mode, flags by long-press. Free, no ads, no sign-up.', mines_body(False), GAME_JS + '<script src="../assets/mines-game.js"></script>', 'free')
@@ -373,7 +373,7 @@ def sol_body(daily):
 <section class="gtext">
   <h2>About {title.lower()}</h2>
   {about}
-  <p>Your game and times stay in this browser. Nothing is sent anywhere.</p>
+  <p>Your game and times stay in this browser. Nothing you enter is uploaded.</p>
 </section>
 </div>"""
 PAGES['solitaire'] = ('Solitaire - Free Klondike, Winnable Deals | Dilia Play', 'Free Klondike solitaire: draw 1 or draw 3, winnable deals, unlimited undo, tap or drag. No ads, no sign-up.', sol_body(False), GAME_JS + '<script src="../assets/solitaire-game.js"></script>', 'free')
@@ -409,7 +409,7 @@ def card_body(slug, title, sub, boardid, howto, about, extra_side='', winnable=T
 <section class="gtext">
   <h2>About {title}</h2>
   {about}
-  <p>Your game and times stay in this browser. Nothing is sent anywhere.</p>
+  <p>Your game and times stay in this browser. Nothing you enter is uploaded.</p>
 </section>
 </div>"""
 CARD_JS = GAME_JS + '<script src="../assets/cardgames.js"></script><script src="../assets/cardkit.js"></script>'
@@ -467,7 +467,7 @@ def snake_body():
 <section class="gtext">
   <h2>About snake</h2>
   <p>Steer the snake to the apples. Each apple makes it longer and the game a little faster. In Classic mode the walls end the game; in Modern mode the edges wrap round, so you can leave one side and come back on the other, and a gold star worth 5 points appears after every fifth apple for a few seconds.</p>
-  <p>Fill the whole board and you win. Your best score for each mode stays in this browser. Nothing is sent anywhere.</p>
+  <p>Fill the whole board and you win. Your best score for each mode stays in this browser. Nothing you enter is uploaded.</p>
 </section>
 </div>"""
 
@@ -497,7 +497,7 @@ def reaction_body():
 <section class="gtext">
   <h2>About the reaction time test</h2>
   <p>Wait for the box to turn green, then tap. The time counts from the moment the green is drawn to your tap. It includes the delay of your screen, device and browser, so use it to compare yourself on the same device, not against other people's numbers on other devices.</p>
-  <p>Typical results are in the range of 200 to 300 milliseconds. This is a fun test, not a medical one. Your times stay in this browser. Nothing is sent anywhere.</p>
+  <p>Typical results are in the range of 200 to 300 milliseconds. This is a fun test, not a medical one. Your times stay in this browser. Nothing you enter is uploaded.</p>
 </section>
 </div>"""
 
@@ -529,7 +529,7 @@ def typing_body():
 <section class="gtext">
   <h2>About the typing test</h2>
   <p>Choose English, Arabic, Spanish, Hindi or Portuguese, and 15, 30 or 60 seconds. The words are common everyday words, picked at random each time. Your speed is shown in words per minute (WPM), where five letters count as one word, and only words typed exactly right count. Accuracy is the share of letters you typed correctly.</p>
-  <p>Your best scores and last ten tests stay in this browser. Nothing is sent anywhere.</p>
+  <p>Your best scores and last ten tests stay in this browser. Nothing you enter is uploaded.</p>
 </section>
 </div>"""
 
@@ -561,7 +561,7 @@ def chess_body():
 </div>
 <section class="gtext">
   <h2>About Chess</h2>
-  <p>Play the full game of chess against a computer opponent at four levels, or pass the device between two players. The computer is an engine written for Dilia that runs inside your browser, so nothing is sent anywhere. Beginner and Casual make human-like mistakes. Club plays solid, tactical chess. Expert searches deeper and uses the full thinking time, and on a slow phone it will play weaker than on a computer.</p>
+  <p>Play the full game of chess against a computer opponent at four levels, or pass the device between two players. The computer is an engine written for Dilia that runs inside your browser, so your moves are not uploaded. Beginner and Casual make human-like mistakes. Club plays solid, tactical chess. Expert searches deeper and uses the full thinking time, and on a slow phone it will play weaker than on a computer.</p>
   <p>Draws are applied automatically: stalemate, threefold repetition, the fifty-move rule and positions where neither side can mate. Undo is unlimited. Your game stays in this browser.</p>
 </section>
 </div>"""
@@ -595,7 +595,7 @@ def board_body(slug, title, sub, names, howto, about, more):
 <section class="gtext">
   <h2>About {title}</h2>
   {about}
-  <p>The computer runs inside your browser, so nothing is sent anywhere. Undo is unlimited, and your game stays in this browser.</p>
+  <p>The computer runs inside your browser, so your moves are not uploaded. Undo is unlimited, and your game stays in this browser.</p>
 </section>
 </div>"""
 BOARD_JS = GAME_JS + '<script src="../assets/boardgames.js"></script><script src="../assets/board-game.js"></script>'
@@ -643,7 +643,7 @@ def ludo_body():
 <section class="gtext">
   <h2>About Ludo</h2>
   <p>Ludo is a race game for two to four players. Each player has four tokens that start in the base. A 6 brings a token onto the track and gives another roll; three 6s in a row lose the turn. Tokens travel once around the board and then up their own coloured lane. A token needs the exact number to reach home.</p>
-  <p>Play against computers at four levels, or pass the device between friends. The dice use your browser's secure random generator, and nothing is sent anywhere. Your game stays in this browser.</p>
+  <p>Play against computers at four levels, or pass the device between friends. The dice use your browser's secure random generator, and your game is not uploaded. Your game stays in this browser.</p>
 </section>
 </div>"""
 PAGES['ludo'] = ('Ludo - Free Online, 2 to 4 Players | Dilia Play', 'Free Ludo for 2 to 4 players. Play computers at four levels, or friends on one device. Fair dice, saved game. No ads, no sign-up.', ludo_body(), GAME_JS + '<script src="../assets/ludo.js"></script><script src="../assets/ludo-game.js"></script>', 'free')
@@ -674,7 +674,7 @@ def mini_body(slug, title, sub, meters, best, howto, about, tools, stage, btns='
 <section class="gtext">
   <h2>About {title}</h2>
   {about}
-  <p>Your scores stay in this browser. Nothing is sent anywhere.</p>
+  <p>Your scores stay in this browser. Nothing you enter is uploaded.</p>
 </section>
 </div>"""
 def grp(label, attr, items, on=None):
@@ -892,7 +892,7 @@ TIMER = """<link rel="stylesheet" href="../assets/lifefx.css"><link rel="stylesh
 <div class="tmgrid" id="tmlist" aria-live="polite"></div>
 <div class="lact"><button type="button" id="tmclear">Remove all timers</button><a class="lbtn" href="../stopwatch/">Stopwatch</a></div>
 </div></section>
-<div class="wrap"><section class="gtext"><h2>How it works</h2><p>Each timer stores the moment it will end, so it stays correct when the tab sleeps, the phone locks or the page reloads. When a timer ends you hear a short alarm (made in your browser, no sound file) and the phone vibrates if it can. Browsers only play sound after you have tapped something on the page, so start the timer yourself rather than relying on an old tab. The soonest timer also shows in the tab title.</p><p>Your timers are kept in this browser only. Nothing is sent anywhere.</p></section></div>"""
+<div class="wrap"><section class="gtext"><h2>How it works</h2><p>Each timer stores the moment it will end, so it stays correct when the tab sleeps, the phone locks or the page reloads. When a timer ends you hear a short alarm (made in your browser, no sound file) and the phone vibrates if it can. Browsers only play sound after you have tapped something on the page, so start the timer yourself rather than relying on an old tab. The soonest timer also shows in the tab title.</p><p>Your timers are kept in this browser only. Nothing you enter is uploaded.</p></section></div>"""
 STOPW = """<link rel="stylesheet" href="../assets/lifefx.css"><link rel="stylesheet" href="../assets/lifefx-light.css">
 <section class="lx" data-lc="stopwatch"><div class="wrap">
 <p class="crumbp"><a href="../">Dilia</a> › <a href="../life/">Life</a> › <b>Stopwatch</b></p>
@@ -964,7 +964,7 @@ YEARPLAN = """<link rel="stylesheet" href="../assets/lifefx.css"><link rel="styl
 <div class="yp land a4" id="ypout" aria-live="polite"></div>
 <div class="lact"><a class="lbtn" href="../holiday-planner/">Holiday planner</a><a class="lbtn" href="../team-leave-planner/">Team leave planner</a></div>
 </div></section>
-<div class="wrap"><section class="gtext"><h2>How it works</h2><p>Pick a country and year and the planner shades weekends and public holidays. Add your own dates and they are marked in the calendar and listed below it. In the print window choose "Save as PDF" as the printer to get a file, and keep margins on Default or None. Days that follow the moon, such as Eid, are starred because the date can shift by a day.</p><p>Your settings and dates are saved in this browser only. Nothing is sent anywhere.</p></section></div>"""
+<div class="wrap"><section class="gtext"><h2>How it works</h2><p>Pick a country and year and the planner shades weekends and public holidays. Add your own dates and they are marked in the calendar and listed below it. In the print window choose "Save as PDF" as the printer to get a file, and keep margins on Default or None. Days that follow the moon, such as Eid, are starred because the date can shift by a day.</p><p>Your settings and dates are saved in this browser only. Nothing you enter is uploaded.</p></section></div>"""
 PAGES['printable-year-planner'] = ('Printable Year Planner - Free Calendar With Public Holidays | Dilia Life', 'Free printable year planner for any year: weekends, public holidays for 249 countries and your own dates on one page. A4 or Letter, landscape or portrait. Private, no sign-up.', YEARPLAN, YPJS, 'life')
 
 BKJS = '<script src="../assets/calcmath.js"></script><script src="../assets/lifekit.js"></script><script src="../assets/booklet-ui.js"></script>'
@@ -1163,19 +1163,19 @@ PAGES['wheel-spinner'] = ('Wheel Spinner - Free Random Wheel, Share by Link | Di
     '<p>The winner is chosen first by a fair random pick, and then the wheel is turned so it stops on that entry. Every entry has exactly the same chance, whatever the size of its slice looks like.</p><p>Your entries and recent results stay in this browser. The share link holds the entries inside the address itself, so nothing is stored on a server.</p>'), PJS + '<script src="../assets/party-wheel.js"></script>', 'free')
 PAGES['random-name-picker'] = ('Random Name Picker - Pick a Winner Fairly, Free | Dilia Play', 'Paste a list of names and pick one or several at random. Optional no-repeat mode for draws and raffles. Free, no ads, no sign-up.',
     party_body('random-name-picker', 'Random name picker', 'Paste names, pick one or more at random.', ['Type one name per line (up to 200).', 'Choose how many to pick.', 'Tick "do not pick the same name twice" for a draw with no repeats.', 'Press Start over to put everyone back.'], TOOL_PICK,
-    '<p>Each pick uses the secure random source of your browser, so every name has the same chance. Names are picked without repeating inside one draw. With "do not pick the same name twice" ticked, names already picked stay out until you press Start over.</p><p>Your list stays in this browser and is shared with the team maker. Nothing is sent anywhere.</p>'), PJS + '<script src="../assets/party-pick.js"></script>', 'free')
+    '<p>Each pick uses the secure random source of your browser, so every name has the same chance. Names are picked without repeating inside one draw. With "do not pick the same name twice" ticked, names already picked stay out until you press Start over.</p><p>Your list stays in this browser and is shared with the team maker. Nothing you enter is uploaded.</p>'), PJS + '<script src="../assets/party-pick.js"></script>', 'free')
 PAGES['team-maker'] = ('Team Maker - Random Team Generator, Fair Teams | Dilia Play', 'Paste names and split them into fair random teams, by number of teams or people per team. Copy the result. Free, no ads, no sign-up.',
     party_body('team-maker', 'Team maker', 'Split a list of names into fair random teams.', ['Type one name per line (up to 200).', 'Choose the number of teams, or the people in each team.', 'Press Make teams again for a new split.', 'Team sizes never differ by more than one.'], TOOL_TEAMS,
-    '<p>Names are shuffled with a fair random method and then dealt out one by one, so team sizes never differ by more than one person. Choose either how many teams you want or how many people each team should have.</p><p>Your list stays in this browser and is shared with the random name picker. Nothing is sent anywhere.</p>'), PJS + '<script src="../assets/party-pick.js"></script>', 'free')
+    '<p>Names are shuffled with a fair random method and then dealt out one by one, so team sizes never differ by more than one person. Choose either how many teams you want or how many people each team should have.</p><p>Your list stays in this browser and is shared with the random name picker. Nothing you enter is uploaded.</p>'), PJS + '<script src="../assets/party-pick.js"></script>', 'free')
 PAGES['dice-roller'] = ('Dice Roller - Roll d6, d20 and Any Dice Online, Free | Dilia Play', 'Roll 1 to 10 dice with 2 to 1000 sides: d4, d6, d8, d10, d12, d20, d100. Fair random results and a total. Free, no ads, no sign-up.',
     party_body('dice-roller', 'Dice roller', 'Roll up to 10 dice with any number of sides.', ['Choose how many dice and how many sides.', 'Press Roll. The total is added up for you.', 'The six-sided die turns in 3D; other dice show the number.', 'The last 10 rolls are listed below.'], TOOL_DICE,
-    '<p>Every roll is a fair random pick between 1 and the number of sides, so each face has the same chance. Use d6 for board games, d20 for role-playing games, or any number from 2 to 1000 sides.</p><p>Nothing is sent anywhere. Rolls are not saved when you leave the page.</p>'), PJS + '<script src="../assets/party-dice.js"></script>', 'free')
+    '<p>Every roll is a fair random pick between 1 and the number of sides, so each face has the same chance. Use d6 for board games, d20 for role-playing games, or any number from 2 to 1000 sides.</p><p>Nothing you enter is uploaded. Rolls are not saved when you leave the page.</p>'), PJS + '<script src="../assets/party-dice.js"></script>', 'free')
 PAGES['coin-flip'] = ('Coin Flip - Heads or Tails, Fair and Free | Dilia Play', 'Flip a coin online: heads or tails with a fair random result and a running tally. Free, no ads, no sign-up.',
     party_body('coin-flip', 'Coin flip', 'Heads or tails, decided fairly.', ['Press Flip the coin.', 'The tally of heads and tails stays in this browser.', 'Clear tally starts the count again.'], TOOL_COIN,
     '<p>Each flip is a fair random choice between heads and tails, so a long run of the same side can happen and does not change the next flip. The tally is kept in this browser only.</p>'), PJS + '<script src="../assets/party-dice.js"></script>', 'free')
 PAGES['random-number-generator'] = ('Random Number Generator - Any Range, No Repeats | Dilia Play', 'Generate random whole numbers between any two values, one or many, with an option for no repeats. Free, no ads, no sign-up.',
     party_body('random-number-generator', 'Random number generator', 'Whole numbers between any two values.', ['Set the lowest and highest number.', 'Choose how many numbers you want (up to 100).', 'Tick "No number twice" for a draw without repeats.', 'Copy the numbers with one tap.'], TOOL_NUM,
-    '<p>Each number is a fair random pick, so every whole number from the lowest to the highest value has the same chance. Use it for raffles, games and picking sample numbers. Values can be from -1,000,000,000 to 1,000,000,000.</p><p>Nothing is sent anywhere.</p>'), PJS + '<script src="../assets/party-dice.js"></script>', 'free')
+    '<p>Each number is a fair random pick, so every whole number from the lowest to the highest value has the same chance. Use it for raffles, games and picking sample numbers. Values can be from -1,000,000,000 to 1,000,000,000.</p><p>Nothing you enter is uploaded.</p>'), PJS + '<script src="../assets/party-dice.js"></script>', 'free')
 
 TOOL_BCARDS = """<div id="party" data-pm="cards">
     <div class="pt-noprint">
@@ -1234,7 +1234,7 @@ TOOL_SANTA = """<div id="party" data-pm="santa">
 PJ2 = lambda f: PJS + f'<script src="../assets/{f}.js"></script>'
 PAGES['bingo-card-generator'] = ('Bingo Card Generator - Printable Bingo Cards, Free | Dilia Play', 'Make printable bingo cards: classic 1 to 75 or your own words. Up to 30 different cards at once. Free, no ads, no sign-up.',
     party_body('bingo-card-generator', 'Bingo card generator', 'Printable cards, classic or with your own words.', ['Choose classic 1 to 75 or your own words (at least 24).', 'Choose how many cards (up to 30). Every card is different.', 'Press Make cards, then Print the cards.', 'Use the Bingo caller to call the numbers.'], TOOL_BCARDS,
-    '<p>Classic cards follow the 75-ball rules: column B holds numbers 1 to 15, I 16 to 30, N 31 to 45, G 46 to 60 and O 61 to 75, with a free space in the middle. With your own words, each card takes 24 of your words in a random order.</p><p>Cards are made on your device and printed from your browser. Nothing is sent anywhere.</p>'), PJ2('party-bingo'), 'free')
+    '<p>Classic cards follow the 75-ball rules: column B holds numbers 1 to 15, I 16 to 30, N 31 to 45, G 46 to 60 and O 61 to 75, with a free space in the middle. With your own words, each card takes 24 of your words in a random order.</p><p>Cards are made on your device and printed from your browser. Nothing you enter is uploaded.</p>'), PJ2('party-bingo'), 'free')
 PAGES['bingo-caller'] = ('Bingo Caller - Call Bingo Numbers 1 to 75, Free | Dilia Play', 'Call bingo numbers 1 to 75 without repeats, with a board of called numbers and undo. Free, no ads, no sign-up.',
     party_body('bingo-caller', 'Bingo caller', 'Call the numbers, never the same one twice.', ['Press Call next number or the space bar.', 'The board shows every number called so far.', 'Undo last takes back a number.', 'New game clears the board (press twice).'], TOOL_CALLER,
     '<p>Each number from 1 to 75 is called at most once, picked fairly from the numbers left. The letter shows which column it belongs to. The game is saved in this browser, so a page reload does not lose it.</p><p>Make matching cards with the bingo card generator.</p>'), PJ2('party-bingo'), 'free')
@@ -1243,7 +1243,7 @@ PAGES['score-keeper'] = ('Scoreboard - Free Online Score Keeper for Teams | Dili
     '<p>Use the scoreboard for game nights, quizzes, sports days and classrooms. The team in the lead is outlined in gold. Scores and names stay in this browser, so you can close the page and come back.</p>'), PJ2('party-score').replace(PJS, ''), 'free')
 PAGES['quiz-maker'] = ('Quiz Maker - Make and Play a Multiple-Choice Quiz, Free | Dilia Play', 'Write multiple-choice questions, play them on one screen with a score, and save the quiz as a file to share. Free, no ads, no sign-up.',
     party_body('quiz-maker', 'Quiz maker', 'Write a quiz, play it on one screen.', ['Write questions with up to 4 answers and mark the right one.', 'Press Play the quiz. Tap an answer, or use Show answer as host.', 'Save the quiz as a file and load it later or on another device.', 'Your quiz is kept in this browser while you edit.'], TOOL_QUIZ,
-    '<p>Each question has up to four answers and one right answer. In play mode, tapping an answer shows the right one at once and counts a point if you were right. As a host, press Show answer to reveal it without scoring.</p><p>Save as a file gives you a small file you can send to someone. Loading a file only accepts the quiz format and is checked before it is used. Nothing is sent anywhere.</p>'), PJ2('party-quiz'), 'free')
+    '<p>Each question has up to four answers and one right answer. In play mode, tapping an answer shows the right one at once and counts a point if you were right. As a host, press Show answer to reveal it without scoring.</p><p>Save as a file gives you a small file you can send to someone. Loading a file only accepts the quiz format and is checked before it is used. Nothing you enter is uploaded.</p>'), PJ2('party-quiz'), 'free')
 PAGES['secret-santa-generator'] = ('Secret Santa Generator - Draw Names on One Device, Free | Dilia Play', 'Draw Secret Santa names on one device: pass it around, everyone sees only their own person. Optional do-not-pair rules. Free, no ads, no sign-up.',
     party_body('secret-santa-generator', 'Secret Santa generator', 'Draw names on one device, nobody sees the others.', ['Type the names (3 to 50). Optionally add pairs who must not draw each other.', 'Press Make the draw.', 'Pass the device: each person taps their name, sees their person, then hides it.', 'The draw is never saved. Leaving the page clears it.'], TOOL_SANTA,
     '<p>Nobody draws themselves, and pairs you list under "do not pair" never draw each other. The draw is made fairly among all valid arrangements. Only the names you typed are saved in this browser; the result of the draw lives in memory until you leave the page.</p><p>The organiser can open the full list at the end, which spoils the surprise for the organiser.</p>'), PJ2('party-santa'), 'free')

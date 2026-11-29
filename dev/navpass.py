@@ -42,7 +42,9 @@ def footer(p):
 # GitHub Pages ignores _headers, so the same Content-Security-Policy goes into every page as a meta tag.
 # frame-ancestors only works as a real header (browsers ignore it in a meta tag), so it is left out here.
 _CSP = next(l.split(': ', 1)[1] for l in (ROOT / '_headers').read_text().splitlines() if l.strip().startswith('Content-Security-Policy:'))
-CSP = '; '.join(d.strip() for d in _CSP.split(';') if d.strip() and not d.strip().startswith('frame-ancestors'))
+import importlib.util as _au
+_as = _au.spec_from_file_location('analytics', str(ROOT / 'dev' / 'analytics.py')); AN = _au.module_from_spec(_as); _as.loader.exec_module(AN)
+CSP = AN.strict('; '.join(d.strip() for d in _CSP.split(';') if d.strip() and not d.strip().startswith('frame-ancestors')))   # every page starts strict
 META = f'<meta http-equiv="Content-Security-Policy" content="{CSP}">\n<meta name="referrer" content="no-referrer">'
 OLD_META = re.compile(r'<meta http-equiv="Content-Security-Policy" content="[^"]*">\n<meta name="referrer" content="no-referrer">')
 
@@ -91,6 +93,8 @@ def run():
     n += csp_all()
     import importlib.util as _u                      # SEO base layer last, so it sees the final page (DR-02 §11.1)
     _s = _u.spec_from_file_location('seopass', str(ROOT / 'dev' / 'seopass.py')); _m = _u.module_from_spec(_s); _s.loader.exec_module(_m)
-    return n + _m.run()
+    n += _m.run()
+    AN.apply()                                      # last: loosen only the allow-listed pages
+    return n
 
 if __name__ == '__main__': print('menu updated on', run(), 'pages')

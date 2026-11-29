@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' data: blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.cloudflareinsights.com 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com data: blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>How to Change Text to Uppercase, Lowercase or Title Case</title>
@@ -51,7 +51,7 @@
 <main class="ws-page bpage"><article class="wrap bwrap">
 <p class="crumb"><a href="../../tools.html">Tools</a><span>/</span><a href="../">Blog</a></p>
 <h1>How to Change Text to Uppercase, Lowercase or Title Case</h1>
-<p class="lead">Text typed with caps lock on, or a headline in the wrong style, takes seconds to fix with Case converter. Nothing leaves your browser.</p>
+<p class="lead">Text typed with caps lock on, or a headline in the wrong style, takes seconds to fix with Case converter. Your text does not leave your browser.</p>
 <a class="btn go bcta" href="../../case-converter/">Open Case converter</a>
 <h2>Steps</h2><ol class="bsteps"><li>Open Case converter and paste your text.</li><li>Press the case you want. The result appears on the right.</li><li>Press Copy result, or Download TXT.</li><li>Press "Use result as input" to chain another change.</li></ol>
 <h2>Title Case rules</h2><p>Small words such as "of", "the" and "and" stay lowercase unless they start or end the title. Style guides differ, so check names and acronyms by eye.</p><h2>Sentence case</h2><p>Everything becomes lowercase, then the first letter of each sentence and the word "I" are capitalised. Names in the middle of a sentence are lowercased, so fix them by hand.</p><h2>camelCase and snake_case</h2><p>These work line by line, which suits lists of variable or column names.</p>
@@ -69,5 +69,6 @@
 <script src="../../assets/palette.js"></script>
 <script src="../../assets/menu.js"></script>
 <script src="../../assets/common.js"></script>
+<script src="../../assets/analytics.js" defer></script>
 </body>
 </html>

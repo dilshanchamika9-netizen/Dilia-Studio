@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' data: blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.cloudflareinsights.com 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com data: blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>How to Make a Wi-Fi QR Code So Guests Can Join Instantly</title>
@@ -55,7 +55,7 @@
 <a class="btn go bcta" href="../../wifi-qr-code-generator/">Open Wi-Fi QR code</a>
 <h2>Steps</h2><ol class="bsteps"><li>Open Wi-Fi QR code and type the exact network name (SSID).</li><li>Type the password and choose the security type. Most home routers use WPA / WPA2 / WPA3.</li><li>Tick "Hidden network" only if the network name is not shown in the list.</li><li>Download the code and print it, or put it on a stand or frame.</li></ol>
 <h2>Names and passwords are case sensitive</h2><p>A capital letter in the wrong place stops the connection. Copy the name and password exactly from your router page.</p><h2>Anyone who sees the code can join</h2><p>The code contains the password. Put it where guests can see it, not on a public wall, or set up a separate guest network on your router.</p><h2>If you change the password</h2><p>The printed code keeps the old one. Make a new code and replace the print.</p>
-<h2>Questions</h2><h3>Is my password uploaded?</h3><p>No. The code is made in your browser and nothing is sent.</p><h3>Which phones can scan it?</h3><p>Recent iPhones and Android phones read Wi-Fi codes with the normal camera.</p><h3>Can I add a frame?</h3><p>Yes. Choose a frame with text such as "Scan to join Wi-Fi".</p>
+<h2>Questions</h2><h3>Is my password uploaded?</h3><p>No. The code is made in your browser and what you type is not sent.</p><h3>Which phones can scan it?</h3><p>Recent iPhones and Android phones read Wi-Fi codes with the normal camera.</p><h3>Can I add a frame?</h3><p>Yes. Choose a frame with text such as "Scan to join Wi-Fi".</p>
 <a class="btn go bcta" href="../../wifi-qr-code-generator/">Open Wi-Fi QR code</a>
 <h2>More guides</h2><div class="bgrid small"><a class="bcard" href="../create-a-qr-code-free/"><b>How to Create a QR Code (Free, No Tracking, No Expiry)</b></a><a class="bcard" href="../contact-card-qr-code-vcard/"><b>How to Make a Contact Card QR Code for Your Business Card</b></a><a class="bcard" href="../make-many-qr-codes-at-once/"><b>How to Make Many QR Codes at Once</b></a></div>
 </article></main>
@@ -69,5 +69,6 @@
 <script src="../../assets/palette.js"></script>
 <script src="../../assets/menu.js"></script>
 <script src="../../assets/common.js"></script>
+<script src="../../assets/analytics.js" defer></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' data: blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.cloudflareinsights.com 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com data: blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Reversi - Play the Computer or a Friend, Free | Dilia</title>
@@ -77,7 +77,7 @@
 <section class="gtext">
   <h2>About Reversi</h2>
   <p>Reversi is played on an 8 by 8 board with discs that are black on one side and white on the other. Black moves first. Every move must flip at least one enemy disc; if you cannot, you pass. When neither player can move, the side with more discs wins.</p><p>Corners are strong because they can never be flipped. Beginner and Casual play loosely, Club plans around corners and mobility, and Expert searches deepest.</p>
-  <p>The computer runs inside your browser, so nothing is sent anywhere. Undo is unlimited, and your game stays in this browser.</p>
+  <p>The computer runs inside your browser, so your moves are not uploaded. Undo is unlimited, and your game stays in this browser.</p>
 </section>
 </div>
 </main>
@@ -92,5 +92,6 @@
 <script src="../assets/playgen.js"></script>
 <script src="../assets/playkit.js"></script>
 <script src="../assets/boardgames.js"></script><script src="../assets/board-game.js"></script>
+<script src="../assets/analytics.js" defer></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' data: blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.cloudflareinsights.com 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com data: blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Daily Merge - Same Tiles for Everyone | Dilia Play</title>
@@ -75,7 +75,7 @@
 <section class="gtext">
   <h2>About daily merge</h2>
   <p>One new game every day at midnight where you are. Everyone gets the same new tiles in the same order, so the best players really are the best. Your score is final when no move is left.</p>
-  <p>Your game and best score stay in this browser. Nothing is sent anywhere.</p>
+  <p>Your game and best score stay in this browser. Nothing you enter is uploaded.</p>
 </section>
 </div>
 </main>
@@ -90,5 +90,6 @@
 <script src="../assets/playgen.js"></script>
 <script src="../assets/playkit.js"></script>
 <script src="../assets/merge-game.js"></script>
+<script src="../assets/analytics.js" defer></script>
 </body>
 </html>

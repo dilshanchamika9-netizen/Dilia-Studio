@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' data: blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.cloudflareinsights.com 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com data: blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ludo - Free Online, 2 to 4 Players | Dilia Play</title>
@@ -78,7 +78,7 @@
 <section class="gtext">
   <h2>About Ludo</h2>
   <p>Ludo is a race game for two to four players. Each player has four tokens that start in the base. A 6 brings a token onto the track and gives another roll; three 6s in a row lose the turn. Tokens travel once around the board and then up their own coloured lane. A token needs the exact number to reach home.</p>
-  <p>Play against computers at four levels, or pass the device between friends. The dice use your browser's secure random generator, and nothing is sent anywhere. Your game stays in this browser.</p>
+  <p>Play against computers at four levels, or pass the device between friends. The dice use your browser's secure random generator, and your game is not uploaded. Your game stays in this browser.</p>
 </section>
 </div>
 </main>
@@ -93,5 +93,6 @@
 <script src="../assets/playgen.js"></script>
 <script src="../assets/playkit.js"></script>
 <script src="../assets/ludo.js"></script><script src="../assets/ludo-game.js"></script>
+<script src="../assets/analytics.js" defer></script>
 </body>
 </html>

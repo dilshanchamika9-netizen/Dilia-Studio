@@ -4,6 +4,7 @@ const fs = require('fs'), path = require('path');
 const SRC = path.resolve(__dirname, '..'), DST = path.join(__dirname, 'site');
 const SKIP = new Set(['.git', '.github', '.well-known', 'desktop', 'dev', 'blog', 'node_modules', '_headers', 'HANDOVER.md', 'README.md', 'SECURITY.md', '.nojekyll', 'CNAME', 'robots.txt', 'sitemap.xml']);
 fs.rmSync(DST, { recursive: true, force: true });
+fs.mkdirSync(DST, { recursive: true });
 let n = 0;
 (function walk(rel) {
   for (const e of fs.readdirSync(path.join(SRC, rel), { withFileTypes: true })) {
@@ -16,10 +17,17 @@ let n = 0;
 })('');
 // security headers: the same policy the website uses (_headers, block "/*"), minus HSTS (not HTTP)
 const H = {};
+let block = '';
 for (const l of fs.readFileSync(path.join(SRC, '_headers'), 'utf8').split(/\r?\n/)) {   // Windows checkouts use CRLF
+  if (l.startsWith('/')) block = l.trim();
+  if (block !== '/*') continue;
   const m = /^\s+([A-Za-z-]+):\s*(.+)$/.exec(l);
   if (m && m[1] !== 'Strict-Transport-Security') H[m[1]] = m[2].trim();
 }
 for (const k of ['Content-Security-Policy', 'X-Content-Type-Options', 'Referrer-Policy', 'Permissions-Policy']) if (!H[k] || /[\r\n]/.test(H[k])) throw new Error('security header missing or broken: ' + k);
+// The app has no analytics: drop the website's analytics hosts from its policy and empty the loader
+H['Content-Security-Policy'] = H['Content-Security-Policy'].replace(/ https:\/\/(static\.)?cloudflareinsights\.com/g, '');
+if (/https?:\/\//.test(H['Content-Security-Policy'])) throw new Error('app policy allows an outside host');
+fs.writeFileSync(path.join(DST, 'assets', 'analytics.js'), '/* no analytics in the app */\n');
 fs.writeFileSync(path.join(DST, 'headers.json'), JSON.stringify(H, null, 1));
 console.log('site copied:', n, 'files');

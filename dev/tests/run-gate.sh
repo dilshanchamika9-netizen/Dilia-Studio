@@ -22,6 +22,7 @@ step "Reader: zoom, print dialog, copy, highlight, OCR prompt, Edit button (APP-
 step "Home page and Life/Play hubs" python3 dev/tests/test-home.py
 step "Home search: tapping a result opens it (Safari behaviour)" python3 dev/tests/test-search-tap.py
 step "Country-year holiday pages" python3 dev/tests/test-holiday-pages.py
+step "Visit counting only on allowed pages" python3 dev/tests/test-analytics.py
 step "Director Review 02 defects D1-D18 stay fixed" python3 dev/tests/test-defects.py
 step "File-name rule: downloads keep the uploaded name" python3 dev/tests/test-filenames.py
 step "Light/dark switch on every page family" python3 dev/tests/test-theme.py

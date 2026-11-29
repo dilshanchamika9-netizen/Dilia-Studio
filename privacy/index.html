@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' data: blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.cloudflareinsights.com 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com data: blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Privacy policy | Dilia</title>
@@ -65,6 +65,7 @@
 <ul>
 <li>Your files are opened and changed on your own device. Dilia does not receive them.</li>
 <li>There are no accounts, no ads and no analytics in the Dilia PDF app.</li>
+<li>Some website pages count visits with Cloudflare Web Analytics. The Home page, the file tools and the app do not.</li>
 <li>The Dilia PDF app for Windows has no network access. It cannot send anything anywhere.</li>
 </ul>
 <h2>Dilia PDF for Windows</h2>
@@ -82,11 +83,12 @@
 <p><b>Links.</b> If a PDF contains a web link and you click it, the link opens in your normal browser. Dilia PDF does not load it.</p>
 <p><b>Uninstalling.</b> Removing Dilia PDF from Windows Settings removes the app and the data listed above. Your PDF files are never deleted.</p>
 <h2>The Dilia website</h2>
-<p>The tools on the website also run in your browser tab, so your files are not uploaded. The site has no accounts, no ads and no analytics scripts. It is hosted on Cloudflare Pages, and Cloudflare may keep ordinary server logs (such as your IP address) under its own privacy policy. Preferences are kept in your browser's own storage and can be cleared in your browser settings.</p>
+<p>The tools on the website also run in your browser tab, so your files are not uploaded. The site has no accounts and no ads. It is hosted on Cloudflare Pages, and Cloudflare may keep ordinary server logs (such as your IP address) under its own privacy policy. Preferences are kept in your browser's own storage and can be cleared in your browser settings.</p>
+<p><b>Visit counting.</b> Some website pages use Cloudflare Web Analytics: guides, Pulse, public holiday pages, many games, some Life pages, the section lists and this page. On those pages your browser loads a small script from Cloudflare and sends it details of the visit, such as the page address, the page you came from, your browser and device type and how fast the page loaded; Cloudflare also works out the country. Cloudflare says it uses no cookies or browser storage for this and does not fingerprint visitors. The Home page, the file, text, QR code and calculator tools, and the Dilia PDF app do not load it.</p>
 <h2>Children, health and money</h2>
-<p>Dilia does not collect personal information from anyone, including children. It does not ask for health or financial details. If a PDF you open contains such details, they stay on your device.</p>
+<p>Dilia does not ask for personal information from anyone, including children. It does not ask for health or financial details. If a PDF you open contains such details, they stay on your device.</p>
 <h2>Sharing</h2>
-<p>Dilia does not sell, share or send your data to anyone. It has no data to share, because it does not receive any.</p>
+<p>Dilia does not sell your data. It does not receive the files you open in its tools. Apart from the hosting logs and visit counting described above, no data about your visit goes to anyone.</p>
 <h2>Security</h2>
 <p>The app runs in a locked-down window, serves only its own files, and blocks all network requests. Found a security problem? Please report it privately at <a href="https://github.com/dilshanchamika9-netizen/Dilia-Studio/security/advisories/new">github.com/dilshanchamika9-netizen/Dilia-Studio/security</a>.</p>
 <h2>Changes and contact</h2>
@@ -102,5 +104,6 @@
 <script src="../assets/common.js"></script>
 
 
+<script src="../assets/analytics.js" defer></script>
 </body>
 </html>

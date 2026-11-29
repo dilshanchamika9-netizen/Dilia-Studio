@@ -369,3 +369,10 @@ Binding brief: dilia-hq 00-company/DIRECTOR-REVIEW-02.md (extends DR-01). Owner 
 - Held back (evidence incomplete, recheck before adding): Brazil (Good Friday status, 2027 ordinance not found), Peru (Easter Sunday in library but not in law list), New Zealand (Mondayised days), Slovenia (Easter/Whit Sunday), Croatia (25-26 Dec), Czechia (current state-holiday list).
 - Source strength: 2027 official lists seen for US, FR, JP, ZA. Others checked against the law or rule list. Weaker sources: Norway (Lovdata collective agreement), Denmark (parliament committee document), Austria (WKO), Poland (partial law text plus ministry letter). Germany is national holidays only.
 - Not built: country map/search on the hub; 1 October auto-build of the next year.
+
+## 24. Visit counting (29 Nov 2026, Dilia Studio 06)
+- Cloudflare Web Analytics, manual snippet, automatic injection must stay OFF in Cloudflare. Loader assets/analytics.js; allow-list dev/analytics.py (guides, Pulse, holiday pages, section lists, tools.html, privacy, most games, day-night-map, festival-calendar, stopwatch).
+- Never on: Home, pages taking files or typed text, pages that put choices in their address, Dilia PDF app. security-check.py and dev/tests/test-analytics.py enforce it.
+- _headers "/*" allows the two Cloudflare hosts; every other page blocks them in its own meta policy; /assets and /pdf-reader get the strict policy too. desktop/copy-site.js strips them for the app.
+- Before adding a page to the list: no file or text input, nothing personal in its address, and no "nothing is sent" wording on it.
+- Not verified: that data arrives in the Cloudflare dashboard (check after release). Referrer policy is no-referrer, so moves between Dilia pages may each count as a visit; page views are the better number.

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' data: blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.cloudflareinsights.com 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com data: blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FreeCell - Free Online, Every Deal Winnable | Dilia Play</title>
@@ -74,7 +74,7 @@
 <section class="gtext">
   <h2>About FreeCell</h2>
   <p>FreeCell uses the classic deal numbers 1 to 32000. Every one of them can be won, and the single deal that cannot (number 11982) is never dealt. The deal number is shown so you can compare with friends. You can move a run of cards together as long as you have enough free cells and empty columns; undo is unlimited, and Finish sends the cards home when the game is won.</p>
-  <p>Your game and times stay in this browser. Nothing is sent anywhere.</p>
+  <p>Your game and times stay in this browser. Nothing you enter is uploaded.</p>
 </section>
 </div>
 </main>
@@ -89,5 +89,6 @@
 <script src="../assets/playgen.js"></script>
 <script src="../assets/playkit.js"></script>
 <script src="../assets/cardgames.js"></script><script src="../assets/cardkit.js"></script><script src="../assets/freecell-game.js"></script>
+<script src="../assets/analytics.js" defer></script>
 </body>
 </html>

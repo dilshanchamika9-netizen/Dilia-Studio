@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' data: blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.cloudflareinsights.com 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com data: blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Aim Trainer - Test Your Click Speed and Accuracy | Dilia</title>
@@ -73,7 +73,7 @@
 <section class="gtext">
   <h2>About Aim trainer</h2>
   <p>Aim trainers measure how fast and precisely you can point. Your result is hits in 30 seconds, plus accuracy and average reaction time per target. Targets shrink a little with every hit.</p>
-  <p>Your scores stay in this browser. Nothing is sent anywhere.</p>
+  <p>Your scores stay in this browser. Nothing you enter is uploaded.</p>
 </section>
 </div>
 </main>
@@ -88,5 +88,6 @@
 <script src="../assets/playgen.js"></script>
 <script src="../assets/playkit.js"></script>
 <script src="../assets/mini.js"></script><script src="../assets/aim-game.js"></script>
+<script src="../assets/analytics.js" defer></script>
 </body>
 </html>

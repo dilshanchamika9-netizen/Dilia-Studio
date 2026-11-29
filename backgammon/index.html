@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' data: blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.cloudflareinsights.com 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com data: blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Backgammon - Play the Computer or a Friend, Free | Dilia</title>
@@ -73,7 +73,7 @@
 <section class="gtext">
   <h2>About Backgammon</h2>
   <p>Standard backgammon without the doubling cube. Gammons and backgammons are named but score the same as a single win. The computer uses the same dice rules as you. Two-player mode shares one screen.</p>
-  <p>Your scores stay in this browser. Nothing is sent anywhere.</p>
+  <p>Your scores stay in this browser. Nothing you enter is uploaded.</p>
 </section>
 </div>
 </main>
@@ -88,5 +88,6 @@
 <script src="../assets/playgen.js"></script>
 <script src="../assets/playkit.js"></script>
 <script src="../assets/mini.js"></script><script src="../assets/backgammon.js"></script><script src="../assets/bg-game.js"></script>
+<script src="../assets/analytics.js" defer></script>
 </body>
 </html>

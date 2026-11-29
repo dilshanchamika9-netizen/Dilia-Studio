@@ -23,6 +23,15 @@ for p in ALL_HTML:
     if re.search(r'\son[a-z]+\s*=\s*["\']', s): bad.append(f'{p}: inline event handler')
     for m in re.finditer(r'<(?:script|link|img|iframe)[^>]+(?:src|href)=["\'](https?:)?//', s):
         if 'rel="canonical"' not in m.group(0) and 'rel="alternate"' not in m.group(0): bad.append(f'{p}: external resource {m.group(0)[:70]}')
+# Analytics only on the allow-listed pages, never on a page that takes files or typed text (dev/analytics.py)
+import importlib.util
+_s = importlib.util.spec_from_file_location('analytics', 'dev/analytics.py'); AN = importlib.util.module_from_spec(_s); _s.loader.exec_module(AN)
+for p in ALL_HTML:
+    s = open(p, encoding='utf8').read(); tag = 'assets/analytics.js' in s; ok = AN.allowed(p) and 'http-equiv="refresh"' not in s
+    if tag != ok: bad.append(f'{p}: analytics loader {"present but not allowed" if tag else "missing on an allowed page"}')
+    if ('cloudflareinsights' in s.split('</head>')[0]) != ok: bad.append(f'{p}: policy meta and analytics allow-list disagree')
+    if ok and (re.search(r'type="file"', s) or 'assets/kit.js' in s): bad.append(f'{p}: analytics on a page that takes files or tool input')
+if 'index.html' in AN.PAGES or any(x.startswith('pdf-reader') for x in AN.PAGES): bad.append('analytics: Home and the PDF app must stay out')
 for p in glob.glob('assets/*.js'):
     s = open(p, encoding='utf8').read()
     for pat in (r'\beval\s*\(', r'new\s+Function\s*\(', r'document\.write\s*\(', r'\bfetch\s*\(\s*[\'"`]https?:', r'XMLHttpRequest', r'sendBeacon', r'WebSocket\s*\(', r'importScripts\s*\(\s*[\'"]https?:'):

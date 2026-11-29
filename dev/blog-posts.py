@@ -429,7 +429,7 @@ dict(slug='wifi-qr-code-for-guests', tool='wifi-qr-code-generator', toolname='Wi
  sections=[('Names and passwords are case sensitive', ['A capital letter in the wrong place stops the connection. Copy the name and password exactly from your router page.']),
   ('Anyone who sees the code can join', ['The code contains the password. Put it where guests can see it, not on a public wall, or set up a separate guest network on your router.']),
   ('If you change the password', ['The printed code keeps the old one. Make a new code and replace the print.'])],
- faq=[('Is my password uploaded?', 'No. The code is made in your browser and nothing is sent.'),
+ faq=[('Is my password uploaded?', 'No. The code is made in your browser and what you type is not sent.'),
       ('Which phones can scan it?', 'Recent iPhones and Android phones read Wi-Fi codes with the normal camera.'),
       ('Can I add a frame?', 'Yes. Choose a frame with text such as "Scan to join Wi-Fi".')],
  related=['create-a-qr-code-free', 'contact-card-qr-code-vcard', 'make-many-qr-codes-at-once']),
@@ -494,7 +494,7 @@ dict(slug='count-words-and-characters-online', tool='word-counter', toolname='Wo
 
 dict(slug='change-text-case-online', tool='case-converter', toolname='Case converter', title='How to Change Text to Uppercase, Lowercase or Title Case',
  desc='Change text to UPPERCASE, lowercase, Title Case, Sentence case, camelCase or snake_case in one click. Free and private.',
- intro='Text typed with caps lock on, or a headline in the wrong style, takes seconds to fix with Case converter. Nothing leaves your browser.',
+ intro='Text typed with caps lock on, or a headline in the wrong style, takes seconds to fix with Case converter. Your text does not leave your browser.',
  steps=['Open Case converter and paste your text.', 'Press the case you want. The result appears on the right.', 'Press Copy result, or Download TXT.', 'Press "Use result as input" to chain another change.'],
  sections=[('Title Case rules', ['Small words such as "of", "the" and "and" stay lowercase unless they start or end the title. Style guides differ, so check names and acronyms by eye.']),
   ('Sentence case', ['Everything becomes lowercase, then the first letter of each sentence and the word "I" are capitalised. Names in the middle of a sentence are lowercased, so fix them by hand.']),
@@ -550,7 +550,7 @@ dict(slug='generate-lorem-ipsum', tool='lorem-ipsum-generator', toolname='Lorem 
 
 dict(slug='extract-emails-and-links-from-text', tool='text-extractor', toolname='Extract from text', title='How to Extract Emails, Links and Numbers from a Text',
  desc='Pull email addresses, web links, numbers, hashtags and phone-like numbers out of any text. Free and private.',
- intro='Instead of hunting through a long text, Extract from text lists every email, link, number or hashtag in it. Nothing leaves your browser.',
+ intro='Instead of hunting through a long text, Extract from text lists every email, link, number or hashtag in it. Your text does not leave your browser.',
  steps=['Open Extract from text and paste your text.', 'Choose what to find.', 'Tick "Only once each" to remove repeats, and sort if you like.', 'Copy the list or download it.'],
  sections=[('Phone numbers', ['Phone detection is a guess based on digit patterns. Check the list before you use it.']),
   ('Links', ['Trailing full stops and commas are removed from links.'])],
