@@ -14,6 +14,8 @@
 
   /* ---------- search ---------- */
   DiliaSearch.mount($('q'), $('plist'), 4);
+  // Safari (iPhone, Mac) does not focus a tapped link: the box lost focus and the list hid before the click. Keep the focus.
+  $('plist').addEventListener('mousedown', e => { if (e.button === 0) e.preventDefault(); });
   // The hint in the box cycles through real tasks every 3 s and stops for good once the box is used (D2, DR-02 §5.1).
   const HINTS = ['merge PDF', 'compress a photo to 100 KB', 'public holidays 2027', 'sign a PDF', 'QR code for Wi-Fi', 'word counter', 'daily sudoku'];
   if (!reduce) {
