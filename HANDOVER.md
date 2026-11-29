@@ -361,3 +361,11 @@ Binding brief: dilia-hq 00-company/DIRECTOR-REVIEW-02.md (extends DR-01). Owner 
 **Pulse workflow:** stories live in dev/news-posts.py (newest first); each needs a unique scene; every story needs owner approval before release; list sources and add a `note` when a primary source could not be opened; verify every number (one source mixed up last year's GDP figure).
 **Paused backlog (owner: do when credit allows):** dilia-hq 00-company/PENDING-BACKLOG.md (Play/Life/Pulse+Guides in C style, dark-mode check, later phases). Model: Opus for design work, Sonnet for releasing, testing, setup and Pulse stories.
 **Gate:** `bash dev/tests/run-gate.sh` about 20 min locally plus about 20 min CI; background jobs die when a reply ends, so run it and poll within one turn. test-defects.py now has the domain-move checks (1,835 checks).
+
+## 23. Country-year holiday pages (29 Nov 2026, Dilia Studio 06) - released, commit 630fcad
+- Live: 14 pages `public-holidays/<country>/2027/` (US, DE, FR, JP, MX, ZA, IE, AT, PT, PL, SE, NO, DK, EE), linked from the Public holidays hub. Gate and Cloudflare Pages check passed; live URL not opened from the workspace.
+- Also released: home search tap fix for iPhone/Safari (3f9d687).
+- Source of truth: dev/holiday-pages.json (official source URL + checked dates). dev/make-holiday-pages.mjs stops if the library dates differ. Test: dev/tests/test-holiday-pages.py.
+- Held back (evidence incomplete, recheck before adding): Brazil (Good Friday status, 2027 ordinance not found), Peru (Easter Sunday in library but not in law list), New Zealand (Mondayised days), Slovenia (Easter/Whit Sunday), Croatia (25-26 Dec), Czechia (current state-holiday list).
+- Source strength: 2027 official lists seen for US, FR, JP, ZA. Others checked against the law or rule list. Weaker sources: Norway (Lovdata collective agreement), Denmark (parliament committee document), Austria (WKO), Poland (partial law text plus ministry letter). Germany is national holidays only.
+- Not built: country map/search on the hub; 1 October auto-build of the next year.
