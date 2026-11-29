@@ -1,6 +1,6 @@
 """Connection lost after a PDF tool page has loaded: adding a file and saving the result must still work.
 Uses its own server and really shuts it down (browser "offline mode" does not cover service workers)."""
-import functools, http.server, pathlib, socketserver, sys, tempfile, threading
+import base64, functools, http.server, pathlib, socketserver, sys, tempfile, threading
 from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'dev' / 'tests'))
@@ -79,8 +79,14 @@ with sync_playwright() as p:
     except Exception as e: ok(False, f'unlock-pdf: {str(e)[:150]} | ' + pg.locator('main').first.inner_text()[-200:])
     c.close()
     # edit, sign and compress: save after the loss
-    from PIL import Image
-    tmp = pathlib.Path(tempfile.mkdtemp()); Image.effect_noise((1800, 1400), 70).convert('RGB').save(tmp / 'photo.pdf', quality=100, resolution=100)
+    tmp = pathlib.Path(tempfile.mkdtemp())
+    DOWN.clear()   # a large noisy photo inside a PDF, so Compress has something to shrink (made in the browser: no extra libraries)
+    c = b.new_context(); pg = c.new_page(); pg.goto(B + 'compress-pdf/', wait_until='load')
+    data = pg.evaluate("""async () => { const k = document.createElement('canvas'); k.width = 1800; k.height = 1400; const x = k.getContext('2d'), d = x.createImageData(1800, 1400);
+        for (let i = 0; i < d.data.length; i++) d.data[i] = i % 4 === 3 ? 255 : 90 + Math.random() * 90; x.putImageData(d, 0, 0);
+        const doc = await PDFLib.PDFDocument.create(), img = await doc.embedJpg(k.toDataURL('image/jpeg', 1));
+        doc.addPage([1296, 1008]).drawImage(img, { x: 0, y: 0, width: 1296, height: 1008 }); return doc.saveAsBase64(); }""")
+    (tmp / 'photo.pdf').write_bytes(base64.b64decode(data)); c.close()
     for slug in ('edit-pdf', 'sign-pdf', 'compress-pdf'):
         DOWN.clear()
         c = b.new_context(accept_downloads=True); pg = c.new_page()
