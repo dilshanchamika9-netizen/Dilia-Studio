@@ -1,0 +1,11 @@
+.hy .hyt{padding:4px 14px;overflow:hidden}.hy table{width:100%;border-collapse:collapse;font-size:15px}.hy th{text-align:left;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--lm);padding:10px 6px}
+.hy td{padding:11px 6px;border-top:1px solid #ffffff1f;vertical-align:top;color:var(--li)}.hy td:first-child{white-space:nowrap;width:1%;padding-right:16px}.hy td small{display:block;color:var(--lm);font-size:12.5px;margin-top:2px}.hy tr.past td{opacity:.5}
+.hyl{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}.hyl li{padding:14px;border-radius:16px;border:1px solid #ffffff1f;background:#ffffff0a;color:var(--li)}.hyl b{display:block;font-size:17px}.hyl span{display:block;margin:2px 0}.hyl small{color:var(--lm)}
+.hycal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.hym{padding:12px;border-radius:16px;border:1px solid #ffffff1f;background:#ffffff0a}.hy .hym h3{margin:0 0 8px;font-size:15px}
+.hyg{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:12.5px;gap:2px;color:var(--li);font-variant-numeric:tabular-nums}.hyg i{font-style:normal;font-size:10px;color:var(--lm)}.hyg span,.hyg b{padding:3px 0;border-radius:6px}.hyg .w{color:var(--lm)}.hyg b{background:#c8006e;color:#fff}
+.hysrc{margin-top:18px!important}
+@media print{.hy .lhero,.hy .lact,.sfoot,.gtext{display:none!important}.hy,.hy *{color:#000!important;background:none!important;box-shadow:none!important}.hy td,.hy th,.hyl li,.hym{border-color:#999!important}.hy tr.past td{opacity:1}.hycal{grid-template-columns:repeat(4,1fr)}.hyg b{border:2px solid #000;font-weight:900}.hym,.hyl li,.hy tr{break-inside:avoid}}
+:root:not([data-theme=dark]) .hy .hyl li,:root:not([data-theme=dark]) .hy .hym{background:#fff;border-color:#d9deee}:root:not([data-theme=dark]) .hy td{border-top-color:#e3e7f3}
+@media(max-width:600px){.hyl{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hyl li{padding:10px;font-size:13px}.hyl b{font-size:14.5px}.hycal{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hym{padding:8px 4px}.hyg{font-size:11px;gap:1px}.hy .hym h3{margin-left:4px}}
+@media(max-width:360px){.hyl,.hycal{grid-template-columns:1fr}}
+@media print{.hy h2,.hy h2+.lnote{break-after:avoid}}
