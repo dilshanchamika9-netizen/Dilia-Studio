@@ -6,7 +6,7 @@
     extract: 'pull pages out', rotate: 'turn flip sideways', edit: 'change words text', add: 'insert place image', forms: 'fill form',
     sign: 'signature esign', pdf2img: 'jpg png picture image convert', img2pdf: 'photo jpg png picture scan convert', scan: 'camera phone document',
     ocr: 'searchable scanned text recognise', protect: 'password lock encrypt', unlock: 'remove password open', redact: 'black out hide secret',
-    watermark: 'stamp draft confidential', number: 'page numbers', crop: 'trim margins', word: 'docx office', text: 'pdf to text txt',
+    watermark: 'stamp draft confidential', number: 'page numbers', crop: 'trim margins', text: 'pdf to text txt',
     pdf2word: 'docx doc office convert editable', pdf2ppt: 'pptx slides presentation convert', pdf2png: 'picture image convert', ai2pdf: 'adobe illustrator artwork vector convert'
   };
   const isDeep = location.pathname.split('/').filter(Boolean).length > 1;

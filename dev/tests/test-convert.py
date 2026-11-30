@@ -110,7 +110,7 @@ with sync_playwright() as p:
     links = pg.eval_on_selector_all('#lib a', 'a => a.map(x => x.getAttribute("href"))')
     for s in ('pdf-to-word', 'pdf-to-powerpoint', 'ai-to-pdf', 'pdf-to-excel', 'jpg-to-pdf', 'convert-image', 'heic-to-jpg', 'unit-converter'):
         ok(any(s + '/' in h for h in links), f'convert page lists {s}')
-    ok('Word to PDF' in pg.inner_text('#lib'), 'convert page shows Word to PDF as coming soon')
+    ok('Coming soon' not in pg.inner_text('#lib'), 'convert page promises nothing it does not have')
     pg.goto(B + 'pdf/'); pg.wait_for_timeout(300)
     ok(any('pdf-to-word/' in h for h in pg.eval_on_selector_all('#lib a', 'a => a.map(x => x.getAttribute("href"))')), 'PDF line still lists its converters')
     ok(not errs, f'no script errors {errs[:2]}')
