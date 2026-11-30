@@ -95,9 +95,9 @@
 
   /* ---------- drop a file anywhere: show the tools that fit, then open one with the file ready ---------- */
   const veil = $('veil'), fit = $('fit');
-  const PDF_TOOLS = ['compress', 'merge', 'split', 'edit', 'sign', 'protect', 'unlock', 'ocr', 'pdf2img', 'redact', 'watermark', 'number', 'rotate', 'reorder', 'delete', 'extract', 'crop', 'forms', 'flatten', 'repair'];
+  const PDF_TOOLS = ['compress', 'merge', 'split', 'edit', 'sign', 'protect', 'unlock', 'ocr', 'pdf2img', 'pdf2word', 'pdf2ppt', 'redact', 'watermark', 'number', 'rotate', 'reorder', 'delete', 'extract', 'crop', 'forms', 'flatten', 'repair'];
   const IMG_TOOLS = ['img2pdf', 'scan'];
-  const kind = f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf' ? 'pdf' : /\.(jpe?g|png|webp|gif|bmp|avif|tiff?)$/i.test(f.name) || /^image\//.test(f.type) ? 'img' : '';
+  const kind = f => /\.ai$/i.test(f.name) ? 'ai' : /\.pdf$/i.test(f.name) || f.type === 'application/pdf' ? 'pdf' : /\.(jpe?g|png|webp|gif|bmp|avif|tiff?)$/i.test(f.name) || /^image\//.test(f.type) ? 'img' : '';
   const size = b => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
   let depth = 0;
   const hasFiles = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
@@ -111,13 +111,13 @@
   function showFit(files) {
     const k = kind(files[0]), same = files.filter(f => kind(f) === k);
     const g = $('fit-g'); g.textContent = '';
-    $('fit-k').textContent = same.length > 1 ? same.length + ' files' : (k ? (k === 'pdf' ? 'PDF' : 'Picture') : 'File');
+    $('fit-k').textContent = same.length > 1 ? same.length + ' files' : (k ? ({ pdf: 'PDF', ai: 'Illustrator file', img: 'Picture' })[k] : 'File');
     $('fit-t').textContent = same.length > 1 ? same.map(f => f.name).slice(0, 2).join(', ') + (same.length > 2 ? ' and ' + (same.length - 2) + ' more' : '') : files[0].name;
     if (!k) {
       $('fit-s').textContent = 'Dilia cannot open that kind of file yet. Today it works with PDFs and pictures (JPG, PNG, TIFF and more).';
     } else {
       $('fit-s').textContent = (same.length > 1 ? same.length + ' files, ' : size(same[0].size) + ', ') + 'read in this tab only. Pick what to do. Your file is passed to the next page on this device and is never uploaded.';
-      (k === 'pdf' ? PDF_TOOLS : IMG_TOOLS).map(id => byId[id]).filter(t => t && t.ready && (same.length === 1 || /^(merge|img2pdf|scan|mix)$/.test(t.id))).forEach(t => {
+      (k === 'pdf' ? PDF_TOOLS : k === 'ai' ? ['ai2pdf'] : IMG_TOOLS).map(id => byId[id]).filter(t => t && t.ready && (same.length === 1 || /^(merge|img2pdf|scan|mix|ai2pdf)$/.test(t.id))).forEach(t => {
         const b = el('button'); b.type = 'button'; b.append(el('b', '', t.name), el('small', '', t.desc));
         b.addEventListener('click', async () => { b.disabled = true; try { await DiliaHandoff.put(same); } catch (err) { /* private mode: tool opens empty */ } location.href = diliaUrl(t); });
         g.append(b);

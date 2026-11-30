@@ -31,11 +31,13 @@ const CFG = {
   crop:    { suffix: '', fallback: 'cropped', l2: 'Cropped', l3: 'Size in', verb: 'Crop and download' },
   text:    { suffix: '', fallback: 'text', l2: 'Selected', l3: 'Pages out', verb: 'Save as text' },
   table:   { suffix: '', fallback: 'tables', l2: 'Selected', l3: 'Format', verb: 'Save tables' },
+  word:    { suffix: '', fallback: 'document', l2: 'Selected', l3: 'Format', verb: 'Convert to Word' },
+  ppt:     { suffix: '', fallback: 'slides', l2: 'Selected', l3: 'Slides out', verb: 'Convert to PowerPoint' },
   pdf2img: { suffix: '',    fallback: 'images',    l2: 'Selected',  l3: 'Images out', verb: 'Save as images' }
 }[MODE];
-const TOGGLE = ['delete', 'extract', 'pdf2img', 'text', 'table'].includes(MODE);
-const SELECT = MODE === 'extract' || MODE === 'pdf2img' || MODE === 'text' || MODE === 'table';
-const DEFAULT_ALL = MODE === 'pdf2img' || MODE === 'text' || MODE === 'table';
+const TOGGLE = ['delete', 'extract', 'pdf2img', 'text', 'table', 'word', 'ppt'].includes(MODE);
+const SELECT = ['extract', 'pdf2img', 'text', 'table', 'word', 'ppt'].includes(MODE);
+const DEFAULT_ALL = ['pdf2img', 'text', 'table', 'word', 'ppt'].includes(MODE);
 const FORM = MODE === 'makeform';
 const OVERLAY = ['watermark', 'number', 'bates', 'headfoot', 'crop', 'makeform'].includes(MODE);
 const WHOLE = ['makeform', 'flip', 'nup', 'meta', 'flatten', 'extractimg', 'bookmarks', 'resize', 'noannot', 'booklet', 'poster', 'cleaner', 'grayscale', 'deskew'].includes(MODE);
@@ -51,7 +53,7 @@ const T = Kit.thumbs(idx => Kit.renderThumb(doc.js, idx));
 const base = () => doc ? doc.name.replace(/\.pdf$/i, '') : '';
 const smode = () => { const r = document.querySelector('input[name=sm]:checked'); return r ? r.value : ''; };
 const fx = t => t === 'tiff' ? 'tif' : t;
-const outExt = () => MODE === 'extractimg' ? 'zip' : MODE === 'text' ? 'txt' : MODE === 'table' ? ($('#tfCsv') && $('#tfCsv').checked ? 'csv' : 'xlsx') : MODE === 'pdf2img' ? (pages.filter(p => p.flag).length === 1 ? fx(fmt()) : 'zip') : MODE === 'split' && (smode() === 'size' || (smode() !== 'half' && parts.length !== 1)) ? 'zip' : 'pdf';
+const outExt = () => MODE === 'word' ? 'docx' : MODE === 'ppt' ? 'pptx' : MODE === 'extractimg' ? 'zip' : MODE === 'text' ? 'txt' : MODE === 'table' ? ($('#tfCsv') && $('#tfCsv').checked ? 'csv' : 'xlsx') : MODE === 'pdf2img' ? (pages.filter(p => p.flag).length === 1 ? fx(fmt()) : 'zip') : MODE === 'split' && (smode() === 'size' || (smode() !== 'half' && parts.length !== 1)) ? 'zip' : 'pdf';
 
 /* ---------- loading ---------- */
 async function load(list) {
@@ -156,6 +158,14 @@ function summary(flagged = [], rotated = [], moved = []) {
       $('#s2').textContent = flagged.length; $('#s3').textContent = outExt().toUpperCase();
       ok = flagged.length > 0;
       msg = ok ? `Best effort: tables from ${plural(flagged.length, 'page')} become rows and columns. Check the result.` : 'Click the pages you want tables from.';
+    } else if (MODE === 'word') {
+      $('#s2').textContent = flagged.length; $('#s3').textContent = 'DOCX';
+      ok = flagged.length > 0;
+      msg = ok ? `Editable text and simple tables from ${plural(flagged.length, 'page')}. Pictures and colours are left out. Check the result.` : 'Click the pages you want in the Word file.';
+    } else if (MODE === 'ppt') {
+      $('#s2').textContent = flagged.length; $('#s3').textContent = flagged.length;
+      ok = flagged.length > 0;
+      msg = ok ? `${plural(flagged.length, 'slide')}. Each is a picture of the page: it looks the same, but the text cannot be edited.` : 'Click the pages you want as slides.';
     } else if (MODE === 'pdf2img') {
       $('#s2').textContent = flagged.length; $('#s3').textContent = flagged.length;
       ok = flagged.length > 0;
@@ -509,7 +519,7 @@ async function toTable() {
     if (rows.length) sheets.push({ name: 'Page ' + (sel[k] + 1), rows });
     prog.style.width = Math.round(8 + 84 * (k + 1) / sel.length) + '%'; await tick();
   }
-  if (!sheets.length) throw new Error('no text found. This looks like a scanned PDF. Text recognition (OCR) is a later tool');
+  if (!sheets.length) throw new Error('no text found. This looks like a scanned PDF. Run "Recognise text (OCR)" on it first');
   const n = sheets.reduce((a, s) => a + s.rows.length, 0);
   let blob;
   if (csv) {
@@ -534,9 +544,39 @@ async function toText() {
     prog.style.width = Math.round(8 + 84 * (k + 1) / sel.length) + '%'; await tick();
   }
   const text = chunks.join('\n\n');
-  if (!text.replace(/[\s\-Page\d]/g, '').length) throw new Error('no text found. This looks like a scanned PDF. Text recognition (OCR) is a later tool');
+  if (!text.replace(/[\s\-Page\d]/g, '').length) throw new Error('no text found. This looks like a scanned PDF. Run "Recognise text (OCR)" on it first');
   const blob = new Blob([text + '\n'], { type: 'text/plain;charset=utf-8' });
   return { blob, name: cleanName(outName.value, CFG.fallback, 'txt'), info: `${plural(sel.length, 'page')}, ${text.length.toLocaleString('en-US')} characters` };
+}
+async function toWord() {
+  if (!doc.js) throw new Error('the preview engine could not open this file');
+  const sel = pages.filter(p => p.flag).map(p => p.i);
+  const r = await DiliaOffice.toWord(doc.js, sel, zip, f => { prog.style.width = Math.round(8 + 84 * f) + '%'; });
+  return { blob: r.blob, name: cleanName(outName.value, CFG.fallback, 'docx'), info: `${plural(sel.length, 'page')}${r.empty ? `, ${plural(r.empty, 'page')} had no text` : ''}. Check the layout` };
+}
+async function toSlides() {
+  if (!doc.js) throw new Error('the preview engine could not open this file');
+  const sel = pages.filter(p => p.flag).map(p => p.i), slides = [];
+  let total = 0;
+  for (let k = 0; k < sel.length; k++) {
+    const page = await doc.js.getPage(sel[k] + 1), v1 = page.getViewport({ scale: 1 });
+    const scale = Math.min(2200 / Math.max(v1.width, v1.height), 4, Math.sqrt(8e6 / (v1.width * v1.height)));
+    const vp = page.getViewport({ scale }), c = document.createElement('canvas');
+    c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    const get = (type, q) => new Promise(r => c.toBlob(r, type, q));
+    const png = await get('image/png'), jpg = await get('image/jpeg', .9);
+    c.width = c.height = 0;
+    if (!png || !jpg) throw new Error('page ' + (sel[k] + 1) + ' is too large to turn into a slide');
+    const best = png.size <= jpg.size * 1.5 ? png : jpg;                 // sharp text stays PNG, photo pages become JPG
+    total += best.size;
+    if (total > 600e6) throw new Error('the slides would be too large for a browser. Convert fewer pages at a time');
+    const text = (await page.getTextContent()).items.map(i => i.str || '').join(' ').replace(/\s+/g, ' ').trim();
+    slides.push({ bytes: new Uint8Array(await best.arrayBuffer()), ext: best === png ? 'png' : 'jpeg', w: v1.width, h: v1.height, text });
+    prog.style.width = Math.round(8 + 84 * (k + 1) / sel.length) + '%'; await tick();
+  }
+  return { blob: DiliaOffice.pptx(slides, zip), name: cleanName(outName.value, CFG.fallback, 'pptx'), info: plural(slides.length, 'slide') };
 }
 async function stamp() {
   const out = await PDFLib.PDFDocument.load(doc.bytes, { updateMetadata: false });
@@ -667,6 +707,8 @@ async function build() {
   if (WHOLE) return whole();
   if (MODE === 'text') return toText();
   if (MODE === 'table') return toTable();
+  if (MODE === 'word') return toWord();
+  if (MODE === 'ppt') return toSlides();
   if (MODE === 'rotate') {
     const out = await PDFLib.PDFDocument.load(doc.bytes, { updateMetadata: false });
     pages.forEach(p => {

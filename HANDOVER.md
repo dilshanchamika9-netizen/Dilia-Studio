@@ -376,3 +376,16 @@ Binding brief: dilia-hq 00-company/DIRECTOR-REVIEW-02.md (extends DR-01). Owner 
 - _headers "/*" allows the two Cloudflare hosts; every other page blocks them in its own meta policy; /assets and /pdf-reader get the strict policy too. desktop/copy-site.js strips them for the app.
 - Before adding a page to the list: no file or text input, nothing personal in its address, and no "nothing is sent" wording on it.
 - Not verified: that data arrives in the Cloudflare dashboard (check after release). Referrer policy is no-referrer, so moves between Dilia pages may each count as a visit; page views are the better number.
+
+## 25. Offline fix (29-30 Nov 2026, Dilia Studio 06) - released e1edb88
+- Root `sw.js` (network-first, caches only `assets/`), registered from `assets/guard.js` on file-tool pages; keeps the workers and libraries a tool loads only when a file is added. Test: dev/tests/test-offline.py (makes its sample photo in the browser; the release server has no Python image library).
+
+## 26. Dilia Convert line + new converters (30 Nov 2026, Dilia Studio 06, Sonnet then Opus)
+- New line `convert/` (DILIA_LINES id `convert`, `shared: 1`): lists converters that also stay in their own lines (PDF, Image, Calc). menu.js gives a tool to the first line that lists it; tools-page.js hides the repeats when searching the full list. Soon: Word, Excel, PowerPoint to PDF (need a full office engine; owner to decide, Opus).
+- `pdf-to-word/` = ptool mode `word` + `assets/office.js` (DiliaOffice.toWord): text rebuilt as paragraphs, headings by size, lists, alignment, two-column pages read column by column, tables from drawn borders (vertical lines from the operator list) or, without borders, columns that never share a row are merged. Page sizes kept as sections. Pictures, colours and exact layout are NOT carried over; page says so. Scans: message to run OCR first.
+- `pdf-to-powerpoint/` = ptool mode `ppt`: one picture slide per page (PNG or JPG, whichever is smaller), page text as the picture description. Not editable; page says so.
+- `pdf-to-png/` = keyword page for ptool `pdf2img` (PNG default). make-pages.py tool dicts now take `mode` (engine mode when the id differs), `side` (side panel heading) and `line` (brand in header/title).
+- `ai-to-pdf/` = `assets/ai2pdf.js` (kind `ai`): keeps the PDF that Illustrator stores inside .ai files saved with "Create PDF Compatible File"; removes PieceInfo/LastModified/Thumb and every object nothing points to. Refuses, with the reason, files saved without PDF content, PostScript-era files and damaged files. Never outputs a placeholder. Several files = one ZIP.
+- Also fixed: line pages (pdf, image, qr, text, calc) now show their own hero sentence (the replace had never matched).
+- Test: dev/tests/test-convert.py (in the gate). Manually checked: outputs open in LibreOffice; text-heavy PDFs convert well; designed pages (cards, posters) convert poorly, as expected.
+- Website only. The Windows app is unchanged (owner: app changes later, together).

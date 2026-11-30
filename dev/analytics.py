@@ -5,7 +5,7 @@ import pathlib, re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCRIPT_HOST, SEND_HOST = 'https://static.cloudflareinsights.com', 'https://cloudflareinsights.com'
 FOLDERS = ('blog/', 'news/', 'public-holidays/')
-PAGES = {'tools.html'} | {f'{d}/index.html' for d in '''privacy pdf image text qr calc life play
+PAGES = {'tools.html'} | {f'{d}/index.html' for d in '''privacy pdf image text qr calc convert life play
  day-night-map festival-calendar stopwatch
  aim-trainer backgammon bingo-caller brick-breaker checkers chess coin-flip connect-four crossword daily-chess-puzzle daily-merge
  daily-minesweeper daily-solitaire daily-word dash freecell hop ludo mahjong memory-game merge nonogram

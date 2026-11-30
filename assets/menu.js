@@ -4,8 +4,9 @@
   if (!btn || !head || !window.DILIA_LINES) return;
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const byId = {}; DILIA_TOOLS.forEach(([g, l]) => l.forEach(t => { byId[t.id] = t; }));
-  const POP = { pdf: ['merge', 'split', 'compress', 'edit', 'sign', 'pdf2img', 'img2pdf', 'ocr'], image: ['pxcompress', 'pxresize', 'pxconvert', 'pxheic', 'pxcrop', 'pxwm'], qr: ['qrmain', 'qrwifi', 'qrvcard', 'qrbulk', 'qrread'], text: ['txcount', 'txcase', 'txclean', 'txlist', 'txfind', 'txdiff'], calc: ['cloan', 'ccomp', 'cvat', 'dtz', 'dhol', 'unit'] };
-  const lineOf = {}; DILIA_LINES.forEach(L => (L.cats || []).forEach(c => c.slice(1).forEach(ids => ids.forEach(id => { lineOf[id] = L.id; }))));
+  const POP = { pdf: ['merge', 'split', 'compress', 'edit', 'sign', 'pdf2img', 'img2pdf', 'ocr'], image: ['pxcompress', 'pxresize', 'pxconvert', 'pxheic', 'pxcrop', 'pxwm'], qr: ['qrmain', 'qrwifi', 'qrvcard', 'qrbulk', 'qrread'], text: ['txcount', 'txcase', 'txclean', 'txlist', 'txfind', 'txdiff'], calc: ['cloan', 'ccomp', 'cvat', 'dtz', 'dhol', 'unit'], convert: ['pdf2word', 'ai2pdf', 'pdf2ppt', 'img2pdf', 'pdf2img', 'table', 'pxconvert', 'pxheic'] };
+  // a tool's home line is the first that lists it; a shared line (Convert) only claims tools no other line has
+  const lineOf = {}; DILIA_LINES.forEach(L => (L.cats || []).forEach(c => c.slice(1).forEach(ids => ids.forEach(id => { if (!lineOf[id]) lineOf[id] = L.id; }))));
   const slugId = {}; Object.values(byId).forEach(t => { slugId[t.slug] = t.id; });
   const here = (location.pathname.match(/\/([^/]+)\/?(?:index\.html)?$/) || [])[1] || '';
   let recent = []; try { recent = JSON.parse(localStorage.getItem('dilia-recent') || '[]').filter(i => byId[i] && byId[i].ready); } catch (e) {}
@@ -84,9 +85,9 @@
   // "Also in this group": on a tool page that belongs to a grouped card, list its group mates.
   (() => {
     const id = slugId[here]; if (!id) return;
-    let grp = null; DILIA_LINES.forEach(L => (L.cats || []).forEach(c => { if (c[2] && (c[1].includes(id) || c[2].includes(id))) grp = c; }));
+    let grp = null; DILIA_LINES.filter(L => L.id === lineOf[id]).forEach(L => (L.cats || []).forEach(c => { if ((c[2] || L.shared) && (c[1].includes(id) || (c[2] || []).includes(id))) grp = c; }));
     if (!grp) return;
-    const mates = grp[1].concat(grp[2]).filter(i => i !== id && byId[i] && byId[i].ready);
+    const mates = grp[1].concat(grp[2] || []).filter(i => i !== id && byId[i] && byId[i].ready);
     const mainEl = document.querySelector('main'), foot = document.querySelector('footer'); if (!(mainEl || foot) || !mates.length) return;
     const sec = el('nav', 'relgrp'); sec.setAttribute('aria-label', 'Related tools');
     sec.append(el('b', '', grp[0] + ': also'));

@@ -51,7 +51,11 @@ window.DILIA_TOOLS = [
     { id: 'text', slug: 'pdf-to-text', name: 'PDF to text', desc: 'Copy out all the text as a plain file.', ready: 1, icon: 'M6 3h9l4 4v14H6zM9 10h7M9 14h7M9 18h4' },
     { id: 'table', slug: 'pdf-to-excel', name: 'PDF to Excel', desc: 'Pull tables out as an Excel or CSV file. Best effort.', ready: 1, icon: 'M4 5h16v14H4zM4 10h16M4 15h16M10 5v14' },
     { id: 'html2pdf', slug: 'html-to-pdf', name: 'HTML to PDF', desc: 'Turn a saved web page into a text PDF. Low fidelity.', ready: 1, icon: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16' },
-    { id: 'word', slug: 'word-to-pdf', name: 'Word to PDF', desc: 'Convert DOCX files. Needs a converter server.', server: 1, icon: 'M6 3h9l4 4v14H6zM9 10l1.5 7L12 12l1.5 5L15 10' }
+    { id: 'pdf2word', slug: 'pdf-to-word', name: 'PDF to Word', desc: 'Make an editable Word file: text and simple tables.', ready: 1, icon: 'M6 3h9l4 4v14H6zM9 10l1.5 7L12 12l1.5 5L15 10' },
+    { id: 'pdf2ppt', slug: 'pdf-to-powerpoint', name: 'PDF to PowerPoint', desc: 'Each page becomes a picture slide. Text is not editable.', ready: 1, icon: 'M3 4h18v12H3zM12 16v4M8 20h8M10 13V7h2.500a2 2 0 0 1 0 4H10' },
+    { id: 'pdf2png', slug: 'pdf-to-png', name: 'PDF to PNG', desc: 'Save pages as sharp PNG pictures.', ready: 1, v: 1, icon: 'M6 3h9l4 4v14H6zM9 17l3-3 2 2 2-2 1 1' },
+    { id: 'ai2pdf', slug: 'ai-to-pdf', name: 'AI to PDF', desc: 'Turn Adobe Illustrator (.ai) files into PDF.', ready: 1, icon: 'M6 3h9l4 4v14H6zM8.500 17l2.500-7 2.500 7M9.300 15h3.400M15.500 12v5' },
+    { id: 'word', slug: 'word-to-pdf', name: 'Word to PDF', desc: 'Convert DOCX files. Coming soon.', server: 1, icon: 'M6 3h9l4 4v14H6zM9 10l1.5 7L12 12l1.5 5L15 10' }
   ]],
   ['Image', [
     { id: 'pxcompress', slug: 'compress-image', name: 'Compress image', desc: 'Make JPG, PNG, WebP, GIF and SVG files smaller.', ready: 1, icon: 'M12 3v6M9 6l3 3 3-3M12 21v-6M9 18l3-3 3 3M4 12h16' },
@@ -230,7 +234,7 @@ window.DILIA_LINES = [
     ['Organise pages', ['merge', 'split', 'reorder', 'crop'], ['delete', 'extract', 'rotate', 'insert', 'mix']],
     ['Edit and sign', ['edit', 'add', 'annotate', 'sign', 'forms', 'makeform', 'redact']],
     ['Stamp and number', ['number', 'watermark', 'bookmarks', 'overlay'], ['bates', 'headfoot']],
-    ['Convert', ['img2pdf', 'pdf2img', 'text', 'table', 'html2pdf', 'scan', 'extractimg']],
+    ['Convert', ['img2pdf', 'pdf2img', 'pdf2word', 'table', 'pdf2ppt', 'text', 'html2pdf', 'scan', 'extractimg'], ['pdf2png']],
     ['Compress and secure', ['compress', 'protect', 'unlock', 'ocr']],
     ['Clean up and fix', ['cleaner', 'repair'], ['flatten', 'noannot', 'meta', 'grayscale', 'linearize', 'deskew']],
     ['Print layout', ['nup'], ['booklet', 'poster', 'resize', 'flip']],
@@ -260,7 +264,12 @@ window.DILIA_LINES = [
     ['Holidays and work', ['dhol', 'dgrat']],
     ['Convert units', ['unit'], ['ulen', 'uwt', 'utemp', 'uarea', 'uvol', 'uspd', 'utime', 'udata', 'uenergy', 'upres']]
   ] },
-  { id: 'convert', name: 'Convert', title: 'Dilia Convert', kind: 'File converters', soon: 1, blurb: 'Convert documents and other files between formats.', soonItems: ['Word to PDF'] },
+  { id: 'convert', name: 'Convert', title: 'Dilia Convert', kind: 'File converters', href: 'convert/', shared: 1, blurb: 'Turn PDF, Illustrator, picture and web files into other formats.', cats: [
+    ['From PDF', ['pdf2word', 'pdf2ppt', 'table', 'pdf2img'], ['pdf2png', 'text', 'extractimg']],
+    ['To PDF', ['ai2pdf', 'img2pdf', 'html2pdf', 'scan']],
+    ['Pictures', ['pxconvert', 'pxheic'], ['pxpng2jpg', 'pxjpg2png', 'pxwebp2jpg', 'pxwebp2png', 'pxjpg2webp', 'pxheicpng', 'pxavif', 'pxico', 'pxbmp', 'pxtiff', 'pxgifpng']],
+    ['Units and time zones', ['unit', 'dtz'], ['ulen', 'uwt', 'utemp', 'uarea', 'uvol', 'uspd', 'utime', 'udata', 'uenergy', 'upres']]
+  ], soonItems: ['Word to PDF', 'Excel to PDF', 'PowerPoint to PDF'] },
   { id: 'rates', name: 'Rates', title: 'Dilia Rates', kind: 'Currency', soon: 1, blurb: 'Currency converter.', soonItems: ['Currency converter'] },
   { id: 'dev', name: 'Dev', title: 'Dilia Dev', kind: 'Developer tools', soon: 1, blurb: 'Small tools for developers.' },
   { id: 'motion', name: 'Motion', title: 'Dilia Motion', kind: 'Video and audio', soon: 1, blurb: 'Video and audio tools.' }

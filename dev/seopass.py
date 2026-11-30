@@ -20,10 +20,11 @@ LINES = {
     'PDF': ('Tools', 'tools.html', 'PDF', 'pdf/', 'tools', 'tools'), 'Image': ('Tools', 'tools.html', 'Image', 'image/', 'tools', 'tools'),
     'Text': ('Tools', 'tools.html', 'Text', 'text/', 'tools', 'tools'), 'QR': ('Tools', 'tools.html', 'QR codes', 'qr/', 'tools', 'tools'),
     'Calc': ('Tools', 'tools.html', 'Calculators', 'calc/', 'tools', 'tools'),
+    'Convert': ('Tools', 'tools.html', 'Converters', 'convert/', 'tools', 'tools'),
     'Life': ('Life', 'life/', None, None, 'life', 'life'), 'Play': ('Play', 'play/', None, None, 'play', 'play'),
     'Pulse': ('Pulse', 'news/', None, None, 'pulse', 'pulse'), 'Guides': ('Guides', 'blog/', None, None, 'guides', 'guides'),
 }
-HUBS = {'tools.html', 'pdf/', 'image/', 'text/', 'qr/', 'calc/', 'life/', 'play/', 'news/', 'blog/'}
+HUBS = {'tools.html', 'pdf/', 'image/', 'text/', 'qr/', 'calc/', 'convert/', 'life/', 'play/', 'news/', 'blog/'}
 E = lambda s: html.escape(s, quote=True)
 U = lambda s: html.unescape(re.sub(r'<[^>]+>', '', s)).strip()
 

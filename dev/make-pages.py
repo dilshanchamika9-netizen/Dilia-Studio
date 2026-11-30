@@ -265,7 +265,7 @@ TOOLS = [
       lead='Trim the edges of every page. The area you keep is shown on each page. Cut-off content is hidden, not erased.',
       drop='Drop a PDF here', acts=[], opt=OPT_CROP, ext='pdf', defname='cropped', field='File name', go='Crop and download'),
  dict(id='text', name='PDF to text', crumb='PDF to text', kind='pdf', engine='ptool',
-      lead='Copy out all the text as a plain .txt file. Scanned pages have no text to copy until OCR arrives.',
+      lead='Copy out all the text as a plain .txt file. For a scanned PDF, run Recognise text (OCR) first.',
       drop='Drop a PDF here', acts=[btn('all', 'All'), btn('odd', 'Odd'), btn('even', 'Even'), btn('none', 'None')],
       opt=OPT_TEXT, ext='txt', defname='text', field='File name', s1='Pages in', l2='Selected', l3='Pages out', go='Save as text'),
 
@@ -273,6 +273,22 @@ TOOLS = [
       lead='Pull tables out of a PDF into an Excel or CSV file. This is best effort: it rebuilds columns from where the text sits, so check the result.',
       drop='Drop a PDF here', acts=[btn('all', 'All'), btn('odd', 'Odd'), btn('even', 'Even'), btn('none', 'None')],
       opt=OPT_TABLE, ext='xlsx', defname='tables', field='File name', s1='Pages in', l2='Selected', l3='Format', go='Save tables'),
+
+ dict(id='pdf2word', mode='word', name='PDF to Word', crumb='PDF to Word', kind='pdf', engine='ptool', extra=['assets/office.js'],
+      lead='Turn a PDF into a Word file you can edit. This is best effort: text and simple tables are rebuilt, while pictures, colours and exact layout are not. Scanned pages need Recognise text (OCR) first.',
+      drop='Drop a PDF here', acts=[btn('all', 'All'), btn('odd', 'Odd'), btn('even', 'Even'), btn('none', 'None')],
+      opt=rng('Pages', '1-3, 7, 10-'), ext='docx', defname='document', field='File name', s1='Pages in', l2='Selected', l3='Format', go='Convert to Word', side='Your Word file'),
+ dict(id='pdf2ppt', mode='ppt', name='PDF to PowerPoint', crumb='PDF to PowerPoint', kind='pdf', engine='ptool', extra=['assets/office.js'],
+      lead='Turn PDF pages into PowerPoint slides. Each slide is a picture of the page, so it looks the same, but the text on it cannot be edited.',
+      drop='Drop a PDF here', acts=[btn('all', 'All'), btn('odd', 'Odd'), btn('even', 'Even'), btn('none', 'None')],
+      opt=rng('Pages', '1-3, 7, 10-'), ext='pptx', defname='slides', field='File name', s1='Pages in', l2='Selected', l3='Slides out', go='Convert to PowerPoint', side='Your slides'),
+ dict(id='pdf2png', mode='pdf2img', name='PDF to PNG', crumb='PDF to PNG', kind='pdf', engine='ptool',
+      lead='Save PDF pages as sharp PNG pictures. One page gives one image, several pages come in one ZIP.',
+      drop='Drop a PDF here', acts=[btn('all', 'All'), btn('odd', 'Odd'), btn('even', 'Even'), btn('none', 'None')],
+      opt=OPT_IMGOUT, ext='zip', defname='images', field='File name', s1='Pages in', l2='Selected', l3='Images out', go='Save as images'),
+ dict(id='ai2pdf', name='AI to PDF', crumb='AI to PDF', kind='ai', engine='ai2pdf', line='Convert', accept='.ai,application/illustrator,application/postscript,application/pdf',
+      lead='Turn Adobe Illustrator (.ai) files into PDF. Vectors stay sharp and each artboard becomes a page. It works for files saved with "Create PDF Compatible File" (on by default in Illustrator).',
+      drop='Drop Illustrator (.ai) files here', acts=[], opt='', ext='pdf', defname='artwork', field='File name', s1='Files', l2='Pages', l3='Size in', go='Convert to PDF', side='Your PDF'),
 
  dict(id='html2pdf', name='HTML to PDF', crumb='HTML to PDF', kind='file', engine='html2pdf', accept='text/html,.html,.htm,.xhtml',
       lead='Turn a saved web page into a PDF. Low fidelity: you get the text, headings, lists and tables, but not the pictures, colours or page design.',
@@ -369,11 +385,15 @@ TOOLS += PIX
 def page(t):
     pix = t['kind'] == 'pix'
     img = t['kind'] in ('img', 'pix')
+    ai = t['kind'] == 'ai'
+    brand = t.get('line') or ('Image' if pix else 'PDF')
+    mode = t.get('mode', t['id'])
     isfile = t['kind'] == 'file'
     accept = t.get('accept') or (PX_ACCEPT if pix else None) or 'image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif,image/tiff,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,.tif,.tiff' if img else 'application/pdf,.pdf'
-    multi = ' multiple' if img or t['kind'] == 'multi' else ''
+    multi = ' multiple' if img or ai or t['kind'] == 'multi' else ''
     small = ('JPG, PNG, WebP, GIF, BMP, TIFF, SVG, AVIF and HEIC. Folders and paste work too. Nothing is uploaded.' if pix else 'JPG, PNG, WebP, GIF, BMP, TIFF and AVIF. Nothing is uploaded.') if img else 'The file is read by your browser and never uploaded.'
-    choose = 'choose images' if img else 'choose a file'
+    choose = 'choose images' if img else 'choose files' if ai else 'choose a file'
+    if ai: small = 'Illustrator .ai files. Nothing is uploaded.'
     if isfile:
         bar_left = '<b class="fn" id="fname"></b>'
         bar_acts = f'<label class="btn ghost sm" for="pick">Change {"file" if t.get("accept") else "PDF"}</label>'
@@ -384,18 +404,23 @@ def page(t):
         bar_left = '<p class="tip">Drag images to change the order.</p>' if not pix else '<p class="tip">' + {'gif': 'Drag images to set the frame order.', 'crop': 'Press the pencil to set a crop box.', 'blur': 'Press the pencil to mark areas.', 'compress': 'Press the split icon after saving to compare.'}.get(t['tool'], 'Settings are above. Results show on each image.') + '</p>'
         cam = f'<label class="btn ghost sm" for="cam">Take photo</label><input id="cam" class="vh" type="file" accept="image/*" capture="environment">' if t.get('camera') else ''
         bar_acts = cam + f'<button class="btn ghost sm" type="button" id="sortAz">Sort A to Z</button><label class="btn ghost sm" for="pick">{PLUS}Add images</label>'
+    elif ai:
+        bar_left = '<p class="tip">Each file becomes its own PDF.</p>'
+        bar_acts = f'<button class="btn ghost sm" type="button" id="sortAz">Sort A to Z</button><label class="btn ghost sm" for="pick">{PLUS}Add files</label>'
     else:
-        tips = {'split': 'Pages are coloured by the file they go into.', 'delete': 'Click a page to mark it for deletion.', 'extract': 'Click a page to keep it.',
-                'rotate': 'Use the arrows on a page to turn it.', 'reorder': 'Drag pages to a new position.', 'pdf2img': 'Click a page to include or skip it.', 'watermark': 'Preview shows the watermark on each page.', 'number': 'Preview shows where numbers go.', 'bates': 'Preview shows where numbers go.', 'flip': 'Pages are mirrored when you save.', 'nup': 'Pages are arranged when you save.', 'meta': 'Current properties are filled in for you.', 'flatten': 'Fields and marks become permanent.', 'extractimg': 'Pictures are found when you save.', 'bookmarks': 'Bookmarks are added when you save.', 'resize': 'Pages are resized when you save.', 'noannot': 'Notes are removed when you save.', 'booklet': 'Pages are reordered when you save.', 'poster': 'Pages are enlarged when you save.', 'cleaner': 'Chosen items are removed when you save.', 'makeform': 'Pick a field type, then click a page.', 'grayscale': 'Pages are converted when you save.', 'deskew': 'Pages are measured when you save.', 'headfoot': 'Preview shows the text on each page.', 'crop': 'Light areas will be cut off.', 'text': 'Click a page to include or skip it.', 'table': 'Click a page to include or skip it.'}[t['id']]
+        tips = {'word': 'Click a page to include or skip it.', 'ppt': 'Click a page to include or skip it.', 'split': 'Pages are coloured by the file they go into.', 'delete': 'Click a page to mark it for deletion.', 'extract': 'Click a page to keep it.',
+                'rotate': 'Use the arrows on a page to turn it.', 'reorder': 'Drag pages to a new position.', 'pdf2img': 'Click a page to include or skip it.', 'watermark': 'Preview shows the watermark on each page.', 'number': 'Preview shows where numbers go.', 'bates': 'Preview shows where numbers go.', 'flip': 'Pages are mirrored when you save.', 'nup': 'Pages are arranged when you save.', 'meta': 'Current properties are filled in for you.', 'flatten': 'Fields and marks become permanent.', 'extractimg': 'Pictures are found when you save.', 'bookmarks': 'Bookmarks are added when you save.', 'resize': 'Pages are resized when you save.', 'noannot': 'Notes are removed when you save.', 'booklet': 'Pages are reordered when you save.', 'poster': 'Pages are enlarged when you save.', 'cleaner': 'Chosen items are removed when you save.', 'makeform': 'Pick a field type, then click a page.', 'grayscale': 'Pages are converted when you save.', 'deskew': 'Pages are measured when you save.', 'headfoot': 'Preview shows the text on each page.', 'crop': 'Light areas will be cut off.', 'text': 'Click a page to include or skip it.', 'table': 'Click a page to include or skip it.'}[mode]
         bar_left = f'<b class="fn" id="fname"></b><p class="tip">{tips}</p>'
         bar_acts = ''.join(t['acts']) + f'<label class="btn ghost sm" for="pick">Change PDF</label>'
     filebox = '<div class="filebox" id="fbox"><div class="fthumb" id="fthumb"><span>PDF</span></div><div class="finfo"><b id="fn2"></b><span id="fmeta"></span><p id="fstate"></p></div></div>' if isfile else ''
     gridhtml = '' if isfile else '<div class="grid" id="grid"></div>'
     opt = f'<div class="optbar">{t["opt"]}</div>' if t['opt'] else ''
+    if ai: opt = '<p class="err" id="err" role="alert" hidden></p>'
+    side = t.get('side') or {'text': 'Your text file', 'table': 'Your spreadsheet', 'split': 'Your new files', 'pdf2img': 'Your new files', 'pdf2png': 'Your new files'}.get(t['id'], 'Your new PDF')
     go_label = t.get('go', {'delete': 'Delete pages and download', 'extract': 'Extract and download', 'rotate': 'Save rotated PDF', 'reorder': 'Save new order'}.get(t['id'], 'Download'))
-    body_attr = (f' data-tool="{t["tool"]}" data-out="{t["out"]}"' if pix else f' data-tool="{t["id"]}"') if (pix or not img) else ''
+    body_attr = (f' data-tool="{t["tool"]}" data-out="{t["out"]}"' if pix else f' data-tool="{mode}"') if (pix or not img) else ''
     qp = ''.join(f'<script src="{u}"></script>' for u in t.get('extra', []))
-    title = f'{t["name"]} - Free Online | Dilia {"Image" if pix else "PDF"}'
+    title = f'{t["name"]} - Free Online | Dilia {brand}'
     return f'''<!doctype html>
 <html lang="en">
 <head>
@@ -415,7 +440,7 @@ def page(t):
 
 <header class="nav solid" data-solid="1">
   <div class="wrap">
-    <a class="brand" href="./" aria-label="Dilia PDF home"><svg><use href="#mark"/></svg><span class="wm"><span class="w">Dilia</span><span class="l">PDF</span></span></a>
+    <a class="brand" href="./" aria-label="Dilia {brand} home"><svg><use href="#mark"/></svg><span class="wm"><span class="w">Dilia</span><span class="l">{brand}</span></span></a>
     <nav class="links" aria-label="Main">
       <button type="button" class="mbtn" data-menu aria-expanded="false" aria-controls="mega">Tools<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
       <a class="opt" href="./#privacy">Privacy</a>
@@ -456,7 +481,7 @@ def page(t):
 
     <aside class="side" aria-label="Settings">
       <div class="side-in">
-        <h2>{'Your text file' if t['id']=='text' else 'Your spreadsheet' if t['id']=='table' else 'Your new PDF' if t['id'] not in ('split','pdf2img') else 'Your new files'}</h2>
+        <h2>{side}</h2>
         <dl class="sum">
           <div><dt id="l1">{t.get('s1','Pages in')}</dt><dd id="s1">0</dd></div>
           <div><dt id="l2">{t.get('l2','Pages')}</dt><dd id="s2">0</dd></div>
@@ -961,6 +986,7 @@ LINES = {
     'image': dict(name='Image', title='Image Tools - Free Online | Dilia Image', h1='Dilia Image', kick='Image tools', sub='Make images smaller, resize and crop them, change formats, add watermarks. Everything runs in your browser.', cta=('Compress image', 'compress-image/')),
     'qr': dict(name='QR', title='QR Code Tools - Free Online | Dilia QR', h1='Dilia QR', kick='QR codes', sub='Make QR codes for links, Wi-Fi, contacts and more, or read one. Everything runs in your browser.', cta=('Make a QR code', 'qr-code-generator/')),
     'calc': dict(name='Calc', title='Calculators - Free Online | Dilia Calc', h1='Dilia Calc', kick='Calculators', sub='Percentages, VAT, loans and savings. Everything is worked out in your browser.', cta=('Loan calculator', '../loan-calculator/')),
+    'convert': dict(name='Convert', title='File Converters - Free Online | Dilia Convert', h1='Dilia Convert', kick='File converters', sub='Turn PDF, Illustrator, picture and web files into other formats. Everything runs in your browser.', cta=('PDF to Word', '../pdf-to-word/')),
     'text': dict(name='Text', title='Text Tools - Free Online | Dilia Text', h1='Dilia Text', kick='Text tools', sub='Count words, change case, clean up, sort and compare text. Everything runs in your browser.', cta=('Count words', '../word-counter/')),
 }
 base = (ROOT / 'tools.html').read_text()
@@ -970,7 +996,8 @@ for lid, c in LINES.items():
     h = h.replace('aria-label="Dilia home"', 'aria-label="Dilia ' + c['name'] + ' home"').replace('<span class="w">Dilia</span></span>', '<span class="w">Dilia</span><span class="l">' + c['name'] + '</span></span>')
     h = h.replace('<p>PDF tools that run on your own device. Your files are never uploaded.</p>', '<p>' + c['kick'] + ' that run on your own device. Your files are never uploaded.</p>')
     h = h.replace('<p class="kicker">All Dilia tools</p>', '<p class="kicker">' + c['kick'] + '</p>').replace('<h1>Pick a tool.</h1>', '<h1>' + c['h1'] + '</h1>')
-    h = h.replace('<p class="sub">Every tool runs in your browser. Pick a line, then a tool.</p>', '<p class="sub">' + c['sub'] + '</p>')
+    h = h.replace('<p class="sub">Every tool runs in your browser. Tap what you want to do, or search.</p>', '<p class="sub">' + c['sub'] + '</p>')
+    assert c['sub'] in h, lid
     h = h.replace('<a class="btn sm" href="merge-pdf/">Merge PDFs</a>', '<a class="btn sm" href="' + c['cta'][1] + '">' + c['cta'][0] + '</a>')
     h = h.replace('<body>', '<body data-line="' + lid + '">', 1)
     h = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="' + c['kick'] + ' that run in your browser: ' + c['sub'][0].lower() + c['sub'].split('.')[0][1:] + '. Free, private, nothing is uploaded.">', h, count=1)
