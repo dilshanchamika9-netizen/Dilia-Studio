@@ -7,7 +7,8 @@
     sign: 'signature esign', pdf2img: 'jpg png picture image convert', img2pdf: 'photo jpg png picture scan convert', scan: 'camera phone document',
     ocr: 'searchable scanned text recognise', protect: 'password lock encrypt', unlock: 'remove password open', redact: 'black out hide secret',
     watermark: 'stamp draft confidential', number: 'page numbers', crop: 'trim margins', text: 'pdf to text txt',
-    pdf2word: 'docx doc office convert editable', pdf2ppt: 'pptx slides presentation convert', pdf2png: 'picture image convert', ai2pdf: 'adobe illustrator artwork vector convert'
+    pdf2word: 'docx doc office convert editable', pdf2ppt: 'pptx slides presentation convert', pdf2png: 'picture image convert', ai2pdf: 'adobe illustrator artwork vector convert',
+    pxbg: 'remove bg background eraser cut out cutout transparent png product photo removebg remove.bg'
   };
   const isDeep = location.pathname.split('/').filter(Boolean).length > 1;
   const all = () => (window.DILIA_TOOLS || []).flatMap(([g, list]) => list.map(t => ({ ...t, group: g, line: g === 'Play' ? 'Dilia Play' : g === 'Image' ? 'Dilia Image' : g === 'QR' ? 'Dilia QR' : g === 'Text' ? 'Dilia Text' : g === 'Calc' ? (/^d/.test(t.id) ? 'Dilia Life' : 'Dilia Calc') : t.id === 'ai2pdf' ? 'Dilia Convert' : 'Dilia PDF', hay: (t.name + ' ' + t.desc + ' ' + g + ' ' + (KEYS[t.id] || '')).toLowerCase() })));

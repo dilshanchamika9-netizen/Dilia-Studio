@@ -224,6 +224,58 @@ function stripPng(u8) {
   return new Blob(parts, { type: 'image/png' });
 }
 
+/* ---------- background remover (model in assets/bgremove.js, loaded on first use) ---------- */
+let bgLoad = null;
+function bgReady() {
+  if (window.DiliaBG && DiliaBG.ready) return Promise.resolve();
+  if (!bgLoad) bgLoad = (async () => {
+    if (!window.DiliaBG) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = DROOT + 'assets/bgremove.js'; s.onload = ok; s.onerror = () => no(new Error('The remover could not be loaded. Check the connection')); document.head.append(s); });
+    await DiliaBG.start(p => { prog.style.width = Math.round(4 + 56 * p) + '%'; note.textContent = `Downloading the remover: ${Math.round(p * 100)}%. This happens only the first time.`; });
+    note.textContent = 'Remover ready.';
+  })().catch(e => { bgLoad = null; throw e; });
+  return bgLoad;
+}
+async function bgMask(it, c) {                          // c: the full-size picture; the mask is kept per image (up to 2048 px)
+  if (it.mask) return it.mask;
+  await bgReady();
+  const k = Math.min(1, 2048 / Math.max(c.width, c.height));
+  it.mask = await DiliaBG.mask(c, Math.max(1, Math.round(c.width * k)), Math.max(1, Math.round(c.height * k)));
+  return it.mask;
+}
+const copyCanvas = c => { const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; o.getContext('2d').drawImage(c, 0, 0); return o; };
+function alphaBox(m) {                                  // box around the subject, in mask pixels
+  const d = m.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, m.width, m.height).data; let x0 = m.width, y0 = m.height, x1 = -1, y1 = -1;
+  for (let y = 0; y < m.height; y++) for (let x = 0; x < m.width; x++) if (d[(y * m.width + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  return x1 < 0 ? null : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+}
+async function bgPicture() { const f = $('#bgImg') && $('#bgImg').files[0]; return f ? createImageBitmap(f) : null; }
+async function bgCompose(c, it) {
+  const W = c.width, H = c.height, m = it.mask;
+  const cut = document.createElement('canvas'); cut.width = W; cut.height = H; const x = cut.getContext('2d');
+  x.drawImage(c, 0, 0); x.globalCompositeOperation = 'destination-in'; x.imageSmoothingQuality = 'high'; x.drawImage(m, 0, 0, W, H); x.globalCompositeOperation = 'source-over';
+  let bx = 0, by = 0, bw = W, bh = H;
+  if (val('bgCrop', false)) {
+    const b = alphaBox(m);
+    if (!b) throw new Error('No subject was found, so there is nothing to crop to.');
+    const sx = W / m.width, sy = H / m.height, pad = Math.round(Math.max(b.w * sx, b.h * sy) * Math.max(0, num('bgPad', 5)) / 100);
+    bx = Math.max(0, Math.floor(b.x * sx) - pad); by = Math.max(0, Math.floor(b.y * sy) - pad);
+    bw = Math.min(W, Math.ceil((b.x + b.w) * sx) + pad) - bx; bh = Math.min(H, Math.ceil((b.y + b.h) * sy) + pad) - by;
+  }
+  const o = document.createElement('canvas'); o.width = bw; o.height = bh; const g = o.getContext('2d'); g.imageSmoothingQuality = 'high';
+  const kind = val('bgKind', 'none');
+  if (kind === 'color') { g.fillStyle = val('bgColor', '#ffffff'); g.fillRect(0, 0, bw, bh); }
+  else if (kind === 'image') {
+    const p = await bgPicture(); if (!p) throw new Error('Choose a background picture first');
+    const k = Math.max(bw / p.width, bh / p.height); g.drawImage(p, (bw - p.width * k) / 2, (bh - p.height * k) / 2, p.width * k, p.height * k); p.close && p.close();
+  } else if (kind === 'blur') {                          // shrink then stretch: a soft blur that works in every browser
+    const t = document.createElement('canvas'), k = Math.max(1, Math.round(Math.max(W, H) / 48)); t.width = Math.max(1, Math.round(W / k)); t.height = Math.max(1, Math.round(H / k));
+    t.getContext('2d').drawImage(c, 0, 0, t.width, t.height); g.drawImage(t, 0, 0, t.width, t.height, -bx, -by, W, H); t.width = t.height = 0;
+  }
+  if (val('bgShadow', false)) { const s = Math.min(bw, bh); g.save(); g.shadowColor = 'rgba(0,0,0,.38)'; g.shadowBlur = Math.max(4, s * .035); g.shadowOffsetY = Math.max(2, s * .015); g.drawImage(cut, -bx, -by); g.restore(); }
+  else g.drawImage(cut, -bx, -by);
+  cut.width = cut.height = 0; return o;
+}
+
 /* ---------- processing ---------- */
 const outFmt = it => {
   const o = PRESET || val('outFmt', 'same');
@@ -368,6 +420,7 @@ async function processOne(it, onP) {
   let c = document.createElement('canvas'); c.width = s.w; c.height = s.h; c.getContext('2d').drawImage(s.src, 0, 0); freeSrc(s);
   const step = n => { if (n !== c) { c.width = c.height = 0; c = n; } };
   if (TOOL === 'blur' && it.regions.length) blurRegions(c, it.regions);
+  if (TOOL === 'bgremove') { await bgMask(it, c); step(await bgCompose(c, it)); }
   if (TOOL === 'crop') step(applyCrop(c, it));
   if (TOOL === 'rotate') { const d = num('rotDeg', 90), fh = val('rotFh', false), fv = val('rotFv', false); step(turn(c, ((d % 360) + 360) % 360, fh, fv)); }
   if (TOOL === 'resize' || TOOL === 'compress') {
@@ -414,12 +467,12 @@ const metaLine = it => {
 function render() {
   ws.dataset.state = items.length ? 'full' : 'empty'; memeSoon();
   grid.innerHTML = items.map((it, n) => `<article class="card page pix" data-id="${it.id}" aria-label="Image ${n + 1}">
-    <div class="pv ok"><img src="${it.url}" alt="" loading="lazy">${it.res && it.res.error ? '' : ''}</div>
+    <div class="pv ok${TOOL === 'bgremove' && it.res && it.res.blob ? ' chk' : ''}"><img src="${TOOL === 'bgremove' && it.res && it.res.blob ? (it.res.url || (it.res.url = URL.createObjectURL(it.res.blob))) : it.url}" alt="" loading="lazy">${it.res && it.res.error ? '' : ''}</div>
     <div class="pmeta"><i></i><span>${n + 1}</span><em title="${esc(it.name)}">${esc(it.name)}</em></div>
     <p class="pstat" data-st>${statText(it)}</p>
     ${TOOL === 'meta' ? `<p class="pstat exif">${esc(metaLine(it))}</p>` : ''}
     <div class="tools-row">
-      ${(TOOL === 'crop' || TOOL === 'blur') ? `<button type="button" data-ed="1" aria-label="${TOOL === 'crop' ? 'Set crop area' : 'Mark areas'}">${EDIT}</button>` : ''}
+      ${(TOOL === 'crop' || TOOL === 'blur' || TOOL === 'bgremove') ? `<button type="button" data-ed="1" aria-label="${TOOL === 'crop' ? 'Set crop area' : TOOL === 'bgremove' ? 'Fix the edges with a brush' : 'Mark areas'}">${EDIT}</button>` : ''}
       ${it.res && it.res.blob && it.res.blob !== it.file && it.kind !== 'svg' && it.res.ext !== 'gif' ? `<button type="button" data-cmp="1" aria-label="Compare before and after">${CMP}</button>` : ''}
       <button type="button" data-rm="1" aria-label="Remove image">${BIN}</button>
     </div></article>`).join('');
@@ -427,7 +480,7 @@ function render() {
 }
 function statText(it) {
   const r = it.res, base = `${it.w} × ${it.h} · ${kb(it.size)}`;
-  if (!r) return (TOOL === 'crop' && it.rel ? 'Crop area set · ' : '') + (TOOL === 'blur' && it.regions.length ? `${plural(it.regions.length, 'area')} marked · ` : '') + base;
+  if (!r) return (TOOL === 'crop' && it.rel ? 'Crop area set · ' : '') + (TOOL === 'blur' && it.regions.length ? `${plural(it.regions.length, 'area')} marked · ` : '') + (TOOL === 'bgremove' && it.edited ? 'Edges fixed · ' : '') + base;
   if (r.error) return `<b class="bad">${esc(r.error)}</b>`;
   const out = r.blob.size, pc = Math.round((1 - out / it.size) * 100);
   return `${it.w} × ${it.h} → ${r.w} × ${r.h}<br>${kb(it.size)} → ${kb(out)}${TOOL === 'compress' ? (r.kept ? ' · already small, kept as is' : pc > 0 ? ` · saved ${pc}%` : ' · larger') : ''}`;
@@ -444,7 +497,7 @@ function summary() {
   const lab = document.querySelector('label.field[for=outName]'); if (lab && lab.firstChild) lab.firstChild.textContent = multi ? 'ZIP name' : (TOOL === 'gif' ? 'File name' : 'File name (kept from your image)');
   $('#outName').disabled = !multi && TOOL !== 'gif';
   go.disabled = busy || !items.length || (TOOL === 'gif' && items.length < 2);
-  note.textContent = !items.length ? 'Add at least one image to start.' : TOOL === 'gif' && items.length < 2 ? 'Add at least two images for the frames.' : multi ? `${plural(items.length, 'image')}. They download together as one ZIP, original names kept.` : 'Your file keeps its original name.';
+  note.textContent = !items.length ? 'Add at least one image to start.' : TOOL === 'gif' && items.length < 2 ? 'Add at least two images for the frames.' : (multi ? `${plural(items.length, 'image')}. They download together as one ZIP, original names kept.` : 'Your file keeps its original name.') + (TOOL === 'bgremove' && !(window.DiliaBG && DiliaBG.ready) ? ' The first run downloads the remover (115 MB) once.' : '');
 }
 
 Sortable.create(grid, {
@@ -454,7 +507,7 @@ Sortable.create(grid, {
 grid.addEventListener('click', e => {
   const card = e.target.closest('.page'); if (!card) return; const it = items.find(x => x.id === card.dataset.id);
   if (e.target.closest('[data-rm]')) { URL.revokeObjectURL(it.url); items.splice(items.indexOf(it), 1); clearDone(); render(); }
-  else if (e.target.closest('[data-ed]')) openEditor(it);
+  else if (e.target.closest('[data-ed]')) (TOOL === 'bgremove' ? openBrush : openEditor)(it);
   else if (e.target.closest('[data-cmp]')) openCompare(it);
 });
 $('#sortAz') && $('#sortAz').addEventListener('click', () => { items.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })); clearDone(); render(); });
@@ -540,8 +593,52 @@ async function openCompare(it) {
   const cl = modal('Before and after', wrap, null); new MutationObserver((_, o) => { if (!document.body.contains(wrap)) { URL.revokeObjectURL(ru); o.disconnect(); } }).observe(document.body, { childList: true });
 }
 
+async function openBrush(it) {                       // fix the cut-out by hand: erase leftovers, bring back lost parts
+  let s; try { s = await readSource(it, 0); } catch (e) { return toast('This image could not be opened.', true); }
+  const src = document.createElement('canvas'); src.width = s.w; src.height = s.h; src.getContext('2d').drawImage(s.src, 0, 0); freeSrc(s);
+  if (!it.mask) {
+    ws.classList.add('working'); toast('Finding the subject...');
+    try { await bgMask(it, src); } catch (e) { ws.classList.remove('working'); src.width = src.height = 0; summary(); return toast((e && e.message) || 'The remover did not start.', true); }
+    ws.classList.remove('working'); prog.style.width = '0'; summary();
+  }
+  if (!it.mask0) it.mask0 = copyCanvas(it.mask);
+  const m = it.mask, mg = m.getContext('2d'), keep = copyCanvas(m), undo = [];
+  const wrap = document.createElement('div'); wrap.className = 'pxed';
+  const bar = document.createElement('div'); bar.className = 'pxbrush';
+  bar.innerHTML = `<div class="chips"><label class="chip"><input type="radio" name="brMode" value="erase" checked><span>Erase</span></label><label class="chip"><input type="radio" name="brMode" value="keep"><span>Restore</span></label></div>
+    <label class="brsize">Brush<input type="range" min="4" max="120" value="28" aria-label="Brush size"></label>
+    <button type="button" class="btn ghost sm" data-undo>Undo</button><button type="button" class="btn ghost sm" data-reset>Start over</button>`;
+  wrap.append(bar);
+  const stage = document.createElement('div'); stage.className = 'pxstage chk'; const cv = document.createElement('canvas'); stage.append(cv); wrap.append(stage);
+  const k = Math.min(1, 900 / src.width, 560 / src.height); cv.width = Math.max(1, Math.round(src.width * k)); cv.height = Math.max(1, Math.round(src.height * k));
+  const g = cv.getContext('2d'), view = document.createElement('canvas'); view.width = cv.width; view.height = cv.height; view.getContext('2d').drawImage(src, 0, 0, cv.width, cv.height); src.width = src.height = 0;
+  const tmp = document.createElement('canvas'); tmp.width = cv.width; tmp.height = cv.height; const tg = tmp.getContext('2d');
+  const hint = document.createElement('p'); hint.className = 'tip'; hint.textContent = 'Erase removes leftover background. Restore brings back parts of the subject. The faint picture shows what was removed.'; wrap.append(hint);
+  let raf = 0;
+  const draw = () => { raf = 0; g.clearRect(0, 0, cv.width, cv.height); g.globalAlpha = .22; g.drawImage(view, 0, 0); g.globalAlpha = 1;
+    tg.globalCompositeOperation = 'source-over'; tg.clearRect(0, 0, tmp.width, tmp.height); tg.drawImage(view, 0, 0); tg.globalCompositeOperation = 'destination-in'; tg.drawImage(m, 0, 0, tmp.width, tmp.height); g.drawImage(tmp, 0, 0); };
+  const soon = () => { if (!raf) raf = requestAnimationFrame(draw); };
+  const size = bar.querySelector('input[type=range]');
+  const pt = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * m.width, (e.clientY - b.top) / b.height * m.height]; };
+  let last = null;
+  const line = (a, b) => { const erase = val('brMode', 'erase') === 'erase', r = +size.value * m.width / (cv.getBoundingClientRect().width || cv.width);
+    mg.save(); mg.globalCompositeOperation = erase ? 'destination-out' : 'source-over'; mg.strokeStyle = '#000'; mg.fillStyle = '#000'; mg.lineCap = 'round'; mg.lineWidth = r;
+    mg.beginPath(); mg.moveTo(a[0], a[1]); mg.lineTo(b[0], b[1]); mg.stroke(); mg.beginPath(); mg.arc(b[0], b[1], r / 2, 0, 7); mg.fill(); mg.restore(); soon(); };
+  cv.style.touchAction = 'none';
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); undo.push(copyCanvas(m)); if (undo.length > 8) { const u = undo.shift(); u.width = u.height = 0; } last = pt(e); line(last, last); });
+  cv.addEventListener('pointermove', e => { if (!last) return; const p = pt(e); line(last, p); last = p; });
+  const up = () => { last = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  const put = c => { mg.save(); mg.globalCompositeOperation = 'copy'; mg.drawImage(c, 0, 0); mg.restore(); soon(); };
+  bar.querySelector('[data-undo]').addEventListener('click', () => { const u = undo.pop(); if (u) { put(u); u.width = u.height = 0; } });
+  bar.querySelector('[data-reset]').addEventListener('click', () => { undo.push(copyCanvas(m)); put(it.mask0); });
+  draw();
+  let ok = false;
+  modal('Fix the edges', wrap, () => { ok = true; it.edited = true; clearResults(); render(); });
+  new MutationObserver((_, o) => { if (!document.body.contains(wrap)) { if (!ok) put(keep); keep.width = keep.height = 0; undo.forEach(u => { u.width = u.height = 0; }); o.disconnect(); } }).observe(document.body, { childList: true });
+}
+
 /* ---------- running ---------- */
-function clearResults() { items.forEach(i => { i.res = null; }); clearDone(); if (items.length) render(); }
+function clearResults() { items.forEach(i => { if (i.res && i.res.url) URL.revokeObjectURL(i.res.url); i.res = null; }); clearDone(); if (items.length) render(); }
 async function runAll() {
   const used = new Set(), outs = [];
   for (let n = 0; n < items.length; n++) {
@@ -572,6 +669,7 @@ go.addEventListener('click', async () => {
       const r = await makeGif(), name = cleanName($('#outName').value, 'animation', 'gif');
       finish([{ name, blob: r.blob }], name, `${plural(items.length, 'frame')}, ${r.w} × ${r.h}, ${kb(r.blob.size)}`);
     } else {
+      if (TOOL === 'bgremove') await bgReady();
       const ok = await runAll(); render(); const failed = items.length - ok.length;
       if (!ok.length) { toast('None of the images could be processed.', true); }
       else {
@@ -604,6 +702,7 @@ if (TOOL === 'resize') {
   $('#rzMode').addEventListener('input', sync); sync();
   $('#rzPreset') && $('#rzPreset').addEventListener('input', e => { const v = e.target.value; if (!v) return; const [w, h] = v.split('x'); $('#rzMode').value = 'px'; $('#rzW').value = w; $('#rzH').value = h; $('#rzKeep').checked = true; sync(); clearResults(); });
 }
+if (TOOL === 'bgremove') { const sync = () => { const k = val('bgKind', 'none'); document.querySelectorAll('[data-op]').forEach(e => e.hidden = e.dataset.op !== k && !(e.dataset.op === 'crop' && val('bgCrop', false))); }; document.querySelectorAll('input[name=bgKind],#bgCrop').forEach(r => r.addEventListener('input', sync)); sync(); }
 if (TOOL === 'watermark') { const sync = () => { const k = val('wmKind', 'text'); document.querySelectorAll('[data-op=text]').forEach(e => e.hidden = k !== 'text'); document.querySelectorAll('[data-op=image]').forEach(e => e.hidden = k !== 'image'); }; document.querySelectorAll('input[name=wmKind]').forEach(r => r.addEventListener('input', sync)); sync(); }
 document.querySelectorAll('input[type=range]').forEach(r => r.addEventListener('input', () => { const o = $('#' + r.id + 'o'); if (o) o.textContent = r.value; }));
 render();

@@ -389,3 +389,15 @@ Binding brief: dilia-hq 00-company/DIRECTOR-REVIEW-02.md (extends DR-01). Owner 
 - Also fixed: line pages (pdf, image, qr, text, calc) now show their own hero sentence (the replace had never matched).
 - Test: dev/tests/test-convert.py (in the gate). Manually checked: outputs open in LibreOffice; text-heavy PDFs convert well; designed pages (cards, posters) convert poorly, as expected.
 - Website only. The Windows app is unchanged (owner: app changes later, together).
+
+## 27. Background remover (1 Dec 2026, Dilia Studio 06, Opus) - built, NOT released until the owner approves
+- Owner allowed ONE exception to "no AI features, ever": this tool (model runs on the visitor's device; no server, no paid service). Licence risk accepted by the owner: BiRefNet code and weights are MIT, but its training data (DIS5K) says non-commercial. Never use Bria RMBG (non-commercial). Records: dilia-hq DECISIONS 30 Nov.
+- Page `remove-background/` = image engine tool `bgremove` (id `pxbg`, Dilia Image > Edit and protect). "Background remover" removed from the Image coming-soon list.
+- Model: BiRefNet general lite (Swin-T, epoch 232) converted by us to ONNX opset 19 with native DeformConv, 1024x1024 input, weights stored fp16 with Cast nodes (87 MB). 512 input was rejected (lost subjects). Output matches PyTorch (max 1/255).
+  Recipe: load the release .pth in the BiRefNet repo code (rename `squeeze_0.` -> `squeeze_module.0.`), register a symbolic mapping torchvision::deform_conv2d -> ONNX DeformConv, export with do_constant_folding=False under no_grad (needs ~3 GB RAM), then convert large float initializers to fp16 + Cast. Do NOT use onnxslim (doubles file size).
+- Files: `assets/bgremove.js` (loader: WebGPU when an adapter exists, else WebAssembly in a worker; checks output and redoes on the processor if a graphics driver returns garbage), `assets/vendor/bg1/` (ONNX Runtime Web 1.31.1 ort.webgpu.min.mjs + jsep .mjs; jsep .wasm split into ort-wasm-0/1.bin, model split into model-0..4.bin; all under 25 MiB; LICENSES.txt).
+- `_headers`: COEP require-corp on /remove-background/* AND on /assets/vendor/bg1/* (without it on the worker files the browser refuses to start the engine workers: "[wasm] [object Event]"). bg1 cached 1 year immutable: a new model = new folder name (bg2).
+- Options: background transparent / colour / picture / blurred original, crop to subject + space around, soft shadow, PNG/WebP/JPG, full resolution, batch to ZIP, brush editor (erase/restore, size, undo, start over; Cancel discards). Masks are kept per image (up to 2048 px) so changing options does not rerun the model.
+- Speed (2-core test machine, Chrome): ~17-35 s per photo on the processor; 3 threads in the isolated page faster. WebGPU and phones NOT tested here (no graphics chip); a private test page was sent to the owner (claude.ai artifact "Background remover test"). Memory ~2.5-3.5 GB on the processor path: phones may fail.
+- Test: dev/tests/test-bgremove.py (25 checks, in the gate).
+- Not done: sample images, remove.bg-level hair (fine strands), edge colour clean-up.

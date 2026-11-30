@@ -309,3 +309,9 @@ body.work{background:#fbfbfc}
 .go:not([disabled]):hover{background:#1f2633}
 html[data-theme=dark] .go:not([disabled]){background:#f3f5fa;color:#0b1220}
 @media (max-width:600px){.ws-head{padding:28px 0 22px}.ws-head .lead{font-size:16px}.steps li span{display:none}.steps{width:min(240px,100%)}.board{border-radius:22px;padding:14px}}
+/* background remover: see-through checkerboard, brush bar */
+.chk{background:repeating-conic-gradient(#d9dde3 0 25%,#fff 0 50%) 0 0/16px 16px}
+.pxstage.chk{border-radius:8px}.pxstage.chk canvas{cursor:crosshair;touch-action:none;display:block}
+.pxbrush{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+.pxbrush .brsize{display:flex;gap:8px;align-items:center;font-size:14px}.pxbrush .brsize input{width:140px}
+.pxbrush input[type=range]{accent-color:#e5007d}

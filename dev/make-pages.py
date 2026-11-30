@@ -344,6 +344,13 @@ PX_BLUR = dd('bMode', 'Cover with', [('blur', 'Blur'), ('pixel', 'Pixels'), ('bl
 PX_GIF = numf('gDelay', 'Time per frame', 500, 20, 10000, 10, 'ms') + numf('gW', 'Width', 480, 16, 2000, 1, 'px') + '<div class="optfield">' + chk('gLoop', 'Repeat forever', True) + '</div>'
 PX_META = '<p class="tip wide">Removes camera details, date and GPS location from JPG and PNG without re-compressing the picture. Cards show what is inside each photo first.</p>'
 PX_ACCEPT = 'image/*,.jpg,.jpeg,.jfif,.png,.webp,.gif,.bmp,.avif,.svg,.tif,.tiff,.heic,.heif,.ico'
+PX_BG = ('<div class="optfield"><span class="lbl">Background</span>' + rad('bgKind', [('none', 'Transparent'), ('color', 'Colour'), ('image', 'Picture'), ('blur', 'Blurred original')]) + '</div>'
+  + '<span data-op="color" hidden><div class="optfield"><label class="lbl" for="bgColor">Colour</label><span class="name"><input id="bgColor" type="color" value="#ffffff"></span></div></span>'
+  + '<span data-op="image" hidden><div class="optfield"><label class="lbl" for="bgImg">Background picture</label><span class="name"><input id="bgImg" type="file" accept="image/png,image/jpeg,image/webp"></span></div></span>'
+  + '<div class="optfield">' + chk('bgCrop', 'Crop to the subject') + chk('bgShadow', 'Add a soft shadow') + '</div>'
+  + '<span data-op="crop" hidden>' + numf('bgPad', 'Space around', 5, 0, 50, 1, '%') + '</span>'
+  + dd('outFmt', 'Save as', [('png', 'PNG, keeps transparency'), ('webp', 'WebP, keeps transparency, smaller'), ('jpg', 'JPG, white behind see-through parts')]) + hid('q', 95)
+  + '<p class="tip wide">Runs on your device. The first run downloads the remover (115 MB) once; a computer is fastest. Press the pencil on an image to fix the edges with a brush.</p>')
 def pxdict(id, name, crumb, tool, opt, lead, ext='', defname='images', go='Save images', out='', accept=None, drop='Drop images here', **kw):
     d = dict(id=id, name=name, crumb=crumb, kind='pix', engine='imgtool', tool=tool, out=out, lead=lead, drop=drop, acts=[], opt=opt, ext=ext, defname=defname, field='File name',
              s1='Images', l2='Result', l3='Size in', go=go, extra=['assets/vendor/Sortable.min.js'] if False else [])
@@ -376,6 +383,7 @@ PIX = [
  pxdict('pxgifpng', 'GIF to PNG', 'GIF to PNG', 'convert', hid('q', 90), 'Save the first frame of a GIF as PNG.', go='Convert and download', accept='image/gif,.gif', drop='Drop GIF files here', out='png'),
  pxdict('pxwm', 'Watermark image', 'Watermark image', 'watermark', PX_WM, 'Stamp text or your logo on one photo or a whole batch.', go='Add watermark and download'),
  pxdict('pxmeme', 'Meme generator', 'Meme generator', 'meme', PX_MEME, 'Put top and bottom text on any picture.', go='Make meme and download'),
+ pxdict('pxbg', 'Remove background from image', 'Remove background', 'bgremove', PX_BG, 'Cut out people, products, pets and cars. Save a see-through PNG, or put a colour or new picture behind.', go='Remove and download'),
  pxdict('pxblur', 'Blur or pixelate part of an image', 'Blur image areas', 'blur', PX_BLUR, 'Hide faces, plates and private text in a picture.', go='Hide areas and download'),
  pxdict('pxgifmake', 'Make animated GIF', 'Make animated GIF', 'gif', PX_GIF, 'Turn several pictures into one animated GIF. Drag to set the order.', ext='gif', defname='animation', go='Make GIF', s1='Frames', l2='Result', l3='Size in'),
  pxdict('pxmeta', 'Remove image metadata', 'Image metadata', 'meta', PX_META, 'See and remove camera model, date and GPS from photos.', go='Remove metadata and download'),
