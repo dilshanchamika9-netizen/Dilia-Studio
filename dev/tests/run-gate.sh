@@ -19,6 +19,7 @@ step "Hostile PDF guard" python3 dev/tests/test-guard.py
 step "Fill forms: My details" python3 dev/tests/test-autofill.py
 step "Reader: Comments panel" python3 dev/tests/test-comments.py
 step "Reader: zoom, print dialog, copy, highlight, OCR prompt, Edit button (APP-01..08)" python3 dev/tests/test-reader-app.py
+step "Reader: remove a page with X, Ctrl+Z undo" python3 dev/tests/test-reader-removepage.py
 step "Home page and Life/Play hubs" python3 dev/tests/test-home.py
 step "Home search: tapping a result opens it (Safari behaviour)" python3 dev/tests/test-search-tap.py
 step "Country-year holiday pages" python3 dev/tests/test-holiday-pages.py

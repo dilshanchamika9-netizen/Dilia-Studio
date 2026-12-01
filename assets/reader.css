@@ -228,3 +228,6 @@ body.rapp:has(.rd.readmode) .rd{height:100dvh}
 .rnotext span{flex:1 1 260px}
 @media print{.rcmenu,.rqbar,.rnotext{display:none!important}}
 .rpd .rdb{flex-wrap:nowrap;margin-top:12px;align-items:center}.rpd .rdb .btn{width:auto;flex:none;min-width:96px}
+
+.rthw{position:relative;width:140px}.rthx{position:absolute;top:8px;right:14px;width:24px;height:24px;border-radius:50%;border:0;background:#0b1220cc;color:#fff;font:700 16px/1 var(--font);cursor:pointer;display:none;align-items:center;justify-content:center;padding:0}.rthw:hover .rthx,.rthx:focus-visible{display:flex}.rthx:hover{background:#c0143c}@media(pointer:coarse){.rthx{display:flex}}
+.rundo{border:0;background:none;color:#ff66b9;font-weight:700;font-family:inherit;font-size:inherit;cursor:pointer;text-decoration:underline;padding:0 0 0 6px}

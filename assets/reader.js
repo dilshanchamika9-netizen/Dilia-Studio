@@ -357,13 +357,42 @@ function thumbs(t) {
   for (const p of t.pages) {
     const b = el('button', 'rth'); b.type = 'button'; b.dataset.n = p.i + 1; b.setAttribute('aria-label', 'Page ' + (p.i + 1));
     const box = el('span', 'rthb'); box.style.aspectRatio = `${p.w0} / ${p.h0}`;
-    b.append(box, el('span', 'rthn', String(p.i + 1))); b.addEventListener('click', () => goTo(t, p.i + 1)); list.append(b);
+    b.append(box, el('span', 'rthn', String(p.i + 1))); b.addEventListener('click', () => goTo(t, p.i + 1));
+    const w = el('div', 'rthw'); w.append(b);
+    if (t.n > 1) { const x = el('button', 'rthx', '×'); x.type = 'button'; x.title = 'Remove page ' + (p.i + 1); x.setAttribute('aria-label', 'Remove page ' + (p.i + 1)); x.addEventListener('click', e => { e.stopPropagation(); removePage(t, p.i); }); w.append(x); }
+    list.append(w);
   }
   panel.append(list); updPage();
   let running = 0; const todo = new Set();
   const go = () => { while (running < 2 && todo.size) { const b = todo.values().next().value; todo.delete(b); running++; thumb(t, b, W).finally(() => { running--; go(); }); } };
   pio = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting && !e.target.dataset.done) todo.add(e.target); else todo.delete(e.target); }); go(); }, { root: panel, rootMargin: '200px 0px' });
   list.querySelectorAll('.rth').forEach(b => pio.observe(b));
+}
+/* ---------- remove one page from the thumbnail list (Ctrl+Z puts it back) ---------- */
+let removing = false;
+function loadPdfLib() { return window.PDFLib ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../assets/vendor/pdf-lib.min.js'; sc.onload = ok; sc.onerror = no; document.head.append(sc); }); }
+async function removePage(t, i) {
+  if (removing || t.n < 2) return; removing = true;
+  try {
+    await loadPdfLib();
+    const d = await PDFLib.PDFDocument.load(await t.file.arrayBuffer(), { ignoreEncryption: false, updateMetadata: false });
+    d.removePage(i); const bytes = await d.save();
+    const file = new File([bytes], t.name, { type: 'application/pdf', lastModified: Date.now() }), prev = { file: t.file, dirty: t.dirty, cur: t.cur, n: t.n };
+    const nt = await openOne(file, t.handle, { replace: t, dirty: true });
+    if (nt) { nt.undo = (t.undo || []).concat(prev); nt.cur = Math.min(i + 1, nt.n); goTo(nt, nt.cur); showUndo('Page ' + (i + 1) + ' removed.'); }
+  } catch (e) { toast('This page could not be removed here. Open Tools, then Delete pages.', true); }
+  removing = false;
+}
+function showUndo(msg) {
+  const d = el('div', 'toast'); d.append(msg + ' ', (() => { const u = el('button', 'rundo', 'Undo'); u.type = 'button'; u.addEventListener('click', () => { d.remove(); undoRemove(); }); return u; })());
+  $('#toasts').append(d); setTimeout(() => d.classList.add('out'), 7000); setTimeout(() => d.remove(), 7500);
+}
+async function undoRemove() {
+  const t = T; if (!t || !t.undo || !t.undo.length || removing) return; removing = true;
+  const prev = t.undo[t.undo.length - 1], rest = t.undo.slice(0, -1);
+  try { const nt = await openOne(prev.file, t.handle, { replace: t, dirty: prev.dirty }); if (nt) { nt.undo = rest; nt.cur = Math.min(prev.cur, nt.n); goTo(nt, nt.cur); toast('Page put back.'); } }
+  catch (e) { toast('Could not undo.', true); }
+  removing = false;
 }
 async function thumb(t, b, W) {
   if (T !== t || b.dataset.done) return; b.dataset.done = 1;
@@ -887,6 +916,7 @@ addEventListener('keydown', e => {
   const k = e.key, c = e.ctrlKey || e.metaKey, typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || dlg.open;
   if (c && !e.shiftKey && k.toLowerCase() === 'o') { e.preventDefault(); openPicker(); return; }
   if (!T) return;
+  if (c && !e.shiftKey && k.toLowerCase() === 'z' && !typing && T.undo && T.undo.length) { e.preventDefault(); undoRemove(); return; }
   if (c && !e.shiftKey && k.toLowerCase() === 'f') { e.preventDefault(); openFind(); return; }
   if (c && !e.shiftKey && k.toLowerCase() === 'p') { e.preventDefault(); printDoc(); return; }
   if (c && k.toLowerCase() === 's') { e.preventDefault(); saveDoc(T, e.shiftKey); return; }
