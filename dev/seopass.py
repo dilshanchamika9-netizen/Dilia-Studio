@@ -29,6 +29,31 @@ E = lambda s: html.escape(s, quote=True)
 U = lambda s: html.unescape(re.sub(r'<[^>]+>', '', s)).strip()
 
 
+# Titles and descriptions rewritten from what people actually typed in Google (Search Console, 1 Dec 2026). Page address -> (title, description).
+OVERRIDES = {
+    'blog/rotate-pdf-pages/': ('How to Rotate a PDF and Save It (Free, Online)', 'Rotate PDF pages and save the file so they stay rotated. Turn one page or the whole PDF in your browser. Free, no upload, no sign-up.'),
+    'quiz-maker/': ('Free Quiz Maker: Make a Multiple-Choice Quiz Online', 'Make a multiple-choice question quiz, play it on one screen with a score, and save it as a file to share. Free, no ads, no sign-up.'),
+    'crossword/': ('Free Online Crossword Puzzles - Play in Your Browser', 'Play free crossword puzzles online in three sizes. Type your answers, check them and track your time. No ads, no sign-up.'),
+    'uppercase-converter/': ('Uppercase Converter - Capital Letter Converter Online', 'Convert text to UPPERCASE or capital letters online. Paste, click, copy. Free, private, nothing is uploaded.'),
+    'date-difference-calculator/': ('Date Difference Calculator - Days Between Two Dates', 'Find the days, weeks, months and years between two dates with this free date difference calculator. Private, in your browser.'),
+}
+GUIDE_START, GUIDE_END = '<!-- guide -->', '<!-- /guide -->'
+GUIDE = re.compile(re.escape(GUIDE_START) + r'.*?' + re.escape(GUIDE_END) + r'\n?', re.S)
+
+
+def guide_links():
+    """Every tool page that has a how-to guide links to it (guide pages already link to their tool)."""
+    ns = {}; exec((ROOT / 'dev' / 'blog-posts.py').read_text(), ns); n = 0
+    for p in ns['POSTS']:
+        f = ROOT / p['tool'] / 'index.html' if p['tool'] else None
+        if not f or not f.exists(): continue
+        s = f.read_text(); t = GUIDE.sub('', s)
+        blk = f'{GUIDE_START}<p class="guidelink" style="text-align:center;margin:18px auto;font-size:15px">Need help? Read the guide: <a href="../blog/{p["slug"]}/">{E(p["title"])}</a></p>{GUIDE_END}\n'
+        if '</main>' in t: t = t.replace('</main>', blk + '</main>', 1)
+        if t != s: f.write_text(t); n += 1
+    return n
+
+
 def pages():
     for f in sorted(ROOT.rglob('*.html')):
         rel = f.relative_to(ROOT)
@@ -176,7 +201,7 @@ def not_found():
 
 
 def run():
-    changed, maps, redirects = 0, {}, []
+    changed, maps, redirects = guide_links(), {}, []
     for f, rel in pages():
         s = f.read_text(); url = url_of(rel)
         if is_redirect(s):
@@ -189,6 +214,10 @@ def run():
             continue
         if is_noindex(s) or '<title>' not in s or 'name="description"' not in s: continue
         t = BLOCK.sub('', s)
+        if url in OVERRIDES:
+            ot, od = OVERRIDES[url]
+            t = re.sub(r'<title>.*?</title>', lambda m: f'<title>{E(ot)}</title>', t, count=1, flags=re.S)
+            t = re.sub(r'<meta name="description" content="[^"]*">', lambda m: f'<meta name="description" content="{E(od)}">', t, count=1)
         t = re.sub(r'<script type="application/ld\+json">.*?</script>\n?', '', t, flags=re.S)   # older hand-written JSON-LD
         t = re.sub(r'<link rel="canonical"[^>]*>\n?', '', t)
         title, desc, block, smap = build(t, url)

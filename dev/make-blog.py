@@ -29,6 +29,18 @@ def retitle(h, title, desc):
     return h
 
 by = {p['slug']: p for p in POSTS}
+# tool names mentioned in a guide link to that tool (first mention per guide only); the guide's own tool is already the button
+TOOLS = {q['toolname']: q['tool'] for q in POSTS if q['tool']}
+TOOLS.update({'Straighten scanned pages': 'straighten-scanned-pdf', 'Extract pages': 'extract-pdf-pages', 'Delete pages': 'delete-pdf-pages', 'Merge PDF': 'merge-pdf', 'Split PDF': 'split-pdf', 'Compress PDF': 'compress-pdf', 'Sign PDF': 'sign-pdf', 'Rotate PDF': 'rotate-pdf'})
+def linker(own):
+    seen = set()
+    def go(text):
+        out = E(text)
+        for name in sorted(TOOLS, key=len, reverse=True):
+            if TOOLS[name] == own or name in seen or name not in out: continue
+            seen.add(name); out = out.replace(name, f'<a href="../../{TOOLS[name]}/">{name}</a>', 1)
+        return out
+    return go
 def card(p): return f'<a class="bcard" href="{"../" if False else ""}{p["slug"]}/"><b>{E(p["title"])}</b><span>{E(p["desc"])}</span></a>'
 
 # ---- index ----
@@ -47,8 +59,9 @@ d = ROOT / 'blog'; d.mkdir(exist_ok=True); (d / 'index.html').write_text(h + idx
 for p in POSTS:
     h, t = shell(2)
     h = retitle(h, p['title'], p['desc'])
-    steps = ''.join(f'<li>{E(s)}</li>' for s in p['steps'])
-    secs = ''.join(f'<h2>{E(k)}</h2>' + ''.join(f'<p>{E(x)}</p>' for x in v) for k, v in p['sections'])
+    ln = linker(p['tool'])
+    steps = ''.join(f'<li>{ln(s)}</li>' for s in p['steps'])
+    secs = ''.join(f'<h2>{E(k)}</h2>' + ''.join(f'<p>{ln(x)}</p>' for x in v) for k, v in p['sections'])
     faq = ''.join(f'<h3>{E(q)}</h3><p>{E(a)}</p>' for q, a in p['faq'])
     cta = f'<a class="btn go bcta" href="../../{p["tool"]}/">Open {E(p["toolname"])}</a>' if p['tool'] else '<a class="btn go bcta" href="../../tools.html">See all tools</a>'
     rel = ''.join(f'<a class="bcard" href="../{r}/"><b>{E(by[r]["title"])}</b></a>' for r in p['related'])
