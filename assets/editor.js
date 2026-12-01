@@ -45,8 +45,8 @@ function pageFontDict(lib, i) {
   }
   return null;
 }
-const SPACES = /^[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]$/;   // non-breaking and other special spaces count as a normal space
-const plainSpaces = t => t.replace(/[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]/g, ' ');
+const SPACES = /^[\p{Zs}\p{Zl}\p{Zp}\p{Cc}\u200b\u2060\ufeff]$/u;   // non-breaking and other special spaces count as a normal space
+const plainSpaces = t => t.replace(/[\p{Zs}\p{Zl}\p{Zp}\p{Cc}\u200b\u2060\ufeff]/gu, ' ');
 const hexOf = (n, w) => n.toString(16).toUpperCase().padStart(w * 2, '0');
 function parseToUnicode(txt) {                       // char -> hex string of the font code
   const map = new Map(); let w = 1;
@@ -446,6 +446,7 @@ function editExisting(p, k) {
   { const rf = runFontKey(doc.lib, p, t.str);
     if (rf) { o.of = { n: t.fn, l: t.ln, k: String(rf.key.decodeText()), alts: rf.altKeys }; o.useOrig = true; }
     else if (t.fn && t.ln && findOrig(doc.lib, p, t.fn, true)) { o.of = { n: t.fn, l: t.ln }; o.useOrig = true; } }
+  if (/fontinfo/.test(location.search)) toast(`font ${t.fn} | loaded ${t.ln} | fam ${t.fam} bold ${t.bold} ital ${t.ital} slant ${t.sk} | of ${JSON.stringify(o.of || null)} | chars ${[...t.str].filter(c => !/[A-Za-z0-9]/.test(c)).map(c => 'U+' + c.codePointAt(0).toString(16).toUpperCase()).join(' ')}`, true);
   { let occ = 0; pv[p].text.forEach((u, j) => { if (j < k && u.str.trim() === t.str.trim() && u.fn === t.fn) occ++; });
     o.src = { str: t.str, fn: t.fn, occ, total: pv[p].text.filter(u => u.str.trim() === t.str.trim() && u.fn === t.fn).length }; o.woId = woId; }
   { const f = metric[fontKey(o)]; try { const w0 = f.widthOfTextAtSize(t.str, o.size); const r = t.w / w0; if (w0 > 0 && r > .6 && r < 1.5 && Math.abs(1 - r) > .02) o.hs = Math.round(r * 1000) / 1000; } catch (e) { /* no fit */ } }
