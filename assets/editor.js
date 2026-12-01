@@ -29,7 +29,7 @@ PDFLib.PDFDocument.create().then(async d => {
 });
 const fontKey = o => FAM[o.fam].std[(o.bold ? 1 : 0) + (o.ital ? 2 : 0)];
 const useO = o => !!(o.useOrig && o.of && ofontOf(o));
-const prevO = o => useO(o) && !ofontOf(o).sub;       // fonts the page does not embed are previewed in Sans with a width fit, saved in the original font
+const prevO = o => { if (!useO(o)) return false; const f = ofontOf(o); return !!f && !f.sub && !f.t3 && [...o.text].every(ch => ch === '\n' || f.pick(ch)); };       // the page's own font is used for the on-screen text only when it can draw every letter, spaces included (many PDFs have no space glyph); otherwise a matching Sans/Serif with a width fit, saved in the original font
 const cssFont = (o, px) => prevO(o) ? `400 normal ${px}px/${LH} '${o.of.l}', ${FAM[o.fam].css}` : `${o.bold ? 700 : 400} ${o.ital ? 'italic' : 'normal'} ${px}px/${LH} ${FAM[o.fam].css}`;
 const mcx = document.createElement('canvas').getContext('2d');
 
@@ -94,7 +94,7 @@ function fontInfo(lib, k, d) {                         // reuse info for one pag
   const { map, w } = parseToUnicode(txt); if (map.size < 1) return null;
   let flip = false;                                      // Type3 glyphs drawn upside down in plain page space when the font matrix has a negative y scale (Chrome/Skia)
   if (st && String(st.decodeText()) === 'Type3') { try { const fm = lib.context.lookup(d.get(PN.of('FontMatrix'))); flip = fm.size() >= 4 && lib.context.lookup(fm.get(3)).asNumber() < 0; } catch (e) { flip = false; } }
-  return { key: k, map, w, flip };
+  return { key: k, map, w, flip, t3: !!(st && String(st.decodeText()) === 'Type3') };
 }
 function findOrig(lib, i, base, cache, rkey, alts) {         // the PDF's own font object: by resource key `rkey` when known, else by pdf.js font name `base`
   const key = i + ':' + base + ':' + (rkey || '') + ':' + (alts || []).join(',');

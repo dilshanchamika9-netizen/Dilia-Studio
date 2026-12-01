@@ -32,6 +32,12 @@ with sync_playwright() as p:
             box = [t['x'] - 1, t['b'] - t['z'] * .95, t['x'] + t['w'] * .98, t['b'] + t['z'] * .3]
             m = pg.evaluate(CMP, [base64.b64encode(src.read_bytes()).decode(), base64.b64encode(out.read_bytes()).decode(), box]); ctx.close()
             ok(m < 0.12, f'{src.stem} line {li + 1} "{t["s"]}": unchanged part looks different ({m:.2f})')
+    # on-screen text while editing: Type3 fonts (Chrome) cannot be used as a web font, so the bold line must be shown in a bold fallback, not regular
+    pg = br.new_context(viewport={'width': 1400, 'height': 1000}).new_page(); pg.goto(B + 'edit-pdf/'); pg.set_input_files('#pick', str(FX / 'mx-Inter.pdf')); pg.wait_for_timeout(2200)
+    T = pg.evaluate("window.__dilia.pv[0].text.map(t => t.str)"); k = [i for i, t in enumerate(T) if t.startswith('Closing')][0]
+    pg.locator(f'.thit[data-t="{k}"]').first.click(); pg.wait_for_timeout(500)
+    st = pg.evaluate("(() => { const c = getComputedStyle(document.querySelector('.otext')); return [c.fontWeight, c.fontFamily]; })()")
+    ok(st[0] == '700' and not st[1].startswith('g_d0'), f'bold Chrome line is shown bold while editing ({st})')
     ok(not errs, f'no page errors: {errs[:3]}')
     br.close()
 print(f'{n - len(fails)}/{n} edit-matrix checks passed'); sys.exit(1 if fails else 0)
