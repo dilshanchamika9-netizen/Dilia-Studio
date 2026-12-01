@@ -29,7 +29,7 @@ PDFLib.PDFDocument.create().then(async d => {
 });
 const fontKey = o => FAM[o.fam].std[(o.bold ? 1 : 0) + (o.ital ? 2 : 0)];
 const useO = o => !!(o.useOrig && o.of && ofontOf(o));
-const prevO = o => { if (!useO(o)) return false; const f = ofontOf(o); return !!f && !f.sub && !f.t3 && [...o.text].every(ch => ch === '\n' || f.pick(ch)); };       // the page's own font is used for the on-screen text only when it can draw every letter, spaces included (many PDFs have no space glyph); otherwise a matching Sans/Serif with a width fit, saved in the original font
+const prevO = o => { if (!useO(o)) return false; const f = ofontOf(o); return !!f && !f.sub && !f.t3 && [...o.text].every(ch => ch === '\n' || (ch !== ' ' && f.map.has(ch))); };       // the page's own font is used for the on-screen text only when it can draw every letter by itself; a space never counts (browsers draw the space of a PDF subset font as a box; letters held by a sibling font object do not count, the screen font is a single face); otherwise a matching Sans/Serif with a width fit, saved in the original font
 const cssFont = (o, px) => prevO(o) ? `400 normal ${px}px/${LH} '${o.of.l}', ${FAM[o.fam].css}` : `${o.bold ? 700 : 400} ${o.ital ? 'italic' : 'normal'} ${px}px/${LH} ${FAM[o.fam].css}`;
 const mcx = document.createElement('canvas').getContext('2d');
 
@@ -52,7 +52,8 @@ function parseToUnicode(txt) {                       // char -> hex string of th
   const map = new Map(); let w = 1;
   const cs = /begincodespacerange\s*<([0-9a-fA-F]+)>/.exec(txt); if (cs) w = Math.max(1, cs[1].length / 2);
   const chr = h => { let r = ''; for (let k = 0; k + 4 <= h.length; k += 4) r += String.fromCharCode(parseInt(h.slice(k, k + 4), 16)); return h.length === 2 ? String.fromCharCode(parseInt(h, 16)) : r; };
-  const put = (ch, code) => { if (ch && SPACES.test(ch)) ch = ' '; if (ch && [...ch].length === 1 && !map.has(ch)) map.set(ch, hexOf(code, w)); };
+  const put = (ch, code) => { if (w >= 2 && code === 0) return;   // CID 0 is the font's .notdef (draws a box); Word lists it as a space beside the real space code
+    if (ch && SPACES.test(ch)) ch = ' '; if (ch && [...ch].length === 1 && !map.has(ch)) map.set(ch, hexOf(code, w)); };
   for (const m of txt.matchAll(/beginbfchar([\s\S]*?)endbfchar/g))
     for (const q of m[1].matchAll(/<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>/g)) put(chr(q[2]), parseInt(q[1], 16));
   for (const m of txt.matchAll(/beginbfrange([\s\S]*?)endbfrange/g))
@@ -1004,5 +1005,5 @@ addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.retur
 pick.addEventListener('change', () => { if (pick.files.length) load(pick.files); pick.value = ''; });
 Kit.dropAnywhere(fl => { const f = [...fl]; if (doc && f.length && /^image\//.test(f[0].type)) { $('#imgPick').files = fl; $('#imgPick').dispatchEvent(new Event('change')); } else load(fl); });
 build(); setTool('select');
-window.__dilia = { get objs() { return objs; }, get pv() { return pv; }, get fields() { return fields; }, get formVals() { return formVals; }, get S() { return S; }, get lib() { return doc.lib; }, runFontKey, pageOps };
+window.__dilia = { get objs() { return objs; }, get pv() { return pv; }, get fields() { return fields; }, get formVals() { return formVals; }, get S() { return S; }, get lib() { return doc.lib; }, runFontKey, pageOps, parseToUnicode };
 }

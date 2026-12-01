@@ -59,6 +59,15 @@ with sync_playwright() as p:
         ok(info[1] is True, 'nbsp line: bold weight detected')
         ok(not any(f.startswith(('Helvetica', 'Times', 'Courier')) for f in fonts), f'nbsp line: no fallback font added ({fonts})')
         ok('\ufffd' not in txt and 'JEDDAH X' in txt.replace('\u00a0', ' '), f'nbsp line: new text has real spaces ({txt[:90]!r})')
+    # 3b) Word PDFs (Tahoma-Bold subset): code 0 (.notdef box) is also listed as a space; the real space code must win, and a line with spaces is never drawn on screen in the PDF subset font (browsers draw its space as a box)
+    cm = '1 begincodespacerange <0000> <FFFF> endcodespacerange 1 beginbfrange <0000> <0003> [<0020> <004D> <0075> <0020>] endbfrange'
+    ok(pg.evaluate("t => window.__dilia.parseToUnicode(t).map.get(' ')", cm) == '0003', 'ToUnicode: space maps to the real space code, not .notdef (code 0)')
+    pg.goto(B + 'edit-pdf/'); pg.set_input_files('#pick', str(FX / 'edit-nbsp.pdf')); pg.wait_for_timeout(2500)
+    texts = pg.evaluate("window.__dilia.pv[0].text.map(t => t.str)"); k = [i for i, t in enumerate(texts) if t.strip() == old]
+    if k:
+        pg.locator(f'.thit[data-t="{k[0]}"]').first.click(); pg.wait_for_timeout(500)
+        fnt = pg.evaluate("getComputedStyle(document.querySelector('.obj.otext')).fontFamily")
+        ok('g_d' not in fnt, f'on-screen line with spaces does not use the PDF subset font ({fnt})')
     # 4) bold text whose font is NAMED Regular (names lie): the editor must still see bold by looking at the printed weight
     pg.goto(B + 'edit-pdf/'); pg.set_input_files('#pick', str(FX / 'edit-bold-named-regular.pdf')); pg.wait_for_timeout(2500)
     r = edit(pg, old, old + ' X')
