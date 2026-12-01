@@ -68,6 +68,16 @@ with sync_playwright() as p:
         pg.locator(f'.thit[data-t="{k[0]}"]').first.click(); pg.wait_for_timeout(500)
         fnt = pg.evaluate("getComputedStyle(document.querySelector('.obj.otext')).fontFamily")
         ok('g_d' not in fnt, f'on-screen line with spaces does not use the PDF subset font ({fnt})')
+    # 3c) LaTeX (pdflatex, Type1 subsets): ToUnicode lists whole code ranges but the file only holds the glyphs the page shows; spaces are kerns. Only shown codes may be used: no space, hyphen = the shown code, no letters that were never printed
+    FINDF = """async (a) => { const d = window.__dilia; const t = d.pv[0].text.find(t => t.str.startsWith(a)); const f = d.findOrig(d.lib, 0, t.fn, false); return [f.map.has(' '), f.map.get('-') || null, f.map.has('f'), f.map.has('M')]; }"""
+    pg.goto(B + 'edit-pdf/'); pg.set_input_files('#pick', str(FX / 'edit-latex-times.pdf')); pg.wait_for_timeout(2500)
+    sp, hy, ff, mm = pg.evaluate(FINDF, 'Muhammad')
+    ok(sp is False, 'LaTeX: no space glyph is claimed (spaces are gaps)')
+    ok(hy == '2D', f'LaTeX: hyphen uses the code the page shows, not its visible-hyphen twin ({hy})')
+    ok(mm is True, 'LaTeX: shown letters stay usable')
+    pg.goto(B + 'edit-pdf/'); pg.set_input_files('#pick', str(FX / 'edit-latex-cm.pdf')); pg.wait_for_timeout(2500)
+    sp, hy, ff, mm = pg.evaluate(FINDF, 'Muhammad')
+    ok(sp is False, 'LaTeX CM: no space glyph is claimed')
     # 4) bold text whose font is NAMED Regular (names lie): the editor must still see bold by looking at the printed weight
     pg.goto(B + 'edit-pdf/'); pg.set_input_files('#pick', str(FX / 'edit-bold-named-regular.pdf')); pg.wait_for_timeout(2500)
     r = edit(pg, old, old + ' X')

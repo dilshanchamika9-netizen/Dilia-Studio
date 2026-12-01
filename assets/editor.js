@@ -49,11 +49,11 @@ const SPACES = /^[\p{Zs}\p{Zl}\p{Zp}\p{Cc}\u200b\u2060\ufeff]$/u;   // non-break
 const plainSpaces = t => t.replace(/[\p{Zs}\p{Zl}\p{Zp}\p{Cc}\u200b\u2060\ufeff]/gu, ' ');
 const hexOf = (n, w) => n.toString(16).toUpperCase().padStart(w * 2, '0');
 function parseToUnicode(txt) {                       // char -> hex string of the font code
-  const map = new Map(); let w = 1;
+  const map = new Map(), all = new Map(); let w = 1;
   const cs = /begincodespacerange\s*<([0-9a-fA-F]+)>/.exec(txt); if (cs) w = Math.max(1, cs[1].length / 2);
   const chr = h => { let r = ''; for (let k = 0; k + 4 <= h.length; k += 4) r += String.fromCharCode(parseInt(h.slice(k, k + 4), 16)); return h.length === 2 ? String.fromCharCode(parseInt(h, 16)) : r; };
   const put = (ch, code) => { if (w >= 2 && code === 0) return;   // CID 0 is the font's .notdef (draws a box); Word lists it as a space beside the real space code
-    if (ch && SPACES.test(ch)) ch = ' '; if (ch && [...ch].length === 1 && !map.has(ch)) map.set(ch, hexOf(code, w)); };
+    if (ch && SPACES.test(ch)) ch = ' '; if (ch && [...ch].length === 1) { const h = hexOf(code, w); if (!map.has(ch)) map.set(ch, h); (all.get(ch) || all.set(ch, []).get(ch)).push(h); } };
   for (const m of txt.matchAll(/beginbfchar([\s\S]*?)endbfchar/g))
     for (const q of m[1].matchAll(/<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>/g)) put(chr(q[2]), parseInt(q[1], 16));
   for (const m of txt.matchAll(/beginbfrange([\s\S]*?)endbfrange/g))
@@ -62,7 +62,7 @@ function parseToUnicode(txt) {                       // char -> hex string of th
       if (q[3][0] === '[') { const arr = [...q[3].matchAll(/<([0-9a-fA-F]+)>/g)]; arr.forEach((a, k) => put(chr(a[1]), lo + k)); }
       else { const d = q[3].slice(1, -1), base = chr(d); if (!base) continue; for (let c = lo; c <= hi; c++) put(String.fromCharCode(base.charCodeAt(0) + c - lo), c); }
     }
-  return { map, w };
+  return { map, w, all };
 }
 function fontInfo(lib, k, d) {                         // reuse info for one page font dict: {key, map (char -> hex code), sub, w} or null
   const strip = n => String(n).replace(/^\/?[A-Z]{6}\+/, '');
@@ -92,10 +92,24 @@ function fontInfo(lib, k, d) {                         // reuse info for one pag
     return { key: k, map, sub: !emb, w: 1 };
   }
   const txt = new TextDecoder('latin1').decode(PDFLib.decodePDFRawStream(ts).decode());
-  const { map, w } = parseToUnicode(txt); if (map.size < 1) return null;
+  const { map, w, all } = parseToUnicode(txt); if (map.size < 1) return null;
   let flip = false;                                      // Type3 glyphs drawn upside down in plain page space when the font matrix has a negative y scale (Chrome/Skia)
   if (st && String(st.decodeText()) === 'Type3') { try { const fm = lib.context.lookup(d.get(PN.of('FontMatrix'))); flip = fm.size() >= 4 && lib.context.lookup(fm.get(3)).asNumber() < 0; } catch (e) { flip = false; } }
-  return { key: k, map, w, flip, t3: !!(st && String(st.decodeText()) === 'Type3') };
+  return { key: k, map, all, w, flip, t3: !!(st && String(st.decodeText()) === 'Type3') };
+}
+function dropUnusedSpace(lib, i, info, d) {               // several font codes can list the same letter in ToUnicode (LaTeX: a visible-hyphen code beside the real one): use the code the page really shows. A space code the page never shows has no glyph in a subset font (spaces are drawn as gaps), so the space is treated as missing and the fallback font draws a real one
+  try {
+    const ops = pageOps(lib, i), kn = String(info.key.decodeText()), w = info.w || 1; if (!ops || !info.all) return;
+    const bf = d && d.get(PN.of('BaseFont')), sub = !!(bf && /^[A-Z]{6}\+/.test(bf.decodeText()));
+    const used = new Set();
+    for (const op of ops) { if (op.font !== kn) continue; for (const sg of op.strs) for (let k = 0; k + w <= sg.by.length; k += w) { let code = 0; for (let q = 0; q < w; q++) code = code * 256 + sg.by[k + q]; used.add(code); } }
+    for (const [ch, list] of info.all) {
+      const cur = info.map.get(ch); if (cur == null) continue;
+      if (used.has(parseInt(cur, 16))) continue;
+      const better = list.find(h => used.has(parseInt(h, 16)));
+      if (better) info.map.set(ch, better); else if (ch === ' ' || sub) info.map.delete(ch);   // in a subset font only the shown codes are sure to have a glyph (LaTeX lists whole code ranges in ToUnicode)
+    }
+  } catch (e) { /* keep the map as it is */ }
 }
 function findOrig(lib, i, base, cache, rkey, alts) {         // the PDF's own font object: by resource key `rkey` when known, else by pdf.js font name `base`
   const key = i + ':' + base + ':' + (rkey || '') + ':' + (alts || []).join(',');
@@ -107,8 +121,8 @@ function findOrig(lib, i, base, cache, rkey, alts) {         // the PDF's own fo
       if (rkey && String(k.decodeText()) !== rkey) continue;
       const d = lib.context.lookup(v); if (!(d instanceof PDct)) continue;
       if (!rkey) { const bf = d.get(PN.of('BaseFont')); if (!bf) continue; const nm = bf.decodeText(); if (nm !== base && strip(nm) !== strip(base)) continue; }
-      res = fontInfo(lib, k, d); if (res) { res.alts = []; res.pick = ch => res.map.has(ch) ? res : (res.alts.find(a => a.map.has(ch)) || null);
-        for (const k2 of alts || []) { if (k2 === String(k.decodeText())) continue; const d2 = lib.context.lookup(fd.get(PN.of(k2))); if (!(d2 instanceof PDct)) continue; const a = fontInfo(lib, PN.of(k2), d2); if (a) res.alts.push(a); }   // Chrome and others split one line across several font objects of the same style: letters this one lacks sit in a sibling used on the same line
+      res = fontInfo(lib, k, d); if (res) { dropUnusedSpace(lib, i, res, d); res.alts = []; res.pick = ch => res.map.has(ch) ? res : (res.alts.find(a => a.map.has(ch)) || null);
+        for (const k2 of alts || []) { if (k2 === String(k.decodeText())) continue; const d2 = lib.context.lookup(fd.get(PN.of(k2))); if (!(d2 instanceof PDct)) continue; const a = fontInfo(lib, PN.of(k2), d2); if (a) { dropUnusedSpace(lib, i, a, d2); res.alts.push(a); } }   // Chrome and others split one line across several font objects of the same style: letters this one lacks sit in a sibling used on the same line
         break; }
     }
   } catch (e) { res = null; }
@@ -911,6 +925,7 @@ async function build_() {
   for (let i = 0; i < pv.length; i++) {
     let list = objs.filter(o => o.p === i); if (!list.length) continue;
     const same = o => o.orig && o.x === o.orig.x && o.y === o.orig.y && o.size === o.orig.size && o.color === o.orig.color && o.fam === o.orig.fam && o.bold === o.orig.bold && o.ital === o.orig.ital;
+    pageOps(out, i);                                   // read the page's text operators before any edit adds streams to it (the used-code check needs the original)
     const ip = await inPlace(out, i, list.filter(o => o.type === 'text' && o.src && o.of && useO(o) && !missing(o) && !o.text.includes('\n') && same(o)));
     if (ip.size) { const gone = new Set(); list.forEach(o => { if (ip.has(o.id)) { gone.add(o.id); gone.add(o.woId); } }); list = list.filter(o => !gone.has(o.id)); if (!list.length) continue; }
     const pg = pages[i], vp = pv[i].vp, rot = PDFLib.degrees(pv[i].rot), U = (x, y) => vp.convertToPdfPoint(x, y);
@@ -1005,5 +1020,5 @@ addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.retur
 pick.addEventListener('change', () => { if (pick.files.length) load(pick.files); pick.value = ''; });
 Kit.dropAnywhere(fl => { const f = [...fl]; if (doc && f.length && /^image\//.test(f[0].type)) { $('#imgPick').files = fl; $('#imgPick').dispatchEvent(new Event('change')); } else load(fl); });
 build(); setTool('select');
-window.__dilia = { get objs() { return objs; }, get pv() { return pv; }, get fields() { return fields; }, get formVals() { return formVals; }, get S() { return S; }, get lib() { return doc.lib; }, runFontKey, pageOps, parseToUnicode };
+window.__dilia = { get objs() { return objs; }, get pv() { return pv; }, get fields() { return fields; }, get formVals() { return formVals; }, get S() { return S; }, get lib() { return doc.lib; }, runFontKey, pageOps, parseToUnicode, findOrig };
 }
