@@ -45,12 +45,14 @@ function pageFontDict(lib, i) {
   }
   return null;
 }
+const SPACES = /^[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]$/;   // non-breaking and other special spaces count as a normal space
+const plainSpaces = t => t.replace(/[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]/g, ' ');
 const hexOf = (n, w) => n.toString(16).toUpperCase().padStart(w * 2, '0');
 function parseToUnicode(txt) {                       // char -> hex string of the font code
   const map = new Map(); let w = 1;
   const cs = /begincodespacerange\s*<([0-9a-fA-F]+)>/.exec(txt); if (cs) w = Math.max(1, cs[1].length / 2);
   const chr = h => { let r = ''; for (let k = 0; k + 4 <= h.length; k += 4) r += String.fromCharCode(parseInt(h.slice(k, k + 4), 16)); return h.length === 2 ? String.fromCharCode(parseInt(h, 16)) : r; };
-  const put = (ch, code) => { if (ch && [...ch].length === 1 && !map.has(ch)) map.set(ch, hexOf(code, w)); };
+  const put = (ch, code) => { if (ch && SPACES.test(ch)) ch = ' '; if (ch && [...ch].length === 1 && !map.has(ch)) map.set(ch, hexOf(code, w)); };
   for (const m of txt.matchAll(/beginbfchar([\s\S]*?)endbfchar/g))
     for (const q of m[1].matchAll(/<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>/g)) put(chr(q[2]), parseInt(q[1], 16));
   for (const m of txt.matchAll(/beginbfrange([\s\S]*?)endbfrange/g))
@@ -386,7 +388,7 @@ async function loadText(p) {
       let bold = false, ital = false, fn = '', ln = '';
       try { const fo = p.page.commonObjs.has(it.fontName) && p.page.commonObjs.get(it.fontName); if (fo) { fn = fo.name || ''; ln = fo.loadedName || ''; bold = /bold|black|heavy|semibold|demi/i.test(fn) || !!fo.bold; ital = /italic|oblique/i.test(fn) || !!fo.italic; } } catch (e) { /* unknown */ }
       const fam = /mono|courier|consolas/i.test(fn + style.fontFamily) ? 'cour' : (/times|serif|georgia|garamond|palatino|cambria|book/i.test(fn) || /serif/i.test(style.fontFamily)) && !/sans/i.test(fn + style.fontFamily) ? 'times' : 'helv';
-      p.text.push({ str: it.str, x: t[4], base: t[5], w: it.width * p.vp.scale, size: fh, fam, bold, ital, fn, ln });
+      p.text.push({ str: plainSpaces(it.str), x: t[4], base: t[5], w: it.width * p.vp.scale, size: fh, fam, bold, ital, fn, ln });
     }
   } catch (e) { /* no text */ }
   drawTextHits();

@@ -50,6 +50,15 @@ with sync_playwright() as p:
         info, b64 = r; fonts = pg.evaluate(FONTS, b64)
         ok(info[1] is True and 'Helvetica-Bold' in (info[0] or ''), f'standard bold font and weight detected ({info})')
         ok('Helvetica-Bold' in fonts and 'Helvetica' in fonts and len(fonts) == 2, f'no extra font added ({fonts})')
+    # 3) PDFs that write every space as a non-breaking space (Chrome tables): spaces must stay spaces in the original bold font, no boxes
+    pg.goto(B + 'edit-pdf/'); pg.set_input_files('#pick', str(FX / 'edit-nbsp.pdf')); pg.wait_for_timeout(2500)
+    old = 'Muhammad Al-Tayeb Al-Tunisi Street - Al-Khalidiya Dist. P.O. BOX 18253 JEDDAH'
+    r = edit(pg, old, old + ' X')
+    if r:
+        info, b64 = r; fonts = pg.evaluate(FONTS, b64); txt = pg.evaluate(TEXT, b64)
+        ok(info[1] is True, 'nbsp line: bold weight detected')
+        ok(not any(f.startswith(('Helvetica', 'Times', 'Courier')) for f in fonts), f'nbsp line: no fallback font added ({fonts})')
+        ok('\ufffd' not in txt and 'JEDDAH X' in txt.replace('\u00a0', ' '), f'nbsp line: new text has real spaces ({txt[:90]!r})')
     ok(not errs, f'no page errors: {errs[:3]}')
     br.close()
 print(f'{n - len(fails)}/{n} edit-text font checks passed'); sys.exit(1 if fails else 0)
