@@ -1,8 +1,15 @@
 /* Dilia Image engine: compress, resize, crop, rotate, convert, watermark, meme, blur, GIF maker, metadata.
    One file, one mode per page (body data-tool). Everything runs in this tab; nothing is uploaded. */
-{
+onlyComputer: {
 const { $, kb, plural, esc, toast, save, cleanName } = Kit;
 const TOOL = document.body.dataset.tool, PRESET = document.body.dataset.out || '';
+if (TOOL === 'bgremove' && window.diliaSmallDevice && diliaSmallDevice()) {      // phones and tablets: no tool, no model download
+  const w = $('#ws'); if (w) { w.removeAttribute('data-state'); w.textContent = ''; const box = document.createElement('div'); box.className = 'cardnote'; box.id = 'onlyComputer'; box.style.cssText = 'padding:28px 22px;max-width:640px;margin:8px auto;text-align:center;border:1px solid var(--line,#ddd);border-radius:14px';
+    const h = document.createElement('h2'); h.textContent = 'This tool works on a computer'; const p = document.createElement('p'); p.textContent = 'Removing a background needs a large model and a lot of memory. Phones and tablets cannot run it reliably, so it is switched off here. Open this page on a laptop or desktop computer.';
+    const a = document.createElement('a'); a.className = 'btn'; a.href = DROOT + 'image/'; a.textContent = 'See the other image tools'; box.append(h, p, a); w.append(box); }
+  const st = document.querySelector('.steps'); if (st) st.hidden = true;
+  break onlyComputer;
+}
 const items = [];            // {id,name,size,file,url,w,h,kind,rel,regions,res}
 let seq = 0, busy = false, lastUrl = null;
 const ws = $('#ws'), grid = $('#grid'), pick = $('#pick'), go = $('#go'), note = $('#note'), prog = $('#prog');

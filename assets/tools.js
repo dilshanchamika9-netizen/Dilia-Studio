@@ -83,7 +83,7 @@ window.DILIA_TOOLS = [
     { id: 'pxgifpng', slug: 'gif-to-png', name: 'GIF to PNG', desc: 'First frame of a GIF as PNG.', ready: 1, v: 1, icon: 'M7 7h10l-3-3M17 17H7l3 3' },
     { id: 'pxwm', slug: 'watermark-image', name: 'Watermark image', desc: 'Stamp text or a logo on photos.', ready: 1, icon: 'M3 5h18v14H3zM8 15l8-6' },
     { id: 'pxmeme', slug: 'meme-generator', name: 'Meme generator', desc: 'Top and bottom text on any picture.', ready: 1, icon: 'M4 5h16v14H4zM7 8h10M7 16h10' },
-    { id: 'pxbg', slug: 'remove-background', name: 'Remove background', desc: 'Cut out people, products and pets.', ready: 1, icon: 'M4 4h16v16H4zM12 7a3 3 0 1 0 0 6a3 3 0 1 0 0-6M7 19c1-3 3-4.5 5-4.5s4 1.5 5 4.5' },
+    { id: 'pxbg', slug: 'remove-background', desktopOnly: 1, name: 'Remove background', desc: 'Cut out people, products and pets.', ready: 1, icon: 'M4 4h16v16H4zM12 7a3 3 0 1 0 0 6a3 3 0 1 0 0-6M7 19c1-3 3-4.5 5-4.5s4 1.5 5 4.5' },
     { id: 'pxblur', slug: 'blur-image', name: 'Blur image areas', desc: 'Hide faces, plates and text.', ready: 1, icon: 'M4 4h16v16H4zM9 9h6v6H9z' },
     { id: 'pxgifmake', slug: 'image-to-gif', name: 'Make animated GIF', desc: 'Turn pictures into one GIF.', ready: 1, icon: 'M3 5h12v10H3zM17 9h4v10H9v-2' },
     { id: 'pxmeta', slug: 'remove-image-metadata', name: 'Remove metadata', desc: 'See and strip camera, date and GPS.', ready: 1, icon: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9.5h.01' }
@@ -227,6 +227,14 @@ window.DILIA_TOOLS = [
     { id: 'gsudoku', slug: 'daily-sudoku', name: 'Daily sudoku', desc: 'Easy, medium and hard boards. New every day.', ready: 1, icon: 'M4 4h16v16H4zM9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16' }
   ]]
 ];
+/* Phones and tablets: touch-first devices (iPad included). Tools marked desktopOnly are left out of every list on them. */
+window.diliaSmallDevice = () => {
+  try {
+    const n = navigator, ua = n.userAgent || '';
+    return /Android|iPhone|iPad|iPod|Mobile|Silk|Kindle/i.test(ua) || (n.platform === 'MacIntel' && n.maxTouchPoints > 1) || (window.matchMedia && matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches);
+  } catch (e) { return false; }
+};
+if (window.diliaSmallDevice()) window.DILIA_TOOLS = window.DILIA_TOOLS.map(([g, l]) => [g, l.filter(t => !t.desktopOnly)]);
 window.diliaIcon = (d, cls) => `<svg class="${cls || 'ico'}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 /* Product lines. Each line has groups of tool ids ('c'), and 'more' ids (keyword pages shown as small links). soon:1 = not built yet. */
 window.DILIA_LINES = [

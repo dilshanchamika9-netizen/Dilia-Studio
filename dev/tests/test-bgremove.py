@@ -95,5 +95,32 @@ with sync_playwright() as p:
     # 7) Image line lists it; it is no longer "coming soon"
     pg.goto(B + 'image/'); t = pg.inner_text('main')
     ok('Remove background' in t and 'Background remover' not in t, 'Dilia Image lists the tool, not as coming soon')
+    # 8) phones and tablets: tool hidden everywhere, page says "works on a computer", model never requested
+    IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1'
+    IPADOS = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15'
+    PIXEL = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36'
+    for label, kw, init in [('iPhone', dict(user_agent=IPHONE, viewport={'width': 390, 'height': 800}, is_mobile=True, has_touch=True), ''),
+                            ('Android phone', dict(user_agent=PIXEL, viewport={'width': 412, 'height': 850}, is_mobile=True, has_touch=True), ''),
+                            ('iPad (shows as a Mac)', dict(user_agent=IPADOS, viewport={'width': 1024, 'height': 768}, has_touch=True),
+                             "Object.defineProperty(navigator,'platform',{get:()=>'MacIntel'});Object.defineProperty(navigator,'maxTouchPoints',{get:()=>5});")]:
+        c2 = br.new_context(**kw); 
+        if init: c2.add_init_script(init)
+        q = c2.new_page(); reqs = []; perr = []
+        q.on('request', lambda r: reqs.append(r.url)); q.on('pageerror', lambda e: perr.append(str(e)[:200]))
+        q.goto(B + 'remove-background/'); q.wait_for_timeout(1500)
+        ok('This tool works on a computer' in q.inner_text('main'), f'{label}: page says it works on a computer')
+        ok(q.locator('#dropzone').count() == 0 and q.locator('#pick').count() == 0, f'{label}: no file picker on the page')
+        ok(q.locator('#onlyComputer a[href$="image/"]').count() == 1, f'{label}: link to the other image tools')
+        ok(not any('/vendor/bg1/' in u or 'bgremove.js' in u for u in reqs), f'{label}: remover and model never requested')
+        ok(not perr, f'{label}: no page errors ({perr[:2]})')
+        for path in ['image/', 'tools.html', '']:
+            q.goto(B + path); q.wait_for_timeout(700)
+            ok('Remove background' not in q.inner_text('body') and 'remove-background' not in q.content(), f'{label}: not listed on /{path}') if path != '' else None
+        ids = q.evaluate("DILIA_TOOLS.flatMap(([g,l])=>l.map(t=>t.id))")
+        ok('pxbg' not in ids and 'pxcompress' in ids, f'{label}: tool list drops only this tool')
+        c2.close()
+    # desktop still lists it on the tools page and in the list
+    pg.goto(B + 'tools.html'); pg.wait_for_timeout(700); ok('Remove background' in pg.inner_text('body'), 'computer: listed on /tools.html')
+    ok('pxbg' in pg.evaluate("DILIA_TOOLS.flatMap(([g,l])=>l.map(t=>t.id))"), 'computer: tool list has it')
     br.close()
 print(f'{n - len(fails)}/{n} background remover checks passed'); sys.exit(1 if fails else 0)

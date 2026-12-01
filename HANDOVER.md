@@ -401,3 +401,9 @@ Binding brief: dilia-hq 00-company/DIRECTOR-REVIEW-02.md (extends DR-01). Owner 
 - Speed (2-core test machine, Chrome): ~17-35 s per photo on the processor; 3 threads in the isolated page faster. WebGPU and phones NOT tested here (no graphics chip); a private test page was sent to the owner (claude.ai artifact "Background remover test"). Memory ~2.5-3.5 GB on the processor path: phones may fail.
 - Test: dev/tests/test-bgremove.py (25 checks, in the gate).
 - Not done: sample images, remove.bg-level hair (fine strands), edge colour clean-up.
+
+**Phones and tablets (owner decision, 1 Dec): the tool is hidden there.** An iPhone test broke off at ~97% of the 115 MB download; memory on phones is not enough anyway.
+- `assets/tools.js`: tool has `desktopOnly: 1`; `diliaSmallDevice()` (phone/tablet UA, iPadOS shown as Mac with touch, or touch-only pointer) filters such tools out of `DILIA_TOOLS`, so menu, home, search, Tools page and Image line never list them there.
+- `assets/imgtool.js`: on those devices `/remove-background/` shows "This tool works on a computer" with a link to the image tools; no file picker, remover and model are never requested.
+- Computers: no change. Sitemap still lists the page. Test: `dev/tests/test-bgremove.py` section 8 (iPhone, Android, iPad).
+- To allow a device later: change `diliaSmallDevice` or remove `desktopOnly`.
