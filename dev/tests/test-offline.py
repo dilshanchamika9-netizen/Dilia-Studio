@@ -19,7 +19,8 @@ socketserver.ThreadingTCPServer.daemon_threads = True
 srv = socketserver.ThreadingTCPServer(('127.0.0.1', PORT), functools.partial(H, directory=str(ROOT)))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 PDF = (ROOT / 'dev' / 'tests' / 'fixtures')
-pdf = str(sorted(PDF.glob('*.pdf'), key=lambda p: p.stat().st_size)[len(list(PDF.glob('*.pdf'))) // 2])
+_fx = [f for f in PDF.glob('*.pdf') if not f.name.startswith(('edit-', 'mx-'))]       # the font-test fixtures are one-page files and must not change which file this test uses
+pdf = str(sorted(_fx, key=lambda p: p.stat().st_size)[len(_fx) // 2])
 B = f'http://localhost:{PORT}/'
 fails = []
 locked = pathlib.Path(tempfile.mkdtemp()) / 'locked.pdf'
