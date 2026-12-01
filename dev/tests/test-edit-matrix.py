@@ -1,24 +1,19 @@
-"""Edit text on Chrome-made PDFs in many font families (regular, bold, italic, bold italic): the edited line must look exactly like the original
-for the part that was not changed. Chrome splits a line across several font objects and names bold variable fonts 'Regular', so this is the real-world case.
-Compares rendered pixels of the unchanged left part (1px tolerance) before and after an edit that appends ' 7' (a digit the fonts do not contain)."""
-import sys, glob, pathlib, subprocess
+import sys, base64, pathlib
 from playwright.sync_api import sync_playwright
-from PIL import Image, ImageChops, ImageFilter
 B = 'http://127.0.0.1:8766/'; FX = pathlib.Path(__file__).parent / 'fixtures'; TMP = pathlib.Path('/tmp/edit-matrix'); TMP.mkdir(exist_ok=True)
-DPI = 110; K = DPI / 72; fails = []; n = 0
+fails = []; n = 0
 def ok(c, m):
     global n; n += 1
     if not c: fails.append(m); print('FAIL', m)
-def render(pdf):
-    for f in glob.glob(str(pdf)[:-4] + '-r*.png'): pathlib.Path(f).unlink()
-    subprocess.run(['pdftoppm', '-r', str(DPI), '-gray', '-png', '-f', '1', '-l', '1', str(pdf), str(pdf)[:-4] + '-r'], capture_output=True)
-    return Image.open(glob.glob(str(pdf)[:-4] + '-r*.png')[0]).convert('L')
-def mism(ca, ce):
-    ia = ImageChops.invert(ca).point(lambda v: 255 if v > 110 else 0); ie = ImageChops.invert(ce).point(lambda v: 255 if v > 110 else 0)
-    da, de = ia.filter(ImageFilter.MaxFilter(5)), ie.filter(ImageFilter.MaxFilter(5))
-    na = sum(1 for v in ia.get_flattened_data() if v) or 1
-    bad = sum(1 for x, y in zip(ie.get_flattened_data(), da.get_flattened_data()) if x and not y) + sum(1 for x, y in zip(ia.get_flattened_data(), de.get_flattened_data()) if x and not y)
-    return bad / na
+# renders page 1 of both files with pdf.js in the page and compares the ink inside the box (1px tolerance); returns the share of ink that differs
+CMP = """async ([a64, b64, box]) => {
+  const K = 1.6, load = async b => { const by = Uint8Array.from(atob(b), c => c.charCodeAt(0)); const d = await pdfjsLib.getDocument({ data: by, isEvalSupported: false }).promise; const pg = await d.getPage(1), vp = pg.getViewport({ scale: K });
+    const cv = document.createElement('canvas'); cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height); const cx = cv.getContext('2d', { willReadFrequently: true }); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); await pg.render({ canvasContext: cx, viewport: vp }).promise; return cx; };
+  const [x0, y0, x1, y1] = box.map(v => Math.round(v * K)), W = x1 - x0, H = y1 - y0, ink = async b => { const cx = await load(b), d = cx.getImageData(x0, y0, W, H).data, m = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) m[i] = (d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]) / 3 < 140 ? 1 : 0; return m; };
+  const near = (m, x, y) => { for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const xx = x + i, yy = y + j; if (xx >= 0 && yy >= 0 && xx < W && yy < H && m[yy * W + xx]) return true; } return false; };
+  const A = await ink(a64), E = await ink(b64); let na = 0, bad = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = A[y * W + x], e = E[y * W + x]; if (a) na++; if (e && !near(A, x, y)) bad++; if (a && !near(E, x, y)) bad++; }
+  return bad / Math.max(na, 1); }"""
 with sync_playwright() as p:
     br = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox']); errs = []
     for src in sorted(FX.glob('mx-*.pdf')):
@@ -33,11 +28,10 @@ with sync_playwright() as p:
             pg.locator(f'.thit[data-t="{k}"]').first.click(); pg.wait_for_timeout(250)
             pg.keyboard.press('Control+A'); pg.keyboard.type(t['s'] + ' 7'); pg.keyboard.press('Escape'); pg.wait_for_timeout(250)
             with pg.expect_download(timeout=60000) as d: pg.click('#go')
-            out = TMP / f'{src.stem}-{li}.pdf'; d.value.save_as(out); ctx.close()
-            a, e = render(src), render(out)
-            box = (int((t['x'] - 1) * K), int((t['b'] - t['z'] * .95) * K), int((t['x'] + t['w'] * .98) * K), int((t['b'] + t['z'] * .3) * K))
-            m = mism(a.crop(box), e.crop(box))
-            ok(m < 0.3, f'{src.stem} line {li + 1} "{t["s"]}": unchanged part looks different ({m:.2f})')
+            out = TMP / f'{src.stem}-{li}.pdf'; d.value.save_as(out)
+            box = [t['x'] - 1, t['b'] - t['z'] * .95, t['x'] + t['w'] * .98, t['b'] + t['z'] * .3]
+            m = pg.evaluate(CMP, [base64.b64encode(src.read_bytes()).decode(), base64.b64encode(out.read_bytes()).decode(), box]); ctx.close()
+            ok(m < 0.12, f'{src.stem} line {li + 1} "{t["s"]}": unchanged part looks different ({m:.2f})')
     ok(not errs, f'no page errors: {errs[:3]}')
     br.close()
 print(f'{n - len(fails)}/{n} edit-matrix checks passed'); sys.exit(1 if fails else 0)
