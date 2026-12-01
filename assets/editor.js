@@ -61,50 +61,90 @@ function parseToUnicode(txt) {                       // char -> hex string of th
     }
   return { map, w };
 }
-function findOrig(lib, i, base, cache) {              // the PDF's own font object for pdf.js font name `base`
-  const key = i + ':' + base;
+function fontInfo(lib, k, d) {                         // reuse info for one page font dict: {key, map (char -> hex code), sub, w} or null
+  const strip = n => String(n).replace(/^\/?[A-Z]{6}\+/, '');
+  const st = d.get(PN.of('Subtype')), nm = (d.get(PN.of('BaseFont')) || PN.of('')).decodeText();
+  const tu = d.get(PN.of('ToUnicode')), ts = tu && lib.context.lookup(tu);
+  if (!ts) {                                           // no text map: a simple font whose codes follow a known encoding (often not embedded)
+    if (!(st && /^(Type1|TrueType|MMType1)$/.test(String(st.decodeText())))) return null;
+    const en = d.get(PN.of('Encoding')), eo = en && lib.context.lookup(en), skip = new Set(); let ens = '';
+    if (eo instanceof PN) ens = eo.decodeText();
+    else if (eo instanceof PDct) {
+      const be = eo.get(PN.of('BaseEncoding')); ens = be ? be.decodeText() : '';
+      const df = eo.get(PN.of('Differences')), da = df && lib.context.lookup(df);
+      if (da && da.size) { let c = 0; for (let q = 0; q < da.size(); q++) { const e = lib.context.lookup(da.get(q)); if (e && e.asNumber) c = e.asNumber(); else { skip.add(c); c++; } } }
+    }
+    const enc = ens === 'WinAnsiEncoding' ? 'windows-1252' : ens === 'MacRomanEncoding' ? 'macintosh' : (ens === '' || ens === 'StandardEncoding') && !eo ? 'ascii' : '';
+    if (!enc) return null;
+    const wa = lib.context.lookup(d.get(PN.of('Widths'))), fc = d.get(PN.of('FirstChar')), first = fc && fc.asNumber ? fc.asNumber() : 0, map = new Map(), dec = new TextDecoder(enc === 'ascii' ? 'windows-1252' : enc), top = enc === 'ascii' ? 127 : 255;
+    const std14 = /^(Helvetica|Times|Courier|Arial|Symbol|ZapfDingbats)/.test(strip(nm));
+    for (let c = 32; c <= top; c++) {
+      if (skip.has(c)) continue;
+      const wv = wa && wa.get && wa.get(c - first), wn = wv && wv.asNumber ? wv.asNumber() : 0;
+      if (!(wn > 0) && !(std14 && !wa)) continue;
+      const ch = dec.decode(new Uint8Array([c])); if (ch.length === 1 && !map.has(ch)) map.set(ch, hexOf(c, 1));
+    }
+    if (map.size < 20) return null;
+    const fdsc = d.get(PN.of('FontDescriptor')), fdd = fdsc && lib.context.lookup(fdsc), emb = fdd && fdd.get && (fdd.get(PN.of('FontFile')) || fdd.get(PN.of('FontFile2')) || fdd.get(PN.of('FontFile3')));
+    return { key: k, map, sub: !emb, w: 1 };
+  }
+  const txt = new TextDecoder('latin1').decode(PDFLib.decodePDFRawStream(ts).decode());
+  const { map, w } = parseToUnicode(txt); if (map.size < 2) return null;
+  let flip = false;                                      // Type3 glyphs drawn upside down in plain page space when the font matrix has a negative y scale (Chrome/Skia)
+  if (st && String(st.decodeText()) === 'Type3') { try { const fm = lib.context.lookup(d.get(PN.of('FontMatrix'))); flip = fm.size() >= 4 && lib.context.lookup(fm.get(3)).asNumber() < 0; } catch (e) { flip = false; } }
+  return { key: k, map, w, flip };
+}
+function findOrig(lib, i, base, cache, rkey) {         // the PDF's own font object: by resource key `rkey` when known, else by pdf.js font name `base`
+  const key = i + ':' + base + ':' + (rkey || '');
   if (cache && ofCache.has(key)) return ofCache.get(key);
   let res = null;
   try {
     const fd = pageFontDict(lib, i), strip = n => String(n).replace(/^\/?[A-Z]{6}\+/, '');
     if (fd) for (const [k, v] of fd.entries()) {
+      if (rkey && String(k.decodeText()) !== rkey) continue;
       const d = lib.context.lookup(v); if (!(d instanceof PDct)) continue;
-      const bf = d.get(PN.of('BaseFont')); if (!bf) continue;
-      const nm = bf.decodeText(); if (nm !== base && strip(nm) !== strip(base)) continue;
-      const st = d.get(PN.of('Subtype')); if (st && String(st.decodeText()) === 'Type3') continue;
-      const tu = d.get(PN.of('ToUnicode')), ts = tu && lib.context.lookup(tu);
-      if (!ts) {                                       // no text map: a simple font whose codes follow a known encoding (often not embedded)
-        if (!(st && /^(Type1|TrueType|MMType1)$/.test(String(st.decodeText())))) continue;
-        const en = d.get(PN.of('Encoding')), eo = en && lib.context.lookup(en), skip = new Set(); let ens = '';
-        if (eo instanceof PN) ens = eo.decodeText();
-        else if (eo instanceof PDct) {
-          const be = eo.get(PN.of('BaseEncoding')); ens = be ? be.decodeText() : '';
-          const df = eo.get(PN.of('Differences')), da = df && lib.context.lookup(df);
-          if (da && da.size) { let c = 0; for (let q = 0; q < da.size(); q++) { const e = lib.context.lookup(da.get(q)); if (e && e.asNumber) c = e.asNumber(); else { skip.add(c); c++; } } }
-        }
-        const enc = ens === 'WinAnsiEncoding' ? 'windows-1252' : ens === 'MacRomanEncoding' ? 'macintosh' : (ens === '' || ens === 'StandardEncoding') && !eo ? 'ascii' : '';
-        if (!enc) continue;
-        const wa = lib.context.lookup(d.get(PN.of('Widths'))), fc = d.get(PN.of('FirstChar')), first = fc && fc.asNumber ? fc.asNumber() : 0, map = new Map(), dec = new TextDecoder(enc === 'ascii' ? 'windows-1252' : enc), top = enc === 'ascii' ? 127 : 255;
-        const std14 = /^(Helvetica|Times|Courier|Arial|Symbol|ZapfDingbats)/.test(strip(nm));
-        for (let c = 32; c <= top; c++) {
-          if (skip.has(c)) continue;
-          const wv = wa && wa.get && wa.get(c - first), wn = wv && wv.asNumber ? wv.asNumber() : 0;
-          if (!(wn > 0) && !(std14 && !wa)) continue;
-          const ch = dec.decode(new Uint8Array([c])); if (ch.length === 1 && !map.has(ch)) map.set(ch, hexOf(c, 1));
-        }
-        if (map.size < 20) continue;
-        const fdsc = d.get(PN.of('FontDescriptor')), fdd = fdsc && lib.context.lookup(fdsc), emb = fdd && fdd.get && (fdd.get(PN.of('FontFile')) || fdd.get(PN.of('FontFile2')) || fdd.get(PN.of('FontFile3')));
-        res = { key: k, map, sub: !emb, w: 1 }; break;
-      }
-      const txt = new TextDecoder('latin1').decode(PDFLib.decodePDFRawStream(ts).decode());
-      const { map, w } = parseToUnicode(txt); if (map.size < 2) continue;
-      res = { key: k, map, w }; break;
+      if (!rkey) { const bf = d.get(PN.of('BaseFont')); if (!bf) continue; const nm = bf.decodeText(); if (nm !== base && strip(nm) !== strip(base)) continue; }
+      res = fontInfo(lib, k, d); if (res) break;
     }
   } catch (e) { res = null; }
   if (cache) ofCache.set(key, res);
   return res;
 }
-const ofontOf = o => o.of && findOrig(doc.lib, o.p, o.of.n, true);
+const opsCache = new WeakMap();
+function pageOps(lib, i) {                             // text-show operators of a page (cached): {op, font, strs...}
+  let m = opsCache.get(lib); if (!m) opsCache.set(lib, m = new Map());
+  if (m.has(i)) return m.get(i);
+  let r = null;
+  try {
+    const c = lib.getPage(i).node.Contents();
+    if (c) { const arr = c instanceof PDFLib.PDFArray ? c.asArray().map(x => lib.context.lookup(x)) : [c]; r = scanOps(arr.map(st => b2s(PDFLib.decodePDFRawStream(st).decode())).join('\n')); }
+  } catch (e) { r = null; }
+  m.set(i, r); return r;
+}
+function runFontKey(lib, i, str) {                     // the page font that really drew this text: decode every text-show with each font, let the best match vote
+  const ops = pageOps(lib, i), fd = pageFontDict(lib, i); if (!ops || !fd) return null;
+  const infos = new Map(), target = str.trim();
+  const get = k => {
+    if (!infos.has(k)) { let r = null; try { const v = fd.get(PN.of(k)), d = v && lib.context.lookup(v); if (d instanceof PDct) { r = fontInfo(lib, PN.of(k), d); if (r) { r.inv = new Map(); for (const [ch, hx] of r.map) r.inv.set(parseInt(hx, 16), ch); } } } catch (e) { r = null; } infos.set(k, r); }
+    return infos.get(k);
+  };
+  const votes = new Map(), groups = [];
+  for (const op of ops) {                              // consecutive text-shows in the same font form one run (Type3 and some producers show one letter at a time)
+    if (!op.font) continue; const f = get(op.font); if (!f) { groups.push({ font: null }); continue; }
+    const w = f.w || 1; let t = '', bad = false;
+    for (const sg of op.strs) { for (let k = 0; k + w <= sg.by.length; k += w) { let code = 0; for (let q = 0; q < w; q++) code = code * 256 + sg.by[k + q]; const ch = f.inv.get(code); if (ch == null) { bad = true; break; } t += ch; } if (bad) break; }
+    const g = groups[groups.length - 1];
+    if (bad) { groups.push({ font: null }); continue; }
+    if (g && g.font === op.font) g.t += t; else groups.push({ font: op.font, t });
+  }
+  for (const g of groups) {
+    if (!g.font) continue; const tt = g.t.trim();
+    if (tt && (g.t.includes(target) || (tt.length >= 2 && target.includes(tt)))) votes.set(g.font, (votes.get(g.font) || 0) + Math.min(tt.length, target.length));
+  }
+  let best = null, bv = 0; for (const [k, v] of votes) if (v > bv) { best = k; bv = v; }
+  return best ? get(best) : null;
+}
+const ofontOf = o => o.of && findOrig(doc.lib, o.p, o.of.n, true, o.of.k);
 const missing = o => { const f = ofontOf(o); if (!f) return ''; const b = new Set(); for (const ch of o.text.replace(/\n/g, '')) if (!f.map.has(ch)) b.add(ch); return [...b].join(' '); };
 function sampleColors(p, t) {                         // text colour and background colour from the rendered page
   const out = { fg: '#000000', bg: '#ffffff' };
@@ -132,7 +172,7 @@ function textBox(o) {                  // width/height of a text object in point
   for (const l of lines) { try { w = Math.max(w, f ? f.widthOfTextAtSize(l, o.size) : l.length * o.size * .55); } catch (e) { w = Math.max(w, l.length * o.size * .6); } }
   return { w: Math.max(w * (o.hs || 1), o.size * .6), h: lines.length * o.size * LH };
 }
-const warnOrig = o => { const m = useO(o) && missing(o); return m ? `Not in the original font: ${m}. Drawn in ${{ helv: 'Sans', times: 'Serif', cour: 'Mono' }[o.fam]} instead.` : ''; };
+const warnOrig = o => { const m = useO(o) && missing(o); return m ? `Not in the original font: ${m}. Those letters use a similar ${{ helv: 'Sans', times: 'Serif', cour: 'Mono' }[o.fam]} font; the rest keeps the original.` : ''; };
 function badChars(o) {
   const f = metric[fontKey(o)]; if (!f) return '';
   const bad = new Set();
@@ -369,7 +409,9 @@ function editExisting(p, k) {
   const woId = 'o' + (++seq);
   objs.push({ id: woId, p, type: 'whiteout', x: t.x - pad, y: t.base - t.size * .92, w: t.w + pad * 2, h: t.size * 1.2, color: cl.bg });
   const o = { id: 'o' + (++seq), p, type: 'text', text: t.str, size: Math.round(t.size * 10) / 10, fam: t.fam, bold: t.bold, ital: t.ital, color: cl.fg, x: t.x, y: t.base - t.size * FAM[t.fam].base };
-  if (t.fn && t.ln && findOrig(doc.lib, p, t.fn, true)) { o.of = { n: t.fn, l: t.ln }; o.useOrig = true; }
+  { const rf = runFontKey(doc.lib, p, t.str);
+    if (rf) { o.of = { n: t.fn, l: t.ln, k: String(rf.key.decodeText()) }; o.useOrig = true; }
+    else if (t.fn && t.ln && findOrig(doc.lib, p, t.fn, true)) { o.of = { n: t.fn, l: t.ln }; o.useOrig = true; } }
   { let occ = 0; pv[p].text.forEach((u, j) => { if (j < k && u.str.trim() === t.str.trim() && u.fn === t.fn) occ++; });
     o.src = { str: t.str, fn: t.fn, occ, total: pv[p].text.filter(u => u.str.trim() === t.str.trim() && u.fn === t.fn).length }; o.woId = woId; }
   { const f = metric[fontKey(o)]; try { const w0 = f.widthOfTextAtSize(t.str, o.size); const r = t.w / w0; if (w0 > 0 && r > .6 && r < 1.15 && Math.abs(1 - r) > .02) o.hs = Math.round(r * 1000) / 1000; } catch (e) { /* no fit */ } }
@@ -794,7 +836,7 @@ async function inPlace(out, i, edits) {                 // returns the ids of th
     const s = arr.map(st => b2s(PDFLib.decodePDFRawStream(st).decode())).join('\n');
     const ops = scanOps(s), reps = [];
     for (const o of edits) {
-      const fk = findOrig(out, i, o.of.n, false); if (!fk || sameFontKeys(out, i, o.of.n) !== 1) continue;
+      const fk = findOrig(out, i, o.of.n, false, o.of.k); if (!fk || (!o.of.k && sameFontKeys(out, i, o.of.n) !== 1)) continue;
       const kn = String(fk.key.decodeText()), w = fk.w || 1, inv = new Map(); for (const [ch, hx] of fk.map) inv.set(parseInt(hx, 16), ch);
       const dec = op => { let r = ''; for (const sg of op.strs) { for (let k = 0; k + w <= sg.by.length; k += w) { let code = 0; for (let q = 0; q < w; q++) code = code * 256 + sg.by[k + q]; const ch = inv.get(code); if (ch == null) return null; r += ch; } } return r; };
       const same = ops.filter(op => op.font === kn).map(op => ({ op, t: dec(op) })).filter(x => x.t != null && x.t.trim() === o.src.str.trim());
@@ -839,16 +881,21 @@ async function build_() {
     for (const o of list) {
       if (o.type === 'redact') continue;
       if (o.type === 'text') {
-        const c = rgb(o.color), of = useO(o) && !missing(o) ? findOrig(out, i, o.of.n, false) : null;
-        if (of && o.text.split('\n').every(l => [...l].every(ch => of.map.has(ch)))) {
+        const c = rgb(o.color), of = useO(o) ? findOrig(out, i, o.of.n, false, o.of.k) : null;
+        if (of && [...o.text].some(ch => ch !== '\n' && of.map.has(ch))) {     // the PDF's own font for every letter it has; only letters it lacks use a standard font
           pg.node.normalize();
-          const fk = findOrig(out, i, o.of.n, false); if (!fk) continue;
           const a = pv[i].rot * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+          const fb = [...o.text].some(ch => ch !== '\n' && !of.map.has(ch)) ? await font(fontKey(o)) : null;
           o.text.split('\n').forEach((line, k) => {
             if (!line) return;
             const [x, y] = U(o.x, o.y + o.size * FAM[o.fam].base + k * o.size * LH);
-            pg.pushOperators(PDFLib.pushGraphicsState(), PDFLib.beginText(), PDFLib.setFillingRgbColor(c.red, c.green, c.blue), PDFLib.setFontAndSize(fk.key, o.size),
-              PDFLib.setTextMatrix(ca, sa, -sa, ca, x, y), PDFLib.showText(PDFLib.PDFHexString.of([...line].map(ch => fk.map.get(ch)).join(''))), PDFLib.endText(), PDFLib.popGraphicsState());
+            const segs = []; for (const ch of line) { const inO = of.map.has(ch), l = segs[segs.length - 1]; if (l && l.o === inO) l.s += ch; else segs.push({ o: inO, s: ch }); }
+            const ops = [PDFLib.pushGraphicsState(), PDFLib.beginText(), PDFLib.setFillingRgbColor(c.red, c.green, c.blue), PDFLib.setTextMatrix(ca, sa, -sa, ca, x, y)];
+            for (const sg of segs) {
+              if (sg.o) ops.push(PDFLib.setFontAndSize(of.key, o.size), PDFLib.showText(PDFLib.PDFHexString.of([...sg.s].map(ch => of.map.get(ch)).join(''))));
+              else { pg.setFont(fb); ops.push(PDFLib.setFontAndSize(pg.fontKey, o.size), PDFLib.showText(fb.encodeText(sg.s))); }
+            }
+            ops.push(PDFLib.endText(), PDFLib.popGraphicsState()); pg.pushOperators(...ops);
           });
           continue;
         }
