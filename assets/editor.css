@@ -22,7 +22,7 @@
 .zoom b{min-width:46px;text-align:center;font-size:13px;color:var(--ink)}
 
 /* properties bar: always the same height so the pages never jump */
-.props{position:sticky;top:139px;z-index:19;display:flex;align-items:center;gap:8px 10px;min-height:58px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:thin}
+.props{position:sticky;top:139px;z-index:19;display:flex;align-items:center;gap:8px 10px;min-height:58px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:thin;flex-wrap:wrap}
 .props.on{box-shadow:0 8px 16px -12px #0b122033}
 .props>*{flex:none}
 .ptip{font-size:13.5px;color:var(--muted);white-space:normal;flex:1!important}
@@ -43,6 +43,8 @@
 .pcol.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
 .pc input[type=color]{width:28px;height:28px;padding:0;border:0;background:none;cursor:pointer}
 .pwarn{font-size:13px;font-weight:650;color:var(--magenta-deep)}
+.props>.pwarn{flex:1 0 100%;order:99;white-space:normal;line-height:1.35}   /* the note sits on its own line under the tools, always in view */
+.props>.pwarn[hidden]{display:none}
 
 /* pages */
 .pages{display:flex;flex-direction:column;align-items:center;gap:22px;padding:26px 16px 40px;background:var(--mist);border-radius:0 0 20px 20px;min-height:400px}
