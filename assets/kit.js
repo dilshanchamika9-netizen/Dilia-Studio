@@ -181,8 +181,8 @@ window.Kit = (() => {
     catch (e) {
       return { err: /encrypt/i.test(e.message) ? `${file.name} is password protected. Remove the password first, then add it again.` : `${file.name} could not be read. It may be damaged.` };
     }
-    let js = null;
-    try { js = await pdfjsLib.getDocument({ isEvalSupported: false, data: bytes.slice() }).promise; } catch (e) { /* previews unavailable */ }
+    let js = null;   // fontExtraProperties: pdf.js 6 only gives font names (Edit text needs them to reuse the PDF's own font and bold) with this flag
+    try { js = await pdfjsLib.getDocument({ isEvalSupported: false, fontExtraProperties: true, data: bytes.slice() }).promise; } catch (e) { /* previews unavailable */ }
     return { name: file.name, size: file.size, bytes, lib, js, count: lib.getPageCount() };
   }
   const isPdf = f => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name);

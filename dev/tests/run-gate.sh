@@ -25,6 +25,7 @@ step "Country-year holiday pages" python3 dev/tests/test-holiday-pages.py
 step "Visit counting only on allowed pages" python3 dev/tests/test-analytics.py
 step "PDF tools survive a lost connection" python3 dev/tests/test-offline.py
 step "Convert: PDF to Word, PowerPoint, PNG, AI to PDF and the Convert page" python3 dev/tests/test-convert.py
+step "Edit text keeps the PDF font and weight (regression: pdf.js 6 font names)" python3 dev/tests/test-edit.py
 step "Director Review 02 defects D1-D18 stay fixed" python3 dev/tests/test-defects.py
 step "File-name rule: downloads keep the uploaded name" python3 dev/tests/test-filenames.py
 step "Light/dark switch on every page family" python3 dev/tests/test-theme.py
