@@ -91,13 +91,13 @@ function fontInfo(lib, k, d) {                         // reuse info for one pag
     return { key: k, map, sub: !emb, w: 1 };
   }
   const txt = new TextDecoder('latin1').decode(PDFLib.decodePDFRawStream(ts).decode());
-  const { map, w } = parseToUnicode(txt); if (map.size < 2) return null;
+  const { map, w } = parseToUnicode(txt); if (map.size < 1) return null;
   let flip = false;                                      // Type3 glyphs drawn upside down in plain page space when the font matrix has a negative y scale (Chrome/Skia)
   if (st && String(st.decodeText()) === 'Type3') { try { const fm = lib.context.lookup(d.get(PN.of('FontMatrix'))); flip = fm.size() >= 4 && lib.context.lookup(fm.get(3)).asNumber() < 0; } catch (e) { flip = false; } }
   return { key: k, map, w, flip };
 }
-function findOrig(lib, i, base, cache, rkey) {         // the PDF's own font object: by resource key `rkey` when known, else by pdf.js font name `base`
-  const key = i + ':' + base + ':' + (rkey || '');
+function findOrig(lib, i, base, cache, rkey, alts) {         // the PDF's own font object: by resource key `rkey` when known, else by pdf.js font name `base`
+  const key = i + ':' + base + ':' + (rkey || '') + ':' + (alts || []).join(',');
   if (cache && ofCache.has(key)) return ofCache.get(key);
   let res = null;
   try {
@@ -106,7 +106,9 @@ function findOrig(lib, i, base, cache, rkey) {         // the PDF's own font obj
       if (rkey && String(k.decodeText()) !== rkey) continue;
       const d = lib.context.lookup(v); if (!(d instanceof PDct)) continue;
       if (!rkey) { const bf = d.get(PN.of('BaseFont')); if (!bf) continue; const nm = bf.decodeText(); if (nm !== base && strip(nm) !== strip(base)) continue; }
-      res = fontInfo(lib, k, d); if (res) break;
+      res = fontInfo(lib, k, d); if (res) { res.alts = []; res.pick = ch => res.map.has(ch) ? res : (res.alts.find(a => a.map.has(ch)) || null);
+        for (const k2 of alts || []) { if (k2 === String(k.decodeText())) continue; const d2 = lib.context.lookup(fd.get(PN.of(k2))); if (!(d2 instanceof PDct)) continue; const a = fontInfo(lib, PN.of(k2), d2); if (a) res.alts.push(a); }   // Chrome and others split one line across several font objects of the same style: letters this one lacks sit in a sibling used on the same line
+        break; }
     }
   } catch (e) { res = null; }
   if (cache) ofCache.set(key, res);
@@ -125,7 +127,7 @@ function pageOps(lib, i) {                             // text-show operators of
 }
 function runFontKey(lib, i, str) {                     // the page font that really drew this text: decode every text-show with each font, let the best match vote
   const ops = pageOps(lib, i), fd = pageFontDict(lib, i); if (!ops || !fd) return null;
-  const infos = new Map(), target = str.trim();
+  const infos = new Map(), ns = x => x.replace(/[\s\u00a0]/g, ''), target = ns(str);       // spaces are often not glyphs at all, only gaps, so match without them
   const get = k => {
     if (!infos.has(k)) { let r = null; try { const v = fd.get(PN.of(k)), d = v && lib.context.lookup(v); if (d instanceof PDct) { r = fontInfo(lib, PN.of(k), d); if (r) { r.inv = new Map(); for (const [ch, hx] of r.map) r.inv.set(parseInt(hx, 16), ch); } } } catch (e) { r = null; } infos.set(k, r); }
     return infos.get(k);
@@ -140,14 +142,24 @@ function runFontKey(lib, i, str) {                     // the page font that rea
     if (g && g.font === op.font) g.t += t; else groups.push({ font: op.font, t });
   }
   for (const g of groups) {
-    if (!g.font) continue; const tt = g.t.trim();
-    if (tt && (g.t.includes(target) || (tt.length >= 2 && target.includes(tt)))) votes.set(g.font, (votes.get(g.font) || 0) + Math.min(tt.length, target.length));
+    if (!g.font) continue; const tt = ns(g.t);
+    if (tt && (tt.includes(target) || (tt.length >= 2 && target.includes(tt)))) votes.set(g.font, (votes.get(g.font) || 0) + Math.min(tt.length, target.length));
   }
-  let best = null, bv = 0; for (const [k, v] of votes) if (v > bv) { best = k; bv = v; }
-  return best ? get(best) : null;
+  const parts = []; let all = '';                      // the page's text as one string, each piece remembering which font drew it
+  for (const op of ops) { if (!op.font) continue; const f = get(op.font); let t = ''; if (f) { const w = f.w || 1; for (const sg of op.strs) for (let k = 0; k + w <= sg.by.length; k += w) { let code = 0; for (let q = 0; q < w; q++) code = code * 256 + sg.by[k + q]; t += ns(f.inv.get(code) ?? '\u0000'); } } parts.push({ font: f ? op.font : null, a: all.length, b: all.length + t.length }); all += t; }
+  let best = null, bv = 0, span = null;
+  for (let from = 0; target.length >= 2; ) {           // the run itself: every font that drew a letter of it (fonts may change letter by letter)
+    const at = all.indexOf(target, from); if (at < 0) break;
+    const cnt = new Map(); for (const q of parts) if (q.font && q.a < at + target.length && q.b > at) cnt.set(q.font, (cnt.get(q.font) || 0) + Math.min(q.b, at + target.length) - Math.max(q.a, at));
+    for (const [k, v] of cnt) if (v > bv) { best = k; bv = v; } span = [...cnt.keys()]; break;
+  }
+  if (!best) { for (const [k, v] of votes) if (v > bv) { best = k; bv = v; } }
+  if (!best) return null;
+  const r = get(best); r.altKeys = span ? span.filter(k => k !== best) : [];
+  return r;
 }
-const ofontOf = o => o.of && findOrig(doc.lib, o.p, o.of.n, true, o.of.k);
-const missing = o => { const f = ofontOf(o); if (!f) return ''; const b = new Set(); for (const ch of o.text.replace(/\n/g, '')) if (!f.map.has(ch)) b.add(ch); return [...b].join(' '); };
+const ofontOf = o => o.of && findOrig(doc.lib, o.p, o.of.n, true, o.of.k, o.of.alts);
+const missing = o => { const f = ofontOf(o); if (!f) return ''; const b = new Set(); for (const ch of o.text.replace(/\n/g, '')) if (!(f.pick ? f.pick(ch) : f.map.has(ch) && f)) b.add(ch); return [...b].join(' '); };
 function sampleColors(p, t) {                         // text colour and background colour from the rendered page
   const out = { fg: '#000000', bg: '#ffffff' };
   try {
@@ -399,13 +411,14 @@ async function loadText(p) {
     for (const it of tc.items) {
       if (!it.str || !it.str.trim()) continue;
       const t = pdfjsLib.Util.transform(p.vp.transform, it.transform);
-      if (Math.abs(t[1]) > .01 || Math.abs(t[2]) > .01 || t[0] <= 0) continue;            // only straight, upright text
-      const fh = Math.hypot(t[2], t[3]) || Math.abs(t[3]);
+      const sk0 = Math.abs(t[3]) > 0 ? t[2] / Math.abs(t[3]) : 0;                     // slant of fake-italic text (Chrome slants fonts that have no italic)
+      if (Math.abs(t[1]) > .01 || Math.abs(sk0) > .5 || t[0] <= 0) continue;            // only straight text (slanted a little is fine)
+      const fh = Math.abs(t[3]) || Math.hypot(t[2], t[3]), sk = Math.abs(sk0) > .06 ? Math.round(sk0 * 1000) / 1000 : 0;
       const style = tc.styles[it.fontName] || {};
       let bold = false, ital = false, fn = '', ln = '';
       try { const fo = p.page.commonObjs.has(it.fontName) && p.page.commonObjs.get(it.fontName); if (fo) { fn = fo.name || ''; ln = fo.loadedName || ''; bold = /bold|black|heavy|semibold|demi/i.test(fn) || !!fo.bold; ital = /italic|oblique/i.test(fn) || !!fo.italic; } } catch (e) { /* unknown */ }
       const fam = /mono|courier|consolas/i.test(fn + style.fontFamily) ? 'cour' : (/times|serif|georgia|garamond|palatino|cambria|book/i.test(fn) || /serif/i.test(style.fontFamily)) && !/sans/i.test(fn + style.fontFamily) ? 'times' : 'helv';
-      const tt = { str: plainSpaces(it.str), x: t[4], base: t[5], w: it.width * p.vp.scale, size: fh, fam, bold, ital, fn, ln };
+      const tt = { str: plainSpaces(it.str), x: t[4], base: t[5], w: it.width * p.vp.scale, size: fh, fam, bold, ital: ital || sk > .1, fn, ln, sk };
       if (!tt.bold && p.canvas && p.canvas.width && visualBold(p, tt)) tt.bold = true;
       p.text.push(tt);
     }
@@ -429,13 +442,13 @@ function editExisting(p, k) {
   const cl = sampleColors(p, t);
   const woId = 'o' + (++seq);
   objs.push({ id: woId, p, type: 'whiteout', x: t.x - pad, y: t.base - t.size * .92, w: t.w + pad * 2, h: t.size * 1.2, color: cl.bg });
-  const o = { id: 'o' + (++seq), p, type: 'text', text: t.str, size: Math.round(t.size * 10) / 10, fam: t.fam, bold: t.bold, ital: t.ital, color: cl.fg, x: t.x, y: t.base - t.size * FAM[t.fam].base };
+  const o = { id: 'o' + (++seq), p, type: 'text', text: t.str, size: Math.round(t.size * 10) / 10, fam: t.fam, bold: t.bold, ital: t.ital, sk: t.sk || 0, color: cl.fg, x: t.x, y: t.base - t.size * FAM[t.fam].base };
   { const rf = runFontKey(doc.lib, p, t.str);
-    if (rf) { o.of = { n: t.fn, l: t.ln, k: String(rf.key.decodeText()) }; o.useOrig = true; }
+    if (rf) { o.of = { n: t.fn, l: t.ln, k: String(rf.key.decodeText()), alts: rf.altKeys }; o.useOrig = true; }
     else if (t.fn && t.ln && findOrig(doc.lib, p, t.fn, true)) { o.of = { n: t.fn, l: t.ln }; o.useOrig = true; } }
   { let occ = 0; pv[p].text.forEach((u, j) => { if (j < k && u.str.trim() === t.str.trim() && u.fn === t.fn) occ++; });
     o.src = { str: t.str, fn: t.fn, occ, total: pv[p].text.filter(u => u.str.trim() === t.str.trim() && u.fn === t.fn).length }; o.woId = woId; }
-  { const f = metric[fontKey(o)]; try { const w0 = f.widthOfTextAtSize(t.str, o.size); const r = t.w / w0; if (w0 > 0 && r > .6 && r < 1.15 && Math.abs(1 - r) > .02) o.hs = Math.round(r * 1000) / 1000; } catch (e) { /* no fit */ } }
+  { const f = metric[fontKey(o)]; try { const w0 = f.widthOfTextAtSize(t.str, o.size); const r = t.w / w0; if (w0 > 0 && r > .6 && r < 1.5 && Math.abs(1 - r) > .02) o.hs = Math.round(r * 1000) / 1000; } catch (e) { /* no fit */ } }
   Object.assign(o, textBox(o)); o.orig = { x: o.x, y: o.y, size: o.size, color: o.color, fam: o.fam, bold: o.bold, ital: o.ital }; objs.push(o);
   sel = o.id; drawObjs(); drawTextHits(); startEdit(o.id); props(); summary();
 }
@@ -902,19 +915,19 @@ async function build_() {
     for (const o of list) {
       if (o.type === 'redact') continue;
       if (o.type === 'text') {
-        const c = rgb(o.color), of = useO(o) ? findOrig(out, i, o.of.n, false, o.of.k) : null;
-        if (of && [...o.text].some(ch => ch !== '\n' && of.map.has(ch))) {     // the PDF's own font for every letter it has; only letters it lacks use a standard font
+        const c = rgb(o.color), of = useO(o) ? findOrig(out, i, o.of.n, false, o.of.k, o.of.alts) : null;
+        if (of && [...o.text].some(ch => ch !== '\n' && of.pick(ch))) {     // the PDF's own font for every letter it has; only letters it lacks use a standard font
           pg.node.normalize();
           const a = pv[i].rot * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
-          const fb = [...o.text].some(ch => ch !== '\n' && !of.map.has(ch)) ? await font(fontKey(o)) : null;
+          const fb = [...o.text].some(ch => ch !== '\n' && !of.pick(ch)) ? await font(fontKey(o)) : null;
           o.text.split('\n').forEach((line, k) => {
             if (!line) return;
             const [x, y] = U(o.x, o.y + o.size * FAM[o.fam].base + k * o.size * LH);
-            const segs = []; for (const ch of line) { const inO = of.map.has(ch), l = segs[segs.length - 1]; if (l && l.o === inO) l.s += ch; else segs.push({ o: inO, s: ch }); }
-            const ops = [PDFLib.pushGraphicsState(), PDFLib.beginText(), PDFLib.setFillingRgbColor(c.red, c.green, c.blue), PDFLib.setTextMatrix(ca, sa, -sa, ca, x, y)];
+            const segs = []; for (const ch of line) { const fi = of.pick(ch), l = segs[segs.length - 1]; if (l && l.f === fi) l.s += ch; else segs.push({ f: fi, s: ch }); }
+            const ops = [PDFLib.pushGraphicsState(), PDFLib.beginText(), PDFLib.setFillingRgbColor(c.red, c.green, c.blue), PDFLib.setTextMatrix(ca, sa, -sa + (o.sk || 0) * ca, ca, x, y)];     // keeps the slant of fake-italic text
             for (const sg of segs) {
-              if (sg.o) ops.push(PDFLib.setFontAndSize(of.key, o.size), PDFLib.showText(PDFLib.PDFHexString.of([...sg.s].map(ch => of.map.get(ch)).join(''))));
-              else { pg.setFont(fb); ops.push(PDFLib.setFontAndSize(pg.fontKey, o.size), PDFLib.showText(fb.encodeText(sg.s))); }
+              if (sg.f) ops.push(PDFLib.setFontAndSize(sg.f.key, o.size), PDFLib.showText(PDFLib.PDFHexString.of([...sg.s].map(ch => sg.f.map.get(ch)).join(''))));
+              else { pg.setFont(fb); ops.push(PDFLib.setFontAndSize(pg.fontKey, o.size), PDFLib.setCharacterSqueeze((o.hs || 1) * 100), PDFLib.showText(fb.encodeText(sg.s)), PDFLib.setCharacterSqueeze(100)); }   // fallback letters and spaces are stretched to the width the original had
             }
             ops.push(PDFLib.endText(), PDFLib.popGraphicsState()); pg.pushOperators(...ops);
           });
@@ -990,5 +1003,5 @@ addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.retur
 pick.addEventListener('change', () => { if (pick.files.length) load(pick.files); pick.value = ''; });
 Kit.dropAnywhere(fl => { const f = [...fl]; if (doc && f.length && /^image\//.test(f[0].type)) { $('#imgPick').files = fl; $('#imgPick').dispatchEvent(new Event('change')); } else load(fl); });
 build(); setTool('select');
-window.__dilia = { get objs() { return objs; }, get pv() { return pv; }, get fields() { return fields; }, get formVals() { return formVals; }, get S() { return S; } };
+window.__dilia = { get objs() { return objs; }, get pv() { return pv; }, get fields() { return fields; }, get formVals() { return formVals; }, get S() { return S; }, get lib() { return doc.lib; }, runFontKey, pageOps };
 }
