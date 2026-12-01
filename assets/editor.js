@@ -373,10 +373,27 @@ if (myDlg) {
   });
 }
 
+/* Font names lie (Chrome writes bold variable fonts as "Regular"), so also compare how heavy the printed text looks with a regular and a bold drawing of the same words */
+function visualBold(p, t) {
+  try {
+    const c = p.canvas; if (!c || !c.width || !p.w) return false; const k = c.width / p.w, W = Math.round(t.w * k), H = Math.round(t.size * k * 1.05);
+    if (W < 12 || H < 6 || W > 3000) return false;
+    const x0 = Math.round(t.x * k), y0 = Math.round((t.base - t.size * .82) * k);
+    const ink = (cv, real) => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, L = []; for (let i = 0; i < d.length; i += 4) L.push((d[i] + d[i + 1] + d[i + 2]) / 3);
+      const bg = real ? [...L].sort((x, y) => x - y)[Math.floor(L.length * .9)] : 255; if (bg < 150) return 0; const cut = bg * .6; let n = 0; for (const v of L) if (v < cut) n++; return n; };    // dark text on a light or gradient background; light-on-dark text is left alone
+    const src = document.createElement('canvas'); src.width = W; src.height = H; const sx = src.getContext('2d', { willReadFrequently: true }); sx.drawImage(c, x0, y0, W, H, 0, 0, W, H);
+    const stack = t.fam === 'times' ? '"Times New Roman", Times, "Liberation Serif", serif' : t.fam === 'cour' ? '"Courier New", Courier, "Liberation Mono", monospace' : 'Arial, Helvetica, "Liberation Sans", sans-serif';
+    const ref = wt => { const r = document.createElement('canvas'); r.width = W; r.height = H; const rx = r.getContext('2d', { willReadFrequently: true }); rx.fillStyle = '#fff'; rx.fillRect(0, 0, W, H); rx.fillStyle = '#000'; rx.textBaseline = 'alphabetic';
+      rx.font = `${wt} ${Math.round(t.size * k)}px ${stack}`; const m = rx.measureText(t.str).width || 1; rx.setTransform(W / m, 0, 0, 1, 0, 0); rx.fillText(t.str, 0, Math.round(t.size * k * .82)); return ink(r); };
+    const a = ink(src, true), n = ref(400), b = ref(700); if (!n || b / n < 1.12 || !a) return false;
+    return Math.abs(a - b) < Math.abs(a - n);
+  } catch (e) { return false; }
+}
 /* ---------- existing text, for Edit text ---------- */
 async function loadText(p) {
   if (p.text) return;
   p.text = [];
+  for (let w = 0; w < 60 && !p.done; w++) await new Promise(r => setTimeout(r, 50));      // the page picture is needed to judge how heavy the text looks
   try {
     const tc = await p.page.getTextContent();
     for (const it of tc.items) {
@@ -388,7 +405,9 @@ async function loadText(p) {
       let bold = false, ital = false, fn = '', ln = '';
       try { const fo = p.page.commonObjs.has(it.fontName) && p.page.commonObjs.get(it.fontName); if (fo) { fn = fo.name || ''; ln = fo.loadedName || ''; bold = /bold|black|heavy|semibold|demi/i.test(fn) || !!fo.bold; ital = /italic|oblique/i.test(fn) || !!fo.italic; } } catch (e) { /* unknown */ }
       const fam = /mono|courier|consolas/i.test(fn + style.fontFamily) ? 'cour' : (/times|serif|georgia|garamond|palatino|cambria|book/i.test(fn) || /serif/i.test(style.fontFamily)) && !/sans/i.test(fn + style.fontFamily) ? 'times' : 'helv';
-      p.text.push({ str: plainSpaces(it.str), x: t[4], base: t[5], w: it.width * p.vp.scale, size: fh, fam, bold, ital, fn, ln });
+      const tt = { str: plainSpaces(it.str), x: t[4], base: t[5], w: it.width * p.vp.scale, size: fh, fam, bold, ital, fn, ln };
+      if (!tt.bold && p.canvas && p.canvas.width && visualBold(p, tt)) tt.bold = true;
+      p.text.push(tt);
     }
   } catch (e) { /* no text */ }
   drawTextHits();

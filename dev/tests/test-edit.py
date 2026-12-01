@@ -59,6 +59,13 @@ with sync_playwright() as p:
         ok(info[1] is True, 'nbsp line: bold weight detected')
         ok(not any(f.startswith(('Helvetica', 'Times', 'Courier')) for f in fonts), f'nbsp line: no fallback font added ({fonts})')
         ok('\ufffd' not in txt and 'JEDDAH X' in txt.replace('\u00a0', ' '), f'nbsp line: new text has real spaces ({txt[:90]!r})')
+    # 4) bold text whose font is NAMED Regular (names lie): the editor must still see bold by looking at the printed weight
+    pg.goto(B + 'edit-pdf/'); pg.set_input_files('#pick', str(FX / 'edit-bold-named-regular.pdf')); pg.wait_for_timeout(2500)
+    r = edit(pg, old, old + ' X')
+    if r:
+        info, b64 = r; fonts = pg.evaluate(FONTS, b64)
+        ok(info[1] is True, f'bold detected although the font name says Regular ({info})')
+        ok(not any(f.startswith(('Helvetica', 'Times', 'Courier')) for f in fonts), f'no fallback font added ({fonts})')
     ok(not errs, f'no page errors: {errs[:3]}')
     br.close()
 print(f'{n - len(fails)}/{n} edit-text font checks passed'); sys.exit(1 if fails else 0)
