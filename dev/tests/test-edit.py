@@ -78,6 +78,17 @@ with sync_playwright() as p:
     pg.goto(B + 'edit-pdf/'); pg.set_input_files('#pick', str(FX / 'edit-latex-cm.pdf')); pg.wait_for_timeout(2500)
     sp, hy, ff, mm = pg.evaluate(FINDF, 'Muhammad')
     ok(sp is False, 'LaTeX CM: no space glyph is claimed')
+    # 3d) the old words are really removed from the page text (not just hidden under a white box): copy and search must not find them
+    pg.goto(B + 'edit-pdf/'); pg.set_input_files('#pick', str(FX / 'edit-nbsp.pdf')); pg.wait_for_timeout(2500)
+    r = edit(pg, old, 'Qx7 Replaced')
+    if r:
+        txt = pg.evaluate(TEXT, r[1]).replace('\u00a0', ' ').replace('|', '')
+        ok('Replaced' in txt and 'Tunisi' not in txt and 'JEDDAH' not in txt, f'Chrome line: old text removed from the saved page ({txt[:100]!r})')
+    pg.goto(B + 'edit-pdf/'); pg.set_input_files('#pick', str(FX / 'edit-latex-times.pdf')); pg.wait_for_timeout(2500)
+    r = edit(pg, 'Name TOY TRIANGLE CO', 'Qx7 Replaced')
+    if r:
+        txt = pg.evaluate(TEXT, r[1]).replace('|', '')
+        ok('Replaced' in txt and 'TRIANGLE' not in txt, f'LaTeX line: old text removed from the saved page ({txt[:100]!r})')
     # 4) bold text whose font is NAMED Regular (names lie): the editor must still see bold by looking at the printed weight
     pg.goto(B + 'edit-pdf/'); pg.set_input_files('#pick', str(FX / 'edit-bold-named-regular.pdf')); pg.wait_for_timeout(2500)
     r = edit(pg, old, old + ' X')

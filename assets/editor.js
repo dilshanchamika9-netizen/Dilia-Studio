@@ -49,11 +49,11 @@ const SPACES = /^[\p{Zs}\p{Zl}\p{Zp}\p{Cc}\u200b\u2060\ufeff]$/u;   // non-break
 const plainSpaces = t => t.replace(/[\p{Zs}\p{Zl}\p{Zp}\p{Cc}\u200b\u2060\ufeff]/gu, ' ');
 const hexOf = (n, w) => n.toString(16).toUpperCase().padStart(w * 2, '0');
 function parseToUnicode(txt) {                       // char -> hex string of the font code
-  const map = new Map(), all = new Map(); let w = 1;
+  const map = new Map(), all = new Map(), lig = new Map(); let w = 1;
   const cs = /begincodespacerange\s*<([0-9a-fA-F]+)>/.exec(txt); if (cs) w = Math.max(1, cs[1].length / 2);
   const chr = h => { let r = ''; for (let k = 0; k + 4 <= h.length; k += 4) r += String.fromCharCode(parseInt(h.slice(k, k + 4), 16)); return h.length === 2 ? String.fromCharCode(parseInt(h, 16)) : r; };
   const put = (ch, code) => { if (w >= 2 && code === 0) return;   // CID 0 is the font's .notdef (draws a box); Word lists it as a space beside the real space code
-    if (ch && SPACES.test(ch)) ch = ' '; if (ch && [...ch].length === 1) { const h = hexOf(code, w); if (!map.has(ch)) map.set(ch, h); (all.get(ch) || all.set(ch, []).get(ch)).push(h); } };
+    if (ch && SPACES.test(ch)) ch = ' '; if (ch && [...ch].length === 1) { const h = hexOf(code, w); if (!map.has(ch)) map.set(ch, h); (all.get(ch) || all.set(ch, []).get(ch)).push(h); } else if (ch && [...ch].length > 1 && !lig.has(code)) lig.set(code, ch); };   // one code, several letters (fi, ti ...): kept only to read existing text
   for (const m of txt.matchAll(/beginbfchar([\s\S]*?)endbfchar/g))
     for (const q of m[1].matchAll(/<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>/g)) put(chr(q[2]), parseInt(q[1], 16));
   for (const m of txt.matchAll(/beginbfrange([\s\S]*?)endbfrange/g))
@@ -62,7 +62,7 @@ function parseToUnicode(txt) {                       // char -> hex string of th
       if (q[3][0] === '[') { const arr = [...q[3].matchAll(/<([0-9a-fA-F]+)>/g)]; arr.forEach((a, k) => put(chr(a[1]), lo + k)); }
       else { const d = q[3].slice(1, -1), base = chr(d); if (!base) continue; for (let c = lo; c <= hi; c++) put(String.fromCharCode(base.charCodeAt(0) + c - lo), c); }
     }
-  return { map, w, all };
+  return { map, w, all, lig };
 }
 function fontInfo(lib, k, d) {                         // reuse info for one page font dict: {key, map (char -> hex code), sub, w} or null
   const strip = n => String(n).replace(/^\/?[A-Z]{6}\+/, '');
@@ -92,10 +92,10 @@ function fontInfo(lib, k, d) {                         // reuse info for one pag
     return { key: k, map, sub: !emb, w: 1 };
   }
   const txt = new TextDecoder('latin1').decode(PDFLib.decodePDFRawStream(ts).decode());
-  const { map, w, all } = parseToUnicode(txt); if (map.size < 1) return null;
+  const { map, w, all, lig } = parseToUnicode(txt); if (map.size < 1) return null;
   let flip = false;                                      // Type3 glyphs drawn upside down in plain page space when the font matrix has a negative y scale (Chrome/Skia)
   if (st && String(st.decodeText()) === 'Type3') { try { const fm = lib.context.lookup(d.get(PN.of('FontMatrix'))); flip = fm.size() >= 4 && lib.context.lookup(fm.get(3)).asNumber() < 0; } catch (e) { flip = false; } }
-  return { key: k, map, all, w, flip, t3: !!(st && String(st.decodeText()) === 'Type3') };
+  return { key: k, map, all, lig, w, flip, t3: !!(st && String(st.decodeText()) === 'Type3') };
 }
 function dropUnusedSpace(lib, i, info, d) {               // several font codes can list the same letter in ToUnicode (LaTeX: a visible-hyphen code beside the real one): use the code the page really shows. A space code the page never shows has no glyph in a subset font (spaces are drawn as gaps), so the space is treated as missing and the fallback font draws a real one
   try {
@@ -144,7 +144,7 @@ function runFontKey(lib, i, str) {                     // the page font that rea
   const ops = pageOps(lib, i), fd = pageFontDict(lib, i); if (!ops || !fd) return null;
   const infos = new Map(), ns = x => x.replace(/[\s\u00a0]/g, ''), target = ns(str);       // spaces are often not glyphs at all, only gaps, so match without them
   const get = k => {
-    if (!infos.has(k)) { let r = null; try { const v = fd.get(PN.of(k)), d = v && lib.context.lookup(v); if (d instanceof PDct) { r = fontInfo(lib, PN.of(k), d); if (r) { r.inv = new Map(); for (const [ch, hx] of r.map) r.inv.set(parseInt(hx, 16), ch); } } } catch (e) { r = null; } infos.set(k, r); }
+    if (!infos.has(k)) { let r = null; try { const v = fd.get(PN.of(k)), d = v && lib.context.lookup(v); if (d instanceof PDct) { r = fontInfo(lib, PN.of(k), d); if (r) { r.inv = new Map(); for (const [ch, hx] of r.map) r.inv.set(parseInt(hx, 16), ch); if (r.lig) for (const [cd, st] of r.lig) if (!r.inv.has(cd)) r.inv.set(cd, st); } } } catch (e) { r = null; } infos.set(k, r); }
     return infos.get(k);
   };
   const votes = new Map(), groups = [];
@@ -462,8 +462,9 @@ function editExisting(p, k) {
     if (rf) { o.of = { n: t.fn, l: t.ln, k: String(rf.key.decodeText()), alts: rf.altKeys }; o.useOrig = true; }
     else if (t.fn && t.ln && findOrig(doc.lib, p, t.fn, true)) { o.of = { n: t.fn, l: t.ln }; o.useOrig = true; } }
   if (/fontinfo/.test(location.search)) toast(`font ${t.fn} | loaded ${t.ln} | fam ${t.fam} bold ${t.bold} ital ${t.ital} slant ${t.sk} | of ${JSON.stringify(o.of || null)} | chars ${[...t.str].filter(c => !/[A-Za-z0-9]/.test(c)).map(c => 'U+' + c.codePointAt(0).toString(16).toUpperCase()).join(' ')}`, true);
-  { let occ = 0; pv[p].text.forEach((u, j) => { if (j < k && u.str.trim() === t.str.trim() && u.fn === t.fn) occ++; });
-    o.src = { str: t.str, fn: t.fn, occ, total: pv[p].text.filter(u => u.str.trim() === t.str.trim() && u.fn === t.fn).length }; o.woId = woId; }
+  { const occOf = kk => { let c = 0; pv[p].text.forEach((u, j) => { if (j < kk && u.str.trim() === t.str.trim() && u.fn === t.fn) c++; }); return c; };
+    const dups = []; pv[p].text.forEach((u, j) => { if (j !== k && !u.used && u.str === t.str && u.fn === t.fn && Math.abs(u.x - t.x) < 1.5 && Math.abs(u.base - t.base) < 1.5) { u.used = true; dups.push(occOf(j)); } });   // fake-bold PDFs (wkhtmltopdf) draw every line twice at the same spot: the copy goes with the line
+    o.src = { str: t.str, fn: t.fn, occ: occOf(k), dups, total: pv[p].text.filter(u => u.str.trim() === t.str.trim() && u.fn === t.fn).length }; o.woId = woId; }
   { const f = metric[fontKey(o)]; try { const w0 = f.widthOfTextAtSize(t.str, o.size); const r = t.w / w0; if (w0 > 0 && r > .6 && r < 1.5 && Math.abs(1 - r) > .02) o.hs = Math.round(r * 1000) / 1000; } catch (e) { /* no fit */ } }
   Object.assign(o, textBox(o)); o.orig = { x: o.x, y: o.y, size: o.size, color: o.color, fam: o.fam, bold: o.bold, ital: o.ital }; objs.push(o);
   sel = o.id; drawObjs(); drawTextHits(); startEdit(o.id); props(); summary();
@@ -851,7 +852,7 @@ async function burn(bytes, reds) {
 /* ---------- true in-place edit: rewrite the text-show operator in the page content ---------- */
 const b2s = u8 => { let r = ''; for (let i = 0; i < u8.length; i += 8192) r += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return r; };
 function scanOps(s) {                                   // text-show operators with the font in force and their byte range
-  const ops = []; let i = 0, font = null, stack = [];
+  const ops = []; let i = 0, font = null, stack = [], lastShow = null;   // lastShow: the text-show waiting to see whether the text position is set again before the next show (rp)
   const ws = c => c === ' ' || c === '\n' || c === '\r' || c === '\t' || c === '\f' || c === '\0';
   const dl = c => '()<>[]{}/%'.includes(c) || ws(c);
   const litStr = () => { const st = i; i++; let d = 1; const by = []; while (i < s.length && d) { const c = s[i]; if (c === '\\') { const n = s[i + 1]; if (/[0-7]/.test(n)) { let o = '', k = 0; while (k < 3 && /[0-7]/.test(s[i + 1 + k])) { o += s[i + 1 + k]; k++; } by.push(parseInt(o, 8) & 255); i += 1 + k; continue; } const m = { n: 10, r: 13, t: 9, b: 8, f: 12 }[n]; if (m != null) by.push(m); else if (n === '\r') { if (s[i + 2] === '\n') i++; } else if (n !== '\n') by.push(n.charCodeAt(0)); i += 2; continue; } if (c === '(') d++; else if (c === ')') { d--; if (!d) { i++; break; } } by.push(c.charCodeAt(0)); i++; } return { t: 'str', a: st, b: i, by }; };
@@ -871,8 +872,9 @@ function scanOps(s) {                                   // text-show operators w
     if (w === 'Tf') { const n = stack[stack.length - 2]; font = n && n.t === 'name' ? n.v : null; }
     else if (w === 'Tj' || w === 'TJ' || w === "'" || w === '"') {
       const o = stack[stack.length - 1];
-      if (o && (o.t === 'str' || o.t === 'arr')) ops.push({ op: w, font, a: o.a, b: i, strs: o.t === 'str' ? [o] : o.strs, ok: w === 'Tj' || w === 'TJ' });
+      if (o && (o.t === 'str' || o.t === 'arr')) { const n = { op: w, font, a: o.a, b: i, strs: o.t === 'str' ? [o] : o.strs, ok: w === 'Tj' || w === 'TJ', rp: false }; ops.push(n); lastShow = n; }
     }
+    else if (lastShow && /^(Tm|Td|TD|T\*|BT|ET)$/.test(w)) { lastShow.rp = true; lastShow = null; }
     stack = [];
   }
   return ops;
@@ -893,7 +895,9 @@ async function inPlace(out, i, edits) {                 // returns the ids of th
       if (same.length !== o.src.total || !same[o.src.occ] || !same[o.src.occ].op.ok) continue;
       if ([...o.text].some(ch => !fk.map.has(ch))) continue;
       const tgt = same[o.src.occ].op; if (reps.some(r => r.a === tgt.a)) continue;
-      reps.push({ a: tgt.a, b: tgt.b, to: '<' + [...o.text].map(ch => fk.map.get(ch)).join('') + '> Tj', id: o.id });
+      const to = '<' + [...o.text].map(ch => fk.map.get(ch)).join('') + '> Tj';
+      reps.push({ a: tgt.a, b: tgt.b, to, id: o.id });
+      for (const d of o.src.dups || []) { const dp = same[d] && same[d].op; if (dp && dp.ok && !reps.some(r => r.a === dp.a)) reps.push({ a: dp.a, b: dp.b, to, id: o.id }); }
     }
     if (!reps.length) return done;
     reps.sort((x, y) => y.a - x.a); let t = s; for (const r of reps) t = t.slice(0, r.a) + r.to + t.slice(r.b);
@@ -901,6 +905,41 @@ async function inPlace(out, i, edits) {                 // returns the ids of th
     pg.node.set(PN.of('Contents'), out.context.register(out.context.flateStream(u8)));
     reps.forEach(r => done.add(r.id));
   } catch (e) { /* fall back to cover-and-redraw */ }
+  return done;
+}
+async function removeOld(out, i, edits) {              // delete the page's own text-shows of every edited line (so the old words are not left under the cover box: copy and search find only the new text); returns the ids handled
+  const done = new Set(); if (!edits.length) return done;
+  try {
+    const pg = out.getPages()[i], c = pg.node.Contents(); if (!c) return done;
+    const arr = c instanceof PDFLib.PDFArray ? c.asArray().map(r => out.context.lookup(r)) : [c];
+    const s = arr.map(st => b2s(PDFLib.decodePDFRawStream(st).decode())).join('\n');
+    const ops = scanOps(s), fd = pageFontDict(out, i); if (!fd) return done;
+    const ns = x => x.replace(/[\s\u00a0]/g, ''), infos = new Map();
+    const get = k => { if (!infos.has(k)) { let r = null; try { const v = fd.get(PN.of(k)), d = v && out.context.lookup(v); if (d instanceof PDct) { r = fontInfo(out, PN.of(k), d); if (r) { r.inv = new Map(); for (const [ch, hx] of r.map) r.inv.set(parseInt(hx, 16), ch); if (r.lig) for (const [cd, st] of r.lig) if (!r.inv.has(cd)) r.inv.set(cd, st); } } } catch (e) { r = null; } infos.set(k, r); } return infos.get(k); };
+    let all = ''; const parts = [];
+    for (const op of ops) {
+      const f = op.font ? get(op.font) : null; let t = '';
+      if (f) { const w = f.w || 1; for (const sg of op.strs) for (let k = 0; k + w <= sg.by.length; k += w) { let code = 0; for (let q = 0; q < w; q++) code = code * 256 + sg.by[k + q]; t += ns(f.inv.get(code) ?? '\u0000'); } } else for (const sg of op.strs) t += '\u0000'.repeat(sg.by.length);
+      parts.push({ op, a: all.length, b: all.length + t.length }); all += t;
+    }
+    const reps = [];
+    for (const o of edits) {
+      const target = ns(o.src.str); if (target.length < 2) continue;
+      const hits = []; for (let from = 0; ;) { const at = all.indexOf(target, from); if (at < 0) break; hits.push(at); from = at + target.length; }
+      let use = hits;                                      // the same words can sit elsewhere in another font: count only those drawn in this line's own font(s)
+      if (o.of && o.of.k) { const ok = new Set([o.of.k, ...(o.of.alts || [])]), mine = hits.filter(at => parts.filter(q => q.b > q.a && q.a < at + target.length && q.b > at).every(q => ok.has(q.op.font))); if (mine.length === o.src.total) use = mine; }
+      if (use.length !== o.src.total || use[o.src.occ] == null) continue;
+      const at = use[o.src.occ], end = at + target.length, inside = parts.filter(q => q.b > q.a && q.a < end && q.b > at);
+      if (!inside.length || inside.some(q => q.a < at || q.b > end || !q.op.ok) || !inside[inside.length - 1].op.rp) continue;   // a show that holds more than this line, or a following show that would slide into the gap, stays as it is
+      if (inside.some(q => reps.some(r => r.a === q.op.a))) continue;
+      inside.forEach(q => reps.push({ a: q.op.a, b: q.op.b })); done.add(o.id);
+      for (const d of o.src.dups || []) { if (use[d] == null) continue; const e2 = use[d] + target.length; parts.filter(q => q.b > q.a && q.a < e2 && q.b > use[d]).forEach(q => { if (q.a >= use[d] && q.b <= e2 && q.op.ok && !reps.some(r => r.a === q.op.a)) reps.push({ a: q.op.a, b: q.op.b }); }); }
+    }
+    if (!reps.length) return done;
+    reps.sort((x, y) => y.a - x.a); let t = s; for (const r of reps) t = t.slice(0, r.a) + t.slice(r.b);
+    const u8 = new Uint8Array(t.length); for (let k = 0; k < t.length; k++) u8[k] = t.charCodeAt(k) & 255;
+    pg.node.set(PN.of('Contents'), out.context.register(out.context.flateStream(u8)));
+  } catch (e) { /* the cover box still hides the old line */ }
   return done;
 }
 async function build_() {
@@ -928,6 +967,7 @@ async function build_() {
     pageOps(out, i);                                   // read the page's text operators before any edit adds streams to it (the used-code check needs the original)
     const ip = await inPlace(out, i, list.filter(o => o.type === 'text' && o.src && o.of && useO(o) && !missing(o) && !o.text.includes('\n') && same(o)));
     if (ip.size) { const gone = new Set(); list.forEach(o => { if (ip.has(o.id)) { gone.add(o.id); gone.add(o.woId); } }); list = list.filter(o => !gone.has(o.id)); if (!list.length) continue; }
+    await removeOld(out, i, list.filter(o => o.type === 'text' && o.src && !ip.has(o.id)));
     const pg = pages[i], vp = pv[i].vp, rot = PDFLib.degrees(pv[i].rot), U = (x, y) => vp.convertToPdfPoint(x, y);
     for (const o of list) {
       if (o.type === 'redact') continue;
