@@ -241,7 +241,26 @@ def s_gauge(a, d, l):
     o += [robot(150, 540, 60, a, d, 'sad'), box(960, 440, 120, 90, WHITE, 14), box(975, 455, 90, 14, a, 6), box(975, 480, 60, 14, l, 6), box(975, 505, 75, 14, l, 6)]
     return ''.join(o)
 
-SCENES = {'ceo-return': s_ceo_return, 'datacenter': s_datacenter, 'ipo-bell': s_ipo_bell, 'shields': s_shields, 'escape': s_escape, 'two-models': s_two_models,
+def s_omaha(a, d, l):
+    o = [box(0, 560, 1200, 115, GREY2, 0), shadow(600, 585, 470)]
+    o += [box(170, 120, 860, 420, WHITE, 24), box(170, 120, 860, 70, INK, 24), box(170, 160, 860, 30, INK, 0)]
+    o += [txt(250, 168, 'BRK', 36, '#7ff5ff', 900, 'start'), txt(950, 168, '1965 - 2026', 30, WHITE, 800, 'end')]
+    pts = [(230, 480), (330, 470), (430, 450), (520, 425), (610, 395), (700, 350), (790, 300), (880, 250), (960, 215)]
+    o += [f'<path d="M{pts[0][0]} {pts[0][1]} ' + ' '.join(f'L{x} {y}' for x, y in pts[1:]) + f' L960 520 L230 520 z" fill="{a}" fill-opacity=".18"/>']
+    o += [f'<path d="M{pts[0][0]} {pts[0][1]} ' + ' '.join(f'L{x} {y}' for x, y in pts[1:]) + f'" fill="none" stroke="{d}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>']
+    o += [f'<circle cx="960" cy="215" r="13" fill="{d}"/>']
+    o += [shadow(1090, 585, 70), box(1078, 440, 24, 140, '#7a4a21', 6), f'<circle cx="1090" cy="400" r="78" fill="#2f9e5b"/><circle cx="1040" cy="440" r="52" fill="#37b36a"/><circle cx="1140" cy="445" r="48" fill="#37b36a"/>']
+    return ''.join(o)
+def s_pause(a, d, l):
+    o = [box(0, 560, 1200, 115, GREY2, 0), shadow(450, 585, 300)]
+    o += [f'<circle cx="450" cy="330" r="190" fill="{a}"/><circle cx="450" cy="330" r="150" fill="{WHITE}"/>', box(385, 255, 48, 150, d, 10), box(467, 255, 48, 150, d, 10)]
+    o += [shadow(870, 585, 200), box(700, 150, 340, 400, WHITE, 24), box(700, 150, 340, 90, INK, 24), box(700, 200, 340, 40, INK, 0), txt(870, 218, 'JAN', 44, '#7ff5ff', 900)]
+    for r in range(3):
+        for c in range(5): o.append(box(730 + c * 60, 270 + r * 60, 44, 44, l if (r, c) != (1, 2) else a, 8))
+    o += [txt(870, 520, '6 WEEKS', 40, d, 900), robot(1120, 580, 40, a, d, 'sad')]
+    return ''.join(o)
+
+SCENES = {'omaha': s_omaha, 'pause': s_pause, 'ceo-return': s_ceo_return, 'datacenter': s_datacenter, 'ipo-bell': s_ipo_bell, 'shields': s_shields, 'escape': s_escape, 'two-models': s_two_models,
           'speed': s_speed, 'laptop': s_laptop, 'todo': s_todo, 'podium': s_podium, 'servers-up': s_servers_up, 'oil': s_oil, 'bull': s_bull, 'store': s_store, 'gate': s_gate, 'orbit': s_orbit, 'tractor': s_tractor, 'basket': s_basket, 'week': s_week, 'gauge': s_gauge}
 
 def picture(topic, scene, uid, badge=None, label=''):

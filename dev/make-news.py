@@ -8,7 +8,7 @@ TOPICS = ['AI', 'Tech', 'Business', 'Markets', 'Policy']
 ACC = {'AI': ('#8b5cff', '#140a33'), 'Tech': ('#22d3ee', '#03222c'), 'Business': ('#ffb020', '#2b1b03'), 'Markets': ('#22e39b', '#032a1d'), 'Policy': ('#ff4d8d', '#2c0717')}
 E = lambda t: html.escape(str(t), quote=False); EA = lambda t: html.escape(str(t), quote=True)
 POSTS = ns['POSTS']
-PA_SCENES = {'ceo-return', 'datacenter', 'ipo-bell', 'shields', 'escape', 'two-models', 'speed', 'laptop', 'todo', 'podium', 'servers-up', 'oil', 'bull', 'store', 'gate', 'orbit', 'tractor', 'basket', 'week', 'gauge'}
+PA_SCENES = {'ceo-return', 'datacenter', 'ipo-bell', 'shields', 'escape', 'two-models', 'speed', 'laptop', 'todo', 'podium', 'servers-up', 'oil', 'bull', 'store', 'gate', 'orbit', 'tractor', 'basket', 'week', 'gauge', 'omaha', 'pause', 'typo'}
 for p in POSTS:
     assert re.fullmatch(r'[a-z0-9-]+', p['slug']) and re.fullmatch(r'\d{4}-\d\d-\d\d', p['date']) and p['topic'] in TOPICS, p['slug']
     assert p['sources'] and all(u.startswith('https://') for _, u in p['sources']) and 3 <= len(p['facts']) <= 4 and p['art']['kind'] in ('stat', 'bars') and p.get('scene') in PA_SCENES, p['slug']
@@ -24,14 +24,15 @@ SEC = lambda p: p['topic'].lower()
 # ---------- story pictures (cartoon scenes from dev/pulse-art.py) ----------
 import importlib.util as _iu
 _sp = _iu.spec_from_file_location('pulseart', str(ROOT / 'dev' / 'pulse-art.py')); PA = _iu.module_from_spec(_sp); _sp.loader.exec_module(PA)
-assert PA_SCENES == set(PA.SCENES)
+assert PA_SCENES - {'typo'} == set(PA.SCENES)
 _N = [0]
 # D13: each scene drawing belongs to one story only (the newest that uses it); older stories with the same scene get a typographic card
 _FIRST = {}
-for _p in POSTS: _FIRST.setdefault(_p['scene'], _p['slug'])
+for _p in POSTS:
+    if _p['scene'] != 'typo': _FIRST.setdefault(_p['scene'], _p['slug'])
 def art(p, big=False):
     _N[0] += 1; uid = 'g' + hashlib.sha1(p['slug'].encode()).hexdigest()[:6] + str(_N[0])
-    if _FIRST[p['scene']] != p['slug']: return PA.typographic(p['topic'], uid, p.get('badge'), p['kicker'], p['title'] + '. ' + p['art']['label'])
+    if p['scene'] == 'typo' or _FIRST[p['scene']] != p['slug']: return PA.typographic(p['topic'], uid, p.get('badge'), p['kicker'], p['title'] + '. ' + p['art']['label'])
     return PA.picture(p['topic'], p['scene'], uid, p.get('badge'), p['title'] + '. ' + p['art']['label'])
 
 # ---------- page parts ----------
