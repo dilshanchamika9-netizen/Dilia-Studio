@@ -6,7 +6,8 @@ INK, INK2, WHITE, GREY, GREY2 = '#1f2a44', '#3a4766', '#ffffff', '#d9dee9', '#ee
 PAL = {  # accent, deep, light tint, sky top
     'AI': ('#7a5cff', '#4b2fd1', '#e4ddff', '#efeaff'), 'Tech': ('#0ea5d9', '#0573a0', '#cdeffb', '#e6f7fd'),
     'Business': ('#f5a000', '#b86e00', '#ffe7b3', '#fff4dc'), 'Markets': ('#10b981', '#047857', '#c9f3e3', '#e5faf1'),
-    'Policy': ('#e5007d', '#a3005a', '#ffd3e8', '#ffeaf4')}
+    'Policy': ('#e5007d', '#a3005a', '#ffd3e8', '#ffeaf4'),
+    'Startups': ('#65a30d', '#3f6212', '#e1f5bd', '#f1fadd'), 'Innovation': ('#f43f5e', '#be123c', '#ffd9df', '#fff0f2')}
 
 def shadow(cx, cy, rx, ry=None): return f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry or rx * .16:.0f}" fill="{INK}" fill-opacity=".13"/>'
 def box(x, y, w, h, c, r=10, extra=''): return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{c}"{extra}/>'

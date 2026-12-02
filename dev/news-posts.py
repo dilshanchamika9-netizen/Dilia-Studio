@@ -1,6 +1,6 @@
 # Dilia Pulse stories. Each one is written from primary sources (company filings, official releases) and lists them.
 # Every story needs owner approval before it is released.
-# Fields: slug, scene (cartoon in dev/pulse-art.py), badge (short number on the picture), title, desc (deck), date, topic (AI | Tech | Business | Markets | Policy), kicker, lead (True for the top story),
+# Fields: slug, scene (cartoon in dev/pulse-art.py), badge (short number on the picture), title, desc (deck), date, topic (AI | Tech | Business | Markets | Policy | Startups | Innovation), kicker, lead (True for the top story),
 #   art: {'kind': 'stat', 'value', 'label'} or {'kind': 'bars', 'label', 'unit', 'items': [(name, number), ...]},
 #   facts: 3 to 4 short key facts, body: paragraphs ('## ' starts a heading), sources: [(label, https url)], note (optional extra disclosure).
 POSTS = [

@@ -31,6 +31,8 @@ async def main():
         ok(await pg.locator('#pgrid .pcd').count() == N, f'grid has all {N} stories'); ok(await pg.locator('#pgrid .pcd:visible').count() == N - 4, 'top stories not repeated in Latest')
         ok(await pg.locator('.pnm').count() == 4, 'four numbers'); ok(await pg.locator('.pbrief li').count() == 6, 'briefing list')
         ok(await pg.locator('.pmove a[aria-hidden=true]').count() == await pg.locator('.pmove a:not([aria-hidden])').count(), 'ticker copy hidden from screen readers')
+        tabs = await pg.locator('.ptab[data-sec]').evaluate_all('a => a.map(x => x.dataset.sec)'); have = {p['topic'].lower() for p in POSTS}
+        ok(all(t == 'all' or t in have for t in tabs) and all(t in tabs for t in have), f'section tabs = sections that have stories {tabs}')
         await pg.click('.ptab[data-sec=ai]'); await pg.wait_for_timeout(200)
         n_ai = sum(p['topic'] == 'AI' for p in POSTS)
         ok(await pg.locator('#pgrid .pcd:visible').count() == n_ai and await pg.locator('.phero').is_hidden(), f'AI tab shows {n_ai} AI stories and hides top band')

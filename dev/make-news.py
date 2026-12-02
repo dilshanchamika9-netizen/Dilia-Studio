@@ -4,8 +4,8 @@ Run after make-pages.py: python3 dev/make-news.py"""
 import html, pathlib, re, datetime as dt, hashlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ns = {}; exec((ROOT / 'dev' / 'news-posts.py').read_text(), ns)
-TOPICS = ['AI', 'Tech', 'Business', 'Markets', 'Policy']
-ACC = {'AI': ('#8b5cff', '#140a33'), 'Tech': ('#22d3ee', '#03222c'), 'Business': ('#ffb020', '#2b1b03'), 'Markets': ('#22e39b', '#032a1d'), 'Policy': ('#ff4d8d', '#2c0717')}
+TOPICS = ['AI', 'Tech', 'Business', 'Markets', 'Policy', 'Startups', 'Innovation']   # a section tab shows only once it has at least 1 story (SHOWN below)
+ACC = {'AI': ('#8b5cff', '#140a33'), 'Tech': ('#22d3ee', '#03222c'), 'Business': ('#ffb020', '#2b1b03'), 'Markets': ('#22e39b', '#032a1d'), 'Policy': ('#ff4d8d', '#2c0717'), 'Startups': ('#a3e635', '#1a2503'), 'Innovation': ('#fb7185', '#2c0a10')}
 E = lambda t: html.escape(str(t), quote=False); EA = lambda t: html.escape(str(t), quote=True)
 POSTS = ns['POSTS']
 import json
@@ -71,7 +71,7 @@ def recommended(p):
 MARK = '<svg class="pmark" viewBox="0 0 64 32" aria-hidden="true"><defs><linearGradient id="pmg" x1="0" x2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#8b5cff"/><stop offset="1" stop-color="#ff4d8d"/></linearGradient></defs><polyline points="2,18 16,18 21,6 28,28 34,12 38,18 62,18" fill="none" stroke="url(#pmg)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 MARK2 = MARK.replace('<defs><linearGradient id="pmg" x1="0" x2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#8b5cff"/><stop offset="1" stop-color="#ff4d8d"/></linearGradient></defs>', '')
 def mast(up, here):
-    tabs = [('all', 'Top stories')] + [(t.lower(), t) for t in TOPICS]
+    tabs = [('all', 'Top stories')] + [(t.lower(), t) for t in TOPICS if any(q['topic'] == t for q in POSTS)]
     if here == 'hub': nav = ''.join(f'<button type="button" class="ptab" data-sec="{k}" aria-pressed="{"true" if k == "all" else "false"}">{E(v)}</button>' for k, v in tabs)
     else: nav = ''.join(f'<a class="ptab{" on" if k == here else ""}" href="{up}{"" if k == "all" else "#" + k}">{E(v)}</a>' for k, v in tabs)
     upd = FDL(POSTS[0]['date']) if POSTS else ''

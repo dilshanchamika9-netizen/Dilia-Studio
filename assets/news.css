@@ -1,6 +1,6 @@
 /* Dilia Pulse (news). Light like the rest of Dilia; the dark look comes from the site toggle (dark twins are written by make-dark.py). */
-.s-ai{--acc:#8b5cff;--acc-ink:#6b3fe6}.s-tech{--acc:#22d3ee;--acc-ink:#0880a6}.s-business{--acc:#ffb020;--acc-ink:#8f5a00}.s-markets{--acc:#22e39b;--acc-ink:#087a51}.s-policy{--acc:#ff4d8d;--acc-ink:#d0175f}
-:root[data-theme=dark] .s-ai{--acc-ink:#b9a2ff}:root[data-theme=dark] .s-tech{--acc-ink:#67e8f9}:root[data-theme=dark] .s-business{--acc-ink:#ffc960}:root[data-theme=dark] .s-markets{--acc-ink:#5ff0b8}:root[data-theme=dark] .s-policy{--acc-ink:#ff8ab4}
+.s-ai{--acc:#8b5cff;--acc-ink:#6b3fe6}.s-tech{--acc:#22d3ee;--acc-ink:#0880a6}.s-business{--acc:#ffb020;--acc-ink:#8f5a00}.s-markets{--acc:#22e39b;--acc-ink:#087a51}.s-policy{--acc:#ff4d8d;--acc-ink:#d0175f}.s-startups{--acc:#a3e635;--acc-ink:#4d7c0f}.s-innovation{--acc:#fb7185;--acc-ink:#be123c}
+:root[data-theme=dark] .s-ai{--acc-ink:#b9a2ff}:root[data-theme=dark] .s-tech{--acc-ink:#67e8f9}:root[data-theme=dark] .s-business{--acc-ink:#ffc960}:root[data-theme=dark] .s-markets{--acc-ink:#5ff0b8}:root[data-theme=dark] .s-policy{--acc-ink:#ff8ab4}:root[data-theme=dark] .s-startups{--acc-ink:#bef264}:root[data-theme=dark] .s-innovation{--acc-ink:#fda4af}
 .pulse{--hfont:800 1em/1.15 var(--font);padding-bottom:10px}
 .pulse .pwrap{max-width:1240px;margin:0 auto;padding:0 20px}
 .pulse a{-webkit-tap-highlight-color:transparent}
