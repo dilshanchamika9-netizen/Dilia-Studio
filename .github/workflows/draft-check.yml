@@ -17,5 +17,5 @@ jobs:
         run: python3 dev/check-posts.py
       - name: Number check against the cited sources (report)
         env:
-          SEC_CONTACT: ${{ vars.SEC_CONTACT }}
+          SEC_CONTACT: ${{ vars.SEC_CONTACT || 'support@getdilia.com' }}
         run: python3 dev/verify-numbers.py | tee /tmp/numbers.txt; { echo '### Number check'; echo '```'; cat /tmp/numbers.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
