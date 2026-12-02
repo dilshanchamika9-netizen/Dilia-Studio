@@ -100,7 +100,7 @@ with sync_playwright() as p:
                 if pg.locator('#signDlg[open]').count(): raise AssertionError('signature window did not close')
                 page1 = pg.locator('main canvas').first.bounding_box(); pg.mouse.click(page1['x'] + 150, page1['y'] + 150); pg.wait_for_timeout(500)
             elif slug == 'edit-pdf':
-                pg.get_by_role('button', name='Box', exact=True).click()
+                pg.get_by_role('button', name='Shapes', exact=False).first.click(); pg.get_by_role('button', name='Rectangle', exact=True).click()
                 box = pg.locator('main canvas').first.bounding_box(); x, y = box['x'] + 60, box['y'] + 60
                 pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x + 120, y + 70, steps=6); pg.mouse.up(); pg.wait_for_timeout(500)
             with pg.expect_download(timeout=30000) as d: pg.get_by_role('button', name='Compress and download' if slug == 'compress-pdf' else 'Save and download', exact=True).click()
