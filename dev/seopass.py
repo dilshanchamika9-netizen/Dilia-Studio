@@ -32,6 +32,7 @@ U = lambda s: html.unescape(re.sub(r'<[^>]+>', '', s)).strip()
 # Titles and descriptions rewritten from what people actually typed in Google (Search Console, 1 Dec 2026). Page address -> (title, description).
 OVERRIDES = {
     'blog/rotate-pdf-pages/': ('How to Rotate a PDF and Save It (Free, Online)', 'Rotate PDF pages and save the file so they stay rotated. Turn one page or the whole PDF in your browser. Free, no upload, no sign-up.'),
+    'rotate-pdf/': ('Rotate PDF Pages Online and Save - Free', 'Rotate one page or a whole PDF and save it so it stays rotated. Free, private, runs in your browser. No upload, no sign-up.'),
     'quiz-maker/': ('Free Quiz Maker: Make a Multiple-Choice Quiz Online', 'Make a multiple-choice question quiz, play it on one screen with a score, and save it as a file to share. Free, no ads, no sign-up.'),
     'crossword/': ('Free Online Crossword Puzzles - Play in Your Browser', 'Play free crossword puzzles online in three sizes. Type your answers, check them and track your time. No ads, no sign-up.'),
     'uppercase-converter/': ('Uppercase Converter - Capital Letter Converter Online', 'Convert text to UPPERCASE or capital letters online. Paste, click, copy. Free, private, nothing is uploaded.'),
