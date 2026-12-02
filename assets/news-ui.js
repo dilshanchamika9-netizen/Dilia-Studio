@@ -30,8 +30,17 @@
   }
   fromHash();
 })();
-// On a story page the search box sends the reader to the front page with the search words (a plain form is blocked by the site's security policy).
+// The magnifier in the site header opens the tools palette elsewhere. On Pulse it takes the reader to the Pulse search box instead.
 (() => {
-  const box = document.querySelector('.psi'); if (!box || document.getElementById('pgrid')) return;
-  box.addEventListener('keydown', e => { if (e.key === 'Enter' && box.value.trim()) { e.preventDefault(); location.href = '../?q=' + encodeURIComponent(box.value.trim().slice(0, 80)); } });
+  const box = document.querySelector('.psi'); if (!box) return;
+  const go = () => {
+    const q = box.value.trim().slice(0, 80);
+    if (!document.getElementById('pgrid')) { if (q) location.href = '../?q=' + encodeURIComponent(q); else box.focus(); return; }
+    box.blur(); const h = document.getElementById('pgh'); if (h && q) h.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  };
+  document.addEventListener('click', e => {
+    if (e.target.closest('.psgo')) { e.preventDefault(); go(); return; }
+    if (e.target.closest('.sbtn')) { e.preventDefault(); e.stopImmediatePropagation(); scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => box.focus(), 250); }
+  }, true);
+  box.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
 })();

@@ -75,7 +75,7 @@ def mast(up, here):
     upd = FDL(POSTS[0]['date']) if POSTS else ''
     return f'''<section class="pmast"><div class="pwrap">
 <div class="pmrow">{'<h1 class="ph1">' if here == 'hub' else ''}<a class="plogo" href="{up or './'}" >{MARK}<span class="pword">DILIA <b>PULSE</b></span></a>{'</h1>' if here == 'hub' else ''}
-<p class="ptag">Tech and business news, written from the source</p><div class="psrch" role="search"><input class="psi" type="search" placeholder="Search Pulse" aria-label="Search Pulse stories" autocomplete="off" maxlength="80"></div><p class="pupd"><i class="plight"></i>Updated {upd}</p></div>
+<p class="ptag">Tech and business news, written from the source</p><div class="psrch" role="search"><input class="psi" type="search" placeholder="Search Pulse" aria-label="Search Pulse stories" autocomplete="off" maxlength="80"><button type="button" class="psgo" aria-label="Search Pulse"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><p class="pupd"><i class="plight"></i>Updated {upd}</p></div>
 <nav class="psec" aria-label="Sections">{nav}</nav></div>
 <div class="ptick" aria-label="Latest headlines"><span class="plive">LATEST</span><div class="ptrack"><div class="pmove">{ticker(up)}{ticker(up, True)}</div></div></div></section>'''
 def ticker(up, dup=False):
