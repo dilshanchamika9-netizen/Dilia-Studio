@@ -5,7 +5,7 @@ R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 def load(name, f):
     s = importlib.util.spec_from_file_location(name, os.path.join(R, 'dev', f)); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
 C = load('c', 'check-posts.py'); V = load('v', 'verify-numbers.py')
-good = dict(slug='t', title='Acme reports sales of $5.0 billion', desc='Sales rose.', facts=['a', 'b', 'c'],
+good = dict(slug='t', date='2026-11-20', title='Acme reports sales of $5.0 billion', desc='Sales rose.', facts=['a', 'b', 'c'],
             body=['Acme said revenue was $5.0 billion, up 10 per cent.'],
             sources=[('r', 'https://investors.acme.com/q3'), ('n', 'https://news.example.com/a')])
 fails = []
@@ -27,6 +27,17 @@ p = copy.deepcopy(good); p['body'] = ['Investors should buy now.']; expect('advi
 p = copy.deepcopy(good); p['body'] = ['Best Buy now expects growth.']; expect('Best Buy not flagged', p, None)
 p = copy.deepcopy(good); p['title'] = 'Anthropic launches a tool'; expect('maker note required', p, 'Anthropic/Claude')
 p = copy.deepcopy(good); p['title'] = 'Anthropic launches a tool'; p['note'] = 'Dilia writes with Claude, made by Anthropic.'; expect('maker note passes', p, None)
+# source tiers (rules 2026-12-02)
+V0 = C.SRC['version']
+good2 = copy.deepcopy(good); good2['date'] = '2026-12-03'; good2['rules_ack'] = V0
+expect('new story with Tier 1 + Tier 2 passes', good2, None)
+p = copy.deepcopy(good2); del p['rules_ack']; expect('new story without rules_ack caught', p, 'without rules_ack')
+p = copy.deepcopy(good2); p['rules_ack'] = '2020-01-01'; expect('old rules_ack caught', p, 'rules_ack is')
+p = copy.deepcopy(good2); p['sources'] = [('n', 'https://www.reuters.com/a'), ('m', 'https://www.cnbc.com/b')]; expect('no Tier 1 caught', p, 'no Tier 1')
+p = copy.deepcopy(good2); p['sources'].append(('s', 'https://x.substack.com/p/1')); expect('banned domain caught', p, 'banned source domain')
+p = copy.deepcopy(good2); p['sources'].append(('s', 'https://randomblog.example.org/p')); expect('unlisted domain caught', p, 'not on the approved list')
+p = copy.deepcopy(good2); p['sources'].append(('y', 'https://finance.yahoo.com/news/x')); expect('Tier 3 extra source allowed beside Tier 1', p, None)
+p = copy.deepcopy(good); p['date'] = '2026-11-20'; p['sources'] = [('n', 'https://x.substack.com/p/1'), ('m', 'https://news.example.com/a')]; expect('legacy story is not failed by new source rules', p, None)
 # number check
 figs = V.figures(good); print('figures', figs)
 assert '5.0' in figs and '10' in figs, figs

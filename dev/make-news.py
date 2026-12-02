@@ -8,6 +8,9 @@ TOPICS = ['AI', 'Tech', 'Business', 'Markets', 'Policy']
 ACC = {'AI': ('#8b5cff', '#140a33'), 'Tech': ('#22d3ee', '#03222c'), 'Business': ('#ffb020', '#2b1b03'), 'Markets': ('#22e39b', '#032a1d'), 'Policy': ('#ff4d8d', '#2c0717')}
 E = lambda t: html.escape(str(t), quote=False); EA = lambda t: html.escape(str(t), quote=True)
 POSTS = ns['POSTS']
+import json
+LINKS = json.load(open(ROOT / 'dev' / 'news-links.json', encoding='utf-8'))   # phrase -> story slug; first mention only, max 5 per story
+MAXL = 5
 PA_SCENES = {'ceo-return', 'datacenter', 'ipo-bell', 'shields', 'escape', 'two-models', 'speed', 'laptop', 'todo', 'podium', 'servers-up', 'oil', 'bull', 'store', 'gate', 'orbit', 'tractor', 'basket', 'week', 'gauge', 'omaha', 'pause', 'typo'}
 for p in POSTS:
     assert re.fullmatch(r'[a-z0-9-]+', p['slug']) and re.fullmatch(r'\d{4}-\d\d-\d\d', p['date']) and p['topic'] in TOPICS, p['slug']
@@ -34,6 +37,33 @@ def art(p, big=False):
     _N[0] += 1; uid = 'g' + hashlib.sha1(p['slug'].encode()).hexdigest()[:6] + str(_N[0])
     if p['scene'] == 'typo' or _FIRST[p['scene']] != p['slug']: return PA.typographic(p['topic'], uid, p.get('badge'), p['kicker'], p['title'] + '. ' + p['art']['label'])
     return PA.picture(p['topic'], p['scene'], uid, p.get('badge'), p['title'] + '. ' + p['art']['label'])
+
+def linked_body(p):
+    """Escaped body paragraphs with first mentions of known names turned into links to our own stories."""
+    paras = [x for x in p['body']]
+    out = [E(x[3:]) if x.startswith('## ') else E(x) for x in paras]
+    done = 0
+    for phrase in sorted(LINKS, key=len, reverse=True):
+        target = LINKS[phrase]
+        if target == p['slug'] or done >= MAXL: continue
+        rx = re.compile(r'(?<![\w-])' + re.escape(E(phrase)) + r'(?![\w-])')
+        for i, x in enumerate(paras):
+            if x.startswith('## '): continue
+            parts = re.split(r'(<a .*?</a>)', out[i]); hit = False
+            for k in range(0, len(parts), 2):
+                if rx.search(parts[k]):
+                    parts[k] = rx.sub(lambda m: f'<a class="plk" href="../{target}/">{m.group(0)}</a>', parts[k], count=1); hit = True; break
+            if hit: out[i] = ''.join(parts); done += 1; break
+    return [(f'<h2>{o}</h2>' if x.startswith('## ') else f'<p>{o}</p>') for x, o in zip(paras, out)]
+
+def recommended(p):
+    """Up to 3 other stories: most shared names first, then same section, then newest."""
+    mine = {k for k in LINKS if re.search(r'(?<![\w-])' + re.escape(k) + r'(?![\w-])', ' '.join(p['body']) + ' ' + p['title'])}
+    def score(q):
+        theirs = {k for k in LINKS if re.search(r'(?<![\w-])' + re.escape(k) + r'(?![\w-])', ' '.join(q['body']) + ' ' + q['title'])}
+        return (-len(mine & theirs), q['topic'] != p['topic'])
+    others = [q for q in POSTS if q is not p]
+    return sorted(others, key=score)[:3]          # stable sort keeps newest-first order inside equal scores
 
 # ---------- page parts ----------
 MARK = '<svg class="pmark" viewBox="0 0 64 32" aria-hidden="true"><defs><linearGradient id="pmg" x1="0" x2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#8b5cff"/><stop offset="1" stop-color="#ff4d8d"/></linearGradient></defs><polyline points="2,18 16,18 21,6 28,28 34,12 38,18 62,18" fill="none" stroke="url(#pmg)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -107,10 +137,10 @@ hub = f'''<main class="ws-page pulse">
 # ---------- story pages ----------
 for p in POSTS:
     h, t = shell(2, f'{p["title"]} | Dilia Pulse', p['desc'])
-    body = ''.join(f'<h2>{E(x[3:])}</h2>' if x.startswith('## ') else f'<p>{E(x)}</p>' for x in p['body'])
+    body = ''.join(linked_body(p))
     src = ''.join(f'<li><a href="{EA(u)}" rel="noopener noreferrer" target="_blank">{E(l)}</a></li>' for l, u in p['sources'])
     facts = ''.join(f'<li>{E(f)}</li>' for f in p['facts'])
-    more = [q for q in POSTS if q is not p and q['topic'] == p['topic']] + [q for q in POSTS if q is not p and q['topic'] != p['topic']]
+    more = recommended(p)
     note = f'<p class="pnt">{E(p["note"])}</p>' if p.get('note') else ''
     page = f'''<main class="ws-page pulse pstory">
 {mast('../', SEC(p))}
@@ -122,12 +152,12 @@ for p in POSTS:
 <div class="pcols"><div class="ptext">
 {body}
 {note}
+<section class="pmore prec"><h2 class="psh">Recommended for you</h2><div class="pgrid">{''.join(card(q, '../') for q in more)}</div></section>
 <section class="psrcs"><h2>Sources</h2><ol>{src}</ol></section>
 <p class="pdisc">Written with AI from the sources above and checked before publishing. Figures are as reported in those sources on the date shown. This is not investment advice.</p>
 </div>
 <aside class="pfacts"><h2>Key facts</h2><ul>{facts}</ul></aside></div>
 </article>
-<section class="pwrap pmore"><h2 class="psh">More from Dilia Pulse</h2><div class="pgrid">{''.join(card(q, '../') for q in more[:3])}</div></section>
 </main>'''
     dd = d / p['slug']; dd.mkdir(parents=True, exist_ok=True); (dd / 'index.html').write_text(h + page + t)
 import importlib.util as _nu

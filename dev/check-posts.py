@@ -3,7 +3,7 @@
 Mirrors dilia-hq/05-compliance/PULSE-CONTENT-RULES.md. Exit 1 on any breach.
 Checks: quote length and count, source count and quality, allegation wording for legal stories,
 conflict note for stories about Claude's maker, no investment-advice phrasing, disclosure on built pages."""
-import importlib.util, os, re, sys
+import importlib.util, json, os, re, sys
 from urllib.parse import urlparse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -12,6 +12,59 @@ LEGAL = re.compile(r'\b(sues?|sued|lawsuits?|suits?|accus\w+|charged|indict\w+|i
 ADVICE = re.compile(r'\b(you should (buy|sell)|(?<!Best )buy now|sell now|price target|guaranteed (return|profit)s?|can\'t lose)\b', re.I)
 MAKER = re.compile(r'\b(anthropic|claude)\b', re.I)
 OFFICIAL_HOST = re.compile(r'(^|\.)(sec\.gov|europa\.eu)$|\.gov$|\.gov\.[a-z]{2}$|^(investors?|ir|corporate|press|newsroom)\.')
+
+# Rules version 2026-12-02: source tiers (dev/news-sources.json). A story that carries rules_ack is checked against the
+# approved-source list. Stories dated after ACK_FROM must carry it. Older stories are only reported (--report), not failed.
+ACK_FROM = '2026-12-02'
+SRC = json.load(open(os.path.join(ROOT, 'dev', 'news-sources.json'), encoding='utf-8'))
+LINKS = json.load(open(os.path.join(ROOT, 'dev', 'news-links.json'), encoding='utf-8')) if os.path.exists(os.path.join(ROOT, 'dev', 'news-links.json')) else {}
+MAX_LINKS = 5
+
+
+def host_of(u):
+    return (urlparse(u).hostname or '').lower()
+
+
+def in_domains(h, domains):
+    return any(h == d or h.endswith('.' + d) for d in domains)
+
+
+def tier(u):
+    h = host_of(u)
+    if in_domains(h, SRC['banned']['domains']):
+        return 'banned'
+    t1 = SRC['tier1_primary']
+    if in_domains(h, t1['domains']) or any(re.search(x, h) for x in t1['host_patterns']):
+        return 1
+    if in_domains(h, SRC['tier2_major_outlets']['domains']):
+        return 2
+    if in_domains(h, SRC['tier3_extra_only']['domains']):
+        return 3
+    return None
+
+
+def source_report(p):
+    """Problems with a story's sources under the 2026-12-02 rules."""
+    errs = []
+    tiers = []
+    for label, u in p['sources']:
+        t = tier(u)
+        tiers.append(t)
+        if t == 'banned':
+            errs.append(f'banned source domain: {host_of(u)}')
+        elif t is None:
+            errs.append(f'source domain not on the approved list: {host_of(u)}')
+    if 1 not in tiers:
+        errs.append('no Tier 1 (primary) source')
+    return errs
+
+
+def link_errors(slug, slugs):
+    errs = []
+    for phrase, target in LINKS.items():
+        if target not in slugs:
+            errs.append(f'news-links.json: "{phrase}" points to a story that does not exist ({target})')
+    return errs
 
 
 def load_posts():
@@ -57,6 +110,13 @@ def check(p):
     # conflict note for the maker of the writing tool
     if MAKER.search(' '.join([p['title'], p['desc']])) and not re.search(r'anthropic', p.get('note', ''), re.I):
         errs.append('story about Anthropic/Claude needs a note that Dilia writes with Claude (made by Anthropic)')
+    ack = p.get('rules_ack')
+    if ack is not None and ack != SRC['version']:
+        errs.append(f'rules_ack is {ack}, current rules are {SRC["version"]}: re-read PULSE-CONTENT-RULES.md and the sources list')
+    if p['date'] > ACK_FROM and ack is None:
+        errs.append('new story without rules_ack (set rules_ack to the version in dev/news-sources.json after reading PULSE-CONTENT-RULES.md)')
+    if ack is not None:
+        errs += source_report(p)
     return [f'{slug}: {e}' for e in errs]
 
 
@@ -70,12 +130,38 @@ def check_built(p):
         errs.append('disclosure line missing on page')
     if 'AI' not in h:
         errs.append('AI disclosure missing')
+    for m in re.finditer(r'<a class="plk" href="\.\./([a-z0-9-]+)/"', h):
+        if m.group(1) == p['slug']:
+            errs.append('in-text link points to the story itself')
+        elif not os.path.exists(os.path.join(ROOT, 'news', m.group(1), 'index.html')):
+            errs.append(f'in-text link to a missing story: {m.group(1)}')
+    if len(re.findall(r'class="plk"', h)) > MAX_LINKS:
+        errs.append(f'more than {MAX_LINKS} in-text links')
+    rec = re.search(r'<section class="[^"]*pmore[^"]*".*?</section>', h, re.S)
+    if rec:
+        hrefs = re.findall(r'href="\.\./([a-z0-9-]+)/"', rec.group(0))
+        if p['slug'] in hrefs:
+            errs.append('recommended block lists the story itself')
+        if len(hrefs) != len(set(hrefs)):
+            errs.append('recommended block lists a story twice')
+        for x in hrefs:
+            if not os.path.exists(os.path.join(ROOT, 'news', x, 'index.html')):
+                errs.append(f'recommended story missing: {x}')
+    else:
+        errs.append('recommended block missing')
     return [f"{p['slug']}: {e}" for e in errs]
 
 
 def main():
     posts = load_posts()
-    errs = []
+    errs = link_errors('links', {p['slug'] for p in posts})
+    if '--report' in sys.argv:        # report on stories without rules_ack: which sources would fail the new rules
+        weak = {p['slug']: source_report(p) for p in posts if p.get('rules_ack') is None}
+        weak = {k: v for k, v in weak.items() if v}
+        for k, v in weak.items():
+            print(k, '|', '; '.join(v))
+        print(f'{len(weak)} of {len(posts)} stories would not meet the new source rules (report only, not a failure)')
+        return 0
     for p in posts:
         errs += check(p)
         errs += check_built(p)

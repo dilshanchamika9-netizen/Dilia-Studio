@@ -150,3 +150,6 @@
   .plight{animation:none}
   .pcd,.pnm{transition:none}
 }
+.pulse .ptext a.plk{color:#1f6feb;text-decoration:underline;text-underline-offset:2px}
+.pulse .ptext a.plk:hover{color:#0b4fc2}
+.pulse .prec{margin:26px 0 8px;padding-top:6px}
