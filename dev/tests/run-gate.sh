@@ -26,6 +26,7 @@ step "Country-year holiday pages" python3 dev/tests/test-holiday-pages.py
 step "Visit counting only on allowed pages" python3 dev/tests/test-analytics.py
 step "PDF tools survive a lost connection" python3 dev/tests/test-offline.py
 step "Convert: PDF to Word, PowerPoint, PNG, AI to PDF and the Convert page" python3 dev/tests/test-convert.py
+step "Editor: Annotate and Shapes menus, page bar (delete, zoom, rotate, insert page)" python3 dev/tests/test-editor-pages.py
 step "Edit text keeps the PDF font and weight (regression: pdf.js 6 font names)" python3 dev/tests/test-edit.py
 step "Edit text on many Chrome font families: unchanged part looks identical" python3 dev/tests/test-edit-matrix.py
 step "Director Review 02 defects D1-D18 stay fixed" python3 dev/tests/test-defects.py

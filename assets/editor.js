@@ -15,6 +15,8 @@ let formVals = {};         // name -> value (only changed fields)
 const imgs = new Map();    // imgId -> {url, bytes, kind, w, h}
 let tool = 'select', sel = null, editing = null, S = 1, zoom = 1, seq = 0, busy = false, lastUrl = null, dirty = false;
 let hist = [], fut = [];
+let order = [];             // page ids in the order shown and saved (ids index pv; blank pages are appended to pv)
+const shown = () => order.map(i => pv[i]);
 
 /* ---------- fonts (metrics come from pdf-lib so the saved file matches the screen) ---------- */
 const FAM = {
@@ -210,9 +212,14 @@ function badChars(o) {
 }
 
 /* ---------- history ---------- */
-const snap = () => JSON.stringify({ objs, formVals });
+const snap = () => JSON.stringify({ objs, formVals, order, xr: pv.map(p => p.xr || 0) });
 function commit() { hist.push(snap()); if (hist.length > 80) hist.shift(); fut = []; dirty = true; clearDone(); }
-function restore(s) { const d = JSON.parse(s); objs = d.objs; formVals = d.formVals; sel = null; editing = null; drawObjs(); drawFields(); props(); summary(); }
+function restore(s) {
+  const d = JSON.parse(s), pgs = JSON.stringify([order, pv.map(p => p.xr || 0)]) !== JSON.stringify([d.order, d.xr.concat(pv.slice(d.xr.length).map(p => p.xr || 0))]);
+  objs = d.objs; formVals = d.formVals; sel = null; editing = null;
+  if (pgs) { order = d.order; d.xr.forEach((r, i) => { if (pv[i]) pv[i].xr = r; }); build(); } else { drawObjs(); drawFields(); }
+  props(); summary();
+}
 function undo() { if (!hist.length) return; fut.push(snap()); restore(hist.pop()); }
 function redo() { if (!fut.length) return; hist.push(snap()); restore(fut.pop()); }
 
@@ -231,7 +238,7 @@ async function load(list) {
   pv = [];
   for (let i = 0; i < doc.count; i++) {
     const page = await doc.js.getPage(i + 1), vp = page.getViewport({ scale: 1 });
-    pv.push({ page, vp, w: vp.width, h: vp.height, rot: vp.rotation, done: 0, text: null });
+    pv.push({ page, vp, w: vp.width, h: vp.height, rot: vp.rotation, xr: 0, done: 0, text: null });
     try {
       for (const a of await page.getAnnotations()) {
         if (a.subtype !== 'Widget' || !a.fieldName || a.readOnly || a.hidden || a.pushButton) continue;
@@ -241,6 +248,7 @@ async function load(list) {
       }
     } catch (e) { /* no form data */ }
   }
+  order = pv.map((_, i) => i);
   ws.classList.remove('working');
   outName.value = doc.name.replace(/\.pdf$/i, '');
   clearDone(); build();
@@ -249,30 +257,78 @@ async function load(list) {
   if (START === 'sign') openSign();
 }
 
+
+/* ---------- page bar: delete, zoom, rotate, insert a blank page ---------- */
+const PI_ = { del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6', zin: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4M8 11h6M11 8v6', zout: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4M8 11h6',
+  rl: 'M4 4v5h5M5 9a8 8 0 1 1-1 5', rr: 'M20 4v5h-5M19 9a8 8 0 1 0 1 5', ins: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v8M8 12h8' };
+const PI = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PI_[k]}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const PB = (k, label) => `<button type="button" class="pgb" data-pa="${k}" title="${label}" aria-label="${label}">${PI(k)}</button>`;
+const insBtn = at => `<button type="button" class="pins" data-pa="ins" data-at="${at}">${PI('ins')}<span>Insert page here</span></button>`;
+function blankPage(w, h) {
+  const vp = { width: w, height: h, rotation: 0, scale: 1, transform: [1, 0, 0, -1, 0, h], convertToPdfPoint: (x, y) => [x, h - y], convertToViewportPoint: (x, y) => [x, h - y] };
+  return { blank: true, page: null, vp, w, h, rot: 0, xr: 0, done: 0, text: [] };
+}
+pagesEl.addEventListener('click', e => {
+  const b = e.target.closest('[data-pa]'); if (!b || !doc) return;
+  endEdit();
+  const a = b.dataset.pa, id = +(b.closest('.pblk') || {}).dataset?.p, pos = order.indexOf(id);
+  if (a === 'zin') return $('#zin').click();
+  if (a === 'zout') return $('#zout').click();
+  if (a === 'del') {
+    if (order.length === 1) { toast('A PDF needs at least one page.', true); return; }
+    commit(); order.splice(pos, 1); if (sel && objOf(sel) && objOf(sel).p === id) sel = null;
+    build(); props(); toast(`Page ${pos + 1} deleted. Press Undo to bring it back.`); return;
+  }
+  if (a === 'rl' || a === 'rr') { commit(); const p = pv[id]; p.xr = ((p.xr || 0) + (a === 'rr' ? 90 : 270)) % 360; layoutAll(); summary(); return; }
+  if (a === 'ins') {
+    const at = +b.dataset.at, ref = pv[order[Math.min(at, order.length - 1)]];
+    commit(); pv.push(blankPage(ref.w, ref.h)); order.splice(at, 0, pv.length - 1); build();
+    setTimeout(() => { const el = pv[pv.length - 1].el; el && el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 50);
+  }
+});
+async function arrange(bytes) {                          // delete, insert and turn pages in the saved file (form fields stay linked: pages are moved inside the same document)
+  const same = pv.length === doc.count && order.length === doc.count && order.every((v, k) => v === k) && pv.every(p => !p.xr);
+  if (same) return bytes;
+  const d = await PDFLib.PDFDocument.load(bytes, { updateMetadata: false }), all = d.getPages();
+  for (let k = all.length - 1; k >= 0; k--) d.removePage(k);
+  for (const id of order) { const pg = all[id]; d.addPage(pg); if (pv[id].xr) pg.setRotation(PDFLib.degrees((pg.getRotation().angle + pv[id].xr) % 360)); }
+  d.setProducer('Dilia');
+  return d.save();
+}
+
 /* ---------- page frames ---------- */
 function fitScale() {
-  const avail = Math.max(240, pagesEl.clientWidth - 8), maxW = Math.max(...pv.map(p => p.w));
+  const avail = Math.max(240, pagesEl.clientWidth - 8), maxW = Math.max(...shown().map(p => Math.max(p.w, (p.xr || 0) % 180 ? p.h : 0)));
   return Math.min(1.6, avail / maxW);
 }
 function build() {
   ws.dataset.state = doc ? 'full' : 'empty';
   pagesEl.innerHTML = '';
   if (!doc) { props(); summary(); return; }
-  pv.forEach((p, i) => {
-    const el = document.createElement('div');
-    el.className = 'epage'; el.dataset.p = i;
-    el.innerHTML = `<canvas></canvas><div class="layer" data-p="${i}"></div><span class="pnum">${i + 1} / ${pv.length}</span>`;
-    pagesEl.append(el);
-    p.el = el; p.canvas = el.querySelector('canvas'); p.layer = el.querySelector('.layer'); p.done = 0;
+  seen.disconnect();
+  order.forEach((i, k) => {
+    const p = pv[i], blk = document.createElement('div');
+    blk.className = 'pblk'; blk.dataset.p = i;
+    blk.innerHTML = `<div class="pbar"><b class="pno">${k + 1}</b><span class="pgrp">${PB('del', 'Delete page ' + (k + 1))}${PB('zin', 'Zoom in')}${PB('zout', 'Zoom out')}${PB('rl', 'Rotate page ' + (k + 1) + ' left')}${PB('rr', 'Rotate page ' + (k + 1) + ' right')}</span>${insBtn(k)}</div>`
+      + `<div class="pframe"><div class="epage" data-p="${i}"><canvas></canvas><div class="layer" data-p="${i}"></div></div></div>`;
+    pagesEl.append(blk);
+    const el = blk.querySelector('.epage');
+    p.el = el; p.frame = blk.querySelector('.pframe'); p.canvas = el.querySelector('canvas'); p.layer = el.querySelector('.layer'); p.done = 0;
     seen.observe(el);
   });
+  pagesEl.insertAdjacentHTML('beforeend', `<div class="pend">${insBtn(order.length)}</div>`);
   layoutAll(); summary();
 }
 function layoutAll() {
-  if (!doc || !pv.length || !pv[0].el) return;
+  if (!doc || !order.length || !pv[order[0]].el) return;
   S = fitScale() * zoom;
   $('#zv').textContent = Math.round(zoom * 100) + '%';
-  pv.forEach(p => { p.el.style.width = p.w * S + 'px'; p.el.style.height = p.h * S + 'px'; if (p.vis) paintPage(p); });
+  shown().forEach(p => {
+    const sw = (p.xr || 0) % 180 ? p.h : p.w, sh = (p.xr || 0) % 180 ? p.w : p.h;
+    p.frame.style.width = sw * S + 'px'; p.frame.style.height = sh * S + 'px';
+    Object.assign(p.el.style, { width: p.w * S + 'px', height: p.h * S + 'px', left: (sw - p.w) * S / 2 + 'px', top: (sh - p.h) * S / 2 + 'px', transform: p.xr ? `rotate(${p.xr}deg)` : '' });
+    if (p.vis) paintPage(p);
+  });
   drawObjs(); drawFields(); drawTextHits();
 }
 const seen = new IntersectionObserver(es => es.forEach(e => {
@@ -283,6 +339,7 @@ const seen = new IntersectionObserver(es => es.forEach(e => {
 async function paintPage(p) {
   const want = S * Math.min(2, devicePixelRatio || 1);
   if (p.done === want || p.busy) return;
+  if (p.blank) { p.canvas.width = Math.ceil(p.w * want); p.canvas.height = Math.ceil(p.h * want); const x = p.canvas.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, p.canvas.width, p.canvas.height); p.done = want; return; }
   p.busy = true;
   try {
     const vp = p.page.getViewport({ scale: want }), c = document.createElement('canvas');
@@ -296,7 +353,17 @@ async function paintPage(p) {
 }
 
 /* ---------- objects on screen ---------- */
-const STYLE_SHAPE = { highlight: 'hl', whiteout: 'wo', box: 'bx', redact: 'rd' };
+const STYLE_SHAPE = { highlight: 'hl', whiteout: 'wo', box: 'bx', redact: 'rd', ellipse: 'el', underline: 'ul', strike: 'st' };
+function bbox(o) { const xs = o.pts.map(q => q[0]), ys = o.pts.map(q => q[1]); o.x = Math.min(...xs); o.y = Math.min(...ys); o.w = Math.max(...xs) - o.x; o.h = Math.max(...ys) - o.y; }
+function arrowPath(o, ox, oy, k) {                      // line, plus a head for arrows; ox/oy shift, k scale (screen) or 1 (PDF)
+  const [a, b] = o.pts, P = q => ((q[0] - ox) * k).toFixed(2) + ' ' + ((q[1] - oy) * k).toFixed(2);
+  let d = `M${P(a)} L${P(b)}`;
+  if (o.type === 'arrow') {
+    const ang = Math.atan2(b[1] - a[1], b[0] - a[0]), L = Math.max(8, o.lw * 4.5), s1 = [b[0] - L * Math.cos(ang - .45), b[1] - L * Math.sin(ang - .45)], s2 = [b[0] - L * Math.cos(ang + .45), b[1] - L * Math.sin(ang + .45)];
+    d += ` M${P(s1)} L${P(b)} L${P(s2)}`;
+  }
+  return d;
+}
 function objHTML(o) {
   const st = `left:${o.x * S}px;top:${o.y * S}px;width:${o.w * S}px;height:${o.h * S}px`;
   const sel_ = o.id === sel ? ' sel' : '', handle = o.id === sel && o.type !== 'text' && o.type !== 'note' ? '<i class="rh" data-h="1"></i>' : '';
@@ -309,13 +376,20 @@ function objHTML(o) {
     const d = o.pts.map((q, k) => (k ? 'L' : 'M') + ((q[0] - o.x) * S).toFixed(1) + ' ' + ((q[1] - o.y) * S).toFixed(1)).join('');
     return `<div class="obj odraw${sel_}" data-id="${o.id}" style="${st}"><svg width="${o.w * S}" height="${o.h * S}" style="overflow:visible"><path d="${d}" fill="none" stroke="${o.color}" stroke-width="${o.lw * S}" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
   }
+  if (o.type === 'line' || o.type === 'arrow') {
+    const pad = 8 / S;
+    return `<div class="obj odraw oline${sel_}" data-id="${o.id}" style="left:${(o.x - pad) * S}px;top:${(o.y - pad) * S}px;width:${(o.w + 2 * pad) * S}px;height:${(o.h + 2 * pad) * S}px"><svg width="100%" height="100%" style="overflow:visible"><path d="${arrowPath(o, o.x - pad, o.y - pad, S)}" fill="none" stroke="${o.color}" stroke-width="${o.lw * S}" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
+  }
   if (o.type === 'note') return `<div class="obj onote${sel_}" data-id="${o.id}" style="left:${o.x * S}px;top:${o.y * S}px" title="${esc(o.text)}"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H9l-5 4z" fill="#ffc400" stroke="#0b1220" stroke-width="1.5" stroke-linejoin="round"/></svg></div>`;
-  const c = o.type === 'box' ? `border:${Math.max(1, o.lw * S)}px solid ${o.color}` : o.type === 'highlight' ? `background:${o.color}` : o.type === 'redact' ? 'background:#000' : '';
+  const fillC = o.fill ? `;background:${o.color}40` : '';
+  const c = o.type === 'box' || o.type === 'ellipse' ? `border:${Math.max(1, o.lw * S)}px solid ${o.color}${fillC}` : o.type === 'underline' ? `border-bottom:${Math.max(1, o.lw * S)}px solid ${o.color}`
+    : o.type === 'strike' ? `background:linear-gradient(${o.color},${o.color}) center/100% ${Math.max(1, o.lw * S)}px no-repeat` : o.type === 'highlight' ? `background:${o.color}` : o.type === 'redact' ? 'background:#000' : '';
   return `<div class="obj oshape ${STYLE_SHAPE[o.type]}${sel_}" data-id="${o.id}" style="${st};${c}">${handle}</div>`;
 }
 function drawObjs() {
   if (!doc) return;
-  pv.forEach((p, i) => {
+  order.forEach(i => {
+    const p = pv[i]; if (!p.layer) return;
     p.layer.querySelectorAll('.obj').forEach(e => e.remove());
     p.layer.insertAdjacentHTML('beforeend', objs.filter(o => o.p === i).map(objHTML).join(''));
   });
@@ -339,7 +413,7 @@ function fieldVal(f) {
 }
 function drawFields() {
   if (!doc) return;
-  pv.forEach(p => p.layer.querySelectorAll('.fld').forEach(e => e.remove()));
+  pv.forEach(p => p.layer && p.layer.querySelectorAll('.fld').forEach(e => e.remove()));
   fields.forEach((f, k) => {
     const a = f.a, st = `left:${f.x * S}px;top:${f.y * S}px;width:${f.w * S}px;height:${f.h * S}px;font-size:${Math.max(8, Math.min(f.h * S * .62, 16 * S))}px`;
     const v = fieldVal(f); let h;
@@ -419,6 +493,7 @@ function visualBold(p, t) {
 /* ---------- existing text, for Edit text ---------- */
 async function loadText(p) {
   if (p.text) return;
+  if (p.blank) { p.text = []; return; }
   p.text = [];
   for (let w = 0; w < 60 && !p.done; w++) await new Promise(r => setTimeout(r, 50));      // the page picture is needed to judge how heavy the text looks
   try {
@@ -477,6 +552,7 @@ function setTool(t) {
   if (t === 'sign') { openSign(); return; }
   tool = t;
   document.querySelectorAll('.etool[data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+  document.querySelectorAll('.emenu').forEach(m => { m.querySelector('.etool[data-m]').setAttribute('aria-pressed', !!m.querySelector(`.etool[data-t="${t}"]`)); m.classList.remove('open'); });
   ws.dataset.tool = t;
   if (t === 'edit') pv.forEach(p => { if (p.vis) loadText(p); });
   drawTextHits();
@@ -487,13 +563,27 @@ const TIPS = {
     edit: 'Click any line of text in the PDF to change it.', text: 'Click on the page where the text should go.',
     highlight: 'Drag across what you want to highlight.', box: 'Drag to draw a box.', whiteout: 'Drag over anything you want to cover with white.',
     draw: 'Draw with your mouse, pen or finger.', note: 'Click where the note should go.',
+    ellipse: 'Drag to draw an ellipse.', line: 'Drag from where the line starts to where it ends.', arrow: 'Drag from the tail to where the arrow points.',
+    underline: 'Drag across the words to underline.', strike: 'Drag across the words to strike out.',
     redact: 'Drag over what must disappear for good. Or search for a word above to mark every match.'
 };
 document.querySelectorAll('.etool[data-t]').forEach(b => b.addEventListener('click', () => { endEdit(); setTool(b.dataset.t); }));
+document.querySelectorAll('.etool[data-m]').forEach(b => b.addEventListener('click', e => {
+  e.stopPropagation(); const m = b.closest('.emenu'), open = !m.classList.contains('open'), r = b.getBoundingClientRect(), l = m.querySelector('.emlist');
+  l.style.left = Math.max(8, Math.min(innerWidth - 180, r.left)) + 'px'; l.style.top = r.bottom + 4 + 'px';
+  document.querySelectorAll('.emenu').forEach(x => x.classList.remove('open')); m.classList.toggle('open', open); b.setAttribute('aria-expanded', open);
+  if (open) { const g = l.getBoundingClientRect(); l.style.left = parseFloat(l.style.left) + (Math.max(8, Math.min(innerWidth - 180, r.left)) - g.left) + 'px'; l.style.top = parseFloat(l.style.top) + (r.bottom + 4 - g.top) + 'px'; }   // the sticky bar's blur makes it the containing block of the fixed list: correct by the measured offset
+}));
+document.addEventListener('click', e => { if (!e.target.closest('.emenu')) document.querySelectorAll('.emenu.open').forEach(m => { m.classList.remove('open'); m.querySelector('[data-m]').setAttribute('aria-expanded', 'false'); }); });
 
-function pagePoint(e, layer) { const r = layer.getBoundingClientRect(); return [(e.clientX - r.left) / S, (e.clientY - r.top) / S]; }
+function pagePoint(e, layer) {                         // pointer -> page point; the page element may be turned by its own rotation (xr)
+  const p = pv[+layer.dataset.p], r = layer.getBoundingClientRect(), a = -(p.xr || 0) * Math.PI / 180;
+  const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+  return [(dx * Math.cos(a) - dy * Math.sin(a)) / S + p.w / 2, (dx * Math.sin(a) + dy * Math.cos(a)) / S + p.h / 2];
+}
 let drag = null;
-const DEF = { highlight: { color: '#ffe500', w: 140, h: 16 }, box: { color: '#e5007d', w: 140, h: 80, lw: 2 }, whiteout: { color: '#ffffff', w: 140, h: 24 }, redact: { color: '#000000', w: 140, h: 20 } };
+const DEF = { highlight: { color: '#ffe500', w: 140, h: 16 }, box: { color: '#e5007d', w: 140, h: 80, lw: 2 }, ellipse: { color: '#e5007d', w: 140, h: 80, lw: 2 },
+  underline: { color: '#009fe3', w: 140, h: 14, lw: 1.5 }, strike: { color: '#e5007d', w: 140, h: 14, lw: 1.5 }, whiteout: { color: '#ffffff', w: 140, h: 24 }, redact: { color: '#000000', w: 140, h: 20 } };
 
 pagesEl.addEventListener('pointerdown', e => {
   if (!doc || e.button > 0) return;
@@ -532,7 +622,11 @@ pagesEl.addEventListener('pointerdown', e => {
     const o = { id: 'o' + (++seq), p, type: 'draw', pts: [[x, y]], color: lastDraw.color, lw: lastDraw.lw, x, y, w: 0, h: 0 };
     objs.push(o); drag = { kind: 'draw', o, layer }; layer.setPointerCapture(e.pointerId); drawObjs(); return;
   }
-  const d = DEF[tool], o = { id: 'o' + (++seq), p, type: tool, x, y, w: 0, h: 0, color: tool === 'box' ? lastBox : d.color, lw: d.lw || 0 };
+  if (tool === 'line' || tool === 'arrow') {
+    const o = { id: 'o' + (++seq), p, type: tool, pts: [[x, y], [x, y]], color: lastLine.color, lw: lastLine.lw, x, y, w: 0, h: 0 };
+    objs.push(o); drag = { kind: 'line', o, layer }; layer.setPointerCapture(e.pointerId); drawObjs(); return;
+  }
+  const d = DEF[tool], o = { id: 'o' + (++seq), p, type: tool, x, y, w: 0, h: 0, color: tool === 'box' || tool === 'ellipse' ? lastBox : d.color, lw: d.lw || 0 };
   objs.push(o); drag = { kind: 'rect', o, x0: x, y0: y, layer }; layer.setPointerCapture(e.pointerId); drawObjs();
 });
 pagesEl.addEventListener('pointermove', e => {
@@ -543,17 +637,19 @@ pagesEl.addEventListener('pointermove', e => {
     if (!drag.moved && Math.hypot(x - drag.x0, y - drag.y0) * S < 3) return;
     if (!drag.moved) { commit(); drag.moved = true; }
     const dx = x - drag.x0, dy = y - drag.y0;
-    if (o.type === 'draw') { const nx = cl(drag.ox + dx, -o.w / 2, P.w - o.w / 2), ny = cl(drag.oy + dy, -o.h / 2, P.h - o.h / 2); o.pts = o.pts.map(q => [q[0] + nx - o.x, q[1] + ny - o.y]); o.x = nx; o.y = ny; }
+    if (o.pts) { const nx = cl(drag.ox + dx, -o.w / 2, P.w - o.w / 2), ny = cl(drag.oy + dy, -o.h / 2, P.h - o.h / 2); o.pts = o.pts.map(q => [q[0] + nx - o.x, q[1] + ny - o.y]); o.x = nx; o.y = ny; }
     else { o.x = cl(drag.ox + dx, -o.w / 2, P.w - o.w / 2); o.y = cl(drag.oy + dy, -o.h / 2, P.h - o.h / 2); }
     const el = P.layer.querySelector(`.obj[data-id="${o.id}"]`); if (el) { el.style.left = o.x * S + 'px'; el.style.top = o.y * S + 'px'; }
   } else if (drag.kind === 'resize') {
     if (!drag.moved) { commit(); drag.moved = true; }
     let w = Math.max(8, drag.ow + x - drag.x0), h = Math.max(6, drag.oh + y - drag.y0);
     if (o.type === 'image' || o.type === 'sign') h = w * drag.oh / drag.ow;
-    if (o.type === 'draw') { const k = w / drag.ow; o.pts = o.pts.map(q => [o.x + (q[0] - o.x) * k / (o.w / drag.ow), o.y + (q[1] - o.y) * k / (o.w / drag.ow)]); h = drag.oh * k; }
+    if (o.pts) { const k = w / drag.ow; o.pts = o.pts.map(q => [o.x + (q[0] - o.x) * k / (o.w / drag.ow), o.y + (q[1] - o.y) * k / (o.w / drag.ow)]); h = drag.oh * k; }
     o.w = w; o.h = h; redrawOne(o);
   } else if (drag.kind === 'rect') {
     o.x = Math.min(x, drag.x0); o.y = Math.min(y, drag.y0); o.w = Math.abs(x - drag.x0); o.h = Math.abs(y - drag.y0); redrawOne(o);
+  } else if (drag.kind === 'line') {
+    o.pts[1] = [x, y]; bbox(o); redrawOne(o);
   } else if (drag.kind === 'draw') {
     const last = o.pts[o.pts.length - 1];
     if (Math.hypot(x - last[0], y - last[1]) * S < 1.5) return;
@@ -567,7 +663,8 @@ function endDrag() {
   const o = drag.o;
   if (drag.kind === 'rect' && o.w * S < 6 && o.h * S < 6) { const d = DEF[o.type]; o.w = d.w; o.h = d.h; o.y -= d.h / 2; }
   if (drag.kind === 'draw' && o.pts.length < 2) { o.pts.push([o.pts[0][0] + .5, o.pts[0][1] + .5]); o.w = o.h = .5; }
-  if (drag.kind === 'rect' || drag.kind === 'draw') { sel = o.id; }
+  if (drag.kind === 'line' && Math.hypot(o.pts[1][0] - o.pts[0][0], o.pts[1][1] - o.pts[0][1]) * S < 6) { o.pts[1] = [o.pts[0][0] + 120, o.pts[0][1]]; bbox(o); }
+  if (drag.kind === 'rect' || drag.kind === 'draw' || drag.kind === 'line') { sel = o.id; }
   if (drag.kind === 'move' && !drag.moved && o.type === 'text' && drag.wasSel) startEdit(o.id);
   drag = null; drawObjs(); props(); summary();
 }
@@ -626,14 +723,14 @@ function duplicate() {
 /* ---------- properties of the selected item ---------- */
 const COLS = ['#0b1220', '#e5007d', '#009fe3', '#00a88f', '#ff5a36', '#7a5cff'];
 const HCOLS = ['#ffe500', '#8ef0a8', '#7fd6ff', '#ffb3d9'];
-let lastBox = '#e5007d', lastDraw = { color: '#0b1220', lw: 2 };
+let lastBox = '#e5007d', lastDraw = { color: '#0b1220', lw: 2 }, lastLine = { color: '#e5007d', lw: 2 };
 function sw(list, cur) { return `<span class="pc">${list.map(c => `<button type="button" class="pcol${c.toLowerCase() === (cur || '').toLowerCase() ? ' on' : ''}" data-col="${c}" style="--k:${c}" aria-label="Colour ${c}"></button>`).join('')}<input type="color" data-col="custom" value="${cur && cur.length === 7 ? cur : '#000000'}" aria-label="Other colour"></span>`; }
 function props(soft) {
   const o = sel && objOf(sel);
   propsEl.classList.toggle('on', !!o);
   if (!o) { propsEl.innerHTML = `<span class="ptip">${esc(TIPS[tool] || '')}</span>`; return; }
   if (soft && o.type === 'text') { const b = badChars(o), wo = warnOrig(o); const w = $('#pWarn'); if (w) { w.hidden = !(b || wo); w.textContent = b ? `Not supported: ${b}` : wo; } return; }
-  const label = { text: 'Text', image: 'Image', sign: 'Signature', highlight: 'Highlight', box: 'Box', whiteout: 'White-out', redact: 'Redaction', draw: 'Drawing', note: 'Note' }[o.type];
+  const label = { text: 'Text', image: 'Image', sign: 'Signature', highlight: 'Highlight', box: 'Rectangle', ellipse: 'Ellipse', line: 'Line', arrow: 'Arrow', underline: 'Underline', strike: 'Strikeout', whiteout: 'White-out', redact: 'Redaction', draw: 'Drawing', note: 'Note' }[o.type];
   let h = `<b class="pt">${label}</b>`;
   if (o.type === 'text') {
     const b = badChars(o);
@@ -643,7 +740,9 @@ function props(soft) {
       ${uo ? '' : `<button type="button" class="pbtn${o.bold ? ' on' : ''}" id="pBold" aria-pressed="${!!o.bold}"><b>B</b></button><button type="button" class="pbtn${o.ital ? ' on' : ''}" id="pItal" aria-pressed="${!!o.ital}"><i>I</i></button>`}${sw(COLS, o.color)}
       <span class="pwarn" id="pWarn"${b || warnOrig(o) ? '' : ' hidden'}>${esc(b ? 'Not supported: ' + b : warnOrig(o))}</span>`;
   } else if (o.type === 'highlight') h += sw(HCOLS, o.color);
-  else if (o.type === 'box') h += sw(COLS, o.color) + `<select class="dd sm" id="pLw" aria-label="Line"><option value="1"${o.lw == 1 ? ' selected' : ''}>Thin</option><option value="2"${o.lw == 2 ? ' selected' : ''}>Medium</option><option value="4"${o.lw == 4 ? ' selected' : ''}>Thick</option></select>`;
+  else if (o.type === 'box' || o.type === 'ellipse') h += sw(COLS, o.color) + `<select class="dd sm" id="pLw" aria-label="Line"><option value="1"${o.lw == 1 ? ' selected' : ''}>Thin</option><option value="2"${o.lw == 2 ? ' selected' : ''}>Medium</option><option value="4"${o.lw == 4 ? ' selected' : ''}>Thick</option></select>` + `<button type="button" class="pbtn${o.fill ? ' on' : ''}" id="pFill" aria-pressed="${!!o.fill}">Fill</button>`;
+  else if (o.type === 'line' || o.type === 'arrow') h += sw(COLS, o.color) + `<select class="dd sm" id="pLw" aria-label="Line"><option value="1"${o.lw == 1 ? ' selected' : ''}>Thin</option><option value="2"${o.lw == 2 ? ' selected' : ''}>Medium</option><option value="4"${o.lw == 4 ? ' selected' : ''}>Thick</option></select>`;
+  else if (o.type === 'underline' || o.type === 'strike') h += sw(COLS, o.color);
   else if (o.type === 'draw') h += sw(COLS, o.color) + `<select class="dd sm" id="pLw" aria-label="Line"><option value="1"${o.lw == 1 ? ' selected' : ''}>Thin</option><option value="2"${o.lw == 2 ? ' selected' : ''}>Medium</option><option value="4"${o.lw == 4 ? ' selected' : ''}>Thick</option></select>`;
   else if (o.type === 'note') h += `<span class="name grow"><input id="pNote" type="text" maxlength="500" placeholder="Type your note" value="${esc(o.text)}"></span>`;
   h += `<span class="pgap"></span>${o.type !== 'note' ? '<button type="button" class="pbtn" id="pDup">Duplicate</button>' : ''}<button type="button" class="pbtn del" id="pDel">Delete</button>`;
@@ -652,7 +751,8 @@ function props(soft) {
 propsEl.addEventListener('click', e => {
   const o = objOf(sel); if (!o) return;
   const c = e.target.closest('.pcol');
-  if (c) { commit(); o.color = c.dataset.col; if (o.type === 'box') lastBox = o.color; if (o.type === 'draw') lastDraw.color = o.color; redrawOne(o); props(); }
+  if (c) { commit(); o.color = c.dataset.col; if (o.type === 'box' || o.type === 'ellipse') lastBox = o.color; if (o.type === 'draw') lastDraw.color = o.color; if (o.pts && o.type !== 'draw') lastLine.color = o.color; redrawOne(o); props(); }
+  if (e.target.closest('#pFill')) { commit(); o.fill = !o.fill; redrawOne(o); props(); }
   if (e.target.closest('#pItal')) { commit(); o.ital = !o.ital; Object.assign(o, textBox(o)); redrawOne(o); props(); summary(); }
   if (e.target.closest('#pBold')) { commit(); o.bold = !o.bold; Object.assign(o, textBox(o)); redrawOne(o); props(); summary(); }
   if (e.target.closest('#pDel')) remove();
@@ -664,7 +764,7 @@ propsEl.addEventListener('change', e => {
   if (t.type === 'color') { commit(); o.color = t.value; redrawOne(o); props(); return; }
   if (t.id === 'pFam') { commit(); if (t.value === 'orig') o.useOrig = true; else { o.useOrig = false; o.fam = t.value; o.hs = 1; } Object.assign(o, textBox(o)); }
   if (t.id === 'pSize') { const v = Math.max(4, Math.min(200, +t.value || o.size)); commit(); o.size = v; Object.assign(o, textBox(o)); }
-  if (t.id === 'pLw') { commit(); o.lw = +t.value; if (o.type === 'draw') lastDraw.lw = o.lw; }
+  if (t.id === 'pLw') { commit(); o.lw = +t.value; if (o.type === 'draw') lastDraw.lw = o.lw; if (o.type === 'line' || o.type === 'arrow') { lastLine.lw = o.lw; bbox(o); } }
   redrawOne(o); props(); summary();
 });
 propsEl.addEventListener('input', e => {
@@ -676,7 +776,7 @@ propsEl.addEventListener('input', e => {
 /* ---------- images ---------- */
 function curPage() {
   const mid = innerHeight / 2; let best = 0, bd = 1e9;
-  pv.forEach((p, i) => { const r = p.el.getBoundingClientRect(), d = r.top <= mid && r.bottom >= mid ? 0 : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid)); if (d < bd) { bd = d; best = i; } });
+  order.forEach(i => { const p = pv[i], r = p.el.getBoundingClientRect(), d = r.top <= mid && r.bottom >= mid ? 0 : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid)); if (d < bd) { bd = d; best = i; } });
   return best;
 }
 async function toImg(blobOrFile, keepAlpha) {
@@ -811,15 +911,16 @@ let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(lay
 
 /* ---------- summary ---------- */
 function summary() {
-  const n = objs.length, fc = Object.keys(formVals).length, bad = objs.some(o => o.type === 'text' && badChars(o));
-  $('#s1').textContent = doc ? doc.count : 0;
-  $('#s2').textContent = n;
+  const live = new Set(order), n = objs.filter(o => live.has(o.p)).length, fc = Object.keys(formVals).length, bad = objs.some(o => live.has(o.p) && o.type === 'text' && badChars(o));
+  const pc = doc ? (doc.count - order.filter(i => i < doc.count).length) + order.filter(i => i >= doc.count).length + order.filter(i => pv[i].xr).length + (order.some((v, k) => k && v < doc.count && order[k - 1] < doc.count && v < order[k - 1]) ? 1 : 0) : 0;
+  $('#s1').textContent = doc ? order.length : 0;
+  $('#s2').textContent = n + pc;
   $('#s3').textContent = fc;
   $('#undo').disabled = !hist.length; $('#redo').disabled = !fut.length;
-  go.disabled = busy || !doc || (!n && !fc) || bad;
+  go.disabled = busy || !doc || (!n && !fc && !pc) || bad;
   note.textContent = !doc ? 'Add a PDF to start.' : bad ? 'Some text uses letters these fonts cannot save. Change or remove the marked text.'
     : objs.some(o => o.type === 'redact') ? `${plural(objs.filter(o => o.type === 'redact').length, 'redaction')} on ${plural(new Set(objs.filter(o => o.type === 'redact').map(o => o.p)).size, 'page')}. Those pages are saved as pictures, so the hidden content cannot be recovered. Check every black box first.`
-    : !n && !fc ? 'Make a change, then download.' : `${plural(n, 'change')}${fc ? ` and ${plural(fc, 'filled field')}` : ''} will be saved into the PDF.`;
+    : !n && !fc && !pc ? 'Make a change, then download.' : `${plural(n + pc, 'change')}${fc ? ` and ${plural(fc, 'filled field')}` : ''} will be saved into the PDF.`;
 }
 
 /* ---------- saving ---------- */
@@ -961,6 +1062,7 @@ async function build_() {
     }
   }
   const pages = out.getPages();
+  for (let i = doc.count; i < pv.length; i++) pages.push(out.addPage([pv[i].w, pv[i].h]));     // blank pages get ids after the original pages
   for (let i = 0; i < pv.length; i++) {
     let list = objs.filter(o => o.p === i); if (!list.length) continue;
     const same = o => o.orig && o.x === o.orig.x && o.y === o.orig.y && o.size === o.orig.size && o.color === o.orig.color && o.fam === o.orig.fam && o.bold === o.orig.bold && o.ital === o.orig.ital;
@@ -1013,6 +1115,13 @@ async function build_() {
         const [x, y] = U(0, 0);
         const d = o.pts.map((q, k) => (k ? 'L' : 'M') + q[0].toFixed(2) + ' ' + q[1].toFixed(2)).join(' ');
         pg.drawSvgPath(d, { x, y, rotate: rot, borderColor: rgb(o.color), borderWidth: o.lw, borderLineCap: PDFLib.LineCapStyle.Round });
+      } else if (o.type === 'line' || o.type === 'arrow' || o.type === 'underline' || o.type === 'strike') {
+        const [x, y] = U(0, 0);
+        const d = o.pts ? arrowPath(o, 0, 0, 1) : o.type === 'underline' ? `M${o.x.toFixed(2)} ${(o.y + o.h).toFixed(2)} L${(o.x + o.w).toFixed(2)} ${(o.y + o.h).toFixed(2)}` : `M${o.x.toFixed(2)} ${(o.y + o.h / 2).toFixed(2)} L${(o.x + o.w).toFixed(2)} ${(o.y + o.h / 2).toFixed(2)}`;
+        pg.drawSvgPath(d, { x, y, rotate: rot, borderColor: rgb(o.color), borderWidth: o.lw, borderLineCap: PDFLib.LineCapStyle.Round });
+      } else if (o.type === 'ellipse') {
+        const [x, y] = U(o.x + o.w / 2, o.y + o.h / 2);
+        pg.drawEllipse({ x, y, xScale: o.w / 2, yScale: o.h / 2, rotate: rot, borderColor: rgb(o.color), borderWidth: o.lw, ...(o.fill ? { color: rgb(o.color), opacity: .25 } : {}) });
       } else if (o.type === 'note') {
         if (!o.text.trim()) continue;
         const pts = [U(o.x, o.y), U(o.x + 20, o.y + 20)], xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
@@ -1022,7 +1131,7 @@ async function build_() {
         const [x, y] = U(o.x, o.y + o.h), opt = { x, y, width: o.w, height: o.h, rotate: rot };
         if (o.type === 'whiteout') pg.drawRectangle({ ...opt, color: rgb(o.color || '#ffffff') });
         else if (o.type === 'highlight') pg.drawRectangle({ ...opt, color: rgb(o.color), opacity: .45, blendMode: PDFLib.BlendMode.Multiply });
-        else pg.drawRectangle({ ...opt, borderColor: rgb(o.color), borderWidth: o.lw });
+        else pg.drawRectangle({ ...opt, borderColor: rgb(o.color), borderWidth: o.lw, ...(o.fill ? { color: rgb(o.color), opacity: .25 } : {}) });
       }
     }
   }
@@ -1030,6 +1139,7 @@ async function build_() {
   let bytes = await out.save();
   const reds = objs.filter(o => o.type === 'redact');
   if (reds.length) bytes = await burn(bytes, reds);
+  bytes = await arrange(bytes);
   return { bytes, problems };
 }
 go.addEventListener('click', async () => {
@@ -1043,7 +1153,7 @@ go.addEventListener('click', async () => {
     const blob = new Blob([r.bytes], { type: 'application/pdf' }), name = cleanName(outName.value, 'edited', 'pdf');
     if (lastUrl) URL.revokeObjectURL(lastUrl);
     lastUrl = URL.createObjectURL(blob); save(lastUrl, name);
-    $('#doneName').textContent = name; $('#doneInfo').textContent = `${plural(doc.count, 'page')}, ${kb(blob.size)}`;
+    $('#doneName').textContent = name; $('#doneInfo').textContent = `${plural(order.length, 'page')}, ${kb(blob.size)}`;
     $('#again').href = lastUrl; $('#again').download = name; $('#done').hidden = false; dirty = false;
     if (r.problems.length) toast(`${plural(r.problems.length, 'form field')} could not be filled: ${r.problems.slice(0, 3).join(', ')}.`, true);
   } catch (e) { toast('The PDF could not be saved: ' + (e.message || 'unknown error') + '.', true); }
