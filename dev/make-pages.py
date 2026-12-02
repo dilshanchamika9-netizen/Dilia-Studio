@@ -700,7 +700,8 @@ ICO = {
  'select': 'M6 3l12 7-5.5 1.6L10 17z', 'edit': 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4', 'text': 'M5 7V5h14v2M12 5v14M9 19h6',
  'image': 'M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 5M15.5 9.5h.01', 'sign': 'M3 16c3-1 4-9 6-9s-1 9 1 9 3-4 4-4 1 3 3 3 2-1 4-2M3 21h18',
  'redact': 'M5 4h14v16H5zM5 10h14v4H5z', 'highlight': 'M4 21h16M6 17l9-9 3 3-9 9H6z', 'note': 'M4 4h16v12H9l-5 4z', 'draw': 'M3 17c3-6 6 2 9-4s5-6 9-3',
- 'box': 'M4 5h16v14H4z', 'ellipse': 'M12 5c5 0 9 3.1 9 7s-4 7-9 7-9-3.1-9-7 4-7 9-7z', 'line': 'M5 19 19 5', 'arrow': 'M5 19 19 5M10 5h9v9',
+ 'box': 'M4 5h16v14H4z', 'link': 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1', 'forms': 'M4 4h16v16H4zM8 9h8M8 13h8M8 17h4',
+ 'f-text': 'M3 8h18v8H3zM7 11v2', 'f-area': 'M3 5h18v14H3zM7 9h10M7 13h10M7 17h5', 'f-check': 'M5 5h14v14H5zM8 12l3 3 5-6', 'f-drop': 'M3 8h18v8H3zM15 11l2 2 2-2', 'ellipse': 'M12 5c5 0 9 3.1 9 7s-4 7-9 7-9-3.1-9-7 4-7 9-7z', 'line': 'M5 19 19 5', 'arrow': 'M5 19 19 5M10 5h9v9',
  'underline': 'M7 4v7a5 5 0 0 0 10 0V4M5 20h14', 'strike': 'M4 12h16M16 6.5C15 5 13.6 4.5 12 4.5c-2.5 0-4 1.3-4 3 0 4 8 3 8 7.5 0 1.7-1.6 3.5-4.2 3.5-1.9 0-3.4-.8-4.3-2',
  'annot': 'M4 20h6L20 10l-6-6L4 14zM13 5l6 6M4 20l3-3', 'shapes': 'M3 13h8v8H3zM17 3l4.5 8h-9zM17 13a4 4 0 1 1 0 8 4 4 0 0 1 0-8z', 'whiteout': 'M3 6h18v12H3zM8 12h8', 'undo': 'M9 14 4 9l5-5M4 9h10a5 5 0 0 1 0 10h-3', 'redo': 'M15 14l5-5-5-5M20 9H10a5 5 0 0 0 0 10h3'
 }
@@ -738,7 +739,7 @@ def editor_page(t):
     if t.get('only'): tools = ''.join(tb(k, {'select': 'Select', 'redact': 'Redact'}[k]) for k in t['only'])
     else: tools = ''.join([tb('select','Select'), tb('edit','Edit text'), tb('text','Text'), tb('image','Image'), tb('sign','Sign'),
                      '<i class="esep"></i>', tmenu('annot', 'Annotate', [('highlight', 'Highlight'), ('underline', 'Underline'), ('strike', 'Strikeout'), ('draw', 'Draw')]),
-                     smenu(), tb('note','Note'), tb('whiteout','White-out')])
+                     smenu(), tb('link', 'Links'), tmenu('forms', 'Forms', [('f-text', 'Text field'), ('f-area', 'Text box'), ('f-check', 'Checkbox'), ('f-drop', 'Dropdown')]), tb('note','Note'), tb('whiteout','White-out')])
     find = ('<div class="rfind"><span class="name"><input id="rq" type="text" placeholder="Find a word or number to black out" spellcheck="false" autocomplete="off" aria-label="Find text"></span><button type="button" class="btn ghost sm" id="rgo">Mark all matches</button><span id="rres"></span></div><p class="rwarn">Pages you redact are saved as pictures and lose their text. Check every black box before downloading. A redaction cannot be undone once the file is saved.</p>') if t.get('find') else ''
     my_btn = '<button type="button" class="btn ghost sm" id="myBtn">My details</button>' if t['id'] == 'forms' else ''
     my_dlg = MYDLG if t['id'] == 'forms' else ''
@@ -793,6 +794,7 @@ def editor_page(t):
       </label>
       <input id="pick" class="vh" type="file" accept="application/pdf,.pdf">
       <input id="imgPick" class="vh" type="file" accept="image/*" aria-label="Choose a picture to place">
+      <input id="insPick" class="vh" type="file" accept="application/pdf,.pdf" aria-label="Choose a PDF to insert pages from">
 
       <div class="ebar" id="ebar">
         <div class="etools" role="toolbar" aria-label="Tools">{tools}</div>

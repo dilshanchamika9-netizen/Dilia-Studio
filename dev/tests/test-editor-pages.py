@@ -42,8 +42,8 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
     pg.goto(B + 'edit-pdf/'); b64 = pg.evaluate(MAKE); src = TMP / 'edpages-src.pdf'; src.write_bytes(base64.b64decode(b64))
     pg.set_input_files('#pick', str(src)); pg.wait_for_timeout(1800)
-    ok(pg.locator('.pblk').count() == 3 and pg.locator('.pbar .pgb[data-pa="del"]').count() == 3, 'page bar shown on every page')
-    ok(pg.locator('.pins').count() == 4, '"Insert page here" above each page and after the last')
+    ok(pg.locator('.pblk').count() == 3 and pg.locator('.ptools [data-pa="del"]').count() == 3, 'page bar shown on every page')
+    ok(pg.locator('.pins').count() == 4, '"+" add-page button before each page and after the last')
 
     # tools on page 1
     pick(pg, 'annot', 'underline'); drag(pg, 0, 50, 90, 200, 104)
@@ -66,8 +66,8 @@ with sync_playwright() as p:
     ok(pg.locator('.pblk').count() == 2, 'delete removes the page')
     pg.click('#undo'); pg.wait_for_timeout(300); ok(pg.locator('.pblk').count() == 3, 'undo brings the page back')
     pg.locator('.pblk').nth(2).locator('[data-pa="del"]').click(); pg.wait_for_timeout(300)
-    pg.locator('.pblk').nth(1).locator('[data-pa="ins"]').click(); pg.wait_for_timeout(300)
-    ok(pg.locator('.pblk').count() == 3 and pg.inner_text('.pblk >> nth=1 >> .pno') == '2', 'blank page inserted as page 2')
+    pg.locator('.pblk').nth(1).locator('[data-pa="insm"]').click(); pg.locator('.pblk').nth(1).locator('[data-pa="ins"]').click(); pg.wait_for_timeout(300)
+    ok(pg.locator('.pblk').count() == 3 and pg.inner_text('.pblk >> nth=1 >> .ptag') == '2 / 3', 'blank page inserted as page 2')
     pick(pg, 'shapes', 'box'); drag(pg, 0, 60, 60, 200, 140, page=1)
     pg.locator('.pblk').nth(0).locator('[data-pa="rr"]').click(); pg.wait_for_timeout(300)
     fr = pg.locator('.pframe').nth(0).bounding_box(); ok(fr['height'] > fr['width'], 'rotated page shows turned on screen')

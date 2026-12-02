@@ -233,6 +233,7 @@ async function load(list) {
   if (r.err) { ws.classList.remove('working'); toast(r.err, true); return; }
   if (!r.js) { ws.classList.remove('working'); toast(`${r.name} could not be shown. It may be damaged.`, true); return; }
   if (doc && doc.js) doc.js.destroy();
+  exts.length = 0;
   doc = r; objs = []; formVals = {}; fields = []; hist = []; fut = []; sel = null; editing = null; dirty = false;
   imgs.forEach(i => URL.revokeObjectURL(i.url)); imgs.clear();
   pv = [];
@@ -260,10 +261,12 @@ async function load(list) {
 
 /* ---------- page bar: delete, zoom, rotate, insert a blank page ---------- */
 const PI_ = { del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6', zin: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4M8 11h6M11 8v6', zout: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4M8 11h6',
-  rl: 'M4 4v5h5M5 9a8 8 0 1 1-1 5', rr: 'M20 4v5h-5M19 9a8 8 0 1 0 1 5', ins: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v8M8 12h8' };
+  plus: 'M12 5v14M5 12h14', up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6', rl: 'M4 4v5h5M5 9a8 8 0 1 1-1 5', rr: 'M20 4v5h-5M19 9a8 8 0 1 0 1 5', ins: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v8M8 12h8' };
 const PI = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PI_[k]}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const PB = (k, label) => `<button type="button" class="pgb" data-pa="${k}" title="${label}" aria-label="${label}">${PI(k)}</button>`;
-const insBtn = at => `<button type="button" class="pins" data-pa="ins" data-at="${at}">${PI('ins')}<span>Insert page here</span></button>`;
+const insBtn = at => `<div class="pgapw"><span class="pgl"></span><span class="pinsw"><button type="button" class="pins" data-pa="insm" data-at="${at}" aria-haspopup="true" aria-label="Add a page here" title="Add a page here">${PI('plus')}</button><span class="pinsm" hidden><button type="button" data-pa="ins" data-at="${at}">Blank page</button><button type="button" data-pa="insf" data-at="${at}">Pages from a PDF</button></span></span><span class="pgl"></span></div>`;
+const exts = [];          // PDFs whose pages were inserted: {lib, js}
+let insAt = 0;
 function blankPage(w, h) {
   const vp = { width: w, height: h, rotation: 0, scale: 1, transform: [1, 0, 0, -1, 0, h], convertToPdfPoint: (x, y) => [x, h - y], convertToViewportPoint: (x, y) => [x, h - y] };
   return { blank: true, page: null, vp, w, h, rot: 0, xr: 0, done: 0, text: [] };
@@ -272,6 +275,14 @@ pagesEl.addEventListener('click', e => {
   const b = e.target.closest('[data-pa]'); if (!b || !doc) return;
   endEdit();
   const a = b.dataset.pa, id = +(b.closest('.pblk') || {}).dataset?.p, pos = order.indexOf(id);
+  if (a === 'insm') { const m = b.parentElement.querySelector('.pinsm'), op = m.hidden; pagesEl.querySelectorAll('.pinsm').forEach(x => { x.hidden = true; }); m.hidden = !op; return; }
+  pagesEl.querySelectorAll('.pinsm').forEach(x => { x.hidden = true; });
+  if (a === 'insf') { insAt = +b.dataset.at; $('#insPick').click(); return; }
+  if (a === 'up' || a === 'down') {
+    const to = pos + (a === 'up' ? -1 : 1); if (to < 0 || to >= order.length) return;
+    commit(); [order[pos], order[to]] = [order[to], order[pos]]; build();
+    setTimeout(() => pv[id].el && pv[id].el.scrollIntoView({ block: 'center', behavior: 'smooth' }), 30); return;
+  }
   if (a === 'zin') return $('#zin').click();
   if (a === 'zout') return $('#zout').click();
   if (a === 'del') {
@@ -285,6 +296,19 @@ pagesEl.addEventListener('click', e => {
     commit(); pv.push(blankPage(ref.w, ref.h)); order.splice(at, 0, pv.length - 1); build();
     setTimeout(() => { const el = pv[pv.length - 1].el; el && el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 50);
   }
+});
+$('#insPick').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f || !doc) return;
+  if (!Kit.isPdf(f)) { toast('Choose a PDF file to insert pages from.', true); return; }
+  ws.classList.add('working');
+  const r = await Kit.openPdf(f); ws.classList.remove('working');
+  if (r.err || !r.js) { toast(r.err || `${f.name} could not be read.`, true); return; }
+  commit(); exts.push(r); const e_ = exts.length - 1, ids = [];
+  for (let j = 0; j < r.count; j++) {
+    const page = await r.js.getPage(j + 1), vp = page.getViewport({ scale: 1 });
+    pv.push({ ext: [e_, j], page, vp, w: vp.width, h: vp.height, rot: vp.rotation, xr: 0, done: 0, text: null }); ids.push(pv.length - 1);
+  }
+  order.splice(insAt, 0, ...ids); build(); toast(`${plural(r.count, 'page')} inserted from ${f.name}.`);
 });
 async function arrange(bytes) {                          // delete, insert and turn pages in the saved file (form fields stay linked: pages are moved inside the same document)
   const same = pv.length === doc.count && order.length === doc.count && order.every((v, k) => v === k) && pv.every(p => !p.xr);
@@ -364,8 +388,9 @@ function build() {
   order.forEach((i, k) => {
     const p = pv[i], blk = document.createElement('div');
     blk.className = 'pblk'; blk.dataset.p = i;
-    blk.innerHTML = `<div class="pbar"><b class="pno">${k + 1}</b><span class="pgrp">${PB('del', 'Delete page ' + (k + 1))}${PB('zin', 'Zoom in')}${PB('zout', 'Zoom out')}${PB('rl', 'Rotate page ' + (k + 1) + ' left')}${PB('rr', 'Rotate page ' + (k + 1) + ' right')}</span>${insBtn(k)}</div>`
-      + `<div class="pframe"><div class="epage" data-p="${i}"><canvas></canvas><div class="layer" data-p="${i}"></div></div></div>`;
+    const nm = 'page ' + (k + 1);
+    blk.innerHTML = insBtn(k) + `<div class="pframe"><div class="epage" data-p="${i}"><canvas></canvas><div class="layer" data-p="${i}"></div></div>`
+      + `<span class="ptag">${k + 1} / ${order.length}</span><div class="ptools" role="toolbar" aria-label="Tools for ${nm}">${PB('rl', 'Turn ' + nm + ' left')}${PB('rr', 'Turn ' + nm + ' right')}<i></i>${PB('up', 'Move ' + nm + ' up')}${PB('down', 'Move ' + nm + ' down')}<i></i>${PB('zout', 'Zoom out')}${PB('zin', 'Zoom in')}<i></i>${PB('del', 'Delete ' + nm)}</div></div>`;
     pagesEl.append(blk);
     const el = blk.querySelector('.epage');
     p.el = el; p.frame = blk.querySelector('.pframe'); p.canvas = el.querySelector('canvas'); p.layer = el.querySelector('.layer'); p.done = 0;
@@ -421,7 +446,7 @@ function arrowPath(o, ox, oy, k) {                      // line, plus a head for
 }
 function objHTML(o) {
   const st = `left:${o.x * S}px;top:${o.y * S}px;width:${o.w * S}px;height:${o.h * S}px`;
-  const sel_ = o.id === sel ? ' sel' : '', handle = o.id === sel && o.type !== 'text' && o.type !== 'note' ? '<i class="rh" data-h="1"></i>' : '';
+  const sel_ = o.id === sel ? ' sel' : '', handle = o.id === sel && o.type !== 'text' && o.type !== 'note' && !(o.pts && o.type !== 'draw') ? '<i class="rh" data-h="1"></i>' : '';
   if (o.type === 'text') {
     const bad = badChars(o);
     return `<div class="obj otext${sel_}${bad ? ' bad' : ''}" data-id="${o.id}" style="${st};font:${cssFont(o, o.size * S)};color:${o.color}"><div class="tx" spellcheck="false"${o.hs && !prevO(o) ? ` style="transform:scaleX(${o.hs});transform-origin:0 0;width:${100 / o.hs}%"` : ''}>${esc(o.text)}</div></div>`;
@@ -433,12 +458,15 @@ function objHTML(o) {
   }
   if (o.type === 'line' || o.type === 'arrow') {
     const pad = 8 / S;
-    return `<div class="obj odraw oline${sel_}" data-id="${o.id}" style="left:${(o.x - pad) * S}px;top:${(o.y - pad) * S}px;width:${(o.w + 2 * pad) * S}px;height:${(o.h + 2 * pad) * S}px"><svg width="100%" height="100%" style="overflow:visible"><path d="${arrowPath(o, o.x - pad, o.y - pad, S)}" fill="none" stroke="${o.color}" stroke-width="${o.lw * S}" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
+    const ends = o.id === sel ? o.pts.map((q, k) => `<i class="eh" data-h="e${k}" style="left:${(q[0] - o.x + pad) * S}px;top:${(q[1] - o.y + pad) * S}px"></i>`).join('') : '';
+    return `<div class="obj odraw oline${sel_}" data-id="${o.id}" style="left:${(o.x - pad) * S}px;top:${(o.y - pad) * S}px;width:${(o.w + 2 * pad) * S}px;height:${(o.h + 2 * pad) * S}px"><svg width="100%" height="100%" style="overflow:visible"><path d="${arrowPath(o, o.x - pad, o.y - pad, S)}" fill="none" stroke="${o.color}" stroke-width="${o.lw * S}" stroke-linecap="round" stroke-linejoin="round"/></svg>${ends}</div>`;
   }
   if (o.type === 'shape') {
     const lw = Math.max(1, o.lw * S), sp = shapePath(o.kind, lw / 2, lw / 2, Math.max(1, o.w * S - lw), Math.max(1, o.h * S - lw));
     return `<div class="obj oshp${sel_}" data-id="${o.id}" style="${st}"><svg width="100%" height="100%" style="overflow:visible"><path d="${sp}" fill="${o.fillc || 'none'}" stroke="${o.color}" stroke-width="${lw}" stroke-linejoin="round"/></svg>${handle}</div>`;
   }
+  if (o.type === 'link') return `<div class="obj olink${sel_}${o.url || o.to ? '' : ' bad'}" data-id="${o.id}" style="${st}" title="${esc(o.url || (o.to ? 'Go to page ' + o.to : 'Link: add a web address'))}">${handle}</div>`;
+  if (o.type === 'field') return `<div class="obj ofld${sel_}" data-id="${o.id}" style="${st}"><span>${o.kind === 'check' ? '' : esc(o.kind === 'drop' ? (o.opts.split(',')[0] || '').trim() + ' \u25be' : o.name)}</span>${handle}</div>`;
   if (o.type === 'note') return `<div class="obj onote${sel_}" data-id="${o.id}" style="left:${o.x * S}px;top:${o.y * S}px" title="${esc(o.text)}"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H9l-5 4z" fill="#ffc400" stroke="#0b1220" stroke-width="1.5" stroke-linejoin="round"/></svg></div>`;
   const fillC = o.fillc ? `;background:${o.fillc}` : '';
   const c = o.type === 'box' || o.type === 'ellipse' ? `border:${Math.max(1, o.lw * S)}px solid ${o.color}${fillC}` : o.type === 'underline' ? `border-bottom:${Math.max(1, o.lw * S)}px solid ${o.color}`
@@ -623,6 +651,8 @@ const TIPS = {
     highlight: 'Drag across what you want to highlight.', box: 'Drag to draw a box.', whiteout: 'Drag over anything you want to cover with white.',
     draw: 'Draw with your mouse, pen or finger.', note: 'Click where the note should go.',
     ellipse: 'Drag to draw an ellipse.', line: 'Drag from where the line starts to where it ends.', arrow: 'Drag from the tail to where the arrow points.',
+    link: 'Drag over the area that should open a web page or jump to a page.', 'f-text': 'Drag to place a one-line text field.', 'f-area': 'Drag to place a text box for several lines.',
+    'f-check': 'Click where the checkbox goes.', 'f-drop': 'Drag to place a dropdown list.',
     shape: 'Drag to draw the shape. Pick line and fill colours once it is selected.', underline: 'Drag across the words to underline.', strike: 'Drag across the words to strike out.',
     redact: 'Drag over what must disappear for good. Or search for a word above to mark every match.'
 };
@@ -642,7 +672,8 @@ function pagePoint(e, layer) {                         // pointer -> page point;
 }
 let drag = null;
 const DEF = { highlight: { color: '#ffe500', w: 140, h: 16 }, box: { color: '#e5007d', w: 140, h: 80, lw: 2 }, ellipse: { color: '#e5007d', w: 140, h: 80, lw: 2 },
-  underline: { color: '#009fe3', w: 140, h: 14, lw: 1.5 }, shape: { color: '#e5007d', w: 120, h: 100, lw: 2 }, strike: { color: '#e5007d', w: 140, h: 14, lw: 1.5 }, whiteout: { color: '#ffffff', w: 140, h: 24 }, redact: { color: '#000000', w: 140, h: 20 } };
+  underline: { color: '#009fe3', w: 140, h: 14, lw: 1.5 }, link: { color: '#1f7fc8', w: 160, h: 22 },
+  'f-text': { w: 180, h: 24 }, 'f-area': { w: 220, h: 80 }, 'f-check': { w: 16, h: 16 }, 'f-drop': { w: 160, h: 24 }, shape: { color: '#e5007d', w: 120, h: 100, lw: 2 }, strike: { color: '#e5007d', w: 140, h: 14, lw: 1.5 }, whiteout: { color: '#ffffff', w: 140, h: 24 }, redact: { color: '#000000', w: 140, h: 20 } };
 
 pagesEl.addEventListener('pointerdown', e => {
   if (!doc || e.button > 0) return;
@@ -658,7 +689,8 @@ pagesEl.addEventListener('pointerdown', e => {
     endEdit();
     const wasSel = sel === o.id;
     if (!wasSel) { sel = o.id; drawObjs(); props(); }
-    drag = { kind: e.target.dataset.h ? 'resize' : 'move', wasSel, o, x0: x, y0: y, ox: o.x, oy: o.y, ow: o.w, oh: o.h, moved: false, layer };
+    const hh = e.target.dataset.h || '';
+    drag = { kind: hh[0] === 'e' ? 'end' : hh ? 'resize' : 'move', end: +hh.slice(1), wasSel, o, x0: x, y0: y, ox: o.x, oy: o.y, ow: o.w, oh: o.h, moved: false, layer };
     layer.setPointerCapture(e.pointerId);
     e.preventDefault(); return;
   }
@@ -685,8 +717,10 @@ pagesEl.addEventListener('pointerdown', e => {
     const o = { id: 'o' + (++seq), p, type: tool, pts: [[x, y], [x, y]], color: lastLine.color, lw: lastLine.lw, x, y, w: 0, h: 0 };
     objs.push(o); drag = { kind: 'line', o, layer }; layer.setPointerCapture(e.pointerId); drawObjs(); return;
   }
-  const ty = tool.startsWith('sh-') ? 'shape' : tool, d = DEF[ty], o = { id: 'o' + (++seq), p, type: ty, x, y, w: 0, h: 0, color: ty === 'box' || ty === 'ellipse' || ty === 'shape' ? lastBox : d.color, lw: d.lw || 0 };
+  const ty = tool.startsWith('sh-') ? 'shape' : tool.startsWith('f-') ? 'field' : tool, d = DEF[tool.startsWith('f-') ? tool : ty], o = { id: 'o' + (++seq), p, type: ty, x, y, w: 0, h: 0, color: ty === 'box' || ty === 'ellipse' || ty === 'shape' ? lastBox : d.color, lw: d.lw || 0 };
   if (ty === 'shape') o.kind = tool.slice(3);
+  if (ty === 'field') { o.kind = tool.slice(2); o.name = newFieldName(o.kind); if (o.kind === 'drop') o.opts = 'Option 1, Option 2'; }
+  if (ty === 'link') { o.url = ''; o.to = 0; }
   if (ty === 'box' || ty === 'ellipse' || ty === 'shape') o.fillc = lastFill;
   objs.push(o); drag = { kind: 'rect', o, x0: x, y0: y, layer }; layer.setPointerCapture(e.pointerId); drawObjs();
 });
@@ -709,6 +743,9 @@ pagesEl.addEventListener('pointermove', e => {
     o.w = w; o.h = h; redrawOne(o);
   } else if (drag.kind === 'rect') {
     o.x = Math.min(x, drag.x0); o.y = Math.min(y, drag.y0); o.w = Math.abs(x - drag.x0); o.h = Math.abs(y - drag.y0); redrawOne(o);
+  } else if (drag.kind === 'end') {
+    if (!drag.moved) { commit(); drag.moved = true; }
+    o.pts[drag.end] = [cl(x, 0, P.w), cl(y, 0, P.h)]; bbox(o); redrawOne(o);
   } else if (drag.kind === 'line') {
     o.pts[1] = [x, y]; bbox(o); redrawOne(o);
   } else if (drag.kind === 'draw') {
@@ -722,7 +759,7 @@ pagesEl.addEventListener('pointermove', e => {
 function endDrag() {
   if (!drag) return;
   const o = drag.o;
-  if (drag.kind === 'rect' && o.w * S < 6 && o.h * S < 6) { const d = DEF[o.type]; o.w = d.w; o.h = d.h; o.y -= d.h / 2; }
+  if (drag.kind === 'rect' && (o.w * S < 6 && o.h * S < 6 || o.kind === 'check')) { const d = DEF[o.type === 'field' ? 'f-' + o.kind : o.type]; if (o.kind !== 'check' || o.w * S < 6) { o.w = d.w; o.h = d.h; o.y -= d.h / 2; } if (o.kind === 'check') o.h = o.w = Math.max(10, Math.min(40, Math.max(o.w, o.h))); }
   if (drag.kind === 'draw' && o.pts.length < 2) { o.pts.push([o.pts[0][0] + .5, o.pts[0][1] + .5]); o.w = o.h = .5; }
   if (drag.kind === 'line' && Math.hypot(o.pts[1][0] - o.pts[0][0], o.pts[1][1] - o.pts[0][1]) * S < 6) { o.pts[1] = [o.pts[0][0] + 120, o.pts[0][1]]; bbox(o); }
   if (drag.kind === 'rect' || drag.kind === 'draw' || drag.kind === 'line') { sel = o.id; }
@@ -793,7 +830,7 @@ function props(soft) {
   propsEl.classList.toggle('on', !!o);
   if (!o) { propsEl.innerHTML = `<span class="ptip">${esc(TIPS[tool] || '')}</span>`; return; }
   if (soft && o.type === 'text') { const b = badChars(o), wo = warnOrig(o); const w = $('#pWarn'); if (w) { w.hidden = !(b || wo); w.textContent = b ? `Not supported: ${b}` : wo; } return; }
-  const label = { text: 'Text', image: 'Image', sign: 'Signature', highlight: 'Highlight', box: 'Rectangle', ellipse: 'Ellipse', shape: 'Shape', line: 'Line', arrow: 'Arrow', underline: 'Underline', strike: 'Strikeout', whiteout: 'White-out', redact: 'Redaction', draw: 'Drawing', note: 'Note' }[o.type];
+  const label = { text: 'Text', image: 'Image', sign: 'Signature', highlight: 'Highlight', box: 'Rectangle', ellipse: 'Ellipse', shape: 'Shape', link: 'Link', field: 'Form field', line: 'Line', arrow: 'Arrow', underline: 'Underline', strike: 'Strikeout', whiteout: 'White-out', redact: 'Redaction', draw: 'Drawing', note: 'Note' }[o.type];
   let h = `<b class="pt">${label}</b>`;
   if (o.type === 'text') {
     const b = badChars(o);
@@ -806,6 +843,10 @@ function props(soft) {
   else if (o.type === 'box' || o.type === 'ellipse' || o.type === 'shape') h += '<span class="pcl">Line</span>' + sw(COLS, o.color) + `<select class="dd sm" id="pLw" aria-label="Line"><option value="1"${o.lw == 1 ? ' selected' : ''}>Thin</option><option value="2"${o.lw == 2 ? ' selected' : ''}>Medium</option><option value="4"${o.lw == 4 ? ' selected' : ''}>Thick</option></select>` + swf(o.fillc);
   else if (o.type === 'line' || o.type === 'arrow') h += sw(COLS, o.color) + `<select class="dd sm" id="pLw" aria-label="Line"><option value="1"${o.lw == 1 ? ' selected' : ''}>Thin</option><option value="2"${o.lw == 2 ? ' selected' : ''}>Medium</option><option value="4"${o.lw == 4 ? ' selected' : ''}>Thick</option></select>`;
   else if (o.type === 'underline' || o.type === 'strike') h += sw(COLS, o.color);
+  else if (o.type === 'link') h += `<select class="dd sm" id="pLto" aria-label="Link goes to"><option value="0"${o.to ? '' : ' selected'}>Web address</option>${order.map((_, k) => `<option value="${k + 1}"${o.to === k + 1 ? ' selected' : ''}>Page ${k + 1}</option>`).join('')}</select>`
+      + (o.to ? '' : `<span class="name grow"><input id="pUrl" type="url" maxlength="500" placeholder="https://example.com" value="${esc(o.url)}" spellcheck="false"></span>`);
+  else if (o.type === 'field') h += `<span class="pcl">${{ text: 'Text field', area: 'Text box', check: 'Checkbox', drop: 'Dropdown' }[o.kind]}</span><span class="name"><input id="pFname" type="text" maxlength="60" value="${esc(o.name)}" aria-label="Field name" spellcheck="false"></span>`
+      + (o.kind === 'drop' ? `<span class="name grow"><input id="pOpts" type="text" maxlength="500" value="${esc(o.opts)}" aria-label="Choices, separated by commas"></span>` : '');
   else if (o.type === 'draw') h += sw(COLS, o.color) + `<select class="dd sm" id="pLw" aria-label="Line"><option value="1"${o.lw == 1 ? ' selected' : ''}>Thin</option><option value="2"${o.lw == 2 ? ' selected' : ''}>Medium</option><option value="4"${o.lw == 4 ? ' selected' : ''}>Thick</option></select>`;
   else if (o.type === 'note') h += `<span class="name grow"><input id="pNote" type="text" maxlength="500" placeholder="Type your note" value="${esc(o.text)}"></span>`;
   h += `<span class="pgap"></span>${o.type !== 'note' ? '<button type="button" class="pbtn" id="pDup">Duplicate</button>' : ''}<button type="button" class="pbtn del" id="pDel">Delete</button>`;
@@ -832,10 +873,21 @@ propsEl.addEventListener('change', e => {
   redrawOne(o); props(); summary();
 });
 propsEl.addEventListener('input', e => {
-  const o = objOf(sel); if (!o || e.target.id !== 'pNote') return;
+  const o = objOf(sel), id = e.target.id; if (!o || !['pNote', 'pUrl', 'pFname', 'pOpts'].includes(id)) return;
   if (!e.target._c) { commit(); e.target._c = 1; }
-  o.text = e.target.value; summary();
+  if (id === 'pNote') o.text = e.target.value;
+  if (id === 'pUrl') o.url = e.target.value.trim();
+  if (id === 'pFname') o.name = e.target.value.replace(/\./g, '_').slice(0, 60);
+  if (id === 'pOpts') o.opts = e.target.value;
+  if (id !== 'pNote') redrawOne(o);
+  summary();
 });
+propsEl.addEventListener('change', e => { const o = objOf(sel); if (o && e.target.id === 'pLto') { commit(); o.to = +e.target.value; redrawOne(o); props(); summary(); } });
+function newFieldName(k) {
+  const base = { text: 'Text', area: 'TextBox', check: 'Check', drop: 'Dropdown' }[k], used = new Set([...fields.map(f => f.a.fieldName), ...objs.filter(o => o.type === 'field').map(o => o.name)]);
+  let n = 1; while (used.has(base + n)) n++; return base + n;
+}
+const okUrl = u => /^(https?:\/\/[^\s]+\.[^\s]+|mailto:[^\s@]+@[^\s@]+)$/i.test(u);
 
 /* ---------- images ---------- */
 function curPage() {
@@ -976,13 +1028,16 @@ let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(lay
 /* ---------- summary ---------- */
 function summary() {
   const live = new Set(order), n = objs.filter(o => live.has(o.p)).length, fc = Object.keys(formVals).length, bad = objs.some(o => live.has(o.p) && o.type === 'text' && badChars(o));
+  const fnames = objs.filter(o => o.type === 'field' && live.has(o.p)).map(o => o.name), taken = new Set(fields.map(f => f.a.fieldName));
+  const badLink = objs.some(o => o.type === 'link' && live.has(o.p) && (o.to ? o.to > order.length : !okUrl(o.url)));
+  const badField = fnames.some((nm, k) => !nm || taken.has(nm) || fnames.indexOf(nm) !== k) || objs.some(o => o.type === 'field' && o.kind === 'drop' && !o.opts.split(',').some(x => x.trim()));
   const pc = doc ? (doc.count - order.filter(i => i < doc.count).length) + order.filter(i => i >= doc.count).length + order.filter(i => pv[i].xr).length + (order.some((v, k) => k && v < doc.count && order[k - 1] < doc.count && v < order[k - 1]) ? 1 : 0) : 0;
   $('#s1').textContent = doc ? order.length : 0;
   $('#s2').textContent = n + pc;
   $('#s3').textContent = fc;
   $('#undo').disabled = !hist.length; $('#redo').disabled = !fut.length;
-  go.disabled = busy || !doc || (!n && !fc && !pc) || bad;
-  note.textContent = !doc ? 'Add a PDF to start.' : bad ? 'Some text uses letters these fonts cannot save. Change or remove the marked text.'
+  go.disabled = busy || !doc || (!n && !fc && !pc) || bad || badLink || badField;
+  note.textContent = !doc ? 'Add a PDF to start.' : badLink ? 'A link needs a web address starting with https:// (or mailto:), or a page to jump to.' : badField ? 'Each new form field needs its own name, different from the fields already in the PDF. Dropdowns need at least one choice.' : bad ? 'Some text uses letters these fonts cannot save. Change or remove the marked text.'
     : objs.some(o => o.type === 'redact') ? `${plural(objs.filter(o => o.type === 'redact').length, 'redaction')} on ${plural(new Set(objs.filter(o => o.type === 'redact').map(o => o.p)).size, 'page')}. Those pages are saved as pictures, so the hidden content cannot be recovered. Check every black box first.`
     : !n && !fc && !pc ? 'Make a change, then download.' : `${plural(n + pc, 'change')}${fc ? ` and ${plural(fc, 'filled field')}` : ''} will be saved into the PDF.`;
 }
@@ -1126,7 +1181,10 @@ async function build_() {
     }
   }
   const pages = out.getPages();
-  for (let i = doc.count; i < pv.length; i++) pages.push(out.addPage([pv[i].w, pv[i].h]));     // blank pages get ids after the original pages
+  for (let i = doc.count; i < pv.length; i++) {                // added pages get ids after the original pages: blank ones, or copies of pages from another PDF
+    if (pv[i].ext) { const [cp] = await out.copyPages(exts[pv[i].ext[0]].lib, [pv[i].ext[1]]); pages.push(out.addPage(cp)); }
+    else pages.push(out.addPage([pv[i].w, pv[i].h]));
+  }
   for (let i = 0; i < pv.length; i++) {
     let list = objs.filter(o => o.p === i); if (!list.length) continue;
     const same = o => o.orig && o.x === o.orig.x && o.y === o.orig.y && o.size === o.orig.size && o.color === o.orig.color && o.fam === o.orig.fam && o.bold === o.orig.bold && o.ital === o.orig.ital;
@@ -1189,6 +1247,17 @@ async function build_() {
       } else if (o.type === 'shape') {
         const [x, y] = U(0, 0);
         pg.drawSvgPath(shapePath(o.kind, o.x + o.lw / 2, o.y + o.lw / 2, Math.max(1, o.w - o.lw), Math.max(1, o.h - o.lw)), { x, y, rotate: rot, borderColor: rgb(o.color), borderWidth: o.lw, borderLineJoin: PDFLib.LineJoinStyle.Round, ...(o.fillc ? { color: rgb(o.fillc) } : {}) });
+      } else if (o.type === 'link') {
+        const pts = [U(o.x, o.y), U(o.x + o.w, o.y + o.h)], xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+        const A = o.to ? null : out.context.obj({ Type: 'Action', S: 'URI', URI: PDFLib.PDFString.of(o.url) });
+        const tgt = o.to ? pages[order[o.to - 1]] : null;
+        const a = out.context.obj({ Type: 'Annot', Subtype: 'Link', Rect: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], Border: [0, 0, 0], F: 4, ...(A ? { A } : { Dest: [tgt.ref, PN.of('Fit')] }) });
+        pg.node.addAnnot(out.context.register(a));
+      } else if (o.type === 'field') {
+        const form = out.getForm(), [x, y] = U(o.x, o.y + o.h), opt = { x, y, width: o.w, height: o.h, rotate: rot, borderColor: rgb('#6b7690'), borderWidth: 1, backgroundColor: rgb('#ffffff') };
+        if (o.kind === 'check') form.createCheckBox(o.name).addToPage(pg, opt);
+        else if (o.kind === 'drop') { const dd = form.createDropdown(o.name); dd.setOptions(o.opts.split(',').map(t => t.trim()).filter(Boolean)); dd.addToPage(pg, opt); }
+        else { const tf = form.createTextField(o.name); if (o.kind === 'area') tf.enableMultiline(); tf.addToPage(pg, opt); }
       } else if (o.type === 'note') {
         if (!o.text.trim()) continue;
         const pts = [U(o.x, o.y), U(o.x + 20, o.y + 20)], xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
