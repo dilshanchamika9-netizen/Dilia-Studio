@@ -11,7 +11,7 @@ POSTS = ns['POSTS']
 import json
 LINKS = json.load(open(ROOT / 'dev' / 'news-links.json', encoding='utf-8'))   # phrase -> story slug; first mention only, max 5 per story
 MAXL = 5
-PA_SCENES = {'ceo-return', 'datacenter', 'ipo-bell', 'shields', 'escape', 'two-models', 'speed', 'laptop', 'todo', 'podium', 'servers-up', 'oil', 'bull', 'store', 'gate', 'orbit', 'tractor', 'basket', 'week', 'gauge', 'omaha', 'pause', 'typo'}
+PA_SCENES = {'ceo-return', 'datacenter', 'ipo-bell', 'shields', 'escape', 'two-models', 'speed', 'laptop', 'todo', 'podium', 'servers-up', 'oil', 'bull', 'store', 'gate', 'orbit', 'tractor', 'basket', 'week', 'gauge', 'omaha', 'pause', 'profile', 'method', 'succession', 'ticker', 'shares', 'typo'}
 for p in POSTS:
     assert re.fullmatch(r'[a-z0-9-]+', p['slug']) and re.fullmatch(r'\d{4}-\d\d-\d\d', p['date']) and p['topic'] in TOPICS, p['slug']
     assert p['sources'] and all(u.startswith('https://') for _, u in p['sources']) and 3 <= len(p['facts']) <= 4 and p['art']['kind'] in ('stat', 'bars') and p.get('scene') in PA_SCENES, p['slug']
@@ -35,6 +35,8 @@ for _p in POSTS:
     if _p['scene'] != 'typo': _FIRST.setdefault(_p['scene'], _p['slug'])
 def art(p, big=False):
     _N[0] += 1; uid = 'g' + hashlib.sha1(p['slug'].encode()).hexdigest()[:6] + str(_N[0])
+    if p.get('info') and p['scene'] != 'typo' and _FIRST[p['scene']] == p['slug']:
+        return PA.rich(p['topic'], p['scene'], uid, p['info'], p['title'] + '. ' + ' '.join(f'{v} {l}.' for v, l in p['info']['callouts']) + ' ' + ' '.join(f'{w}: {t}.' for w, t in p['info']['timeline']))
     if p['scene'] == 'typo' or _FIRST[p['scene']] != p['slug']: return PA.typographic(p['topic'], uid, p.get('badge'), p['kicker'], p['title'] + '. ' + p['art']['label'])
     return PA.picture(p['topic'], p['scene'], uid, p.get('badge'), p['title'] + '. ' + p['art']['label'])
 

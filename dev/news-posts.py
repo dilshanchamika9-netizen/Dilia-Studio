@@ -5,7 +5,7 @@
 #   facts: 3 to 4 short key facts, body: paragraphs ('## ' starts a heading), sources: [(label, https url)], note (optional extra disclosure).
 POSTS = [
 dict(
- slug="warren-buffett-dies-aged-96", scene="omaha", badge="96", lead=True, date="2026-12-01", topic="Markets", kicker="Obituary",
+ slug="warren-buffett-dies-aged-96", info={'callouts': [('96', 'his age when he died on 1 December 2026'), ('-1%', 'Class B shares after hours on Tuesday'), ('$160B', 'net worth per Fortune, citing Bloomberg')], 'timeline': [('1 Jan 2026', 'Greg Abel becomes CEO'), ('Sep 2026', 'Howard Buffett elected chairman'), ('1 Dec 2026', 'Berkshire announces his death'), ('Wednesday', 'First full trading day without him'), ('Next AGM', 'Berkshire to honour his life')]}, scene="omaha", badge="96", lead=True, date="2026-12-01", topic="Markets", kicker="Obituary",
  title="Warren Buffett dies at 96, Berkshire Hathaway says",
  desc="The chairman emeritus died on 1 December. Greg Abel stays CEO and Howard Buffett is chairman. Berkshire shares slipped about 1% in after-hours trading.",
  art={"kind": "stat", "value": "96", "label": "age of Warren Buffett, who died on 1 December 2026"},
@@ -30,7 +30,7 @@ dict(
           ("Yahoo Finance: Warren Buffett Dead at 96: Will the Berkshire Hathaway Premium Now Fade?", "https://finance.yahoo.com/markets/stocks/articles/warren-buffett-dead-96-berkshire-005509928.html")]),
 
 dict(
- slug="who-was-warren-buffett", scene="typo", badge="1965", date="2026-12-02", topic="Business", kicker="Profile",
+ slug="who-was-warren-buffett", info={'callouts': [('6,100,000%', 'Berkshire stock return since 1965, per Bloomberg'), ('60+', 'companies Berkshire controls'), ('$1T', 'market value first passed in 2024')], 'timeline': [('1951', '$13,000 into Geico'), ('1958', 'Buys his Omaha house'), ('1965', 'Takes control of Berkshire'), ('2006', 'Pledges to give his stock away'), ('2026', 'Hands the CEO job to Greg Abel')]}, scene="profile", badge="1965", date="2026-12-02", topic="Business", kicker="Profile",
  title="Who was Warren Buffett? From a pinball machine to a trillion-dollar company",
  desc="He bought his first shares at 11, took over a failing textile mill in 1965 and left behind a company worth more than a trillion dollars. The key dates.",
  art={"kind": "stat", "value": "6,100,000%", "label": "return on Berkshire Hathaway stock since 1965, as reported by Bloomberg"},
@@ -55,7 +55,7 @@ dict(
           ("Berkshire Hathaway: Berkshire Hathaway Announces the Passing of Warren E. Buffett (via Yahoo Finance)", "https://finance.yahoo.com/markets/stocks/articles/berkshire-hathaway-announces-passing-warren-230100518.html")]),
 
 dict(
- slug="how-warren-buffett-invested", scene="typo", badge="Method", date="2026-12-02", topic="Markets", kicker="Strategy",
+ slug="how-warren-buffett-invested", info={'callouts': [('$356.9B', 'cash and equivalents at end of September 2026'), ('$5B', 'each into Goldman Sachs and Bank of America'), ('90%', 'in an S&P 500 index fund, his 2013 instruction')], 'timeline': [('1967', 'Buys insurer National Indemnity'), ('1989', 'Big stake in simple Gillette'), ('2008', '$5B into Goldman Sachs'), ('2011', '$5B into Bank of America'), ('2026', '$356.9B cash pile')]}, scene="method", badge="Method", date="2026-12-02", topic="Markets", kicker="Strategy",
  title="How Warren Buffett invested: simple businesses, patience and cash",
  desc="Buy what you understand, own insurers for the cash they generate, act when others panic and keep a large reserve. What the record shows, and what he told ordinary savers.",
  art={"kind": "stat", "value": "357B", "label": "dollars of cash and equivalents Berkshire held at the end of September 2026, per Reuters"},
@@ -85,7 +85,7 @@ dict(
           ("Yahoo Finance: Warren Buffett's index fund advice falls short for late savers", "https://finance.yahoo.com/news/warren-buffett-index-fund-advice-123812879.html")]),
 
 dict(
- slug="what-buffetts-death-means-for-berkshire", scene="typo", badge="$1.2T", date="2026-12-02", topic="Markets", kicker="Berkshire",
+ slug="what-buffetts-death-means-for-berkshire", info={'callouts': [('29.6%', 'of Berkshire voting power held by Buffett'), ('$12.71B', 'third-quarter operating profit, down 6%'), ('$9.6B', 'own stock bought back in the third quarter')], 'timeline': [('1 Jan 2026', 'Greg Abel becomes CEO'), ('Sep 2026', 'Howard Buffett becomes chairman'), ('Jul-Sep', 'Profit falls 6%, $9.6B buyback'), ('2034', 'Stake to foundations, per reports')]}, scene="succession", badge="$1.2T", date="2026-12-02", topic="Markets", kicker="Berkshire",
  title="What happens to Berkshire Hathaway now that Buffett has died",
  desc="Greg Abel runs the company and Howard Buffett chairs the board. Buffett's stake, about 30% of the votes, is set to go to family foundations by 2034.",
  art={"kind": "stat", "value": "29.6%", "label": "of Berkshire's voting power held by Warren Buffett, according to an SEC filing"},
@@ -110,7 +110,7 @@ dict(
           ("Reuters via GV Wire: Berkshire Hathaway accelerates stock buybacks, operating profit falls", "https://gvwire.com/2026/11/07/berkshire-hathaway-accelerates-stock-buybacks-operating-profit-falls/")]),
 
 dict(
- slug="buffett-death-stock-market-what-analysts-say", scene="typo", badge="-1%", date="2026-12-02", topic="Markets", kicker="Analysis",
+ slug="buffett-death-stock-market-what-analysts-say", info={'callouts': [('-1%', 'Class B shares after hours, 1 December'), ('4.9%', 'Class A drop on May 2025 retirement news'), ('$357B', 'cash pile analysts point to')], 'timeline': [('May 2025', 'Retirement news: Class A falls 4.9%'), ('Later', 'That loss is recovered'), ('1 Dec', 'Death announced: about -1% after hours'), ('2 Dec', 'First full trading session')]}, scene="ticker", badge="-1%", date="2026-12-02", topic="Markets", kicker="Analysis",
  title="Buffett's death and the stock market: what analysts say will matter",
  desc="Berkshire shares slipped about 1% after hours. Analysts point to the Buffett premium, the family foundations' future sales and the company's buybacks. Nobody can forecast the outcome.",
  art={"kind": "stat", "value": "-1%", "label": "Berkshire Class B move in after-hours trading after the death was announced"},
@@ -136,7 +136,7 @@ dict(
           ("Reuters via GV Wire: Berkshire Hathaway accelerates stock buybacks, operating profit falls", "https://gvwire.com/2026/11/07/berkshire-hathaway-accelerates-stock-buybacks-operating-profit-falls/")]),
 
 dict(
- slug="anthropic-delays-next-model-training-six-weeks", scene="pause", badge="6 wks", date="2026-11-30", topic="AI", kicker="Safety",
+ slug="anthropic-delays-next-model-training-six-weeks", info={'callouts': [('Six weeks', 'minimum delay to the start of pretraining'), ('100+', 'more employees moving to safety work'), ('14 days', 'wait before a new model helps build the next')], 'timeline': [('November', 'Original training start'), ('30 Nov', 'Amodei publishes the essay'), ('January', 'Earliest new start'), ('60-90 days', 'Legal wait Amodei proposes')]}, scene="pause", badge="6 wks", date="2026-11-30", topic="AI", kicker="Safety",
  title="Anthropic delays training of its next model by at least six weeks",
  desc="CEO Dario Amodei says pretraining moves from November to January to improve security and alignment. He says no incident caused it, and he wants a legal waiting period for self-improving AI.",
  art={"kind": "stat", "value": "6 weeks", "label": "minimum delay to the start of pretraining for Anthropic's next model, from November to January"},
@@ -163,7 +163,7 @@ dict(
           ("TipRanks: Anthropic stock jumps above $100 as CEO Amodei pushes for tougher AI rules", "https://www.tipranks.com/news/anthropic-stock-jumps-above-100-as-ceo-amodei-pushes-for-tougher-ai-rules")]),
 
 dict(
- slug="anthropic-shares-jump-16-percent-after-training-delay", scene="typo", badge="+15.9%", date="2026-11-30", topic="Markets", kicker="Shares",
+ slug="anthropic-shares-jump-16-percent-after-training-delay", info={'callouts': [('+15.9%', 'rise on Monday 30 November'), ('$106.45', 'closing price, first close above $100'), ('$83', 'IPO price per share')], 'timeline': [('19 Nov', 'Nasdaq debut, first trade $111.50'), ('First week', 'Falls below the $83 IPO price'), ('30 Nov', 'Training delay announced'), ('30 Nov', 'Closes at $106.45, up 15.9%')]}, scene="shares", badge="+15.9%", date="2026-11-30", topic="Markets", kicker="Shares",
  title="Anthropic shares jump 15.9% on the day it delays its next model",
  desc="ANT closed at 106.45 dollars, its first close above 100 since the 19 November listing. The IPO price was 83 dollars. The cause of the rise is not established.",
  art={"kind": "stat", "value": "$106.45", "label": "Anthropic (ANT) closing price on 30 November 2026, up 15.9% on the day"},
@@ -255,7 +255,7 @@ dict(
           ('BEA: Personal Income and Outlays, September 2026', 'https://bea.gov/news/2026/personal-income-and-outlays-september-2026'),
           ('BEA: Personal Income and Outlays, August 2026', 'https://bea.gov/news/2026/personal-income-and-outlays-august-2026')]),
 dict(
- slug='wall-street-best-week-since-2022', scene='week', badge='+5%', date='2026-11-27', topic='Markets', kicker='Weekly wrap',
+ slug='wall-street-best-week-since-2022', info={'callouts': [('+5%', 'Dow and S&P 500 for the week'), ('50,774.94', 'Dow close on Friday, up 1.18%'), ('-3.2%', 'S&P 500 at its Wednesday low')], 'timeline': [('Monday', 'Nvidia +31% as Huang returns'), ('Wednesday', 'S&P 500 down 3.2% at its low'), ('Thursday', 'Closed for Thanksgiving'), ('Friday', 'Dow +1.18% in short session')]}, scene='week', badge='+5%', date='2026-11-27', topic='Markets', kicker='Weekly wrap',
  title='Wall Street ends its best week since 2022 after a 3% scare on Wednesday',
  desc='The Dow and S&P 500 each gained more than 5% and the Nasdaq more than 6% in a holiday-shortened week that began with Nvidia\'s 31% jump.',
  art={'kind': 'stat', 'value': '+5%', 'label': 'Dow and S&P 500 weekly gain, week ending 27 November'},

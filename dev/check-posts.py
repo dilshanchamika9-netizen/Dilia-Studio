@@ -67,6 +67,37 @@ def link_errors(slug, slugs):
     return errs
 
 
+NUM = re.compile(r'\d[\d,]*(?:\.\d+)?')
+
+
+def nums(t):
+    return {x.replace(',', '').rstrip('.') for x in NUM.findall(t)}
+
+
+def info_errors(p):
+    """Picture numbers (number cards and timeline) must all appear in the story's own text."""
+    info = p.get('info')
+    if not info:
+        return []
+    errs = []
+    cs, tl = info.get('callouts', []), info.get('timeline', [])
+    if len(cs) != 3:
+        errs.append('picture needs exactly 3 number cards')
+    if not 3 <= len(tl) <= 5:
+        errs.append('picture timeline needs 3 to 5 steps')
+    have = nums(' '.join([p['title'], p['desc']] + list(p['facts']) + list(p['body'])))
+    for v, lab in cs:
+        if len(lab) > 60 or len(v) > 11:
+            errs.append(f'number card too long: {v} {lab}')
+    for w, t in tl:
+        if len(t) > 44 or len(w) > 12:
+            errs.append(f'timeline step too long: {w} {t}')
+    for t in [x for pair in cs + tl for x in pair]:
+        for n in nums(t) - have:
+            errs.append(f'picture number {n} ("{t}") is not in the story text')
+    return errs
+
+
 def load_posts():
     s = importlib.util.spec_from_file_location('np', os.path.join(ROOT, 'dev', 'news-posts.py'))
     m = importlib.util.module_from_spec(s)
@@ -110,6 +141,7 @@ def check(p):
     # conflict note for the maker of the writing tool
     if MAKER.search(' '.join([p['title'], p['desc']])) and not re.search(r'anthropic', p.get('note', ''), re.I):
         errs.append('story about Anthropic/Claude needs a note that Dilia writes with Claude (made by Anthropic)')
+    errs += info_errors(p)
     ack = p.get('rules_ack')
     if ack is not None and ack != SRC['version']:
         errs.append(f'rules_ack is {ack}, current rules are {SRC["version"]}: re-read PULSE-CONTENT-RULES.md and the sources list')

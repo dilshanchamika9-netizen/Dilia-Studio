@@ -263,6 +263,126 @@ def s_pause(a, d, l):
 SCENES = {'omaha': s_omaha, 'pause': s_pause, 'ceo-return': s_ceo_return, 'datacenter': s_datacenter, 'ipo-bell': s_ipo_bell, 'shields': s_shields, 'escape': s_escape, 'two-models': s_two_models,
           'speed': s_speed, 'laptop': s_laptop, 'todo': s_todo, 'podium': s_podium, 'servers-up': s_servers_up, 'oil': s_oil, 'bull': s_bull, 'store': s_store, 'gate': s_gate, 'orbit': s_orbit, 'tractor': s_tractor, 'basket': s_basket, 'week': s_week, 'gauge': s_gauge}
 
+# ---------------- detailed scenes for the infographic pictures (2026-12-02) ----------------
+def house(x, y, c, dc):
+    return ''.join([shadow(x + 110, y + 6, 140), box(x, y - 170, 220, 170, WHITE, 6), f'<path d="M{x - 20} {y - 165} L{x + 110} {y - 260} L{x + 240} {y - 165} z" fill="{dc}"/>',
+        box(x + 160, y - 250, 28, 60, INK2, 4), box(x + 85, y - 95, 50, 95, c, 6), box(x + 22, y - 140, 50, 46, '#cdeffb', 5), box(x + 148, y - 140, 50, 46, '#cdeffb', 5),
+        f'<line x1="{x + 47}" y1="{y - 140}" x2="{x + 47}" y2="{y - 94}" stroke="{WHITE}" stroke-width="4"/><line x1="{x + 173}" y1="{y - 140}" x2="{x + 173}" y2="{y - 94}" stroke="{WHITE}" stroke-width="4"/>'])
+def tree(x, y, s=1):
+    return shadow(x, y + 4, 60 * s) + box(x - 10 * s, y - 120 * s, 20 * s, 120 * s, '#7a4a21', 5) + f'<circle cx="{x}" cy="{y - 150 * s}" r="{62 * s}" fill="#2f9e5b"/><circle cx="{x - 40 * s}" cy="{y - 115 * s}" r="{40 * s}" fill="#37b36a"/><circle cx="{x + 40 * s}" cy="{y - 112 * s}" r="{38 * s}" fill="#37b36a"/>'
+def tag(x, y, t, c, size=30, rot=0):
+    w = 44 + len(t) * size * .7
+    return f'<g transform="rotate({rot} {x} {y})">' + box(x - w / 2 + 4, y - size * .9 + 6, w, size * 1.5, INK, 12, ' fill-opacity=".15"') + box(x - w / 2, y - size * .9, w, size * 1.5, WHITE, 12) + box(x - w / 2, y - size * .9, 10, size * 1.5, c, 5) + txt(x + 5, y + size * .42, t, size, c, 900) + '</g>'
+def bank(x, y, c):
+    o = [shadow(x + 90, y + 6, 120), box(x - 10, y - 20, 200, 20, INK2, 4)]
+    for k in range(4): o.append(box(x + 12 + k * 46, y - 140, 22, 120, WHITE, 3))
+    o += [box(x - 10, y - 160, 200, 22, INK2, 4), f'<path d="M{x - 20} {y - 160} L{x + 90} {y - 225} L{x + 200} {y - 160} z" fill="{c}"/>', f'<circle cx="{x + 90}" cy="{y - 185}" r="12" fill="{WHITE}"/>']
+    return ''.join(o)
+def s_profile(a, d, l):
+    o = [box(0, 560, 1200, 115, GREY2, 0), house(60, 560, a, d), tree(330, 560, .8), tag(170, 300, '1958', d, 30, -4)]
+    # pinball machine
+    o += [shadow(560, 570, 110), box(480, 450, 16, 115, INK2, 4), box(624, 450, 16, 115, INK2, 4), f'<path d="M455 455 L665 455 L640 335 L480 335 z" fill="{a}"/>',
+          f'<path d="M475 445 L645 445 L625 350 L495 350 z" fill="{l}"/>', box(470, 190, 180, 150, INK, 14), box(485, 205, 150, 90, d, 10)]
+    for k, c in enumerate(['#ffd25a', '#7ff5ff', '#ff7ab8', '#ffd25a', '#7ff5ff']): o.append(f'<circle cx="{495 + k * 32}" cy="{318}" r="8" fill="{c}"/>')
+    for (cx, cy, c) in [(525, 385, '#e5007d'), (590, 375, '#ffd25a'), (560, 420, '#0ea5d9')]: o.append(f'<circle cx="{cx}" cy="{cy}" r="17" fill="{c}"/><circle cx="{cx}" cy="{cy}" r="7" fill="{WHITE}"/>')
+    o += [f'<circle cx="560" cy="250" r="26" fill="#ffd25a"/>', txt(560, 261, '$', 30, d, 900)]
+    # growth stairs
+    hs = [60, 100, 160, 230, 330]
+    for k, h in enumerate(hs): o.append(box(760 + k * 78, 560 - h, 62, h, a if k < 4 else d, 8, f' fill-opacity="{.5 + k * .12:.2f}"'))
+    o += [f'<path d="M780 470 L860 430 L940 370 L1020 300 L1110 200" fill="none" stroke="{INK2}" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 12"/>', arrow_up(1080, 205, 60, 80, d),
+          tag(800, 590, '1965', d, 26), tag(1090, 100, '$1T', d, 34, -6)]
+    return ''.join(o)
+def s_method(a, d, l):
+    o = [box(0, 560, 1200, 115, GREY2, 0)]
+    o += [f'<path d="M110 330 Q330 120 550 330 Q495 300 440 330 Q385 300 330 330 Q275 300 220 330 Q165 300 110 330 z" fill="{a}"/>',
+          f'<path d="M330 150 L330 205" stroke="{INK2}" stroke-width="10" stroke-linecap="round"/>', f'<path d="M330 330 L330 520 q0 30 -30 30 q-25 0 -25 -25" fill="none" stroke="{INK2}" stroke-width="12" stroke-linecap="round"/>']
+    for k in range(9): o.append(f'<path d="M{80 + k * 60} {80 + (k % 3) * 30} l-8 22" stroke="#0ea5d9" stroke-width="6" stroke-linecap="round"/>')
+    o += [coin_stack(140, 540, 4), coin_stack(370, 545, 6)]
+    o += [f'<path d="M520 440 C640 380 700 380 760 420" fill="none" stroke="{d}" stroke-width="7" stroke-dasharray="4 14" stroke-linecap="round"/>', arrow_up(750, 440, 40, 50, d).replace('M750 440', 'M750 440')]
+    o += [bank(770, 560, d), bank(990, 560, a), tag(860, 300, '$5B', d, 30, -5), tag(1080, 300, '$5B', a, 30, 5)]
+    o += [box(1040, 70, 110, 14, INK2, 6), box(1040, 196, 110, 14, INK2, 6), f'<path d="M1050 84 L1140 84 L1095 140 z M1050 196 L1140 196 L1095 140 z" fill="#ffd25a"/>', f'<path d="M1075 196 L1115 196 L1095 168 z" fill="#f5a000"/>']
+    o += [f'<circle cx="640" cy="170" r="58" fill="none" stroke="{INK2}" stroke-width="14"/><circle cx="640" cy="170" r="50" fill="#cdeffb" fill-opacity=".6"/><path d="M682 212 L740 270" stroke="{INK2}" stroke-width="18" stroke-linecap="round"/>',
+          box(610, 150, 60, 40, a, 5), box(622, 132, 14, 20, a, 3)]
+    return ''.join(o)
+def s_succession(a, d, l):
+    o = [box(0, 560, 1200, 115, GREY2, 0)]
+    # document
+    o += [f'<g transform="rotate(-6 170 330)">' + box(70, 180, 210, 280, WHITE, 12, f' stroke="{GREY}" stroke-width="3"') + ''.join(box(95, 220 + k * 30, 160 - (k % 3) * 30, 12, GREY, 6) for k in range(6)) +
+          f'<g transform="rotate(-14 175 420)"><rect x="110" y="392" width="140" height="50" rx="8" fill="none" stroke="#e5007d" stroke-width="5"/></g>' + txt(180, 428, 'FILING', 24, '#e5007d', 900, extra=' transform="rotate(-14 180 420)"') + '</g>']
+    # two chairs with people
+    for (x, lab, c, pc) in [(430, 'CEO', d, '#0ea5d9'), (650, 'CHAIR', a, '#7a5cff')]:
+        o += [shadow(x, 565, 95), box(x - 70, 250, 140, 200, c, 30), box(x - 85, 420, 170, 40, c, 12), box(x - 70, 460, 16, 100, INK2, 4), box(x + 54, 460, 16, 100, INK2, 4), person(x, 430, pc, .95),
+              box(x - 75, 470, 150, 46, WHITE, 10), txt(x, 503, lab, 26, c, 900)]
+    # donut
+    import math
+    cx, cy, r = 960, 330, 140
+    ang = 2 * math.pi * .296; ex, ey = cx + r * math.sin(ang), cy - r * math.cos(ang)
+    o += [shadow(960, 565, 150), f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{GREY}" stroke-width="56"/>',
+          f'<path d="M{cx} {cy - r} A{r} {r} 0 0 1 {ex:.1f} {ey:.1f}" fill="none" stroke="{d}" stroke-width="56"/>', txt(cx, cy + 22, '29.6%', 58, d, 900), txt(cx, cy + 60, 'VOTING POWER', 18, INK2, 800, extra=' letter-spacing="3"')]
+    return ''.join(o)
+def s_ticker(a, d, l):
+    o = [box(0, 560, 1200, 115, GREY2, 0), shadow(470, 575, 400), box(90, 90, 760, 420, INK, 22), box(110, 110, 720, 380, '#16213a', 14)]
+    rows = [('BRK.B', '-1%', '#ff5d7a'), (None, None, '#22e39b'), (None, None, '#ff5d7a'), (None, None, '#22e39b')]
+    for k, (t, v, c) in enumerate(rows):
+        y = 150 + k * 52
+        if t: o += [txt(140, y + 14, t, 30, WHITE, 900, 'start'), txt(520, y + 14, v, 32, c, 900, 'end')]
+        else: o += [box(140, y - 6, 150, 18, '#33405e', 8), box(420, y - 6, 100, 18, c, 8, ' fill-opacity=".7"')]
+        o.append(f'<path d="M{560} {y + (8 if c == "#ff5d7a" else -4)} l14 {-12 if c != "#ff5d7a" else 12} l14 {12 if c != "#ff5d7a" else -12} z" fill="{c}"/>')
+    cand = [(620, 40, 1), (660, 60, 1), (700, 30, 0), (740, 80, 1), (780, 50, 0)]
+    for k, (x, h, up) in enumerate(cand):
+        c = '#22e39b' if up else '#ff5d7a'; y = 300 - k * 22
+        o += [box(x + 13, y - 20, 4, h + 40, c, 2), box(x, y, 30, h, c, 4)]
+    o += [f'<path d="M140 450 L260 420 L380 440 L500 400 L620 430 L780 470" fill="none" stroke="#ff5d7a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>']
+    o += [f'<circle cx="1030" cy="150" r="70" fill="#ffd25a"/><circle cx="1060" cy="130" r="62" fill="{l}"/>', f'<circle cx="1000" cy="380" r="95" fill="{WHITE}" stroke="{INK2}" stroke-width="12"/>',
+          f'<line x1="1000" y1="380" x2="1000" y2="315" stroke="{INK}" stroke-width="10" stroke-linecap="round"/><line x1="1000" y1="380" x2="1050" y2="400" stroke="{d}" stroke-width="8" stroke-linecap="round"/><circle cx="1000" cy="380" r="9" fill="{INK}"/>',
+          txt(1000, 520, 'AFTER HOURS', 24, INK2, 900, extra=' letter-spacing="3"'), person(170, 600, '#7a5cff', .7)]
+    return ''.join(o)
+def s_shares(a, d, l):
+    o = [box(0, 560, 1200, 115, GREY2, 0), shadow(600, 580, 470), box(120, 90, 960, 450, WHITE, 24)]
+    y = lambda p: 500 - (p - 70) * 340 / 50
+    o += [f'<line x1="170" y1="{y(83):.0f}" x2="1040" y2="{y(83):.0f}" stroke="{INK2}" stroke-width="4" stroke-dasharray="10 10"/>', txt(1040, y(83) + 34, 'IPO $83', 26, INK2, 900, 'end')]
+    pts = [(220, 83), (380, 111.5), (620, 80), (940, 106.45)]
+    path = ' '.join(f'{"M" if k == 0 else "L"}{x} {y(p):.0f}' for k, (x, p) in enumerate(pts))
+    o += [f'<path d="{path} L940 500 L220 500 z" fill="{a}" fill-opacity=".14"/>', f'<path d="{path}" fill="none" stroke="{d}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>']
+    for (x, p) in pts: o.append(f'<circle cx="{x}" cy="{y(p):.0f}" r="13" fill="{WHITE}" stroke="{d}" stroke-width="6"/>')
+    o += [tag(380, y(111.5) - 50, '$111.50', d, 26), tag(620, y(80) + 70, 'below $83', '#e5007d', 24), tag(820, y(106.45) - 55, '$106.45', d, 30), tag(990, y(106.45) + 85, '+15.9%', '#10b981', 34, -5)]
+    o += [f'<path d="M190 150 q30 -60 60 0 v30 h-60 z" fill="#ffd25a"/><circle cx="220" cy="190" r="9" fill="#c98a00"/>', robot(1130, 585, 36, a, d)]
+    return ''.join(o)
+SCENES.update({'profile': s_profile, 'method': s_method, 'succession': s_succession, 'ticker': s_ticker, 'shares': s_shares})
+
+def _wrap(t, n, lines=2):
+    out, cur = [], ''
+    for w in t.split():
+        if len(cur) + len(w) + (1 if cur else 0) > n and cur: out.append(cur); cur = w
+        else: cur = (cur + ' ' + w).strip()
+    out.append(cur)
+    return out[:lines]
+
+def rich(topic, scene, uid, info, label=''):
+    """Infographic picture: detailed scene, three number cards and a timeline. Every number comes from the story (checked by check-posts.py)."""
+    a, d, l, sky = PAL[topic]; W, H = 1200, 675
+    o = [f'<svg class="pgfx" viewBox="0 0 {W} {H}" role="img" aria-label="{E(label)}" xmlns="http://www.w3.org/2000/svg">',
+         f'<defs><linearGradient id="{uid}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{INK}"/><stop offset="1" stop-color="{d}"/></linearGradient>',
+         f'<linearGradient id="{uid}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{sky}"/><stop offset="1" stop-color="#ffffff"/></linearGradient>',
+         f'<clipPath id="{uid}c"><rect width="1200" height="675" rx="34"/></clipPath></defs>',
+         f'<rect width="{W}" height="{H}" fill="url(#{uid}b)"/><circle cx="1150" cy="40" r="210" fill="{a}" fill-opacity=".22"/><circle cx="40" cy="660" r="160" fill="{a}" fill-opacity=".16"/>',
+         f'<g transform="translate(24 24) scale(.6167)"><g clip-path="url(#{uid}c)"><rect width="1200" height="675" fill="url(#{uid}s)"/><circle cx="1000" cy="120" r="230" fill="{l}" fill-opacity=".55"/>{SCENES[scene](a, d, l)}</g></g>']
+    for k, (val, lab) in enumerate(info['callouts'][:3]):
+        y = 24 + k * 144
+        size = min(54, int(330 / (.6 * max(4, len(val)))))
+        o += [box(792, y + 5, 384, 128, '#000000', 18, ' fill-opacity=".18"'), box(788, y, 384, 128, WHITE, 18), box(788, y, 12, 128, a, 6),
+              txt(818, y + 18 + size * .9, val, size, d, 900, 'start')]
+        for j, line in enumerate(_wrap(lab, 30)): o.append(txt(818, y + 18 + size * .9 + 28 + j * 23, line, 19, INK2, 600, 'start'))
+    tl = info['timeline'][:5]; n = len(tl)
+    o += [txt(30, 474, 'WHAT HAPPENED', 17, a, 900, 'start', ' letter-spacing="4"'), f'<line x1="40" y1="532" x2="1160" y2="532" stroke="{a}" stroke-opacity=".6" stroke-width="4"/>']
+    step = 1120 / n
+    for k, (when, what) in enumerate(tl):
+        x = 40 + step * k + 10
+        o += [f'<circle cx="{x + 8}" cy="532" r="11" fill="{a}" stroke="{WHITE}" stroke-width="4"/>', txt(x, 517, when, 24, WHITE, 900, 'start')]
+        for j, line in enumerate(_wrap(what, int(step / 11.2))): o.append(txt(x, 574 + j * 24, line, 19, '#dfe4f0', 600, 'start'))
+    o += [txt(1176, 662, 'DILIA PULSE', 14, WHITE, 900, 'end', ' letter-spacing="4" fill-opacity=".55"'), '</svg>']
+    return ''.join(o)
+
 def picture(topic, scene, uid, badge=None, label=''):
     a, d, l, sky = PAL[topic]; W, H = 1200, 675
     o = [f'<svg class="pgfx" viewBox="0 0 {W} {H}" role="img" aria-label="{E(label)}" xmlns="http://www.w3.org/2000/svg">',

@@ -38,6 +38,11 @@ p = copy.deepcopy(good2); p['sources'].append(('s', 'https://x.substack.com/p/1'
 p = copy.deepcopy(good2); p['sources'].append(('s', 'https://randomblog.example.org/p')); expect('unlisted domain caught', p, 'not on the approved list')
 p = copy.deepcopy(good2); p['sources'].append(('y', 'https://finance.yahoo.com/news/x')); expect('Tier 3 extra source allowed beside Tier 1', p, None)
 p = copy.deepcopy(good); p['date'] = '2026-11-20'; p['sources'] = [('n', 'https://x.substack.com/p/1'), ('m', 'https://news.example.com/a')]; expect('legacy story is not failed by new source rules', p, None)
+# picture numbers
+gi = copy.deepcopy(good); gi['info'] = dict(callouts=[('$5.0B', 'sales'), ('10%', 'growth'), ('$5.0B', 'again')], timeline=[('Q1', 'start'), ('Q2', 'middle'), ('Q3', 'end')])
+gi['body'].append('In Q1, Q2 and Q3 it grew.'); expect('picture numbers from text pass', gi, None)
+p = copy.deepcopy(gi); p['info']['callouts'][0] = ('$7.5B', 'sales'); expect('invented picture number caught', p, 'picture number 7.5')
+p = copy.deepcopy(gi); p['info']['timeline'] = p['info']['timeline'][:2]; expect('short timeline caught', p, '3 to 5 steps')
 # number check
 figs = V.figures(good); print('figures', figs)
 assert '5.0' in figs and '10' in figs, figs
