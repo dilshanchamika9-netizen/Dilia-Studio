@@ -200,6 +200,8 @@
 :root[data-theme=dark] .eh{background:#131b30}
 :root[data-theme=dark] .ofld{background:#131b30d9;color:var(--muted)}
 :root[data-theme=dark] .pinsm{background:var(--paper,#131b30);box-shadow:0 14px 30px -14px #00000059}
+:root[data-theme=dark] .loupe{background:#131b30;box-shadow:0 0 0 1px #0b122059,0 14px 30px -10px #00000080}
+:root[data-theme=dark] .loupe b{color:var(--ink);background:#131b30}
 :root[data-theme=dark] body.rapp{background:#0b1120}
 :root[data-theme=dark] .rd{background:#0b1120}
 :root[data-theme=dark] .rtabs{background:#0b1120}

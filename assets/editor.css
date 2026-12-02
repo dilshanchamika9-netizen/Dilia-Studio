@@ -57,7 +57,7 @@
 .ws[data-tool=text] .layer{cursor:text}
 
 .obj{position:absolute;box-sizing:border-box;cursor:move;touch-action:none}
-.obj.sel{outline:1.5px solid var(--magenta);outline-offset:2px}
+.obj.sel{outline:1px dashed #6b7690;outline-offset:5px}   /* selection frame: thin grey dashes, so it never looks like a second border of the shape */
 .otext .tx{white-space:pre;outline:0;min-width:4px;min-height:1em}
 .otext.editing{cursor:text;outline:1.5px dashed var(--magenta)}
 .otext.bad{outline:2px solid var(--magenta-deep);background:#e5007d14}
@@ -67,7 +67,8 @@
 .odraw svg{display:block;pointer-events:none}
 .onote{width:22px;height:22px}
 .onote svg{width:100%;height:100%;filter:drop-shadow(0 2px 3px #0b122040)}
-.rh{position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--magenta);cursor:nwse-resize}
+.rh{position:absolute;right:-11px;bottom:-11px;width:12px;height:12px;border-radius:3px;background:#fff;box-shadow:0 0 0 1.5px #6b7690;cursor:nwse-resize}
+.rh::after{content:'';position:absolute;inset:-9px}
 .thit{position:absolute;border-radius:2px;cursor:text}
 .thit:hover{background:#009fe322;box-shadow:0 0 0 1px var(--cyan)}
 .ws[data-tool=edit] .thit{background:#009fe30d}
@@ -178,3 +179,16 @@ input.fld[type=checkbox],input.fld[type=radio]{appearance:auto;-webkit-appearanc
 .pinsm button:hover{background:var(--mist)}
 .ws[data-tool=link] .layer,.ws[data-tool^=f-] .layer{touch-action:none}
 @media(max-width:700px){.etools{flex-wrap:wrap;overflow:visible}.etools>.etool,.etools>.emenu{flex:0 0 auto}.esep{display:none}}
+
+/* eyedropper */
+.pdrop{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:8px;background:none;box-shadow:inset 0 0 0 1.5px var(--line2);color:var(--ink);cursor:pointer;flex:none}
+.pdrop svg{width:17px;height:17px}
+.pdrop[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}
+.ws.picking .layer,.ws.picking .layer *{cursor:crosshair!important;touch-action:none!important}
+.loupe{position:fixed;z-index:200;width:122px;padding:0;border:6px solid;border-radius:18px;background:#fff;box-shadow:0 0 0 1px #0b122059,0 14px 30px -10px #0b122080;overflow:hidden;pointer-events:none}
+.loupe[hidden]{display:none}
+.loupe canvas{display:block;width:110px;height:110px}
+.loupe b{display:block;padding:5px 0;text-align:center;font:700 12px/1 var(--font);color:#0b1220;background:#fff}
+@media(max-width:640px){.props .pc{flex-wrap:wrap}}
+.ws.picking .ptools,.ws.picking .ptag{visibility:hidden}   /* nothing may cover the colour being picked */
+.ed .toasts{pointer-events:none}   /* a message must never swallow a touch on the page */

@@ -220,8 +220,8 @@ function restore(s) {
   if (pgs) { order = d.order; d.xr.forEach((r, i) => { if (pv[i]) pv[i].xr = r; }); build(); } else { drawObjs(); drawFields(); }
   props(); summary();
 }
-function undo() { if (!hist.length) return; fut.push(snap()); restore(hist.pop()); }
-function redo() { if (!fut.length) return; hist.push(snap()); restore(fut.pop()); }
+function undo() { stopPick(); if (!hist.length) return; fut.push(snap()); restore(hist.pop()); }
+function redo() { stopPick(); if (!fut.length) return; hist.push(snap()); restore(fut.pop()); }
 
 /* ---------- loading ---------- */
 async function load(list) {
@@ -233,7 +233,7 @@ async function load(list) {
   if (r.err) { ws.classList.remove('working'); toast(r.err, true); return; }
   if (!r.js) { ws.classList.remove('working'); toast(`${r.name} could not be shown. It may be damaged.`, true); return; }
   if (doc && doc.js) doc.js.destroy();
-  exts.length = 0;
+  stopPick(); exts.length = 0;
   doc = r; objs = []; formVals = {}; fields = []; hist = []; fut = []; sel = null; editing = null; dirty = false;
   imgs.forEach(i => URL.revokeObjectURL(i.url)); imgs.clear();
   pv = [];
@@ -470,7 +470,7 @@ function objHTML(o) {
   if (o.type === 'note') return `<div class="obj onote${sel_}" data-id="${o.id}" style="left:${o.x * S}px;top:${o.y * S}px" title="${esc(o.text)}"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H9l-5 4z" fill="#ffc400" stroke="#0b1220" stroke-width="1.5" stroke-linejoin="round"/></svg></div>`;
   const fillC = o.fillc ? `;background:${o.fillc}` : '';
   const c = o.type === 'box' || o.type === 'ellipse' ? `border:${Math.max(1, o.lw * S)}px solid ${o.color}${fillC}` : o.type === 'underline' ? `border-bottom:${Math.max(1, o.lw * S)}px solid ${o.color}`
-    : o.type === 'strike' ? `background:linear-gradient(${o.color},${o.color}) center/100% ${Math.max(1, o.lw * S)}px no-repeat` : o.type === 'highlight' ? `background:${o.color}` : o.type === 'redact' ? 'background:#000' : '';
+    : o.type === 'strike' ? `background:linear-gradient(${o.color},${o.color}) center/100% ${Math.max(1, o.lw * S)}px no-repeat` : o.type === 'highlight' || o.type === 'whiteout' ? `background:${o.color || '#ffffff'}` : o.type === 'redact' ? 'background:#000' : '';
   return `<div class="obj oshape ${STYLE_SHAPE[o.type]}${sel_}" data-id="${o.id}" style="${st};${c}">${handle}</div>`;
 }
 function drawObjs() {
@@ -637,6 +637,7 @@ const STAY = ['highlight', 'box', 'whiteout', 'draw', 'edit'];
 function setTool(t) {
   if (t === 'image') { $('#imgPick').click(); return; }
   if (t === 'sign') { openSign(); return; }
+  stopPick();
   tool = t;
   document.querySelectorAll('.etool[data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
   document.querySelectorAll('.emenu').forEach(m => { m.querySelector('.etool[data-m]').setAttribute('aria-pressed', !!m.querySelector(`.etool[data-t="${t}"]`)); m.classList.remove('open'); });
@@ -699,7 +700,7 @@ pagesEl.addEventListener('pointerdown', e => {
   e.preventDefault();
   if (tool === 'text') {
     commit();
-    const o = { id: 'o' + (++seq), p, type: 'text', text: '', size: 14, fam: 'helv', bold: false, color: '#0b1220', x, y: y - 14 * .6 };
+    const o = { id: 'o' + (++seq), p, type: 'text', text: '', size: 14, fam: 'helv', bold: false, color: lastCol.text || '#0b1220', x, y: y - 14 * .6 };
     Object.assign(o, textBox(o)); objs.push(o); sel = o.id; drawObjs(); startEdit(o.id); setTool('select'); props(); summary(); return;
   }
   if (tool === 'note') {
@@ -717,7 +718,7 @@ pagesEl.addEventListener('pointerdown', e => {
     const o = { id: 'o' + (++seq), p, type: tool, pts: [[x, y], [x, y]], color: lastLine.color, lw: lastLine.lw, x, y, w: 0, h: 0 };
     objs.push(o); drag = { kind: 'line', o, layer }; layer.setPointerCapture(e.pointerId); drawObjs(); return;
   }
-  const ty = tool.startsWith('sh-') ? 'shape' : tool.startsWith('f-') ? 'field' : tool, d = DEF[tool.startsWith('f-') ? tool : ty], o = { id: 'o' + (++seq), p, type: ty, x, y, w: 0, h: 0, color: ty === 'box' || ty === 'ellipse' || ty === 'shape' ? lastBox : d.color, lw: d.lw || 0 };
+  const ty = tool.startsWith('sh-') ? 'shape' : tool.startsWith('f-') ? 'field' : tool, d = DEF[tool.startsWith('f-') ? tool : ty], o = { id: 'o' + (++seq), p, type: ty, x, y, w: 0, h: 0, color: BOXY(ty) ? lastBox : lastCol[ty] || d.color, lw: d.lw || 0 };
   if (ty === 'shape') o.kind = tool.slice(3);
   if (ty === 'field') { o.kind = tool.slice(2); o.name = newFieldName(o.kind); if (o.kind === 'drop') o.opts = 'Option 1, Option 2'; }
   if (ty === 'link') { o.url = ''; o.to = 0; }
@@ -819,16 +820,46 @@ function duplicate() {
 }
 
 /* ---------- properties of the selected item ---------- */
-const COLS = ['#0b1220', '#e5007d', '#009fe3', '#00a88f', '#ff5a36', '#7a5cff'];
+const COLS = ['#0b1220', '#ffffff', '#e5007d', '#009fe3', '#00a88f', '#ff5a36', '#7a5cff'];
 const HCOLS = ['#ffe500', '#8ef0a8', '#7fd6ff', '#ffb3d9'];
 let lastFill = null, lastBox = '#e5007d', lastDraw = { color: '#0b1220', lw: 2 }, lastLine = { color: '#e5007d', lw: 2 };
+const lastCol = {};                      // last colour chosen for text, highlight, underline, strikeout and white-out
+const WCOLS = ['#ffffff', '#0b1220'];
+const BOXY = t => t === 'box' || t === 'ellipse' || t === 'shape';
+const PICK_D = 'M14 5l5 5M16.5 2.8a2.4 2.4 0 0 1 4.7 1.2c0 .7-.3 1.3-.8 1.8L18 8.2 15.8 6zM13 7l-8.5 8.5L3 21l5.5-1.5L17 11';
+const dropper = (key, label) => `<button type="button" class="pdrop" data-pick="${key}" aria-pressed="${picking === key}" title="${label}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PICK_D}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+function pending() {                     // nothing selected but a drawing tool is on: its colours can be chosen before drawing
+  const t = tool.startsWith('sh-') ? 'shape' : tool;
+  if (BOXY(t)) return { pending: true, type: t, color: lastBox, fillc: lastFill };
+  if (t === 'line' || t === 'arrow') return { pending: true, type: t, color: lastLine.color };
+  if (t === 'draw') return { pending: true, type: t, color: lastDraw.color };
+  if (['highlight', 'underline', 'strike', 'whiteout', 'text'].includes(t)) return { pending: true, type: t, color: lastCol[t] || (t === 'text' ? '#0b1220' : DEF[t].color) };
+  return null;
+}
+function colorsFor(o) {
+  const line = sw(COLS, o.color) + dropper('color', BOXY(o.type) ? 'Pick line colour from the page' : 'Pick colour from the page');
+  if (BOXY(o.type)) return '<span class="pcl">Line</span>' + line + (o.pending ? '' : '|LW|') + swf(o.fillc);
+  if (o.type === 'highlight') return sw(HCOLS, o.color) + dropper('color', 'Pick colour from the page');
+  if (o.type === 'whiteout') return sw(WCOLS, o.color) + dropper('color', 'Pick colour from the page');
+  return line;
+}
+function setColor(o, key, v) {           // key: 'color' or 'fill'; applies to the selected item and becomes the default for the next one
+  if (!o.pending) commit();
+  if (key === 'fill') { o.fillc = v || null; lastFill = o.fillc; }
+  else {
+    o.color = v;
+    if (BOXY(o.type)) lastBox = v; else if (o.type === 'draw') lastDraw.color = v; else if (o.type === 'line' || o.type === 'arrow') lastLine.color = v; else lastCol[o.type] = v;
+  }
+  if (!o.pending) { redrawOne(o); summary(); }
+  props();
+}
 function sw(list, cur) { return `<span class="pc">${list.map(c => `<button type="button" class="pcol${c.toLowerCase() === (cur || '').toLowerCase() ? ' on' : ''}" data-col="${c}" style="--k:${c}" aria-label="Colour ${c}"></button>`).join('')}<input type="color" data-col="custom" value="${cur && cur.length === 7 ? cur : '#000000'}" aria-label="Other colour"></span>`; }
 const FCOLS = ['#ffffff', '#ffe500', '#8ef0a8', '#7fd6ff', '#ffb3d9', '#0b1220', '#e5007d', '#009fe3'];
-function swf(cur) { return `<span class="pc pfc"><span class="pcl">Fill</span><button type="button" class="pfill pnone${cur ? '' : ' on'}" data-fill="" aria-label="No fill" title="No fill"></button>${FCOLS.map(c => `<button type="button" class="pfill${c === cur ? ' on' : ''}" data-fill="${c}" style="--k:${c}" aria-label="Fill ${c}"></button>`).join('')}<input type="color" data-fillc="1" value="${cur || '#ffffff'}" aria-label="Other fill colour"></span>`; }
+function swf(cur) { return `<span class="pc pfc"><span class="pcl">Fill</span><button type="button" class="pfill pnone${cur ? '' : ' on'}" data-fill="" aria-label="No fill" title="No fill"></button>${FCOLS.map(c => `<button type="button" class="pfill${c === cur ? ' on' : ''}" data-fill="${c}" style="--k:${c}" aria-label="Fill ${c}"></button>`).join('')}<input type="color" data-fillc="1" value="${cur || '#ffffff'}" aria-label="Other fill colour">${dropper('fill', 'Pick fill colour from the page')}</span>`; }
 function props(soft) {
   const o = sel && objOf(sel);
   propsEl.classList.toggle('on', !!o);
-  if (!o) { propsEl.innerHTML = `<span class="ptip">${esc(TIPS[tool] || '')}</span>`; return; }
+  if (!o) { const n = pending(); propsEl.innerHTML = `<span class="ptip">${esc(TIPS[tool] || '')}</span>` + (n ? colorsFor(n) : ''); return; }
   if (soft && o.type === 'text') { const b = badChars(o), wo = warnOrig(o); const w = $('#pWarn'); if (w) { w.hidden = !(b || wo); w.textContent = b ? `Not supported: ${b}` : wo; } return; }
   const label = { text: 'Text', image: 'Image', sign: 'Signature', highlight: 'Highlight', box: 'Rectangle', ellipse: 'Ellipse', shape: 'Shape', link: 'Link', field: 'Form field', line: 'Line', arrow: 'Arrow', underline: 'Underline', strike: 'Strikeout', whiteout: 'White-out', redact: 'Redaction', draw: 'Drawing', note: 'Note' }[o.type];
   let h = `<b class="pt">${label}</b>`;
@@ -837,36 +868,36 @@ function props(soft) {
     const uo = useO(o), sl = (v) => !uo && o.fam === v ? ' selected' : '';
     h += `<select class="dd sm" id="pFam" aria-label="Font">${o.of ? `<option value="orig"${uo ? ' selected' : ''}>Original font</option>` : ''}<option value="helv"${sl('helv')}>Sans</option><option value="times"${sl('times')}>Serif</option><option value="cour"${sl('cour')}>Mono</option></select>
       <span class="name sz"><input id="pSize" type="number" min="4" max="200" step="1" value="${Math.round(o.size)}" aria-label="Size"><em>pt</em></span>
-      ${uo ? '' : `<button type="button" class="pbtn${o.bold ? ' on' : ''}" id="pBold" aria-pressed="${!!o.bold}"><b>B</b></button><button type="button" class="pbtn${o.ital ? ' on' : ''}" id="pItal" aria-pressed="${!!o.ital}"><i>I</i></button>`}${sw(COLS, o.color)}
+      ${uo ? '' : `<button type="button" class="pbtn${o.bold ? ' on' : ''}" id="pBold" aria-pressed="${!!o.bold}"><b>B</b></button><button type="button" class="pbtn${o.ital ? ' on' : ''}" id="pItal" aria-pressed="${!!o.ital}"><i>I</i></button>`}${colorsFor(o)}
       <span class="pwarn" id="pWarn"${b || warnOrig(o) ? '' : ' hidden'}>${esc(b ? 'Not supported: ' + b : warnOrig(o))}</span>`;
-  } else if (o.type === 'highlight') h += sw(HCOLS, o.color);
-  else if (o.type === 'box' || o.type === 'ellipse' || o.type === 'shape') h += '<span class="pcl">Line</span>' + sw(COLS, o.color) + `<select class="dd sm" id="pLw" aria-label="Line"><option value="1"${o.lw == 1 ? ' selected' : ''}>Thin</option><option value="2"${o.lw == 2 ? ' selected' : ''}>Medium</option><option value="4"${o.lw == 4 ? ' selected' : ''}>Thick</option></select>` + swf(o.fillc);
-  else if (o.type === 'line' || o.type === 'arrow') h += sw(COLS, o.color) + `<select class="dd sm" id="pLw" aria-label="Line"><option value="1"${o.lw == 1 ? ' selected' : ''}>Thin</option><option value="2"${o.lw == 2 ? ' selected' : ''}>Medium</option><option value="4"${o.lw == 4 ? ' selected' : ''}>Thick</option></select>`;
-  else if (o.type === 'underline' || o.type === 'strike') h += sw(COLS, o.color);
+  } else if (BOXY(o.type)) h += colorsFor(o).replace('|LW|', `<select class="dd sm" id="pLw" aria-label="Line"><option value="1"${o.lw == 1 ? ' selected' : ''}>Thin</option><option value="2"${o.lw == 2 ? ' selected' : ''}>Medium</option><option value="4"${o.lw == 4 ? ' selected' : ''}>Thick</option></select>`);
+  else if (o.type === 'line' || o.type === 'arrow' || o.type === 'draw') h += colorsFor(o) + `<select class="dd sm" id="pLw" aria-label="Line"><option value="1"${o.lw == 1 ? ' selected' : ''}>Thin</option><option value="2"${o.lw == 2 ? ' selected' : ''}>Medium</option><option value="4"${o.lw == 4 ? ' selected' : ''}>Thick</option></select>`;
+  else if (o.type === 'highlight' || o.type === 'underline' || o.type === 'strike' || o.type === 'whiteout') h += colorsFor(o);
   else if (o.type === 'link') h += `<select class="dd sm" id="pLto" aria-label="Link goes to"><option value="0"${o.to ? '' : ' selected'}>Web address</option>${order.map((_, k) => `<option value="${k + 1}"${o.to === k + 1 ? ' selected' : ''}>Page ${k + 1}</option>`).join('')}</select>`
       + (o.to ? '' : `<span class="name grow"><input id="pUrl" type="url" maxlength="500" placeholder="https://example.com" value="${esc(o.url)}" spellcheck="false"></span>`);
   else if (o.type === 'field') h += `<span class="pcl">${{ text: 'Text field', area: 'Text box', check: 'Checkbox', drop: 'Dropdown' }[o.kind]}</span><span class="name"><input id="pFname" type="text" maxlength="60" value="${esc(o.name)}" aria-label="Field name" spellcheck="false"></span>`
       + (o.kind === 'drop' ? `<span class="name grow"><input id="pOpts" type="text" maxlength="500" value="${esc(o.opts)}" aria-label="Choices, separated by commas"></span>` : '');
-  else if (o.type === 'draw') h += sw(COLS, o.color) + `<select class="dd sm" id="pLw" aria-label="Line"><option value="1"${o.lw == 1 ? ' selected' : ''}>Thin</option><option value="2"${o.lw == 2 ? ' selected' : ''}>Medium</option><option value="4"${o.lw == 4 ? ' selected' : ''}>Thick</option></select>`;
   else if (o.type === 'note') h += `<span class="name grow"><input id="pNote" type="text" maxlength="500" placeholder="Type your note" value="${esc(o.text)}"></span>`;
   h += `<span class="pgap"></span>${o.type !== 'note' ? '<button type="button" class="pbtn" id="pDup">Duplicate</button>' : ''}<button type="button" class="pbtn del" id="pDel">Delete</button>`;
   propsEl.innerHTML = h;
 }
 propsEl.addEventListener('click', e => {
-  const o = objOf(sel); if (!o) return;
-  const c = e.target.closest('.pcol');
-  if (c) { commit(); o.color = c.dataset.col; if (o.type === 'box' || o.type === 'ellipse' || o.type === 'shape') lastBox = o.color; if (o.type === 'draw') lastDraw.color = o.color; if (o.pts && o.type !== 'draw') lastLine.color = o.color; redrawOne(o); props(); }
-  const fb = e.target.closest('.pfill'); if (fb) { commit(); o.fillc = fb.dataset.fill || null; lastFill = o.fillc; redrawOne(o); props(); }
+  const o = objOf(sel) || pending(); if (!o) return;
+  const d = e.target.closest('.pdrop');
+  if (d) { if (picking === d.dataset.pick) stopPick(); else startPick(d.dataset.pick); return; }
+  const c = e.target.closest('.pcol'); if (c) { stopPick(); setColor(o, 'color', c.dataset.col); return; }
+  const fb = e.target.closest('.pfill'); if (fb) { stopPick(); setColor(o, 'fill', fb.dataset.fill); return; }
+  if (o.pending) return;
   if (e.target.closest('#pItal')) { commit(); o.ital = !o.ital; Object.assign(o, textBox(o)); redrawOne(o); props(); summary(); }
   if (e.target.closest('#pBold')) { commit(); o.bold = !o.bold; Object.assign(o, textBox(o)); redrawOne(o); props(); summary(); }
   if (e.target.closest('#pDel')) remove();
   if (e.target.closest('#pDup')) duplicate();
 });
 propsEl.addEventListener('change', e => {
-  const o = objOf(sel); if (!o) return;
+  const o = objOf(sel) || pending(); if (!o) return;
   const t = e.target;
-  if (t.type === 'color' && t.dataset.fillc) { commit(); o.fillc = t.value; lastFill = o.fillc; redrawOne(o); props(); return; }
-  if (t.type === 'color') { commit(); o.color = t.value; if (o.type === 'box' || o.type === 'ellipse' || o.type === 'shape') lastBox = o.color; redrawOne(o); props(); return; }
+  if (t.type === 'color') { setColor(o, t.dataset.fillc ? 'fill' : 'color', t.value); return; }
+  if (o.pending) return;
   if (t.id === 'pFam') { commit(); if (t.value === 'orig') o.useOrig = true; else { o.useOrig = false; o.fam = t.value; o.hs = 1; } Object.assign(o, textBox(o)); }
   if (t.id === 'pSize') { const v = Math.max(4, Math.min(200, +t.value || o.size)); commit(); o.size = v; Object.assign(o, textBox(o)); }
   if (t.id === 'pLw') { commit(); o.lw = +t.value; if (o.type === 'draw') lastDraw.lw = o.lw; if (o.type === 'line' || o.type === 'arrow') { lastLine.lw = o.lw; bbox(o); } }
@@ -888,6 +919,67 @@ function newFieldName(k) {
   let n = 1; while (used.has(base + n)) n++; return base + n;
 }
 const okUrl = u => /^(https?:\/\/[^\s]+\.[^\s]+|mailto:[^\s@]+@[^\s@]+)$/i.test(u);
+
+/* ---------- eyedropper: take the exact colour of any spot on a page (own code: iPhone Safari has no built-in picker) ---------- */
+let picking = null, loupe = null, pickAt = null, pickTimer = 0;
+function startPick(key) {
+  endEdit(); picking = key; ws.classList.add('picking');
+  propsEl.querySelectorAll('.pdrop').forEach(b => b.setAttribute('aria-pressed', b.dataset.pick === key));
+  toast('Touch the page and slide to the colour you want, then let go.');
+}
+function stopPick() {
+  if (!picking) return;
+  picking = null; pickAt = null; clearInterval(pickTimer); ws.classList.remove('picking');
+  if (loupe) { loupe.remove(); loupe = null; }
+  propsEl.querySelectorAll('.pdrop').forEach(b => b.setAttribute('aria-pressed', 'false'));
+}
+function pixelAt(cx, cy) {                // the page pixel under a screen position, or null outside the pages
+  const el = document.elementFromPoint(cx, cy), page = el && el.closest('.epage'); if (!page || !pagesEl.contains(page)) return null;
+  const layer = page.querySelector('.layer'), p = pv[+layer.dataset.p], c = p.canvas; if (!c.width || !p.done) return null;
+  const [x, y] = pagePoint({ clientX: cx, clientY: cy }, layer), k = c.width / p.w;
+  const px = Math.max(0, Math.min(c.width - 1, Math.floor(x * k))), py = Math.max(0, Math.min(c.height - 1, Math.floor(y * k)));
+  const d = c.getContext('2d').getImageData(px, py, 1, 1).data;
+  return { c, px, py, hex: '#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join('') };
+}
+function showLoupe(cx, cy) {
+  const q = pixelAt(cx, cy);
+  if (!q) { if (loupe) loupe.hidden = true; return null; }
+  if (!loupe) { loupe = document.createElement('div'); loupe.className = 'loupe'; loupe.innerHTML = '<canvas width="110" height="110"></canvas><b></b>'; document.body.append(loupe); }
+  loupe.hidden = false;
+  const x = loupe.firstChild.getContext('2d'); x.imageSmoothingEnabled = false; x.fillStyle = '#fff'; x.fillRect(0, 0, 110, 110);
+  x.drawImage(q.c, q.px - 5, q.py - 5, 11, 11, 0, 0, 110, 110);
+  x.lineWidth = 2; x.strokeStyle = '#fff'; x.strokeRect(49, 49, 12, 12); x.lineWidth = 1; x.strokeStyle = '#000'; x.strokeRect(50, 50, 10, 10);
+  loupe.style.borderColor = q.hex; loupe.lastChild.textContent = q.hex.toUpperCase();
+  const top = cy - 170; loupe.style.left = Math.max(4, Math.min(innerWidth - 126, cx - 61)) + 'px'; loupe.style.top = (top < 4 ? cy + 50 : top) + 'px';
+  return q;
+}
+pagesEl.addEventListener('pointerdown', e => {
+  if (!picking || e.button > 0 || !e.target.closest('.layer')) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  pickAt = { x: e.clientX, y: e.clientY, id: e.pointerId };
+  showLoupe(pickAt.x, pickAt.y);
+  clearInterval(pickTimer);
+  const y0 = e.clientY;
+  pickTimer = setInterval(() => {          // a finger held near the top or bottom edge scrolls, so any spot can be reached
+    if (!pickAt || Math.abs(pickAt.y - y0) < 12) return;
+    const v = pickAt.y < 90 ? -12 : pickAt.y > innerHeight - 70 ? 12 : 0;
+    if (v) { window.scrollBy({ top: v, behavior: 'instant' }); showLoupe(pickAt.x, pickAt.y); }
+  }, 30);
+}, true);
+document.addEventListener('pointermove', e => {
+  if (!picking || (pickAt ? e.pointerId !== pickAt.id : e.pointerType !== 'mouse')) return;
+  if (pickAt) { pickAt.x = e.clientX; pickAt.y = e.clientY; }
+  showLoupe(e.clientX, e.clientY);
+});
+document.addEventListener('pointerup', e => {
+  if (!picking || !pickAt || e.pointerId !== pickAt.id) return;
+  const q = pixelAt(e.clientX, e.clientY), key = picking;
+  stopPick();
+  const o = objOf(sel) || pending();
+  if (q && o) { setColor(o, key, q.hex); toast(`Colour ${q.hex.toUpperCase()} applied.`); }
+});
+document.addEventListener('pointercancel', () => { if (picking) { pickAt = null; clearInterval(pickTimer); if (loupe) loupe.hidden = true; } });
+document.addEventListener('keydown', e => { if (picking && e.key === 'Escape') { e.stopImmediatePropagation(); stopPick(); } }, true);
 
 /* ---------- images ---------- */
 function curPage() {
