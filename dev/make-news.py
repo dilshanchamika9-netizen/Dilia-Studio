@@ -75,7 +75,7 @@ def mast(up, here):
     upd = FDL(POSTS[0]['date']) if POSTS else ''
     return f'''<section class="pmast"><div class="pwrap">
 <div class="pmrow">{'<h1 class="ph1">' if here == 'hub' else ''}<a class="plogo" href="{up or './'}" >{MARK}<span class="pword">DILIA <b>PULSE</b></span></a>{'</h1>' if here == 'hub' else ''}
-<p class="ptag">Tech and business news, written from the source</p><p class="pupd"><i class="plight"></i>Updated {upd}</p></div>
+<p class="ptag">Tech and business news, written from the source</p><div class="psrch" role="search"><input class="psi" type="search" placeholder="Search Pulse" aria-label="Search Pulse stories" autocomplete="off" maxlength="80"></div><p class="pupd"><i class="plight"></i>Updated {upd}</p></div>
 <nav class="psec" aria-label="Sections">{nav}</nav></div>
 <div class="ptick" aria-label="Latest headlines"><span class="plive">LATEST</span><div class="ptrack"><div class="pmove">{ticker(up)}{ticker(up, True)}</div></div></div></section>'''
 def ticker(up, dup=False):
@@ -84,7 +84,8 @@ def ticker(up, dup=False):
 def meta(p): return f'<span class="pmt"><time datetime="{p["date"]}">{FD(p["date"])}</time><span>{MINS(p)} min read</span></span>'
 def kick(p): return f'<span class="pkick s-{SEC(p)}"><i class="pdot"></i>{E(p["topic"])}<span>{E(p["kicker"])}</span></span>'
 def card(p, up='', cls='', extra=''):
-    return (f'<a class="pcd s-{SEC(p)} {cls}"{extra} href="{up}{p["slug"]}/" data-sec="{SEC(p)}"><span class="pimg">{art(p)}</span>'
+    q = EA(re.sub(r'\s+', ' ', ' '.join([p['title'], p['desc'], p['kicker'], p['topic']] + list(p['facts']))).lower())
+    return (f'<a class="pcd s-{SEC(p)} {cls}"{extra} href="{up}{p["slug"]}/" data-sec="{SEC(p)}" data-q="{q}"><span class="pimg">{art(p)}</span>'
             f'<span class="pbody">{kick(p)}<b class="ptitle">{E(p["title"])}</b><span class="pdesc">{E(p["desc"])}</span>{meta(p)}</span></a>')
 
 base = (ROOT / 'blog' / 'index.html').read_text(); head, rest = base.split('<main', 1); tail = rest.split('</main>', 1)[1]

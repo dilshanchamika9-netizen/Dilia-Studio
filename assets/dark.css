@@ -170,6 +170,8 @@
 :root[data-theme=dark] .psrcs a:hover{color:#ff66ba}
 :root[data-theme=dark] .pdisc{color:var(--muted)}
 :root[data-theme=dark] .pulse .ptext a.plk:hover{color:#679ffe}
+:root[data-theme=dark] .psi{background:#131b301f}
+:root[data-theme=dark] .psi:focus{background:#131b3033}
 :root[data-theme=dark] .lib-hero .veil{background:linear-gradient(180deg,#131b3000 0%,#131b30 92%),linear-gradient(90deg,#131b30f0 0%,#131b30b3 45%,#131b3026 100%)}
 :root[data-theme=dark] .search{background:#131b30}
 :root[data-theme=dark] .chips a:hover{background:#ff008626}

@@ -153,3 +153,8 @@
 .pulse .ptext a.plk{color:#1f6feb;text-decoration:underline;text-underline-offset:2px}
 .pulse .ptext a.plk:hover{color:#0b4fc2}
 .pulse .prec{margin:26px 0 8px;padding-top:6px}
+.psrch{margin-left:auto}
+.psi{appearance:none;width:220px;max-width:100%;border:1px solid #ffffff73;background:#ffffff1f;color:#fff;border-radius:99px;padding:8px 15px;font:500 14px/1.2 var(--font)}
+.psi::placeholder{color:#ffffffbf}
+.psi:focus{outline:2px solid #fff;outline-offset:2px;background:#ffffff33}
+@media(max-width:640px){.psrch{margin-left:0;width:100%}.psi{width:100%}}
