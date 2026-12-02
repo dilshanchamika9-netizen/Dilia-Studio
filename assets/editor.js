@@ -296,6 +296,61 @@ async function arrange(bytes) {                          // delete, insert and t
   return d.save();
 }
 
+
+/* ---------- shape library (Shapes menu): every shape is a path built for its box, so the line stays even when stretched ---------- */
+function shapePath(k, x, y, w, h) {
+  const P = (u, v) => `${(x + u * w).toFixed(2)} ${(y + v * h).toFixed(2)}`;
+  const poly = pts => 'M' + pts.map(q => P(q[0], q[1])).join(' L') + ' Z';
+  const fit = pts => { const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), a = Math.min(...xs), b = Math.max(...xs), c = Math.min(...ys), d = Math.max(...ys); return pts.map(q => [(q[0] - a) / (b - a), (q[1] - c) / (d - c)]); };
+  const star = (n, r) => fit([...Array(n * 2)].map((_, i) => { const a = -Math.PI / 2 + i * Math.PI / n, R_ = i % 2 ? r : 1; return [Math.cos(a) * R_, Math.sin(a) * R_]; }));
+  const reg = n => fit([...Array(n)].map((_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [Math.cos(a), Math.sin(a)]; }));
+  const arc = (cx, cy, rx, ry, a0, a1) => {           // ellipse arc as cubic curves, angles in degrees, screen direction
+    let d = ''; const n = Math.ceil(Math.abs(a1 - a0) / 90), st = (a1 - a0) / n;
+    for (let i = 0; i < n; i++) {
+      const t0 = (a0 + i * st) * Math.PI / 180, t1 = (a0 + (i + 1) * st) * Math.PI / 180, kk = 4 / 3 * Math.tan((t1 - t0) / 4);
+      const p0 = [Math.cos(t0), Math.sin(t0)], p1 = [Math.cos(t1), Math.sin(t1)];
+      const c1 = [p0[0] - kk * p0[1], p0[1] + kk * p0[0]], c2 = [p1[0] + kk * p1[1], p1[1] - kk * p1[0]];
+      d += ` C${P(cx + rx * c1[0], cy + ry * c1[1])} ${P(cx + rx * c2[0], cy + ry * c2[1])} ${P(cx + rx * p1[0], cy + ry * p1[1])}`;
+    }
+    return d;
+  };
+  const at = (cx, cy, rx, ry, a) => P(cx + rx * Math.cos(a * Math.PI / 180), cy + ry * Math.sin(a * Math.PI / 180));
+  const rr = (bh, tail) => {                            // rounded rectangle of height bh (unit), optional speech tail
+    const r = Math.min(.18, .18 * Math.min(w, h) / Math.max(w, 1e-6)), rv = r * w / Math.max(h, 1e-6);
+    let d = `M${P(r, 0)} L${P(1 - r, 0)} Q${P(1, 0)} ${P(1, rv)} L${P(1, bh - rv)} Q${P(1, bh)} ${P(1 - r, bh)}`;
+    d += tail ? ` L${P(.4, bh)} L${P(.16, 1)} L${P(.24, bh)}` : '';
+    return d + ` L${P(r, bh)} Q${P(0, bh)} ${P(0, bh - rv)} L${P(0, rv)} Q${P(0, 0)} ${P(r, 0)} Z`;
+  };
+  switch (k) {
+    case 'roundrect': return rr(1, false);
+    case 'para': return poly([[.25, 0], [1, 0], [.75, 1], [0, 1]]);
+    case 'tri': return poly([[.5, 0], [1, 1], [0, 1]]);
+    case 'rtri': return poly([[0, 0], [1, 1], [0, 1]]);
+    case 'diamond': return poly([[.5, 0], [1, .5], [.5, 1], [0, .5]]);
+    case 'pent': return poly(reg(5));
+    case 'hex': return poly([[.25, 0], [.75, 0], [1, .5], [.75, 1], [.25, 1], [0, .5]]);
+    case 'arr-r': return poly([[0, .3], [.58, .3], [.58, 0], [1, .5], [.58, 1], [.58, .7], [0, .7]]);
+    case 'arr-l': return poly([[1, .3], [.42, .3], [.42, 0], [0, .5], [.42, 1], [.42, .7], [1, .7]]);
+    case 'arr-u': return poly([[.3, 1], [.3, .42], [0, .42], [.5, 0], [1, .42], [.7, .42], [.7, 1]]);
+    case 'arr-d': return poly([[.3, 0], [.3, .58], [0, .58], [.5, 1], [1, .58], [.7, .58], [.7, 0]]);
+    case 'star4': return poly(star(4, .38));
+    case 'star5': return poly(star(5, .42));
+    case 'star6': return poly(star(6, .55));
+    case 'callrect': return rr(.78, true);
+    case 'callov': return `M${at(.5, .4, .5, .4, 125)}${arc(.5, .4, .5, .4, 125, 460)} L${P(.14, 1)} Z`;
+    case 'cloud': {
+      let d = ''; const n = 9, pts = [...Array(n + 1)].map((_, i) => -90 + i * 360 / n);
+      pts.forEach((a, i) => { if (!i) { d = `M${at(.5, .4, .42, .3, a)}`; return; } const m = (a + pts[i - 1]) / 2; d += ` Q${at(.5, .4, .62, .5, m)} ${at(.5, .4, .42, .3, a)}`; });
+      return d + ` Z M${at(.2, .86, .06, .05, 0)}${arc(.2, .86, .06, .05, 0, 360)} Z M${at(.09, .97, .035, .03, 0)}${arc(.09, .97, .035, .03, 0, 360)} Z`;
+    }
+    case 'heart': return `M${P(.5, .28)} C${P(.5, .02)} ${P(0, .02)} ${P(0, .3)} C${P(0, .58)} ${P(.32, .74)} ${P(.5, 1)} C${P(.68, .74)} ${P(1, .58)} ${P(1, .3)} C${P(1, .02)} ${P(.5, .02)} ${P(.5, .28)} Z`;
+    case 'bolt': return poly([[.42, 0], [.82, 0], [.58, .38], [.9, .38], [.24, 1], [.4, .55], [.1, .55]]);
+    case 'ellipse': return `M${at(.5, .5, .5, .5, 0)}${arc(.5, .5, .5, .5, 0, 360)} Z`;
+    default: return poly([[0, 0], [1, 0], [1, 1], [0, 1]]);
+  }
+}
+document.querySelectorAll('.etool[data-t^="sh-"] svg').forEach(v => { v.innerHTML = `<path d="${shapePath(v.closest('[data-t]').dataset.t.slice(3), 3, 4, 18, 16)}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>`; });
+
 /* ---------- page frames ---------- */
 function fitScale() {
   const avail = Math.max(240, pagesEl.clientWidth - 8), maxW = Math.max(...shown().map(p => Math.max(p.w, (p.xr || 0) % 180 ? p.h : 0)));
@@ -380,8 +435,12 @@ function objHTML(o) {
     const pad = 8 / S;
     return `<div class="obj odraw oline${sel_}" data-id="${o.id}" style="left:${(o.x - pad) * S}px;top:${(o.y - pad) * S}px;width:${(o.w + 2 * pad) * S}px;height:${(o.h + 2 * pad) * S}px"><svg width="100%" height="100%" style="overflow:visible"><path d="${arrowPath(o, o.x - pad, o.y - pad, S)}" fill="none" stroke="${o.color}" stroke-width="${o.lw * S}" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
   }
+  if (o.type === 'shape') {
+    const lw = Math.max(1, o.lw * S), sp = shapePath(o.kind, lw / 2, lw / 2, Math.max(1, o.w * S - lw), Math.max(1, o.h * S - lw));
+    return `<div class="obj oshp${sel_}" data-id="${o.id}" style="${st}"><svg width="100%" height="100%" style="overflow:visible"><path d="${sp}" fill="${o.fillc || 'none'}" stroke="${o.color}" stroke-width="${lw}" stroke-linejoin="round"/></svg>${handle}</div>`;
+  }
   if (o.type === 'note') return `<div class="obj onote${sel_}" data-id="${o.id}" style="left:${o.x * S}px;top:${o.y * S}px" title="${esc(o.text)}"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H9l-5 4z" fill="#ffc400" stroke="#0b1220" stroke-width="1.5" stroke-linejoin="round"/></svg></div>`;
-  const fillC = o.fill ? `;background:${o.color}40` : '';
+  const fillC = o.fillc ? `;background:${o.fillc}` : '';
   const c = o.type === 'box' || o.type === 'ellipse' ? `border:${Math.max(1, o.lw * S)}px solid ${o.color}${fillC}` : o.type === 'underline' ? `border-bottom:${Math.max(1, o.lw * S)}px solid ${o.color}`
     : o.type === 'strike' ? `background:linear-gradient(${o.color},${o.color}) center/100% ${Math.max(1, o.lw * S)}px no-repeat` : o.type === 'highlight' ? `background:${o.color}` : o.type === 'redact' ? 'background:#000' : '';
   return `<div class="obj oshape ${STYLE_SHAPE[o.type]}${sel_}" data-id="${o.id}" style="${st};${c}">${handle}</div>`;
@@ -564,7 +623,7 @@ const TIPS = {
     highlight: 'Drag across what you want to highlight.', box: 'Drag to draw a box.', whiteout: 'Drag over anything you want to cover with white.',
     draw: 'Draw with your mouse, pen or finger.', note: 'Click where the note should go.',
     ellipse: 'Drag to draw an ellipse.', line: 'Drag from where the line starts to where it ends.', arrow: 'Drag from the tail to where the arrow points.',
-    underline: 'Drag across the words to underline.', strike: 'Drag across the words to strike out.',
+    shape: 'Drag to draw the shape. Pick line and fill colours once it is selected.', underline: 'Drag across the words to underline.', strike: 'Drag across the words to strike out.',
     redact: 'Drag over what must disappear for good. Or search for a word above to mark every match.'
 };
 document.querySelectorAll('.etool[data-t]').forEach(b => b.addEventListener('click', () => { endEdit(); setTool(b.dataset.t); }));
@@ -583,7 +642,7 @@ function pagePoint(e, layer) {                         // pointer -> page point;
 }
 let drag = null;
 const DEF = { highlight: { color: '#ffe500', w: 140, h: 16 }, box: { color: '#e5007d', w: 140, h: 80, lw: 2 }, ellipse: { color: '#e5007d', w: 140, h: 80, lw: 2 },
-  underline: { color: '#009fe3', w: 140, h: 14, lw: 1.5 }, strike: { color: '#e5007d', w: 140, h: 14, lw: 1.5 }, whiteout: { color: '#ffffff', w: 140, h: 24 }, redact: { color: '#000000', w: 140, h: 20 } };
+  underline: { color: '#009fe3', w: 140, h: 14, lw: 1.5 }, shape: { color: '#e5007d', w: 120, h: 100, lw: 2 }, strike: { color: '#e5007d', w: 140, h: 14, lw: 1.5 }, whiteout: { color: '#ffffff', w: 140, h: 24 }, redact: { color: '#000000', w: 140, h: 20 } };
 
 pagesEl.addEventListener('pointerdown', e => {
   if (!doc || e.button > 0) return;
@@ -626,7 +685,9 @@ pagesEl.addEventListener('pointerdown', e => {
     const o = { id: 'o' + (++seq), p, type: tool, pts: [[x, y], [x, y]], color: lastLine.color, lw: lastLine.lw, x, y, w: 0, h: 0 };
     objs.push(o); drag = { kind: 'line', o, layer }; layer.setPointerCapture(e.pointerId); drawObjs(); return;
   }
-  const d = DEF[tool], o = { id: 'o' + (++seq), p, type: tool, x, y, w: 0, h: 0, color: tool === 'box' || tool === 'ellipse' ? lastBox : d.color, lw: d.lw || 0 };
+  const ty = tool.startsWith('sh-') ? 'shape' : tool, d = DEF[ty], o = { id: 'o' + (++seq), p, type: ty, x, y, w: 0, h: 0, color: ty === 'box' || ty === 'ellipse' || ty === 'shape' ? lastBox : d.color, lw: d.lw || 0 };
+  if (ty === 'shape') o.kind = tool.slice(3);
+  if (ty === 'box' || ty === 'ellipse' || ty === 'shape') o.fillc = lastFill;
   objs.push(o); drag = { kind: 'rect', o, x0: x, y0: y, layer }; layer.setPointerCapture(e.pointerId); drawObjs();
 });
 pagesEl.addEventListener('pointermove', e => {
@@ -723,14 +784,16 @@ function duplicate() {
 /* ---------- properties of the selected item ---------- */
 const COLS = ['#0b1220', '#e5007d', '#009fe3', '#00a88f', '#ff5a36', '#7a5cff'];
 const HCOLS = ['#ffe500', '#8ef0a8', '#7fd6ff', '#ffb3d9'];
-let lastBox = '#e5007d', lastDraw = { color: '#0b1220', lw: 2 }, lastLine = { color: '#e5007d', lw: 2 };
+let lastFill = null, lastBox = '#e5007d', lastDraw = { color: '#0b1220', lw: 2 }, lastLine = { color: '#e5007d', lw: 2 };
 function sw(list, cur) { return `<span class="pc">${list.map(c => `<button type="button" class="pcol${c.toLowerCase() === (cur || '').toLowerCase() ? ' on' : ''}" data-col="${c}" style="--k:${c}" aria-label="Colour ${c}"></button>`).join('')}<input type="color" data-col="custom" value="${cur && cur.length === 7 ? cur : '#000000'}" aria-label="Other colour"></span>`; }
+const FCOLS = ['#ffffff', '#ffe500', '#8ef0a8', '#7fd6ff', '#ffb3d9', '#0b1220', '#e5007d', '#009fe3'];
+function swf(cur) { return `<span class="pc pfc"><span class="pcl">Fill</span><button type="button" class="pfill pnone${cur ? '' : ' on'}" data-fill="" aria-label="No fill" title="No fill"></button>${FCOLS.map(c => `<button type="button" class="pfill${c === cur ? ' on' : ''}" data-fill="${c}" style="--k:${c}" aria-label="Fill ${c}"></button>`).join('')}<input type="color" data-fillc="1" value="${cur || '#ffffff'}" aria-label="Other fill colour"></span>`; }
 function props(soft) {
   const o = sel && objOf(sel);
   propsEl.classList.toggle('on', !!o);
   if (!o) { propsEl.innerHTML = `<span class="ptip">${esc(TIPS[tool] || '')}</span>`; return; }
   if (soft && o.type === 'text') { const b = badChars(o), wo = warnOrig(o); const w = $('#pWarn'); if (w) { w.hidden = !(b || wo); w.textContent = b ? `Not supported: ${b}` : wo; } return; }
-  const label = { text: 'Text', image: 'Image', sign: 'Signature', highlight: 'Highlight', box: 'Rectangle', ellipse: 'Ellipse', line: 'Line', arrow: 'Arrow', underline: 'Underline', strike: 'Strikeout', whiteout: 'White-out', redact: 'Redaction', draw: 'Drawing', note: 'Note' }[o.type];
+  const label = { text: 'Text', image: 'Image', sign: 'Signature', highlight: 'Highlight', box: 'Rectangle', ellipse: 'Ellipse', shape: 'Shape', line: 'Line', arrow: 'Arrow', underline: 'Underline', strike: 'Strikeout', whiteout: 'White-out', redact: 'Redaction', draw: 'Drawing', note: 'Note' }[o.type];
   let h = `<b class="pt">${label}</b>`;
   if (o.type === 'text') {
     const b = badChars(o);
@@ -740,7 +803,7 @@ function props(soft) {
       ${uo ? '' : `<button type="button" class="pbtn${o.bold ? ' on' : ''}" id="pBold" aria-pressed="${!!o.bold}"><b>B</b></button><button type="button" class="pbtn${o.ital ? ' on' : ''}" id="pItal" aria-pressed="${!!o.ital}"><i>I</i></button>`}${sw(COLS, o.color)}
       <span class="pwarn" id="pWarn"${b || warnOrig(o) ? '' : ' hidden'}>${esc(b ? 'Not supported: ' + b : warnOrig(o))}</span>`;
   } else if (o.type === 'highlight') h += sw(HCOLS, o.color);
-  else if (o.type === 'box' || o.type === 'ellipse') h += sw(COLS, o.color) + `<select class="dd sm" id="pLw" aria-label="Line"><option value="1"${o.lw == 1 ? ' selected' : ''}>Thin</option><option value="2"${o.lw == 2 ? ' selected' : ''}>Medium</option><option value="4"${o.lw == 4 ? ' selected' : ''}>Thick</option></select>` + `<button type="button" class="pbtn${o.fill ? ' on' : ''}" id="pFill" aria-pressed="${!!o.fill}">Fill</button>`;
+  else if (o.type === 'box' || o.type === 'ellipse' || o.type === 'shape') h += '<span class="pcl">Line</span>' + sw(COLS, o.color) + `<select class="dd sm" id="pLw" aria-label="Line"><option value="1"${o.lw == 1 ? ' selected' : ''}>Thin</option><option value="2"${o.lw == 2 ? ' selected' : ''}>Medium</option><option value="4"${o.lw == 4 ? ' selected' : ''}>Thick</option></select>` + swf(o.fillc);
   else if (o.type === 'line' || o.type === 'arrow') h += sw(COLS, o.color) + `<select class="dd sm" id="pLw" aria-label="Line"><option value="1"${o.lw == 1 ? ' selected' : ''}>Thin</option><option value="2"${o.lw == 2 ? ' selected' : ''}>Medium</option><option value="4"${o.lw == 4 ? ' selected' : ''}>Thick</option></select>`;
   else if (o.type === 'underline' || o.type === 'strike') h += sw(COLS, o.color);
   else if (o.type === 'draw') h += sw(COLS, o.color) + `<select class="dd sm" id="pLw" aria-label="Line"><option value="1"${o.lw == 1 ? ' selected' : ''}>Thin</option><option value="2"${o.lw == 2 ? ' selected' : ''}>Medium</option><option value="4"${o.lw == 4 ? ' selected' : ''}>Thick</option></select>`;
@@ -751,8 +814,8 @@ function props(soft) {
 propsEl.addEventListener('click', e => {
   const o = objOf(sel); if (!o) return;
   const c = e.target.closest('.pcol');
-  if (c) { commit(); o.color = c.dataset.col; if (o.type === 'box' || o.type === 'ellipse') lastBox = o.color; if (o.type === 'draw') lastDraw.color = o.color; if (o.pts && o.type !== 'draw') lastLine.color = o.color; redrawOne(o); props(); }
-  if (e.target.closest('#pFill')) { commit(); o.fill = !o.fill; redrawOne(o); props(); }
+  if (c) { commit(); o.color = c.dataset.col; if (o.type === 'box' || o.type === 'ellipse' || o.type === 'shape') lastBox = o.color; if (o.type === 'draw') lastDraw.color = o.color; if (o.pts && o.type !== 'draw') lastLine.color = o.color; redrawOne(o); props(); }
+  const fb = e.target.closest('.pfill'); if (fb) { commit(); o.fillc = fb.dataset.fill || null; lastFill = o.fillc; redrawOne(o); props(); }
   if (e.target.closest('#pItal')) { commit(); o.ital = !o.ital; Object.assign(o, textBox(o)); redrawOne(o); props(); summary(); }
   if (e.target.closest('#pBold')) { commit(); o.bold = !o.bold; Object.assign(o, textBox(o)); redrawOne(o); props(); summary(); }
   if (e.target.closest('#pDel')) remove();
@@ -761,7 +824,8 @@ propsEl.addEventListener('click', e => {
 propsEl.addEventListener('change', e => {
   const o = objOf(sel); if (!o) return;
   const t = e.target;
-  if (t.type === 'color') { commit(); o.color = t.value; redrawOne(o); props(); return; }
+  if (t.type === 'color' && t.dataset.fillc) { commit(); o.fillc = t.value; lastFill = o.fillc; redrawOne(o); props(); return; }
+  if (t.type === 'color') { commit(); o.color = t.value; if (o.type === 'box' || o.type === 'ellipse' || o.type === 'shape') lastBox = o.color; redrawOne(o); props(); return; }
   if (t.id === 'pFam') { commit(); if (t.value === 'orig') o.useOrig = true; else { o.useOrig = false; o.fam = t.value; o.hs = 1; } Object.assign(o, textBox(o)); }
   if (t.id === 'pSize') { const v = Math.max(4, Math.min(200, +t.value || o.size)); commit(); o.size = v; Object.assign(o, textBox(o)); }
   if (t.id === 'pLw') { commit(); o.lw = +t.value; if (o.type === 'draw') lastDraw.lw = o.lw; if (o.type === 'line' || o.type === 'arrow') { lastLine.lw = o.lw; bbox(o); } }
@@ -1121,7 +1185,10 @@ async function build_() {
         pg.drawSvgPath(d, { x, y, rotate: rot, borderColor: rgb(o.color), borderWidth: o.lw, borderLineCap: PDFLib.LineCapStyle.Round });
       } else if (o.type === 'ellipse') {
         const [x, y] = U(o.x + o.w / 2, o.y + o.h / 2);
-        pg.drawEllipse({ x, y, xScale: o.w / 2, yScale: o.h / 2, rotate: rot, borderColor: rgb(o.color), borderWidth: o.lw, ...(o.fill ? { color: rgb(o.color), opacity: .25 } : {}) });
+        pg.drawEllipse({ x, y, xScale: o.w / 2, yScale: o.h / 2, rotate: rot, borderColor: rgb(o.color), borderWidth: o.lw, ...(o.fillc ? { color: rgb(o.fillc) } : {}) });
+      } else if (o.type === 'shape') {
+        const [x, y] = U(0, 0);
+        pg.drawSvgPath(shapePath(o.kind, o.x + o.lw / 2, o.y + o.lw / 2, Math.max(1, o.w - o.lw), Math.max(1, o.h - o.lw)), { x, y, rotate: rot, borderColor: rgb(o.color), borderWidth: o.lw, borderLineJoin: PDFLib.LineJoinStyle.Round, ...(o.fillc ? { color: rgb(o.fillc) } : {}) });
       } else if (o.type === 'note') {
         if (!o.text.trim()) continue;
         const pts = [U(o.x, o.y), U(o.x + 20, o.y + 20)], xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
@@ -1131,7 +1198,7 @@ async function build_() {
         const [x, y] = U(o.x, o.y + o.h), opt = { x, y, width: o.w, height: o.h, rotate: rot };
         if (o.type === 'whiteout') pg.drawRectangle({ ...opt, color: rgb(o.color || '#ffffff') });
         else if (o.type === 'highlight') pg.drawRectangle({ ...opt, color: rgb(o.color), opacity: .45, blendMode: PDFLib.BlendMode.Multiply });
-        else pg.drawRectangle({ ...opt, borderColor: rgb(o.color), borderWidth: o.lw, ...(o.fill ? { color: rgb(o.color), opacity: .25 } : {}) });
+        else pg.drawRectangle({ ...opt, borderColor: rgb(o.color), borderWidth: o.lw, ...(o.fillc ? { color: rgb(o.fillc) } : {}) });
       }
     }
   }

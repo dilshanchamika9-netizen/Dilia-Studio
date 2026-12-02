@@ -195,6 +195,7 @@
 :root[data-theme=dark] .pgrp{background:var(--paper,#131b30)}
 :root[data-theme=dark] .pgb:hover,:root[data-theme=dark] .pins:hover{background:#008cff26}
 :root[data-theme=dark] .pins{background:var(--paper,#131b30)}
+:root[data-theme=dark] .pfill.pnone{background:linear-gradient(135deg,transparent 45%,#e5007d 45% 55%,transparent 55%),#131b30}
 :root[data-theme=dark] body.rapp{background:#0b1120}
 :root[data-theme=dark] .rd{background:#0b1120}
 :root[data-theme=dark] .rtabs{background:#0b1120}

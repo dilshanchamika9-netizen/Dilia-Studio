@@ -150,3 +150,14 @@ input.fld[type=checkbox],input.fld[type=radio]{appearance:auto;-webkit-appearanc
 .ebar{flex-wrap:wrap}
 .etools{flex:1 0 auto;max-width:100%}
 .eside{margin-left:auto}
+.emlist.egrid{display:none;grid-template-columns:repeat(6,40px);gap:4px;padding:8px}
+.emenu.open .emlist.egrid{display:grid}
+.egrid .etool{min-width:0;width:40px;height:40px;padding:0;justify-content:center}
+.egrid .etool svg{width:22px;height:22px}
+.oshp{background:transparent}
+.oshp svg{position:absolute;inset:0}
+.pcl{font:600 12px/1 var(--font);color:var(--muted);margin:0 4px 0 6px}
+.pfill{width:22px;height:22px;border-radius:6px;border:1px solid var(--line);background:var(--k);cursor:pointer;padding:0}
+.pfill.on{box-shadow:0 0 0 2px var(--paper,#fff),0 0 0 4px var(--ink)}
+.pfill.pnone{background:linear-gradient(135deg,transparent 45%,#e5007d 45% 55%,transparent 55%),#fff}
+.ws[data-tool^=sh-] .layer{touch-action:none}

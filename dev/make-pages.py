@@ -707,6 +707,14 @@ ICO = {
 def ic(k): return f'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{ICO[k]}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 def tmenu(k, label, items): return (f'<span class="emenu"><button type="button" class="etool" data-m="{k}" aria-haspopup="true" aria-expanded="false" aria-pressed="false" title="{label}">{ic(k)}<span>{label} &#9662;</span></button>'
                                        f'<span class="emlist" role="group" aria-label="{label}">' + ''.join(tb(a, b) for a, b in items) + '</span></span>')
+SHAPES = [('roundrect', 'Rounded rectangle'), ('para', 'Parallelogram'), ('tri', 'Triangle'), ('rtri', 'Right triangle'), ('diamond', 'Diamond'), ('pent', 'Pentagon'), ('hex', 'Hexagon'),
+          ('arr-r', 'Right arrow'), ('arr-l', 'Left arrow'), ('arr-u', 'Up arrow'), ('arr-d', 'Down arrow'), ('star4', '4-point star'), ('star5', '5-point star'), ('star6', '6-point star'),
+          ('callrect', 'Speech bubble'), ('callov', 'Oval speech bubble'), ('cloud', 'Thought bubble'), ('heart', 'Heart'), ('bolt', 'Lightning')]
+def shb(k, label): return f'<button type="button" class="etool" data-t="sh-{k}" aria-pressed="false" title="{label}" aria-label="{label}"><svg viewBox="0 0 24 24" aria-hidden="true"></svg></button>'
+def smenu():
+    first = ''.join(f'<button type="button" class="etool" data-t="{k}" aria-pressed="false" title="{lab}" aria-label="{lab}">{ic(k)}</button>' for k, lab in [('line', 'Line'), ('arrow', 'Arrow'), ('draw', 'Freehand'), ('ellipse', 'Ellipse'), ('box', 'Rectangle')])
+    return ('<span class="emenu"><button type="button" class="etool" data-m="shapes" aria-haspopup="true" aria-expanded="false" aria-pressed="false" title="Shapes">' + ic('shapes') + '<span>Shapes &#9662;</span></button>'
+            '<span class="emlist egrid" role="group" aria-label="Shapes">' + first + ''.join(shb(k, l) for k, l in SHAPES) + '</span></span>')
 def tb(k, label): return f'<button type="button" class="etool" data-t="{k}" aria-pressed="false" title="{label}">{ic(k)}<span>{label}</span></button>'
 
 EDITORS = [
@@ -730,7 +738,7 @@ def editor_page(t):
     if t.get('only'): tools = ''.join(tb(k, {'select': 'Select', 'redact': 'Redact'}[k]) for k in t['only'])
     else: tools = ''.join([tb('select','Select'), tb('edit','Edit text'), tb('text','Text'), tb('image','Image'), tb('sign','Sign'),
                      '<i class="esep"></i>', tmenu('annot', 'Annotate', [('highlight', 'Highlight'), ('underline', 'Underline'), ('strike', 'Strikeout'), ('draw', 'Draw')]),
-                     tmenu('shapes', 'Shapes', [('box', 'Rectangle'), ('ellipse', 'Ellipse'), ('line', 'Line'), ('arrow', 'Arrow')]), tb('note','Note'), tb('whiteout','White-out')])
+                     smenu(), tb('note','Note'), tb('whiteout','White-out')])
     find = ('<div class="rfind"><span class="name"><input id="rq" type="text" placeholder="Find a word or number to black out" spellcheck="false" autocomplete="off" aria-label="Find text"></span><button type="button" class="btn ghost sm" id="rgo">Mark all matches</button><span id="rres"></span></div><p class="rwarn">Pages you redact are saved as pictures and lose their text. Check every black box before downloading. A redaction cannot be undone once the file is saved.</p>') if t.get('find') else ''
     my_btn = '<button type="button" class="btn ghost sm" id="myBtn">My details</button>' if t['id'] == 'forms' else ''
     my_dlg = MYDLG if t['id'] == 'forms' else ''

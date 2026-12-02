@@ -49,13 +49,13 @@ with sync_playwright() as p:
     pick(pg, 'annot', 'underline'); drag(pg, 0, 50, 90, 200, 104)
     pick(pg, 'annot', 'strike'); drag(pg, 0, 50, 130, 200, 144)
     pick(pg, 'shapes', 'ellipse'); drag(pg, 0, 250, 150, 400, 250)
-    pg.click('#pFill'); pg.wait_for_timeout(80)
+    pg.click('.pfill[data-fill="#ffe500"]'); pg.wait_for_timeout(80); pg.click('.pcol[data-col="#009fe3"]'); pg.wait_for_timeout(80)
     pick(pg, 'shapes', 'line'); drag(pg, 0, 60, 300, 300, 330)
     pick(pg, 'shapes', 'arrow'); drag(pg, 0, 60, 350, 300, 380)
     pick(pg, 'shapes', 'box'); drag(pg, 0, 320, 300, 420, 360)
     types = pg.evaluate("window.__dilia.objs.map(o => o.type)")
     ok(types == ['underline', 'strike', 'ellipse', 'line', 'arrow', 'box'], f'six marks created ({types})')
-    ok(pg.evaluate("window.__dilia.objs[2].fill === true"), 'ellipse fill toggled')
+    ok(pg.evaluate("window.__dilia.objs[2].fillc === '#ffe500' && window.__dilia.objs[2].color === '#009fe3'"), 'ellipse fill colour and line colour set separately')
     ok(pg.get_attribute('.etool[data-m="shapes"]', 'aria-pressed') == 'true', 'Shapes button shows as active while a shape tool is on')
 
     # page actions: delete page 3, insert blank before page 2, rotate page 1 right, zoom in/out
@@ -99,6 +99,28 @@ with sync_playwright() as p:
     pg.locator('.pblk').nth(0).locator('[data-pa="del"]').click(); pg.wait_for_timeout(200)
     ok(pg.locator('.pblk').count() == 1, 'the last page cannot be deleted')
 
+    # every shape in the library: draw, fill, save, and the fill/line colours land in the file
+    SH = ['roundrect', 'para', 'tri', 'rtri', 'diamond', 'pent', 'hex', 'arr-r', 'arr-l', 'arr-u', 'arr-d', 'star4', 'star5', 'star6', 'callrect', 'callov', 'cloud', 'heart', 'bolt']
+    pg.goto(B + 'edit-pdf/'); pg.set_input_files('#pick', str(src)); pg.wait_for_timeout(1500)
+    ok(pg.locator('.egrid .etool').count() == 24, f'Shapes menu has 24 shapes ({pg.locator(".egrid .etool").count()})')
+    for k, sh in enumerate(SH):
+        pg.click('.etool[data-m="shapes"]'); pg.click(f'.etool[data-t="sh-{sh}"]')
+        x, y = 20 + (k % 5) * 95, 20 + (k // 5) * 90; drag(pg, 0, x, y, x + 80, y + 70)
+        if k == 0: pg.click('.pfill[data-fill="#8ef0a8"]'); pg.click('.pcol[data-col="#7a5cff"]')
+    o = pg.evaluate("window.__dilia.objs.map(o => [o.type, o.kind, o.fillc, o.color])")
+    ok(len(o) == 19 and all(x[0] == 'shape' for x in o), f'19 shapes drawn ({len(o)})')
+    ok(o[1][2] == '#8ef0a8' and o[1][3] == '#7a5cff', f'next shape reuses the last fill and line colour ({o[1]})')
+    ok(pg.locator('.oshp path').count() == 19, 'shapes visible on the page')
+    pg.click('.etool[data-t="select"]'); pg.click('.oshp >> nth=4'); pg.click('.pfill.pnone'); ok(pg.evaluate("window.__dilia.objs[4].fillc") is None, 'No fill clears the inside')
+    COL = """async (b64) => { const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); const js = await pdfjsLib.getDocument({ data: bytes, isEvalSupported: false }).promise;
+      const ops = await (await js.getPage(1)).getOperatorList(), f = [], s = [];
+      ops.fnArray.forEach((fn, i) => { if (fn === pdfjsLib.OPS.setFillRGBColor) f.push(ops.argsArray[i][0]); if (fn === pdfjsLib.OPS.setStrokeRGBColor) s.push(ops.argsArray[i][0]); });
+      return [f, s, ops.fnArray.filter(x => x === pdfjsLib.OPS.constructPath).length]; }"""
+    with pg.expect_download(timeout=60000) as d: pg.click('#go')
+    fo = TMP / 'edshapes.pdf'; d.value.save_as(fo); fcol, scol, npath = pg.evaluate(COL, base64.b64encode(fo.read_bytes()).decode())
+    ok(npath >= 19, f'19 shapes saved as paths ({npath})')
+    ok(any(str(c).lower() in ('#8ef0a8',) for c in fcol), f'fill colour in the file ({fcol[:4]})')
+    ok(any(str(c).lower() == '#7a5cff' for c in scol), f'line colour in the file ({scol[:4]})')
     # mobile: menus usable at 390 px
     m = br.new_page(viewport={'width': 390, 'height': 844}); m.on('pageerror', lambda e: errs.append(str(e)[:200]))
     m.goto(B + 'annotate-pdf/'); m.set_input_files('#pick', str(src)); m.wait_for_timeout(1500)
