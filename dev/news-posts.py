@@ -276,8 +276,7 @@ dict(
  note='We could not open the CNBC page directly at the time of writing, so figures for Friday and the week come from its published summary. The Wednesday figures come from market reports that agree with one another.',
  sources=[('CNBC: Dow rallies nearly 600 points to close out best week since 2022 (live updates, 27 Nov 2026)', 'https://www.cnbc.com/2026/11/26/stock-market-today-live-updates.html'),
           ('CNBC TV18 on TradingView: US stock market holiday, how Wall Street closed ahead of Thanksgiving', 'https://www.tradingview.com/news/cnbctv:372043c8b094b:0/'),
-          ('Goodreturns: US stock market holiday today, Dow, Nasdaq, S&P 500 shut for Thanksgiving', 'https://www.goodreturns.in/news/us-stock-market-holiday-today-november-26-dow-nasdaq-s-p-500-shut-thanksgiving-wall-street-outlook-1549901.html'),
-          ('Admiral Markets: Morning wrap, 25 November 2026', 'https://admiralmarkets.com/analytics/traders-blog/tech-sell-off-morning-wrap-25-november-2026')]),
+          ('Goodreturns: US stock market holiday today, Dow, Nasdaq, S&P 500 shut for Thanksgiving', 'https://www.goodreturns.in/news/us-stock-market-holiday-today-november-26-dow-nasdaq-s-p-500-shut-thanksgiving-wall-street-outlook-1549901.html')]),
 dict(
  slug='openai-gpt-6-2-billing-error-limits-40-percent-faster', scene='gauge', badge='+40%', date='2026-11-27', topic='AI', kicker='Usage limits',
  title='OpenAI fixes a GPT-6.2 billing error, and users hit their limits 40% faster',
@@ -299,7 +298,6 @@ dict(
  note='We could not open OpenAI\'s own announcement at the time of writing. The percentages and the offers come from the reports listed below.',
  sources=[('The Decoder: GPT-6.2 Astra users now hit limits 40% faster after OpenAI patched a pricing error', 'https://the-decoder.com/gpt-6-2-astra-users-now-hit-limits-40-faster-after-openai-patched-a-pricing-error/'),
           ('The Neuron: Everything that happened in AI today, 27 November 2026', 'https://www.theneuron.ai/digest/everything-that-happened-in-ai-today-november-27-2026/'),
-          ('Sam on AI: AI Brief, 27 November 2026', 'https://samonai.substack.com/p/ai-brief-november-27-2026'),
           ('Sovereign Magazine: GPT-6.2 and ChatGPT moving to token-counted limits (17 Nov 2026)', 'https://www.sovereignmagazine.com/article/openai-gpt-6-2-astra-sol-usage-limits')]),
 dict(
  slug='nvidia-reinstates-jensen-huang', scene='ceo-return', badge='+31%', date='2026-11-23', topic='Business', kicker='Leadership',
@@ -367,8 +365,7 @@ dict(
  ],
  note='Dilia Pulse stories are drafted with Claude, an AI model made by Anthropic. This story uses only Anthropic\'s published offering announcement and independent market reports.',
  sources=[('Anthropic: Anthropic prices initial public offering', 'https://www.anthropic.com/news/anthropic-prices-initial-public-offering'),
-          ('investingLive: Anthropic prices IPO at $83, above range', 'https://investinglive.com/stocks/anthropic-prices-ipo-at-83-above-range-setting-up-thursday-s-nasdaq-debut-as-ant/'),
-          ('Tickmill: Daily Market Outlook, 24 Nov 2026', 'https://www.tickmill.com/blog/daily-market-outlook-november-24-2026')]),
+          ('investingLive: Anthropic prices IPO at $83, above range', 'https://investinglive.com/stocks/anthropic-prices-ipo-at-83-above-range-setting-up-thursday-s-nasdaq-debut-as-ant/')]),
 dict(
  slug='crowdstrike-to-buy-zscaler', scene='shields', badge='$43.9B', date='2026-11-23', topic='Business', kicker='Deals',
  title='CrowdStrike agrees to buy Zscaler in a $43.9 billion all-stock deal',
@@ -537,8 +534,7 @@ dict(
   'HPE raised its guidance for fiscal 2027. It now expects revenue to grow between 27 and 35 per cent, to between $59.4 billion and $63.1 billion, with adjusted earnings per share of $5.05 to $5.35 and free cash flow of at least $5.5 billion. For the first quarter alone it forecasts revenue of $14.0 billion to $14.6 billion.',
   'Chief executive Antonio Neri described fiscal 2026 as a defining year that turned HPE into a networking leader with a larger role in AI infrastructure. Despite the numbers, the shares fell in early trading on 24 November, according to market reports.',
  ],
- sources=[('HPE: Fiscal 2026 fourth quarter results (Form 8-K exhibit)', 'https://www.sec.gov/Archives/edgar/data/0001645590/000164559026000097/ex-991x11232026x8k.htm'),
-          ('The Morning Brief, 24 Nov 2026 (pre-market moves)', 'https://currentlogic.substack.com/p/the-morning-brief-november-24-2026')]),
+ sources=[('HPE: Fiscal 2026 fourth quarter results (Form 8-K exhibit)', 'https://www.sec.gov/Archives/edgar/data/0001645590/000164559026000097/ex-991x11232026x8k.htm')]),
 dict(
  slug='petrobras-122-billion-plan', scene='oil', badge='$122B', date='2026-11-23', topic='Business', kicker='Energy',
  title='Petrobras lifts its five-year investment plan to $122 billion',
@@ -580,9 +576,7 @@ dict(
   'By Tuesday morning some of the gains were fading. Nvidia was down more than 4 per cent before the US open as investors weighed questions about its governance.',
  ],
  sources=[('CaixaBank Research: Financial Markets Daily Report, 24 Nov 2026', 'https://www.caixabankresearch.com/en/publications/financial-markets-daily-report/24-november-2026'),
-          ('The Weekend Spread: The Open, 24 Nov 2026 (index levels)', 'https://theweekendspread.substack.com/p/the-open-tuesday-november-24-2026'),
-          ('Newsquawk: Daily European Opening News, 24 Nov 2026', 'https://www.newsquawk.com/headlines/newsquawk-daily-european-opening-news---24th-november-2026'),
-          ('The Morning Brief, 24 Nov 2026', 'https://currentlogic.substack.com/p/the-morning-brief-november-24-2026')]),
+          ('Newsquawk: Daily European Opening News, 24 Nov 2026', 'https://www.newsquawk.com/headlines/newsquawk-daily-european-opening-news---24th-november-2026')]),
 dict(
  slug='dollar-tree-traffic-rises', scene='store', badge='+4.6%', date='2026-11-24', topic='Business', kicker='Retail',
  title='Dollar Tree draws more shoppers and raises its profit outlook',
