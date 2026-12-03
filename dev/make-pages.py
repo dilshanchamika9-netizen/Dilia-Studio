@@ -1083,8 +1083,8 @@ print('wrote privacy/')
 
 # ---------------- terms, contact, how privacy works, licences (dev/legal_pages.py) ----------------
 import sys as _sys; _sys.path.insert(0, str(ROOT / 'dev'))
-import legal_pages as _lp
-for _pg in _lp.PAGES:
+import legal_pages as _lp, info_pages as _ip
+for _pg in _lp.PAGES + _ip.PAGES:
     _h = base
     _h = _h.replace('<title>All Tools - Free Online | Dilia</title>', '<title>' + _pg['title'] + '</title>')
     _h = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="' + _pg['desc'] + '">', _h, count=1)

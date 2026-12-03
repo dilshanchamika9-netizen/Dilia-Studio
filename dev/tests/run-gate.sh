@@ -17,6 +17,7 @@ step "All pages: security policy, errors, no outside requests" python3 dev/tests
 step "Calculator pages" python3 dev/tests/test-calc.py
 step "Invoice maths" node dev/tests/test-invoicemath.js
 step "Invoice generator page" python3 dev/tests/test-invoice.py
+step "What's new and Roadmap pages" python3 dev/tests/test-info-pages.py
 step "Hostile PDF guard" python3 dev/tests/test-guard.py
 step "No upload: file contents never leave the device (134 file tools, real operations, service worker)" python3 dev/tests/test-no-upload.py
 step "Hostile files: names, metadata, SVG and text never become page markup; ZIP names and limits" python3 dev/tests/test-hostile-content.py
