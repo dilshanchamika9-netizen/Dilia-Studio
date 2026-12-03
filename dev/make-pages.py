@@ -657,7 +657,13 @@ def page(t):
 # ---------------- Dilia Calc ----------------
 _sp2 = _iu.spec_from_file_location('cdata', str(ROOT / 'dev' / 'cdata.py')); _c = _iu.module_from_spec(_sp2); _sp2.loader.exec_module(_c)
 CALCS = [dict(id=i, name=n, crumb=n, kind='calc', mode=mode, lead=lead, desc=seo, preset=(pre[0] if pre else '')) for i, s, n, d, main, mode, lead, seo, *pre in _c.CALC]
+def inv_main(t):
+    head = '<div class="ws-head wrap"><div><p class="crumb"><a href="tools.html">Tools</a><span>/</span>' + t['crumb'] + '</p><h1>' + t['name'] + '</h1><p class="lead">' + t['lead'] + '</p></div></div>'
+    body = ('<div class="tx calc iv wrap"><section class="tcard iv-form" id="ivForm" aria-label="Invoice details"></section>'
+            '<div class="iv-side"><div class="iv-info" id="ivInfo" aria-live="polite"></div><div class="iv-paperwrap"><article class="paper" id="ivPaper" aria-label="Preview"></article></div></div></div>')
+    return '<main class="ws-page" data-calc-page>\n  ' + head + '\n  ' + body + '\n</main>'
 def calc_main(t):
+    if t['mode'] == 'inv': return inv_main(t)
     head = '<div class="ws-head wrap"><div><p class="crumb"><a href="tools.html">Tools</a><span>/</span>' + t['crumb'] + '</p><h1>' + t['name'] + '</h1><p class="lead">' + t['lead'] + '</p></div></div>'
     safe = '<p class="safe">' + SHIELD + 'Worked out in this tab. Nothing is uploaded or stored.</p>'
     body = ('<div class="tx calc wrap"><section class="tcard" aria-label="Your numbers"><div id="cIn"></div>' + safe + '</section>'
@@ -672,6 +678,9 @@ def calc_page(t):
     head = head.replace('aria-label="Dilia PDF home"', 'aria-label="Dilia Calc home"').replace('<span class="l">PDF</span>', '<span class="l">Calc</span>')
     for v in ('pdfjs/pdf.js', 'Sortable.min.js', 'pdf-lib.min.js'): tail = tail.replace('<script src="assets/vendor/' + v + '"></script>\n', '')
     tail = tail.replace('<script src="assets/calctool.js"></script>', '<script src="assets/calcmath.js"></script>\n<script src="assets/calctool.js"></script>')
+    if t['mode'] == 'inv':
+        head = head.replace('assets/calc.css">', 'assets/calc.css">\n<link rel="stylesheet" href="assets/invoice.css">')
+        tail = tail.replace('<script src="assets/calcmath.js"></script>\n<script src="assets/calctool.js"></script>', '<script src="assets/invoicemath.js"></script>\n<script src="assets/invoice.js"></script>')
     head = head.replace('<body class="work"', '<body class="work" data-calc="' + t['mode'] + '" data-preset="' + t['preset'] + '"')
     return head + calc_main(t) + tail
 

@@ -1,0 +1,71 @@
+/* Dilia Invoice generator (uses text.css for the cards and fields). The paper stays white in dark mode and is the only thing printed. */
+.tx.calc.iv{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start;gap:20px}
+.iv-act{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center}
+.iv-act .btn{white-space:nowrap}
+.iv-sec{min-width:0;border:0;padding:0;margin:0 0 18px;display:flex;flex-wrap:wrap;gap:0 12px}
+.iv-sec>legend{font:800 15px var(--font);padding:0;margin:0 0 10px;width:100%;float:left}
+.iv-sec>legend+*{clear:both}
+.iv-sec>.tf{flex:1 1 100%;min-width:0}
+.iv-sec>.tf.half{flex:1 1 calc(50% - 6px);min-width:150px}
+.iv-sec>.tf[hidden]{display:none}
+.iv-sec>.btn{margin-top:4px}
+.tf input[type=date],.tf input[type=file]{width:100%;box-sizing:border-box;font:500 15px var(--font);padding:10px 12px;border:0;border-radius:10px;box-shadow:inset 0 0 0 1.5px var(--line2);background:#fff;color:var(--ink)}
+.tf input[aria-invalid=true]{box-shadow:inset 0 0 0 2px #d92d20}
+.iv-hint{font-size:12px;color:var(--muted)}
+.iv-seg{display:flex;flex-wrap:wrap;gap:6px}
+.iv-sg{font:600 14px var(--font);padding:9px 14px;border:0;border-radius:999px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line2);cursor:pointer}
+.iv-sg[aria-pressed=true]{background:var(--magenta);color:#fff;box-shadow:none}
+.iv-sg:focus-visible,.iv .btn:focus-visible{outline:2px solid var(--magenta);outline-offset:2px}
+.iv-cl{display:flex;gap:8px;align-items:center;font:600 14px var(--font);cursor:pointer}
+.iv-row{display:flex;flex-wrap:wrap;gap:0 10px;padding:12px;margin-bottom:10px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);align-items:flex-end;min-width:0}
+.iv-row .tf{margin-bottom:8px}
+.iv-row .tf.d{flex:1 1 100%;min-width:0}
+.iv-row .tf.q,.iv-row .tf.p,.iv-row .tf.dc,.iv-row .tf.r,.iv-row .tf.c{flex:1 1 calc(33% - 10px);min-width:0}
+.iv-row .iv-rm{flex:0 0 auto}
+.iv-side{display:flex;flex-direction:column;gap:16px;min-width:0}
+.iv-card{background:#fff;border-radius:20px;box-shadow:0 0 0 1px var(--line),0 10px 30px -18px #0b122040;padding:18px 20px;font-size:14px;line-height:1.5}
+.iv-card h3{font:800 15px var(--font);margin:0 0 8px}.iv-card h4{font:700 13px var(--font);margin:14px 0 6px}
+.iv-card ul{margin:0;padding-left:18px}.iv-card li{margin:3px 0}
+.iv-card a{color:var(--ink);text-decoration:underline;overflow-wrap:anywhere}
+.iv-bad{background:#fee4e2;color:#7a271a;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-weight:600}
+.iv-ok{margin:0;color:var(--muted)}
+.iv-miss li{color:#b42318;font-weight:600}
+.iv-warn{margin-top:12px;padding:10px 12px;border-radius:12px;background:#fff4d6;color:#5c3d00}
+.iv-disc{font-size:12.5px;color:var(--muted);margin:12px 0 0}
+.iv-paperwrap{overflow-x:auto;min-width:0}
+.paper{background:#fff;color:#0b1220;border-radius:6px;box-shadow:0 0 0 1px #d9dde6,0 18px 40px -22px #0b122066;padding:36px 38px;min-height:520px;font:500 13.5px/1.5 var(--font);min-width:560px;box-sizing:border-box}
+.paper .iv-head{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;margin-bottom:22px}
+.paper .iv-from{min-width:0;overflow-wrap:anywhere}
+.paper .iv-logo{display:block;max-height:64px;max-width:200px;margin-bottom:10px;object-fit:contain}
+.paper .iv-name{font-weight:800;font-size:15px}
+.paper .iv-meta{text-align:right;min-width:210px}
+.paper .iv-title{font:850 26px/1.1 var(--font);margin:0 0 10px;letter-spacing:-.01em}
+.paper .iv-kv{display:flex;justify-content:space-between;gap:16px}.paper .iv-kv span{color:#5b6577}
+.paper .iv-bill{margin-bottom:20px;overflow-wrap:anywhere}
+.paper .iv-cap{font:700 11px var(--font);letter-spacing:.08em;text-transform:uppercase;color:#5b6577;margin-bottom:4px}
+.paper .iv-tbl{width:100%;border-collapse:collapse;margin-bottom:14px}
+.paper .iv-tbl th{font:700 11.5px var(--font);text-transform:uppercase;letter-spacing:.04em;color:#5b6577;text-align:left;padding:8px 8px;border-bottom:2px solid #0b1220}
+.paper .iv-tbl td{padding:9px 8px;border-bottom:1px solid #e3e6ee;vertical-align:top;overflow-wrap:anywhere}
+.paper .iv-tbl .n{text-align:right;white-space:nowrap}
+.paper .iv-sub{font-size:12px;color:#5b6577}
+.paper .iv-empty{text-align:center;color:#5b6577;padding:24px}
+.paper .iv-tot{margin-left:auto;width:min(100%,330px)}
+.paper .iv-tr{display:flex;justify-content:space-between;gap:16px;padding:4px 0}
+.paper .iv-tr.big{font-size:15px;border-top:2px solid #0b1220;margin-top:6px;padding-top:8px}
+.paper .iv-words{margin:12px 0 0;font-style:italic}
+.paper .iv-blk{margin-top:20px;overflow-wrap:anywhere}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:900px){.tx.calc.iv{grid-template-columns:1fr}.iv-sec>.tf.half{flex-basis:100%}}
+@media(max-width:560px){.iv-row .tf.q,.iv-row .tf.p,.iv-row .tf.dc,.iv-row .tf.r,.iv-row .tf.c{flex-basis:calc(50% - 10px)}.paper{padding:22px 18px}}
+@media print{
+  @page{margin:12mm}
+  html,body{background:#fff!important}
+  .nav,.sfoot,.ws-head,.iv-form,.iv-info,.guidelink,#mega,.dropveil,.sprite{display:none!important}
+  .tx.calc.iv{display:block;padding:0;margin:0;max-width:none}
+  .iv-side,.iv-paperwrap{display:block;overflow:visible}
+  .paper{box-shadow:none!important;border-radius:0;padding:0;min-width:0;min-height:0;font-size:12pt}
+  .paper .iv-tbl tr{break-inside:avoid}.paper .iv-tot{break-inside:avoid}
+}
+.iv .tcard textarea{min-height:76px}
+body[data-calc=inv] .steps{display:none}
+.paper h2.iv-title,.paper .iv-name,.paper .iv-tr b,.paper .iv-kv b{color:#0b1220!important}

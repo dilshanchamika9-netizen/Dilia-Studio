@@ -1,0 +1,23 @@
+// Invoice maths: totals add up in whole cents, tax groups, inclusive prices, words, required fields.
+const M = require('../../assets/invoicemath.js'); let n = 0, bad = 0;
+const eq = (a, b, m) => { n++; if (JSON.stringify(a) !== JSON.stringify(b)) { bad++; console.log('FAIL', m, JSON.stringify(a), JSON.stringify(b)); } };
+let r = M.compute([{ qty: 3, price: 10.005, disc: 0, rate: 5 }, { qty: 1, price: 100, disc: 10, rate: 5 }, { qty: 2, price: 50, disc: 0, rate: 0 }], false, 2);
+eq([r.net, r.tax, r.total], [220.02, 6, 226.02], 'mixed');
+r = M.compute([{ qty: 1, price: 105, disc: 0, rate: 5 }], true, 2); eq([r.net, r.tax, r.total], [100, 5, 105], 'inclusive');
+r = M.compute([{ qty: 1, price: 0.1, disc: 0, rate: 0 }, { qty: 1, price: 0.2, disc: 0, rate: 0 }], false, 2); eq(r.total, 0.3, 'float sum');
+r = M.compute([{ qty: 1, price: 100, disc: 0, rate: 15 }], false, 2, 'intra'); eq([r.groups[0].cgst, r.groups[0].sgst], [7.5, 7.5], 'split halves');
+r = M.compute([{ qty: 1, price: 0.01, disc: 0, rate: 18 }], false, 2, 'intra'); eq(r.groups[0].cgst + r.groups[0].sgst, r.groups[0].tax, 'split odd cent');
+r = M.compute([{ qty: 1, price: 1000, disc: 0, rate: 10 }], false, 0); eq(r.total, 1100, 'zero decimals');
+r = M.compute([{ qty: NaN, price: 5, disc: NaN, rate: 5 }], false, 2); eq(r.total, 0, 'NaN qty counts as 0');
+eq(M.decimals('JPY'), 0, 'JPY'); eq(M.decimals('KWD'), 3, 'KWD');
+eq(M.words(0), 'zero', 'w0'); eq(M.words(21), 'twenty-one', 'w21'); eq(M.words(1000100), 'one million one hundred', 'w1000100'); eq(M.words(1005), 'one thousand and five', 'w1005');
+eq(M.totalWords(115.5, 'rupees', 'cents', 2), 'One hundred and fifteen rupees and fifty cents only', 'totalwords');
+eq(M.parse('1,250.50'), 1250.5, 'parse'); eq(isNaN(M.parse('')), true, 'parse empty'); eq(isNaN(M.parse('1e5')), true, 'parse exp');
+const s = { type: 'invoice', sName: '', sAddr: '', sTax: '', bName: '', bAddr: '', num: '', date: '', supply: '', place: '', items: [{ desc: '', qty: '1', price: '' }] };
+eq(M.missing(s, 'AE').length, 6, 'AE all missing'); eq(M.missing({ ...s, type: 'quote' }, 'AE'), [], 'quote needs nothing');
+const full = { ...s, sName: 'a', sAddr: 'b', sTax: 'c', bName: 'd', bAddr: 'e', num: '1', date: '2026-01-01', supply: '2026-01-01', place: 'x', items: [{ desc: 'q', qty: '2', price: '3' }] };
+Object.keys(M.PRESETS).forEach(k => eq(M.missing(full, k), [], 'complete ' + k));
+Object.entries(M.PRESETS).forEach(([k, p]) => { if (k !== 'XX') { eq(p.src.length > 0 && p.src.every(x => /^https:\/\//.test(x[1])), true, 'sources ' + k); eq(p.rates.length > 0, true, 'rates ' + k); } });
+eq(M.PRESETS.AE.rates[0].v, 5, 'AE 5'); eq(M.PRESETS.SA.rates[0].v, 15, 'SA 15'); eq(M.PRESETS.GB.rates[0].v, 20, 'GB 20'); eq(M.PRESETS.DE.rates.map(x => x.v).slice(0, 2), [19, 7], 'DE');
+eq(M.PRESETS.FR.rates.map(x => x.v), [20, 10, 5.5, 2.1, 0], 'FR'); eq(M.PRESETS.IN.rates.map(x => x.v), [5, 18, 40, 0], 'IN'); eq(M.PRESETS.LK.rates[0].v, 18, 'LK'); eq(M.PRESETS.AU.rates[0].v, 10, 'AU'); eq(M.PRESETS.SG.rates[0].v, 9, 'SG');
+console.log(n + ' checks, ' + bad + ' failed'); process.exit(bad ? 1 : 0);
