@@ -109,9 +109,35 @@ function addTab(t) {
   x.addEventListener('click', e => { e.stopPropagation(); closeTab(t); });
   b.addEventListener('click', () => activate(t));
   b.addEventListener('auxclick', e => { if (e.button === 1) closeTab(t); });
-  b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(t); } if (e.key === 'Delete') closeTab(t); });
+  b.addEventListener('keydown', e => { if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); moveTab(t, e.key === 'ArrowLeft' ? -1 : 1); return; } if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(t); } if (e.key === 'Delete') closeTab(t); });
+  b.draggable = true;                                     // drag a tab to a new place; Alt+Left / Alt+Right does the same from the keyboard
+  b.addEventListener('dragstart', e => { dragTab = t; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', t.name); } catch (x) { /* ignore */ } setTimeout(() => b.classList.add('dragging'), 0); });
+  b.addEventListener('dragend', () => { dragTab = null; clearDropMarks(); b.classList.remove('dragging'); });
   b.append(nm, x); tabsEl.insertBefore(b, $('#rNewTab')); t.tabEl = b; t.dirty = false;
 }
+let dragTab = null;
+const tabIndex = el_ => [...tabsEl.children].indexOf(el_);
+function clearDropMarks() { tabsEl.querySelectorAll('.dropb,.dropa').forEach(x => x.classList.remove('dropb', 'dropa')); }
+function placeTab(t, ref, after) {
+  if (!ref || ref === t.tabEl) return;
+  tabsEl.insertBefore(t.tabEl, after ? ref.nextSibling : ref);
+  tabs.sort((a, b) => tabIndex(a.tabEl) - tabIndex(b.tabEl));      // the open-documents list follows the tab strip
+}
+function moveTab(t, d) {
+  const all = [...tabsEl.querySelectorAll('.rtab')], i = all.indexOf(t.tabEl), ref = all[i + d]; if (!ref) return;
+  placeTab(t, ref, d > 0); t.tabEl.focus();
+}
+tabsEl.addEventListener('dragover', e => {
+  if (!dragTab) return;
+  const tab = e.target.closest && e.target.closest('.rtab'); e.preventDefault(); e.dataTransfer.dropEffect = 'move'; clearDropMarks();
+  if (tab && tab !== dragTab.tabEl) { const r = tab.getBoundingClientRect(); tab.classList.add(e.clientX > r.left + r.width / 2 ? 'dropa' : 'dropb'); }
+});
+tabsEl.addEventListener('drop', e => {
+  if (!dragTab) return; e.preventDefault();
+  const tab = e.target.closest && e.target.closest('.rtab'), t = dragTab; dragTab = null; clearDropMarks();
+  if (tab && tab !== t.tabEl) { const r = tab.getBoundingClientRect(); placeTab(t, tab, e.clientX > r.left + r.width / 2); }
+  else if (!tab) { const last = [...tabsEl.querySelectorAll('.rtab')].pop(); if (last && last !== t.tabEl) placeTab(t, last, true); }   // dropped in the empty strip: to the end
+});
 let blankEl = null;                      // an empty "New tab": the start screen in its own tab, filled when a file is opened
 function blankActive() { return !!blankEl && blankEl.getAttribute('aria-selected') === 'true'; }
 function showBlank() {
@@ -278,7 +304,7 @@ function pump(t) {
   }
 }
 function trim(t) { const on = t.pages.filter(p => p.cv); if (on.length <= KEEP) return; on.sort((a, b) => Math.abs(b.i - t.cur + 1) - Math.abs(a.i - t.cur + 1)); on.slice(0, on.length - KEEP).forEach(p => { if (!p.vis) release(p); }); }
-function release(p) { if (p.task) { p.task.cancel(); p.task = null; } if (p.cv) { p.cv.width = p.cv.height = 0; p.cv.remove(); p.cv = null; } p.tl.textContent = ''; p.lk.textContent = ''; p.state = 0; p.rs = 0; p.tls = 0; }
+function release(p) { if (p.task) { p.task.cancel(); p.task = null; } if (p.cv) { p.cv.width = p.cv.height = 0; p.cv.remove(); p.cv = null; } p.tl.textContent = ''; p.lk.textContent = ''; p.state = 0; p.rs = 0; p.tls = 0; p.tlr = null; }
 const rotOf = (t, p) => ((p.page.rotate || 0) + t.rot) % 360;
 async function render(t, p) {
   if (T !== t || (p.state === 2 && p.rs === t.scale)) return;
@@ -311,7 +337,7 @@ async function layers(t, p, s) {
   const rot = rotOf(t, p), vp = p.page.getViewport({ scale: s, rotation: rot });
   if (p.tls !== s) {
     p.tls = s; p.tl.textContent = '';
-    try { const tc = await textOf(t, p.i); if (p.rs !== s) return; await new pdfjsLib.TextLayer({ textContentSource: tc, container: p.tl, viewport: vp }).render(); } catch (e) { /* no text */ }
+    p.tlr = null; try { const tc = await textOf(t, p.i); if (p.rs !== s) return; const L = new pdfjsLib.TextLayer({ textContentSource: tc, container: p.tl, viewport: vp }); await L.render(); p.tlr = L; } catch (e) { /* no text */ }
   }
   links(t, p, vp); drawHits(t, p); drawMeas(t, p);
 }
@@ -415,7 +441,7 @@ function showUndo(msg) {
 async function undoRemove() {
   const t = T; if (!t || !t.undo || !t.undo.length || removing) return; removing = true;
   const prev = t.undo[t.undo.length - 1], rest = t.undo.slice(0, -1);
-  try { const nt = await openOne(prev.file, t.handle, { replace: t, dirty: prev.dirty }); if (nt) { nt.undo = rest; nt.cur = Math.min(prev.cur, nt.n); goTo(nt, nt.cur); toast('Page put back.'); } }
+  try { const nt = await openOne(prev.file, t.handle, { replace: t, dirty: prev.dirty }); if (nt) { nt.undo = rest; nt.cur = Math.min(prev.cur, nt.n); goTo(nt, nt.cur); toast(prev.msg || 'Page put back.'); } }
   catch (e) { toast('Could not undo.', true); }
   removing = false;
 }
@@ -454,7 +480,8 @@ async function files(t) {
   let at; try { at = await t.doc.getAttachments(); } catch (e) { at = null; }
   if (T !== t || prefs.panel !== 'files') return;
   const list = at instanceof Map ? [...at] : at ? Object.entries(at) : [];   // pdf.js 6: Map of id -> { filename, description }
-  if (!list.length) { panel.append(el('p', 'rnone', 'This PDF has no attached files. Files pinned to a page show as a paperclip on that page.')); return; }
+  const add = el('button', 'btn ghost sm rattach', 'Attach a file...'); add.type = 'button'; add.addEventListener('click', () => attachPick(t)); panel.append(add);
+  if (!list.length) { panel.append(el('p', 'rnone', 'This PDF has no attached files. Attach any file to carry it inside this PDF. Files pinned to a page show as a paperclip on that page.')); return; }
   panel.append(el('p', 'rtip', 'Files inside a PDF can be harmful. Dilia never opens them. Save one only if you trust the sender.'));
   const ul = el('ul', 'rfl');
   for (const [id, f] of list) {
@@ -463,6 +490,32 @@ async function files(t) {
     li.append(nm, b); if (f.description) li.append(el('span', 'rfd', f.description)); ul.append(li);
   }
   panel.append(ul);
+}
+const MAXATT = 50 * 1048576;
+let attachIn = null;
+function attachPick(t) {
+  if (!attachIn) { attachIn = el('input'); attachIn.type = 'file'; attachIn.hidden = true; attachIn.setAttribute('aria-hidden', 'true'); document.body.append(attachIn); }
+  attachIn.value = ''; attachIn.onchange = () => { const f = attachIn.files && attachIn.files[0]; attachIn.value = ''; if (f) attachFile(t, f); };
+  attachIn.click();
+}
+async function attachFile(t, f) {
+  if (removing || !tabs.includes(t)) return;
+  if (f.size > MAXATT) { toast(f.name + ' is over 50 MB. Attach a smaller file.', true); return; }
+  if (!f.size) { toast(f.name + ' is empty.', true); return; }
+  removing = true;
+  try {
+    await loadPdfLib();
+    const d = await PDFLib.PDFDocument.load(await t.file.arrayBuffer(), { ignoreEncryption: false, updateMetadata: false });
+    let have = []; try { const at = await t.doc.getAttachments(); have = (at instanceof Map ? [...at.values()] : at ? Object.values(at) : []).map(x => x.filename); } catch (e) { have = []; }
+    let name = String(f.name).replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/^\.+/, '').slice(0, 150) || 'attachment', base = name, n = 1;
+    while (have.includes(name)) { n++; name = base.replace(/(\.[^.]*)?$/, ' (' + n + ')$1'); }
+    await d.attach(new Uint8Array(await f.arrayBuffer()), name, { mimeType: f.type || 'application/octet-stream', creationDate: new Date(f.lastModified || Date.now()), modificationDate: new Date(f.lastModified || Date.now()) });
+    const bytes = await d.save();
+    const file = new File([bytes], t.name, { type: 'application/pdf', lastModified: Date.now() }), prev = { file: t.file, dirty: t.dirty, cur: t.cur, n: t.n, msg: 'Attachment taken out again.' };
+    const nt = await openOne(file, t.handle, { replace: t, dirty: true });
+    if (nt) { nt.undo = (t.undo || []).concat(prev); nt.cur = Math.min(prev.cur, nt.n); goTo(nt, nt.cur); showUndo(name + ' attached. Press Ctrl+S to save it into your PDF.'); }
+  } catch (e) { toast('This file could not be attached. The PDF may be locked or damaged.', true); }
+  removing = false;
 }
 async function saveAttachment(t, id, f) {
   const r = await ask('Save attached file?', [p_('This file came inside the PDF: ' + (f.filename || 'unnamed') + '.'), el('p', 'rwarn', 'Dilia will not open it. Files from unknown senders can harm your computer. Open it only if you trust the sender.')], [{ label: 'Cancel', value: 'no' }, { label: 'Save file', value: 'ok', primary: true }]);
@@ -566,8 +619,21 @@ function hit(d) {
   const r = boxes(t, p, h)[0]; if (r && t.layout !== 'single') { const y = offsetTop(p.el) + r.y - view.clientHeight / 3; if (Math.abs(y - view.scrollTop) > view.clientHeight / 3) view.scrollTop = y; }
   panel.querySelectorAll('.rres[aria-current]').forEach(x => x.removeAttribute('aria-current')); const rr = panel.querySelector(`.rres[data-k="${t.hi}"]`); if (rr) { rr.setAttribute('aria-current', 'true'); rr.scrollIntoView({ block: 'nearest' }); }
 }
+function domBoxes(t, p, h) {            // the exact rectangles of the matched letters, measured on the text you see (pdf.js fits every string to its real width)
+  const L = p.tlr, ps = t.text[p.i]; if (!L || !ps || !p.tl.firstChild) return null;
+  const divs = L.textDivs, strs = L.textContentItemsStr; if (!divs || !strs || divs.length !== ps.map.length || strs.length !== ps.map.length) return null;
+  const pr = p.el.getBoundingClientRect(), out = [];
+  for (let k = 0; k < ps.map.length; k++) {
+    const { it, a } = ps.map[k], len = it.str.length, b = a + len; if (!len || b <= h.a || a >= h.b) continue;
+    const node = divs[k].firstChild; if (!node || node.nodeType !== 3 || strs[k] !== it.str || node.length !== len) return null;
+    const r = document.createRange(); r.setStart(node, Math.max(0, h.a - a)); r.setEnd(node, Math.min(len, h.b - a));
+    for (const c of r.getClientRects()) if (c.width > .5 && c.height > .5) out.push({ x: c.left - pr.left, y: c.top - pr.top, w: c.width, h: c.height });
+  }
+  return out.length ? out : null;
+}
 function boxes(t, p, h) {
   const ps = t.text[p.i]; if (!ps || !p.page) return [];
+  const dom = domBoxes(t, p, h); if (dom) return dom;
   const vp = p.page.getViewport({ scale: t.scale, rotation: rotOf(t, p) }), out = [];
   for (const { it, a } of ps.map) {
     const len = it.str.length, b = a + len; if (!len || b <= h.a || a >= h.b) continue;

@@ -255,3 +255,7 @@ body.rapp:has(.rd.readmode) .rd{height:100dvh}
 .rbtn.rbtxt.rsa{box-shadow:none;color:var(--ink);font-weight:600;font-size:13px}
 .rbtn.rbtxt.rsa:hover{background:#0b12200f}
 .rmi kbd{border:0;box-shadow:none;background:none;padding:0}
+.rtab.dragging{opacity:.45}
+.rtab.dropb{box-shadow:inset 3px 0 0 var(--magenta)}
+.rtab.dropa{box-shadow:inset -3px 0 0 var(--magenta)}
+.rattach{margin:8px 0 4px}
