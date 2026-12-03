@@ -677,4 +677,29 @@ dict(slug='how-to-calculate-vat', tool='vat-calculator', toolname='VAT calculato
  faq=[('Is the UAE VAT rate 5%?', 'Yes. The standard rate is 5%, and it has been since VAT started on 1 January 2018.'), ('Can I use another rate?', 'Yes. Type any rate in the VAT rate box.'), ('Is anything uploaded?', 'No. It is worked out in your browser.')],
  related=['uae-gratuity-calculation', 'days-between-two-dates', 'count-words-and-characters-online']),
 
+
+dict(slug='do-online-pdf-tools-upload-your-files', tool='', toolname='', title='Do Online PDF Tools Upload Your Files?',
+ desc='What popular online PDF tools say they do with your file, how long they keep it, and how to check any tool yourself in two minutes.',
+ intro='Most online PDF tools send your file to a server, process it there and send the result back. The better ones say how long they keep it. This guide sets out what some well-known tools say in their own words, then shows how to check any tool yourself.',
+ steps=['Open the tool in your browser, then open the developer tools (F12, or Ctrl+Shift+I) and choose the Network tab.',
+        'Add a file and run the tool.',
+        'Look for a request that sends data out, such as a POST or PUT to a server. If your file is going somewhere, it shows up here.',
+        'Second test: after the page has loaded, turn off your internet and run the tool again. A tool that still works is not sending your file anywhere.'],
+ sections=[('What these tools say about your file', [
+    'Smallpdf says files from its free tools are deleted from its servers after one hour, and that files kept in an account stay until you delete them.',
+    'iLovePDF says an uploaded document is deleted within two hours, and a Delete it now button on the download page removes it sooner.',
+    'PDF24 says its online tools process files on its own servers and delete them after one hour, or sooner if you remove them yourself. It also offers PDF24 Creator, a Windows program for working offline.',
+    'Sejda says in its privacy policy that it stores uploaded files and the processed result only to give you enough time to process and download them.',
+    'Xodo lists every tool on its privacy page. Some run in the browser. Others, such as OCR and PDF to text, are uploaded for processing, and it says those files are removed after about one hour.']),
+  ('What a deletion promise does and does not tell you', ['Deleted after an hour means your file sat on someone else\'s server for that hour. You cannot check the promise yourself. It is reasonable from a company with a clear policy, but for a tax return, a contract or an ID scan, the safest file is one that never left your device.']),
+  ('What Dilia does', ['Dilia processes the file in your browser. It does not upload the contents or the names of your files. We test this: an automated check attaches a marked file to every file tool, runs the tools, watches every network request, and blocks the release if the marker leaves the page. The full explanation is on the How privacy works page.']),
+  ('Where server tools are better', ['A server can handle very large files and heavy conversions that a phone cannot. Dilia works inside your device\'s memory, so a very large file may be slow or fail. Server tools also offer share links and online storage, which Dilia does not.']),
+  ('Which should you use', ['For everyday jobs with ordinary files, either kind is fine. For anything personal or confidential, use a tool that runs on your device, and check it with the steps above.']),
+  ('Sources', ['Checked on 3 December 2026 on each company\'s own pages: the Smallpdf help article Is Smallpdf safe, the iLovePDF article Is iLovePDF safe, the PDF24 questions and answers page, the Sejda privacy policy (effective 4 May 2024) and the Xodo tool privacy page. Policies change, so read the current page before you rely on this.'])],
+ faq=[('Do online PDF tools upload my files?', 'Most do. They send the file to a server, process it and send the result back. Some run only part of the work in the browser. The Network tab test above shows what a tool does.'),
+      ('Is it safe to upload a PDF to an online tool?', 'It depends on the file and the company. Ordinary files are usually fine with a tool that has a clear deletion policy. For confidential files, use a tool that runs on your device.'),
+      ('How do I know a tool does not upload my file?', 'Open the Network tab and run the tool, looking for outgoing requests that carry your file. Or turn off your internet after the page loads and see if it still works.'),
+      ('Does Dilia upload my files?', 'No. Dilia does not upload the contents or the names of your files.')],
+ related=['merge-pdf-files', 'compress-pdf-for-email', 'rotate-pdf-pages']),
+
 ]
