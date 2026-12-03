@@ -24,6 +24,9 @@ LINES = {
     'Life': ('Life', 'life/', None, None, 'life', 'life'), 'Play': ('Play', 'play/', None, None, 'play', 'play'),
     'Pulse': ('Pulse', 'news/', None, None, 'pulse', 'pulse'), 'Guides': ('Guides', 'blog/', None, None, 'guides', 'guides'),
 }
+# Cloudflare Pages serves tools.html at /tools and redirects /tools.html there, so the public address is /tools
+PUBLIC = {'tools.html': 'tools'}
+pub = lambda u: PUBLIC.get(u, u)
 HUBS = {'tools.html', 'pdf/', 'image/', 'text/', 'qr/', 'calc/', 'convert/', 'life/', 'play/', 'news/', 'blog/'}
 E = lambda s: html.escape(s, quote=True)
 U = lambda s: html.unescape(re.sub(r'<[^>]+>', '', s)).strip()
@@ -104,7 +107,7 @@ def faq(s):
 
 
 def crumbs(items):
-    return {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': SITE_URL + u} for i, (n, u) in enumerate(items)]}
+    return {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': SITE_URL + pub(u)} for i, (n, u) in enumerate(items)]}
 
 
 def h1_text(s):
@@ -131,7 +134,7 @@ def build(s, url):
     if url == '':
         graph += [{'@type': 'Organization', '@id': SITE_URL + '#org', 'name': 'Dilia', 'url': SITE_URL, 'logo': SITE_URL + 'assets/share/logo.png'},
                   {'@type': 'WebSite', '@id': SITE_URL + '#site', 'name': 'Dilia', 'url': SITE_URL, 'publisher': {'@id': SITE_URL + '#org'},
-                   'potentialAction': {'@type': 'SearchAction', 'target': {'@type': 'EntryPoint', 'urlTemplate': SITE_URL + 'tools.html?q={search_term_string}'}, 'query-input': 'required name=search_term_string'}}]
+                   'potentialAction': {'@type': 'SearchAction', 'target': {'@type': 'EntryPoint', 'urlTemplate': SITE_URL + 'tools?q={search_term_string}'}, 'query-input': 'required name=search_term_string'}}]
         trail = [('Home', '')]
     else:
         trail = [('Home', '')]
@@ -143,34 +146,34 @@ def build(s, url):
         else: here = name
         trail.append((here, url))
         if url in HUBS:
-            graph.append({'@type': 'CollectionPage', 'name': title, 'url': SITE_URL + url, 'description': desc, 'isPartOf': {'@id': SITE_URL + '#site'}})
+            graph.append({'@type': 'CollectionPage', 'name': title, 'url': SITE_URL + pub(url), 'description': desc, 'isPartOf': {'@id': SITE_URL + '#site'}})
         elif line == 'Pulse':
             d = re.search(r'<time datetime="(\d{4}-\d{2}-\d{2})"', s)
-            art = {'@type': 'NewsArticle', 'headline': name[:110], 'description': desc, 'url': SITE_URL + url, 'image': [image],
+            art = {'@type': 'NewsArticle', 'headline': name[:110], 'description': desc, 'url': SITE_URL + pub(url), 'image': [image],
                    'author': {'@type': 'Organization', 'name': 'Dilia Pulse desk', 'url': SITE_URL + 'news/'},
                    'publisher': {'@type': 'Organization', 'name': 'Dilia', 'logo': {'@type': 'ImageObject', 'url': SITE_URL + 'assets/share/logo.png'}}}
             if d: art['datePublished'] = art['dateModified'] = d.group(1)
             graph.append(art)
         elif line == 'Guides':
-            graph.append({'@type': 'Article', 'headline': name[:110], 'description': desc, 'url': SITE_URL + url, 'image': [image],
+            graph.append({'@type': 'Article', 'headline': name[:110], 'description': desc, 'url': SITE_URL + pub(url), 'image': [image],
                           'author': {'@type': 'Organization', 'name': 'Dilia'}, 'publisher': {'@type': 'Organization', 'name': 'Dilia'}})
         elif line in LINES:
             cat = {'Play': 'GameApplication', 'Life': 'LifestyleApplication', 'Calc': 'FinanceApplication'}.get(line, 'UtilitiesApplication')
-            graph.append({'@type': 'WebApplication', 'name': name, 'url': SITE_URL + url, 'description': desc, 'applicationCategory': cat,
+            graph.append({'@type': 'WebApplication', 'name': name, 'url': SITE_URL + pub(url), 'description': desc, 'applicationCategory': cat,
                           'operatingSystem': 'Any (runs in the web browser)', 'isAccessibleForFree': True,
                           'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'}})
         else:
-            graph.append({'@type': 'WebPage', 'name': title, 'url': SITE_URL + url, 'description': desc})
+            graph.append({'@type': 'WebPage', 'name': title, 'url': SITE_URL + pub(url), 'description': desc})
     graph.append(crumbs(trail))
     f = faq(s)
     if f: graph.append(f)
     ld = json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     ogtype = 'article' if line in ('Pulse', 'Guides') and url not in HUBS else 'website'
     block = '\n'.join([START,
-        f'<link rel="canonical" href="{E(SITE_URL + url)}">',
+        f'<link rel="canonical" href="{E(SITE_URL + pub(url))}">',
         f'<meta property="og:type" content="{ogtype}">', '<meta property="og:site_name" content="Dilia">',
         f'<meta property="og:title" content="{E(title)}">', f'<meta property="og:description" content="{E(desc)}">',
-        f'<meta property="og:url" content="{E(SITE_URL + url)}">', f'<meta property="og:image" content="{E(image)}">',
+        f'<meta property="og:url" content="{E(SITE_URL + pub(url))}">', f'<meta property="og:image" content="{E(image)}">',
         '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">',
         '<meta name="twitter:card" content="summary_large_image">', f'<meta name="twitter:title" content="{E(title)}">',
         f'<meta name="twitter:description" content="{E(desc)}">', f'<meta name="twitter:image" content="{E(image)}">',
@@ -229,7 +232,7 @@ def run():
         maps.setdefault(smap, []).append(url)
     files = {}
     for name, urls in sorted(maps.items()):
-        body = ''.join(f'<url><loc>{E(SITE_URL + u)}</loc></url>\n' for u in sorted(urls))
+        body = ''.join(f'<url><loc>{E(SITE_URL + pub(u))}</loc></url>\n' for u in sorted(urls))
         files[f'sitemap-{name}.xml'] = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}</urlset>\n'
     files['sitemap.xml'] = ('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                             + ''.join(f'<sitemap><loc>{SITE_URL}sitemap-{n}.xml</loc></sitemap>\n' for n in sorted(maps)) + '</sitemapindex>\n')
