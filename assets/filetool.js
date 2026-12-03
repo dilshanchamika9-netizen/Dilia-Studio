@@ -105,12 +105,24 @@ function summary() {
     msg = ok ? 'Recognition runs on this device. A page takes a few seconds.' : 'Every page already has text. Untick the box to read them again.';
   } else {
     S('s1', kb(doc.size)); S('s2', doc.outSize ? kb(doc.outSize) : '-'); S('s3', doc.outSize ? Math.max(0, Math.round((1 - doc.outSize / doc.size) * 100)) + '%' : '-');
-    msg = 'Pick a level, then compress. If the result is not smaller, nothing is downloaded.';
+    msg = 'Pick a level or a target size, then compress. If the result is not smaller, nothing is downloaded.';
+    if (lvl() === 'target') { const v = parseFloat($('#tgtIn').value); if (!(v >= 0.05 && v <= 500)) { ok = false; msg = 'Enter a target size between 0.05 and 500 MB.'; } }
   }
   go.disabled = busy || !ok;
   note.textContent = msg;
 }
 ['pw1', 'pw2'].forEach(i => { const e = $('#' + i); if (e) e.addEventListener('input', () => { showErr(''); clearDone(); summary(); }); });
+
+/* ---------- compress options: target size and presets ---------- */
+if (MODE === 'compress') {
+  const tIn = $('#tgtIn');
+  const dimNow = () => document.querySelectorAll('[data-for]').forEach(e => e.classList.toggle('dim', e.dataset.for !== lvl()));
+  const sel = () => { document.querySelector('input[name=lv][value=target]').checked = true; dimNow(); };
+  document.querySelectorAll('.presets button').forEach(b => b.addEventListener('click', e => { e.preventDefault(); tIn.value = b.dataset.mb; sel(); clearDone(); summary(); }));
+  dimNow();
+  tIn.addEventListener('focus', sel); tIn.addEventListener('input', () => { sel(); clearDone(); summary(); });
+  document.querySelectorAll('input[name=lv]').forEach(r => r.addEventListener('change', () => { document.querySelectorAll('[data-for]').forEach(e => e.classList.toggle('dim', e.dataset.for !== lvl())); clearDone(); summary(); }));
+}
 
 /* ---------- compress: re-encode the photos (JPEG) inside the file ---------- */
 const N = n => PDFLib.PDFName.of(n);
@@ -134,8 +146,11 @@ function jpegInfo(obj) {
 function countPhotos(lib) { let n = 0; for (const [, o] of lib.context.enumerateIndirectObjects()) if (jpegInfo(o)) n++; return n; }
 
 const LEVELS = { light: { q: .82, max: 1e9 }, medium: { q: .7, max: 1800 }, strong: { q: .55, max: 1200 } };
-async function compressFile() {
-  const L = LEVELS[lvl()], lib = await PDFLib.PDFDocument.load(doc.bytes, { updateMetadata: false });
+// Steps for "Target size": lightest first. The search keeps the lightest step that fits.
+const STEPS = [LEVELS.light, { q: .76, max: 2200 }, LEVELS.medium, { q: .66, max: 1650 }, { q: .62, max: 1500 }, { q: .58, max: 1350 }, LEVELS.strong, { q: .48, max: 1100 }, { q: .4, max: 900 }, { q: .32, max: 700 }, { q: .26, max: 520 }, { q: .2, max: 380 }];
+const targetBytes = () => Math.round(Math.max(0.05, Math.min(500, parseFloat($('#tgtIn').value) || 0)) * 1048576);
+async function compressFile(L, p0, p1) {
+  const lib = await PDFLib.PDFDocument.load(doc.bytes, { updateMetadata: false });
   const found = [];
   for (const [ref, o] of lib.context.enumerateIndirectObjects()) { const i = jpegInfo(o); if (i) found.push({ ref, o, ...i }); }
   let changed = 0;
@@ -154,11 +169,30 @@ async function compressFile() {
         lib.context.assign(ref, PDFLib.PDFRawStream.of(nd, bytes)); changed++;
       }
     } catch (e) { /* leave this photo as it is */ }
-    prog.style.width = Math.round(8 + 80 * (k + 1) / found.length) + '%'; await tick();
+    prog.style.width = Math.round(p0 + (p1 - p0) * (k + 1) / found.length) + '%'; await tick();
   }
   lib.setProducer('Dilia');
   const out = await lib.save({ useObjectStreams: true });
   return { out, changed, total: found.length };
+}
+// Target size: binary search over STEPS (at most 4 runs for 8 steps). Returns the lightest step that fits, or the strongest one with miss set.
+async function compressToTarget() {
+  const tgt = targetBytes();
+  if (doc.size <= tgt) { const e = new Error('small'); e.small = `This PDF is already ${kb(doc.size)}, under your ${kb(tgt)} target.`; throw e; }
+  let lo = 0, hi = STEPS.length - 1, best = null, tries = 0;
+  const span = Math.ceil(Math.log2(STEPS.length)) + 1;
+  // first try the strongest step: if it does not fit, no step will
+  note.textContent = 'Checking the smallest size this file can reach...';
+  const strongest = await compressFile(STEPS[hi], 6, 6 + 82 / span); tries++;
+  if (strongest.out.length > tgt) return { ...strongest, miss: true, tgt };
+  best = { ...strongest, step: hi }; hi--;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    note.textContent = `Finding the lightest setting that fits (${tries + 1})...`;
+    const r = await compressFile(STEPS[mid], 6 + 82 * tries / span, 6 + 82 * (tries + 1) / span); tries++;
+    if (r.out.length <= tgt) { best = { ...r, step: mid }; hi = mid - 1; } else lo = mid + 1;
+  }
+  return { ...best, tgt };
 }
 
 /* ---------- OCR: add an invisible text layer on top of the scanned pages ---------- */
@@ -282,12 +316,16 @@ async function run() {
     const r = await ocrFile();
     return { bytes: r.out, name: cleanName(outName.value, CFG.fallback, 'pdf'), info: `${plural(r.pages, 'page')} read, ${r.words.toLocaleString('en-US')} words found` };
   }
-  const r = await compressFile();
+  const target = lvl() === 'target';
+  const r = target ? await compressToTarget() : await compressFile(LEVELS[lvl()], 8, 88);
   doc.outSize = r.out.length; summary();
+  if (target && r.miss) {
+    const e = new Error('small'); e.small = r.total ? `This PDF cannot reach ${kb(r.tgt)}. The smallest it gets is ${kb(r.out.length)}. Text and drawings cannot be shrunk. Try a larger target.` : `This PDF has no photos to shrink, so it cannot reach ${kb(r.tgt)}.`; throw e;
+  }
   if (r.out.length >= doc.size * 0.98) {
     const e = new Error('small'); e.small = r.total ? 'This PDF could not be made noticeably smaller at this level. Try a stronger level.' : 'This PDF has no photos to shrink, so it cannot get much smaller.'; throw e;
   }
-  return { bytes: r.out, name: cleanName(outName.value, CFG.fallback, 'pdf'), info: `${r.changed} of ${plural(r.total, 'photo')} shrunk, saved ${Math.round((1 - r.out.length / doc.size) * 100)}%` };
+  return { bytes: r.out, name: cleanName(outName.value, CFG.fallback, 'pdf'), info: `${r.changed} of ${plural(r.total, 'photo')} shrunk, saved ${Math.round((1 - r.out.length / doc.size) * 100)}%${target ? ', under your target' : ''}` };
 }
 go.addEventListener('click', async () => {
   if (busy || go.disabled) return;

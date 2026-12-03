@@ -18,6 +18,7 @@ step "Calculator pages" python3 dev/tests/test-calc.py
 step "Hostile PDF guard" python3 dev/tests/test-guard.py
 step "No upload: file contents never leave the device (134 file tools, real operations, service worker)" python3 dev/tests/test-no-upload.py
 step "Hostile files: names, metadata, SVG and text never become page markup; ZIP names and limits" python3 dev/tests/test-hostile-content.py
+step "Compress PDF: target size and presets" python3 dev/tests/test-compress-target.py
 step "Fill forms: My details" python3 dev/tests/test-autofill.py
 step "Reader: Comments panel" python3 dev/tests/test-comments.py
 step "Reader: zoom, print dialog, copy, highlight, OCR prompt, Edit button (APP-01..08)" python3 dev/tests/test-reader-app.py

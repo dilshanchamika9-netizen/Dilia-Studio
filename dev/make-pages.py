@@ -117,8 +117,10 @@ OPT_UNLOCK = ('<div class="optfield grow"><label class="lbl" for="pw1">Password<
 OPT_COMPRESS = ('<div class="optfield wide"><span class="lbl">How much to shrink</span><div class="radios" role="radiogroup" aria-label="Level">'
   '<label class="radio"><input type="radio" name="lv" value="light" checked><b>Light</b><small>Photos stay sharp. Smallest saving.</small></label>'
   '<label class="radio"><input type="radio" name="lv" value="medium"><b>Medium</b><small>Good for email. Photos slightly softer.</small></label>'
-  '<label class="radio"><input type="radio" name="lv" value="strong"><b>Strong</b><small>Smallest file. Photos clearly softer.</small></label></div>'
-  '<p class="hint">Shrinks the photos inside the PDF. Text and drawings are left untouched, so a PDF that is mostly text will not get much smaller.</p></div>')
+  '<label class="radio"><input type="radio" name="lv" value="strong"><b>Strong</b><small>Smallest file. Photos clearly softer.</small></label>'
+  '<label class="radio" data-for="target"><input type="radio" name="lv" value="target"><b>Target size</b><small>Uses the lightest shrinking that fits. Good for upload limits.</small><span class="name"><input id="tgtIn" type="number" min="0.05" max="500" step="0.05" value="1" inputmode="decimal" aria-label="Target size in MB"><em>MB</em></span>'
+  '<span class="presets" role="group" aria-label="Common size limits"><button type="button" data-mb="0.5">500 KB</button><button type="button" data-mb="1">1 MB</button><button type="button" data-mb="2">2 MB</button><button type="button" data-mb="5">5 MB</button><button type="button" data-mb="10">10 MB</button></span></label></div>'
+  '<p class="hint">Shrinks the photos inside the PDF. Text and drawings are left untouched, so a PDF that is mostly text will not get much smaller. With a target size, the tool says so if the file cannot reach it.</p></div>')
 
 OPT_OCR = (chk('skipText', 'Skip pages that already have text', True)
   + '<div class="optfield wide"><p class="hint">Reads the words on scanned pages and hides them behind the picture, so the PDF becomes searchable and you can copy text. The pages look exactly the same. English only for now. The first run loads about 6 MB, then it is remembered.</p></div>')

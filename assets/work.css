@@ -309,3 +309,4 @@ body.work{background:#fbfbfc}
 .go:not([disabled]):hover{background:#1f2633}
 html[data-theme=dark] .go:not([disabled]){background:#f3f5fa;color:#0b1220}
 @media (max-width:600px){.ws-head{padding:28px 0 22px}.ws-head .lead{font-size:16px}.steps li span{display:none}.steps{width:min(240px,100%)}.board{border-radius:22px;padding:14px}}
+.presets{grid-column:2;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.presets button{font:600 13px var(--font);padding:6px 11px;border-radius:999px;border:0;box-shadow:inset 0 0 0 1.5px var(--line2);background:#fff;color:var(--ink);cursor:pointer}.presets button:hover{box-shadow:inset 0 0 0 1.5px var(--magenta);color:var(--magenta)}
