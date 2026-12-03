@@ -68,7 +68,7 @@ with sync_playwright() as p:
     for t in TPL:
         pg.click('#rsTpl .iv-sg[data-v=%s]' % t); pg.emulate_media(media='print')
         pdf = os.path.join(tempfile.mkdtemp(), t + '.pdf'); pg.pdf(path=pdf, prefer_css_page_size=True, print_background=False)
-        txt = subprocess.run(['pdftotext', pdf, '-'], capture_output=True, text=True).stdout
+        import pypdf; txt = ' '.join(x.extract_text() for x in pypdf.PdfReader(pdf).pages)
         ok('Operations Manager' in txt and 'Northwind Logistics' in txt and 'alex.morgan@example.com' in txt, 'PDF text is real text: ' + t)
         pg.emulate_media(media='screen')
     pg.click('#rsExample'); pg.click('#rsTpl .iv-sg[data-v=plain]')
@@ -76,7 +76,7 @@ with sync_playwright() as p:
     for i in range(14):
         if pg.locator('#rs_exp%d_role' % i).count(): pg.fill('#rs_exp%d_role' % i, 'Role %d' % i); pg.fill('#rs_exp%d_bul' % i, 'Did thing one\nDid thing two\nDid thing three')
     pg.emulate_media(media='print'); pdf = os.path.join(tempfile.mkdtemp(), 'long.pdf'); pg.pdf(path=pdf, prefer_css_page_size=True)
-    info_ = subprocess.run(['pdfinfo', pdf], capture_output=True, text=True).stdout; pages = int([l for l in info_.splitlines() if l.startswith('Pages')][0].split()[1]); ok(pages >= 2, 'long resume flows onto more pages: %d' % pages)
+    import pypdf; pages = len(pypdf.PdfReader(pdf).pages); ok(pages >= 2, 'long resume flows onto more pages: %d' % pages)
     pg.emulate_media(media='screen')
     ok(not errs, 'no console errors: ' + str(errs[:3])); ok(not reqs, 'no outside requests: ' + str(reqs[:3]))
     m = ctx.new_page(); m.set_viewport_size({'width': 390, 'height': 800}); m.goto(B + '/resume-builder/'); m.wait_for_selector('#rsPaper .rs-name'); m.click('#rsExample')
