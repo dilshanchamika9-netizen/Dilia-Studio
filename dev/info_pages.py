@@ -9,7 +9,7 @@ LOG = [
   '<b>Invoice generator (new).</b> Make an invoice, quote, receipt, proforma invoice, credit note, purchase order or delivery note, then print it or save it as a PDF. Tax presets for the UAE, Saudi Arabia, the UK, Germany, France, India, Sri Lanka, Australia, Singapore and Canada, each with its official source and the date it was checked, or set your own tax name and rate. Nine templates, your own logo and footer image, accent colour, fonts, A4 or Letter. See the <a href="../invoice-generator/">Invoice generator</a>.',
   '<b>Compress PDF:</b> pick a target size (500 KB to 10 MB) and Dilia looks for the lightest setting that fits.',
   '<b>Reader:</b> a Menu button, a new empty tab, close crosses on panels, a visible Save as, PDF to Word and PowerPoint in the app tools, drag to reorder tabs, attach a file to a PDF, and search highlights now match the whole word.',
-  '<b>Edit PDF:</b> shapes and marks are drawn only by dragging, and the tool returns to Select after one shape.',
+  '<b>Edit PDF:</b> drag a page by its handle to put it in a new place (arrow keys work too, and Undo brings the old order back). Shapes and marks are drawn only by dragging, and the tool returns to Select after one shape.',
   '<b>New pages:</b> Terms of use, Contact, How privacy works and Open-source licences. New guides on rotating PDFs and on whether online PDF tools upload your files.',
  ]),
  ('2 December 2026', [
@@ -49,7 +49,6 @@ LOG = [
 # (status, title, one line)
 PLAN = [
  ('Next', 'Edit PDF: floating toolbar', 'A small toolbar that appears next to the item you select.'),
- ('Planned', 'Edit PDF: drag to reorder pages', 'Drag page thumbnails to put pages in a new order.'),
  ('Planned', 'Redact PDF: form fields', 'Remove the contents of form fields as well as the page text.'),
  ('Planned', 'Reader: re-editable edits', 'Reopen a PDF and change marks you made earlier.'),
  ('Planned', 'Reader: pin favourite tools', 'Pin the tools you use most and choose a vertical or horizontal toolbar.'),

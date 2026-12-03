@@ -261,7 +261,7 @@ async function load(list) {
 
 /* ---------- page bar: delete, zoom, rotate, insert a blank page ---------- */
 const PI_ = { del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6', zin: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4M8 11h6M11 8v6', zout: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4M8 11h6',
-  plus: 'M12 5v14M5 12h14', up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6', rl: 'M4 4v5h5M5 9a8 8 0 1 1-1 5', rr: 'M20 4v5h-5M19 9a8 8 0 1 0 1 5', ins: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v8M8 12h8' };
+  plus: 'M12 5v14M5 12h14', up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6', rl: 'M4 4v5h5M5 9a8 8 0 1 1-1 5', rr: 'M20 4v5h-5M19 9a8 8 0 1 0 1 5', ins: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v8M8 12h8', drag: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01' };
 const PI = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PI_[k]}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const PB = (k, label) => `<button type="button" class="pgb" data-pa="${k}" title="${label}" aria-label="${label}">${PI(k)}</button>`;
 const insBtn = at => `<div class="pgapw"><span class="pgl"></span><span class="pinsw"><button type="button" class="pins" data-pa="insm" data-at="${at}" aria-haspopup="true" aria-label="Add a page here" title="Add a page here">${PI('plus')}</button><span class="pinsm" hidden><button type="button" data-pa="ins" data-at="${at}">Blank page</button><button type="button" data-pa="insf" data-at="${at}">Pages from a PDF</button></span></span><span class="pgl"></span></div>`;
@@ -272,7 +272,7 @@ function blankPage(w, h) {
   return { blank: true, page: null, vp, w, h, rot: 0, xr: 0, done: 0, text: [] };
 }
 pagesEl.addEventListener('click', e => {
-  const b = e.target.closest('[data-pa]'); if (!b || !doc) return;
+  const b = e.target.closest('[data-pa]'); if (!b || !doc || b.dataset.pa === 'drag') return;
   endEdit();
   const a = b.dataset.pa, id = +(b.closest('.pblk') || {}).dataset?.p, pos = order.indexOf(id);
   if (a === 'insm') { const m = b.parentElement.querySelector('.pinsm'), op = m.hidden; pagesEl.querySelectorAll('.pinsm').forEach(x => { x.hidden = true; }); m.hidden = !op; return; }
@@ -296,6 +296,32 @@ pagesEl.addEventListener('click', e => {
     commit(); pv.push(blankPage(ref.w, ref.h)); order.splice(at, 0, pv.length - 1); build();
     setTimeout(() => { const el = pv[pv.length - 1].el; el && el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 50);
   }
+});
+/* drag a page by its handle to a new place: drop line, auto-scroll near the edges, Esc cancels, arrow keys on the handle move it by one, Undo brings the old order back */
+let pgDrag = null;
+function dropIndex(y) { const bl = [...pagesEl.querySelectorAll('.pblk')]; for (let k = 0; k < bl.length; k++) { const r = bl[k].getBoundingClientRect(); if (y < r.top + r.height / 2) return k; } return bl.length; }
+function showDrop(k) { pagesEl.querySelectorAll('.dropb,.dropa').forEach(x => x.classList.remove('dropb', 'dropa')); const bl = [...pagesEl.querySelectorAll('.pblk')]; if (k < 0) return; if (k < bl.length) bl[k].classList.add('dropb'); else if (bl.length) bl[bl.length - 1].classList.add('dropa'); }
+function endPgDrag(apply) {
+  if (!pgDrag) return; const d = pgDrag; pgDrag = null; cancelAnimationFrame(d.raf); document.body.classList.remove('pgdragging'); d.blk.classList.remove('dragging'); showDrop(-1);
+  document.removeEventListener('pointermove', pgMove); document.removeEventListener('pointerup', pgUp); document.removeEventListener('pointercancel', pgCancel); document.removeEventListener('keydown', pgKey, true);
+  if (!apply || d.to == null) return; const from = order.indexOf(d.id); let to = d.to; if (to > from) to--; if (to === from) return;
+  commit(); order.splice(from, 1); order.splice(to, 0, d.id); build(); toast('Page ' + (from + 1) + ' moved to place ' + (to + 1) + '. Press Undo to put it back.');
+  setTimeout(() => pv[d.id].el && pv[d.id].el.scrollIntoView({ block: 'center', behavior: 'smooth' }), 30);
+}
+function pgMove(e) { if (!pgDrag) return; pgDrag.y = e.clientY; pgDrag.to = dropIndex(e.clientY); showDrop(pgDrag.to); }
+function pgUp() { endPgDrag(true); }
+function pgCancel() { endPgDrag(false); }
+function pgKey(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endPgDrag(false); } }
+function pgScroll() { if (!pgDrag) return; const h = innerHeight, y = pgDrag.y; let dy = 0; if (y < 170) dy = -Math.ceil((170 - y) / 6); else if (y > h - 90) dy = Math.ceil((y - (h - 90)) / 5); if (dy) { scrollBy(0, dy); pgDrag.to = dropIndex(y); showDrop(pgDrag.to); } pgDrag.raf = requestAnimationFrame(pgScroll); }
+pagesEl.addEventListener('pointerdown', e => {
+  const b = e.target.closest('[data-pa="drag"]'); if (!b || !doc || e.button) return; e.preventDefault(); endEdit();
+  const blk = b.closest('.pblk'); pgDrag = { id: +blk.dataset.p, blk, y: e.clientY, to: null, raf: 0 }; blk.classList.add('dragging'); document.body.classList.add('pgdragging');
+  document.addEventListener('pointermove', pgMove); document.addEventListener('pointerup', pgUp); document.addEventListener('pointercancel', pgCancel); document.addEventListener('keydown', pgKey, true); pgDrag.raf = requestAnimationFrame(pgScroll);
+});
+pagesEl.addEventListener('keydown', e => {
+  const b = e.target.closest && e.target.closest('[data-pa="drag"]'); if (!b || !doc || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return; e.preventDefault();
+  const id = +b.closest('.pblk').dataset.p, pos = order.indexOf(id), to = pos + (e.key === 'ArrowUp' ? -1 : 1); if (to < 0 || to >= order.length) return;
+  commit(); [order[pos], order[to]] = [order[to], order[pos]]; build(); setTimeout(() => { const nb = pv[id].el && pv[id].el.closest('.pblk').querySelector('[data-pa="drag"]'); if (nb) { nb.focus(); nb.closest('.pblk').scrollIntoView({ block: 'center' }); } }, 30);
 });
 $('#insPick').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f || !doc) return;
@@ -390,7 +416,7 @@ function build() {
     blk.className = 'pblk'; blk.dataset.p = i;
     const nm = 'page ' + (k + 1);
     blk.innerHTML = insBtn(k) + `<div class="pframe"><div class="epage" data-p="${i}"><canvas></canvas><div class="layer" data-p="${i}"></div></div>`
-      + `<span class="ptag">${k + 1} / ${order.length}</span><div class="ptools" role="toolbar" aria-label="Tools for ${nm}">${PB('rl', 'Turn ' + nm + ' left')}${PB('rr', 'Turn ' + nm + ' right')}<i></i>${PB('up', 'Move ' + nm + ' up')}${PB('down', 'Move ' + nm + ' down')}<i></i>${PB('zout', 'Zoom out')}${PB('zin', 'Zoom in')}<i></i>${PB('del', 'Delete ' + nm)}</div></div>`;
+      + `<span class="ptag">${k + 1} / ${order.length}</span><div class="ptools" role="toolbar" aria-label="Tools for ${nm}">${PB('rl', 'Turn ' + nm + ' left')}${PB('rr', 'Turn ' + nm + ' right')}<i></i>${PB('drag', 'Drag ' + nm + ' to a new place (or use the arrow keys)')}${PB('up', 'Move ' + nm + ' up')}${PB('down', 'Move ' + nm + ' down')}<i></i>${PB('zout', 'Zoom out')}${PB('zin', 'Zoom in')}<i></i>${PB('del', 'Delete ' + nm)}</div></div>`;
     pagesEl.append(blk);
     const el = blk.querySelector('.epage');
     p.el = el; p.frame = blk.querySelector('.pframe'); p.canvas = el.querySelector('canvas'); p.layer = el.querySelector('.layer'); p.done = 0;
@@ -1405,5 +1431,5 @@ addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.retur
 pick.addEventListener('change', () => { if (pick.files.length) load(pick.files); pick.value = ''; });
 Kit.dropAnywhere(fl => { const f = [...fl]; if (doc && f.length && /^image\//.test(f[0].type)) { $('#imgPick').files = fl; $('#imgPick').dispatchEvent(new Event('change')); } else load(fl); });
 build(); setTool('select');
-window.__dilia = { get objs() { return objs; }, get pv() { return pv; }, get fields() { return fields; }, get formVals() { return formVals; }, get S() { return S; }, get lib() { return doc.lib; }, runFontKey, pageOps, parseToUnicode, findOrig };
+window.__dilia = { get objs() { return objs; }, get pv() { return pv; }, get fields() { return fields; }, get formVals() { return formVals; }, get S() { return S; }, get order() { return order; }, get lib() { return doc.lib; }, runFontKey, pageOps, parseToUnicode, findOrig };
 }
