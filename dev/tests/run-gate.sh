@@ -37,6 +37,7 @@ step "PDF tools survive a lost connection" python3 dev/tests/test-offline.py
 step "Convert: PDF to Word, PowerPoint, PNG, AI to PDF and the Convert page" python3 dev/tests/test-convert.py
 step "Editor: Annotate and Shapes menus, page bar (delete, zoom, rotate, insert page)" python3 dev/tests/test-editor-pages.py
 step "Editor: drag a page to a new place, keys, auto-scroll, Undo, saved order" python3 dev/tests/test-editor-reorder.py
+step "Redact: form fields on redacted pages are removed, other pages keep theirs" python3 dev/tests/test-editor-redact-fields.py
 step "Editor stage 2: end handles, insert pages from a PDF, move pages, links, create form fields, phone toolbar" python3 dev/tests/test-editor-stage2.py
 step "Editor colours: eyedropper from the page, white, white-out colour, selection frame" python3 dev/tests/test-editor-colour.py
 step "Edit text keeps the PDF font and weight (regression: pdf.js 6 font names)" python3 dev/tests/test-edit.py

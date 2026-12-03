@@ -1169,15 +1169,27 @@ function summary() {
 
 /* ---------- saving ---------- */
 const rgb = h => PDFLib.rgb(parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255);
-/* Redaction: pages with redactions are drawn to a picture with the black boxes burned in, and the saved file is rebuilt
-   from scratch so the original page content (and its text) is not carried over. */
+/* Redaction: each page with a redaction is replaced by a picture with the black boxes burned in. The other pages stay as they
+   are, so their form fields keep working. Form fields that sit on a redacted page are deleted, then everything no longer
+   reachable from the document (the old page content, text, fonts, annotations) is dropped from the saved file. */
+function sweep(doc) {
+  const ctx = doc.context, seen = new Set(), root = ctx.trailerInfo.Root, todo = [ctx.lookup(root)];
+  const visit = v => {
+    if (v instanceof PDFLib.PDFRef) { if (!seen.has(v.tag)) { seen.add(v.tag); todo.push(ctx.lookup(v)); } }
+    else if (v instanceof PDFLib.PDFStream) todo.push(v.dict);
+    else if (v instanceof PDFLib.PDFDict) { for (const [, x] of v.entries()) visit(x); }
+    else if (v instanceof PDFLib.PDFArray) { for (let i = 0; i < v.size(); i++) visit(v.get(i)); }
+  };
+  seen.add(root.tag);
+  while (todo.length) visit(todo.pop());
+  for (const [ref] of ctx.enumerateIndirectObjects()) if (!seen.has(ref.tag)) ctx.delete(ref);
+}
 async function burn(bytes, reds) {
   const js2 = await pdfjsLib.getDocument({ isEvalSupported: false, data: bytes.slice() }).promise;
-  const src = await PDFLib.PDFDocument.load(bytes, { updateMetadata: false }), fin = await PDFLib.PDFDocument.create();
-  const hit = new Set(reds.map(o => o.p));
+  const doc2 = await PDFLib.PDFDocument.load(bytes, { updateMetadata: false });
+  const hit = [...new Set(reds.map(o => o.p))].sort((a, b) => a - b);
   try {
-    for (let i = 0; i < pv.length; i++) {
-      if (!hit.has(i)) { const [cp] = await fin.copyPages(src, [i]); fin.addPage(cp); continue; }
+    for (const i of hit) {
       const page = await js2.getPage(i + 1), v1 = page.getViewport({ scale: 1 });
       const sc = Math.min(200 / 72, Math.sqrt(36e6 / (v1.width * v1.height))), vp = page.getViewport({ scale: sc });
       const c = document.createElement('canvas'); c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
@@ -1186,12 +1198,24 @@ async function burn(bytes, reds) {
       x.fillStyle = '#000';
       for (const o of reds) if (o.p === i) x.fillRect(Math.floor(o.x * sc), Math.floor(o.y * sc), Math.ceil(o.w * sc) + 1, Math.ceil(o.h * sc) + 1);
       const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .9)); c.width = c.height = 0;
-      const img = await fin.embedJpg(new Uint8Array(await blob.arrayBuffer()));
-      fin.addPage([v1.width, v1.height]).drawImage(img, { x: 0, y: 0, width: v1.width, height: v1.height });
+      const img = await doc2.embedJpg(new Uint8Array(await blob.arrayBuffer()));
+      const old = doc2.getPage(i), an = old.node.Annots(), ar = new Set();
+      if (an) for (let k = 0; k < an.size(); k++) { const r = an.get(k); if (r instanceof PDFLib.PDFRef) ar.add(r.tag); }
+      let form = null; try { form = doc2.getForm(); } catch (e) { form = null; }
+      if (form) for (const f of form.getFields()) {
+        if (f.acroField.getWidgets().some(w => ar.has(doc2.context.getObjectRef(w.dict)?.tag))) form.removeField(f);
+      }
+      const np = doc2.insertPage(i, [v1.width, v1.height]); np.drawImage(img, { x: 0, y: 0, width: v1.width, height: v1.height });
+      doc2.removePage(i + 1);
     }
   } finally { js2.destroy(); }
-  fin.setProducer('Dilia');
-  return await fin.save();
+  const cat = doc2.catalog;
+  cat.delete(PDFLib.PDFName.of('Metadata')); cat.delete(PDFLib.PDFName.of('OpenAction'));
+  const nm = cat.lookupMaybe(PDFLib.PDFName.of('Names'), PDFLib.PDFDict); if (nm) { nm.delete(PDFLib.PDFName.of('EmbeddedFiles')); nm.delete(PDFLib.PDFName.of('JavaScript')); }
+  doc2.context.trailerInfo.Info = doc2.context.register(doc2.context.obj({}));
+  doc2.setProducer('Dilia');
+  sweep(doc2);
+  return await doc2.save();
 }
 
 /* ---------- true in-place edit: rewrite the text-show operator in the page content ---------- */
