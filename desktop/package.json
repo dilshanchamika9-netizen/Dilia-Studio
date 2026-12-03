@@ -23,7 +23,7 @@
   "build": {
     "appId": "com.dilia.pdf",
     "productName": "Dilia PDF",
-    "copyright": "Copyright \u00a9 2026 Dilshan Chamika",
+    "copyright": "Copyright \u00a9 2026 Dilia",
     "directories": {
       "output": "dist",
       "buildResources": "build"
