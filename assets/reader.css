@@ -231,3 +231,27 @@ body.rapp:has(.rd.readmode) .rd{height:100dvh}
 
 .rthw{position:relative;width:140px}.rthx{position:absolute;top:8px;right:14px;width:24px;height:24px;border-radius:50%;border:0;background:#0b1220cc;color:#fff;font:700 16px/1 var(--font);cursor:pointer;display:none;align-items:center;justify-content:center;padding:0}.rthw:hover .rthx,.rthx:focus-visible{display:flex}.rthx:hover{background:#c0143c}@media(pointer:coarse){.rthx{display:flex}}
 .rundo{border:0;background:none;color:#ff66b9;font-weight:700;font-family:inherit;font-size:inherit;cursor:pointer;text-decoration:underline;padding:0 0 0 6px}
+
+/* menu button, close-panel cross, Save as, blank new tab */
+.rtop{display:flex;align-items:flex-end;background:#eceef3}
+.rtop .rtabs{flex:1;min-width:0}
+.rmenub{display:flex;align-items:center;gap:6px;border:0;background:none;font:700 13px var(--font);color:var(--ink);padding:0 12px;height:38px;cursor:pointer;flex:none;border-radius:10px 10px 0 0}
+.rmenub svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.rmenub:hover,.rmenub[aria-expanded=true]{background:#0b12200f}
+.rmenub:focus-visible,.rsx:focus-visible,.rmi:focus-visible{outline:2px solid var(--magenta);outline-offset:1px}
+.rmenu{position:fixed;z-index:70;min-width:270px;max-height:calc(100vh - 70px);overflow:auto;background:#fff;border-radius:12px;padding:6px;box-shadow:0 12px 40px -10px #0b122066,0 0 0 1px #0b12201a;display:flex;flex-direction:column}
+.rmenu[hidden]{display:none}
+.rmenu h3{margin:8px 10px 2px;font:700 11px var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.rmi{display:flex;justify-content:space-between;gap:24px;align-items:center;border:0;background:none;text-align:left;font:600 14px var(--font);color:var(--ink);padding:8px 10px;border-radius:8px;cursor:pointer}
+.rmi:hover:not(:disabled),.rmi:focus-visible{background:#0b12200f}
+.rmi:disabled{opacity:.4;cursor:default}
+.rmi kbd{font:500 12px var(--font);color:var(--muted)}
+.rsh{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 0 12px;font:700 12px var(--font);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.rsx{border:0;background:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;cursor:pointer;color:var(--muted)}
+.rsx:hover{background:#0b12200f;color:var(--ink)}
+.rsx svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.rtab.blank .rtn{font-weight:600;color:var(--muted)}
+.rd.withtabs[data-state=start] .rtabs{display:flex}
+.rbtn.rbtxt.rsa{box-shadow:none;color:var(--ink);font-weight:600;font-size:13px}
+.rbtn.rbtxt.rsa:hover{background:#0b12200f}
+.rmi kbd{border:0;box-shadow:none;background:none;padding:0}

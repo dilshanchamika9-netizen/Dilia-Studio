@@ -72,6 +72,9 @@ async function openOne(file, handle, opt = {}) {
     const old = opt.replace; t.cur = Math.min(old.cur, t.n); t.layout = old.layout; t.zoom = old.zoom; t.rot = old.rot;
     tabs.splice(tabs.indexOf(old), 0, t); addTab(t); tabsEl.insertBefore(t.tabEl, old.tabEl);
     if (T === old) T = null; closeTab(old, true); t.top = null; activate(t);
+  } else if (blankActive()) {                               // opened from an empty "New tab": it becomes this document
+    const at = [...tabsEl.children].indexOf(blankEl); tabs.splice(Math.max(0, Math.min(at, tabs.length)), 0, t); addTab(t);
+    tabsEl.insertBefore(t.tabEl, blankEl); blankEl.remove(); blankEl = null; activate(t);
   } else { tabs.push(t); addTab(t); activate(t); }
   t.dirty = !!opt.dirty; mark(t);
   loadRest(t);
@@ -109,8 +112,30 @@ function addTab(t) {
   b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(t); } if (e.key === 'Delete') closeTab(t); });
   b.append(nm, x); tabsEl.insertBefore(b, $('#rNewTab')); t.tabEl = b; t.dirty = false;
 }
+let blankEl = null;                      // an empty "New tab": the start screen in its own tab, filled when a file is opened
+function blankActive() { return !!blankEl && blankEl.getAttribute('aria-selected') === 'true'; }
+function showBlank() {
+  if (!blankEl) {
+    const b = el('div', 'rtab blank'); b.setAttribute('role', 'tab'); b.tabIndex = 0; b.title = 'New tab';
+    const x = el('button', 'rtx'); x.type = 'button'; x.setAttribute('aria-label', 'Close new tab'); x.append(icon('M6 6l12 12M18 6 6 18'));
+    x.addEventListener('click', e => { e.stopPropagation(); closeBlank(); });
+    b.addEventListener('click', () => showBlank()); b.addEventListener('auxclick', e => { if (e.button === 1) closeBlank(); });
+    b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showBlank(); } if (e.key === 'Delete') closeBlank(); });
+    b.append(el('span', 'rtn', 'New tab'), x); tabsEl.insertBefore(b, $('#rNewTab')); blankEl = b;
+  }
+  if (T) { T.top = view.scrollTop; T.wrap.hidden = true; T.tabEl.setAttribute('aria-selected', 'false'); T.pages.forEach(release); stopSpeak(); T = null; }
+  blankEl.setAttribute('aria-selected', 'true'); app.classList.add('withtabs'); app.dataset.state = 'start';
+  document.title = 'New tab - Dilia PDF'; panel.textContent = ''; showRecent(); closeFind();
+}
+function closeBlank() {
+  if (!blankEl) return;
+  const was = blankActive(); blankEl.remove(); blankEl = null;
+  if (!was) return;
+  if (tabs.length) activate(tabs[tabs.length - 1]); else { app.classList.remove('withtabs'); app.dataset.state = 'start'; document.title = 'PDF Reader - Free Online | Dilia PDF'; showRecent(); }
+}
 function activate(t) {
   if (T === t) return;
+  if (blankEl) blankEl.setAttribute('aria-selected', 'false');
   if (T) { T.top = view.scrollTop; T.wrap.hidden = true; T.tabEl.setAttribute('aria-selected', 'false'); T.pages.forEach(release); stopSpeak(); }
   T = t; app.dataset.state = 'doc';
   t.wrap.hidden = false; t.tabEl.setAttribute('aria-selected', 'true'); t.tabEl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -127,7 +152,7 @@ async function closeTab(t, force) {
   }
   const i = tabs.indexOf(t); if (i < 0) return;
   t.pages.forEach(release); t.doc.destroy(); t.wrap.remove(); t.tabEl.remove(); tabs.splice(i, 1);
-  if (T === t) { T = null; if (tabs.length) activate(tabs[Math.min(i, tabs.length - 1)]); else { app.dataset.state = 'start'; document.title = 'PDF Reader - Free Online | Dilia PDF'; panel.textContent = ''; showRecent(); stopSpeak(); } }
+  if (T === t) { T = null; if (tabs.length) activate(tabs[Math.min(i, tabs.length - 1)]); else if (blankEl) { showBlank(); stopSpeak(); } else { app.dataset.state = 'start'; document.title = 'PDF Reader - Free Online | Dilia PDF'; panel.textContent = ''; showRecent(); stopSpeak(); } }
 }
 
 /* ---------- layout and zoom ---------- */
@@ -752,9 +777,9 @@ const APPTOOLS = [
   ['Pages', ['reorder', 'delete', 'rotate', 'crop', 'insert', 'extract', 'split', 'resize', 'flip', 'nup']],
   ['Stamp and number', ['watermark', 'number', 'headfoot', 'bates', 'bookmarks', 'overlay']],
   ['Protect and optimise', ['compress', 'protect', 'unlock', 'flatten', 'cleaner', 'meta', 'ocr', 'linearize', 'grayscale', 'repair', 'noannot', 'deskew']],
-  ['Combine and convert', ['merge', 'mix', 'pdf2img', 'text', 'table', 'extractimg', 'compare']]
+  ['Combine and convert', ['pdf2word', 'pdf2ppt', 'merge', 'mix', 'pdf2img', 'text', 'table', 'extractimg', 'compare']]
 ];
-const NEWDOC = new Set(['extract', 'merge', 'mix', 'nup', 'split', 'pdf2img', 'text', 'table', 'extractimg', 'compare']);   // results open as a new document
+const NEWDOC = new Set(['extract', 'merge', 'mix', 'nup', 'split', 'pdf2img', 'pdf2word', 'pdf2ppt', 'text', 'table', 'extractimg', 'compare']);   // results open as a new document
 const TOOLDEF = {}; (window.DILIA_TOOLS || []).forEach(([, list]) => list.forEach(x => { TOOLDEF[x.id] = x; }));
 const tool = { box: null, frame: null, t: null, id: null, sent: false };
 function toolBox() {
@@ -836,6 +861,8 @@ async function saveDoc(t, as) {
   downloadCopy(t); t.dirty = false; mark(t); return true;
 }
 $('#rSave').addEventListener('click', () => saveDoc(T, false));
+$('#rSaveAs').addEventListener('click', () => { if (T) saveDoc(T, true); });
+$('#rSideX').addEventListener('click', () => toggleSide(false));
 addEventListener('beforeunload', e => { if (tabs.some(t => t.dirty)) { e.preventDefault(); e.returnValue = ''; } });
 
 /* ---------- recent files (names and file handles only, on this device) ---------- */
@@ -885,7 +912,7 @@ async function reopen(r) {
 }
 
 /* ---------- start, drop, launch from File Explorer, install ---------- */
-$('#rOpen').addEventListener('click', openPicker); $('#rStartOpen').addEventListener('click', openPicker); $('#rNewTab').addEventListener('click', openPicker);
+$('#rOpen').addEventListener('click', openPicker); $('#rStartOpen').addEventListener('click', openPicker); $('#rNewTab').addEventListener('click', showBlank);
 addEventListener('dragover', e => { if ([...(e.dataTransfer && e.dataTransfer.types || [])].includes('Files')) { e.preventDefault(); app.classList.add('drop'); } });
 addEventListener('dragleave', e => { if (!e.relatedTarget) app.classList.remove('drop'); });
 addEventListener('drop', async e => {
@@ -915,6 +942,7 @@ if (!DESK && 'serviceWorker' in navigator && location.protocol !== 'file:') {
 addEventListener('keydown', e => {
   const k = e.key, c = e.ctrlKey || e.metaKey, typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || dlg.open;
   if (c && !e.shiftKey && k.toLowerCase() === 'o') { e.preventDefault(); openPicker(); return; }
+  if (c && !e.shiftKey && k.toLowerCase() === 't') { e.preventDefault(); showBlank(); return; }
   if (!T) return;
   if (c && !e.shiftKey && k.toLowerCase() === 'z' && !typing && T.undo && T.undo.length) { e.preventDefault(); undoRemove(); return; }
   if (c && !e.shiftKey && k.toLowerCase() === 'f') { e.preventDefault(); openFind(); return; }
@@ -941,6 +969,41 @@ addEventListener('keydown', e => {
   else if (k === 'ArrowLeft' || (single && (k === 'PageUp' || k === 'ArrowUp') && T.layout === 'single' && view.scrollTop <= 0)) { e.preventDefault(); step(-1); }
   else if (k === 'n' || k === 'N') step(1); else if (k === 'p' || k === 'P') step(-1);
 });
+
+
+/* ---------- Menu: every command in one place, with its shortcut ---------- */
+const mbtn = $('#rMenu'), mbox = el('div', 'rmenu'); mbox.id = 'rmenu'; mbox.hidden = true; mbox.setAttribute('role', 'menu'); mbox.setAttribute('aria-label', 'Menu'); app.append(mbox);
+const MENU = [
+  ['File', [['Open PDF...', 'Ctrl+O', () => openPicker()], ['New tab', 'Ctrl+T', () => showBlank()], ['Save', 'Ctrl+S', () => saveDoc(T, false), 1], ['Save as...', 'Ctrl+Shift+S', () => saveDoc(T, true), 1],
+    ['Print...', 'Ctrl+P', () => printDoc(), 1], ['Document properties', 'Ctrl+D', () => properties(), 1], ['Close this tab', '', () => closeTab(T), 1]]],
+  ['Edit and convert', [['Edit text and images', '', () => openTool('edit'), 1], ['Edit, sign or change this PDF...', '', () => toolsMenu(), 1], ['PDF to Word', '', () => openTool('pdf2word'), 1], ['Find in document', 'Ctrl+F', () => openFind(), 1]]],
+  ['View', [['Show or hide panels', 'F4', () => toggleSide(), 1], ['Full screen', 'Ctrl+L', () => full(), 1], ['Read mode', 'Ctrl+H', () => readMode(), 1], ['Night reading', '', () => night(), 1],
+    ['Zoom in', 'Ctrl++', () => stepZoom(1), 1], ['Zoom out', 'Ctrl+-', () => stepZoom(-1), 1], ['Fit page', 'Ctrl+0', () => setZoom('page'), 1], ['Fit width', 'Ctrl+2', () => setZoom('width'), 1],
+    ['Rotate view right', 'Ctrl+Shift++', () => rotate(90), 1], ['Rotate view left', 'Ctrl+Shift+-', () => rotate(-90), 1]]],
+  ['Tools', [['Measure', '', () => toggleMeasure(), 1], ['Read aloud', 'Ctrl+Shift+Y', () => startSpeak(), 1]]]
+];
+function closeMenu(focus) { if (mbox.hidden) return; mbox.hidden = true; mbtn.setAttribute('aria-expanded', 'false'); if (focus) mbtn.focus(); }
+function openMenu() {
+  mbox.textContent = '';
+  for (const [name, items] of MENU) {
+    mbox.append(el('h3', '', name));
+    for (const [label, key, fn, needDoc] of items) {
+      const b = el('button', 'rmi'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.append(el('span', '', label)); if (key) b.append(el('kbd', '', key)); b.disabled = !!needDoc && !T;
+      b.addEventListener('click', () => { closeMenu(); setTimeout(() => { try { fn(); } catch (e) { toast('That did not work. Try again.', true); } }, 0); });
+      mbox.append(b);
+    }
+  }
+  const r = mbtn.getBoundingClientRect(); mbox.style.left = Math.max(4, Math.min(r.left, innerWidth - 280)) + 'px'; mbox.style.top = r.bottom + 2 + 'px';
+  mbox.hidden = false; mbtn.setAttribute('aria-expanded', 'true'); const f = mbox.querySelector('.rmi:not(:disabled)'); if (f) f.focus();
+}
+mbtn.addEventListener('click', () => (mbox.hidden ? openMenu() : closeMenu(true)));
+mbox.addEventListener('keydown', e => {
+  const its = [...mbox.querySelectorAll('.rmi:not(:disabled)')], i = its.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown') { e.preventDefault(); its[(i + 1) % its.length].focus(); } else if (e.key === 'ArrowUp') { e.preventDefault(); its[(i - 1 + its.length) % its.length].focus(); }
+  else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); closeMenu(true); }
+});
+document.addEventListener('pointerdown', e => { if (!mbox.hidden && !mbox.contains(e.target) && !mbtn.contains(e.target)) closeMenu(); });
+addEventListener('blur', () => closeMenu());
 
 /* ---------- shared with reader-print.js and reader-mark.js ---------- */
 const API = {

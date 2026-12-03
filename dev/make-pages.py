@@ -923,7 +923,7 @@ def reader_page():
         + '<span class="rgrow"></span>'
         + '<button type="button" class="rbtn rbtxt" id="rEdit" aria-label="Edit text and images" title="Edit text and images"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + RI['edit'] + '"/></svg><span>Edit</span></button>' + sp
         + rb('rFind', 'Search the text', 'find', 'Ctrl+F') + rb('rMeasure', 'Measure', 'measure', '', ' aria-pressed="false"') + rb('rSpeak', 'Read aloud', 'speak', 'Ctrl+Shift+Y', ' aria-pressed="false"')
-        + rb('rNight', 'Night reading', 'night', '', ' aria-pressed="false"') + rb('rPrint', 'Print', 'print', 'Ctrl+P') + rb("rSave", "Save (Shift for Save as)", "save", "Ctrl+S")
+        + rb('rNight', 'Night reading', 'night', '', ' aria-pressed="false"') + rb('rPrint', 'Print', 'print', 'Ctrl+P') + rb("rSave", "Save", "save", "Ctrl+S") + '<button type="button" class="rbtn rbtxt rsa" id="rSaveAs" aria-label="Save as, to another file or folder" title="Save as a new file (Ctrl+Shift+S)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM8 4v5h7M8 20v-6h8v6"/></svg><span>Save as</span></button>'
         + rb('rInfo', 'Document properties', 'info', 'Ctrl+D') + rb('rReadMode', 'Read mode', 'read', 'Ctrl+H') + rb('rFull', 'Full screen', 'full', 'Ctrl+L')
         + rb('rTools', 'Edit, sign or change this PDF', 'tools') + rb('rInstall', 'Install Dilia PDF as an app', 'install', '', ' hidden'))
     find = ('<div class="rfind" id="rfind" hidden role="search"><input id="rq" type="search" placeholder="Find in document" aria-label="Find in document" autocomplete="off" spellcheck="false">'
@@ -933,11 +933,12 @@ def reader_page():
     main = f'''<main class="rpage">
   <h1 class="vh">Dilia PDF reader</h1>
   <div class="rd" id="rd" data-state="start">
-    <div class="rtabs" id="rtabs" role="tablist" aria-label="Open documents"><button type="button" class="rnew" id="rNewTab" aria-label="Open another PDF" title="Open another PDF">+</button></div>
+    <div class="rtop"><button type="button" class="rmenub" id="rMenu" aria-haspopup="menu" aria-expanded="false" aria-controls="rmenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+    <div class="rtabs" id="rtabs" role="tablist" aria-label="Open documents"><button type="button" class="rnew" id="rNewTab" aria-label="New tab" title="New tab (Ctrl+T)">+</button></div></div>
     <div class="rbar" role="toolbar" aria-label="Reader tools">{bar}</div>
     {find}
     <div class="rbody">
-      <aside class="rside" id="rside" aria-label="Panels"><div class="rsnav" role="tablist" aria-label="Panels">{navs}</div><div class="rspanel" id="rspanel" role="tabpanel"></div></aside>
+      <aside class="rside" id="rside" aria-label="Panels"><div class="rsh"><b>Panels</b><button type="button" class="rsx" id="rSideX" aria-label="Close panels" title="Close panels (F4)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="rsnav" role="tablist" aria-label="Panels">{navs}</div><div class="rspanel" id="rspanel" role="tabpanel"></div></aside>
       <div class="rview" id="rview" tabindex="0" aria-label="Document pages"></div>
     </div>
     <section class="rstart" id="rstart" aria-label="Start">
