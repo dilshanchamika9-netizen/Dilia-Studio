@@ -6,7 +6,7 @@ fails = []
 def ok(c, m):
     if not c: fails.append(m); print('FAIL', m)
 with sync_playwright() as p:
-    b = p.chromium.launch(); pg = b.new_page(); errs = []; reqs = []
+    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox']); pg = b.new_page(); errs = []; reqs = []
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None); pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.on('request', lambda r: reqs.append(r.url) if not r.url.startswith(base) and not r.url.startswith('data:') and not r.url.startswith('blob:') else None)
     pg.goto(base + '/changelog/'); t = pg.inner_text('main')

@@ -9,7 +9,7 @@ def ok(c, m):
 TPL = ['plain', 'classic', 'compact', 'neon', 'orbit', 'aurora']
 png = os.path.join(tempfile.mkdtemp(), 'f.png'); open(png, 'wb').write(base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='))
 with sync_playwright() as p:
-    br = p.chromium.launch(); ctx = br.new_context(accept_downloads=True, viewport={'width': 1300, 'height': 900}); pg = ctx.new_page(); errs = []; reqs = []
+    br = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox']); ctx = br.new_context(accept_downloads=True, viewport={'width': 1300, 'height': 900}); pg = ctx.new_page(); errs = []; reqs = []
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None); pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.on('request', lambda r: reqs.append(r.url) if not r.url.startswith(B) and not r.url.startswith(('data:', 'blob:')) else None)
     pg.goto(B + '/resume-builder/'); pg.wait_for_selector('#rsPaper .rs-name')
