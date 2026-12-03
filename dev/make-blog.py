@@ -65,6 +65,8 @@ for p in POSTS:
     faq = ''.join(f'<h3>{E(q)}</h3><p>{E(a)}</p>' for q, a in p['faq'])
     cta = f'<a class="btn go bcta" href="../../{p["tool"]}/">Open {E(p["toolname"])}</a>' if p['tool'] else '<a class="btn go bcta" href="../../tools.html">See all tools</a>'
     rel = ''.join(f'<a class="bcard" href="../{r}/"><b>{E(by[r]["title"])}</b></a>' for r in p['related'])
+    land = ('<p class="bland">Dilia PDF is a free PDF editor for your browser and Windows. <a href="../../dilia-pdf/">About Dilia PDF</a> · <a href="../../free-pdf-editor/">Free PDF editor</a> · <a href="../../edit-pdf-without-uploading/">Edit a PDF without uploading it</a></p>'
+            if ('pdf' in p['tool'] or 'pdf' in p['slug']) and 'image' not in p['tool'] else '')
     body = f'''<main class="ws-page bpage"><article class="wrap bwrap">
 <p class="crumb"><a href="../../tools.html">Tools</a><span>/</span><a href="../">Blog</a></p>
 <h1>{E(p['title'])}</h1>
@@ -74,6 +76,7 @@ for p in POSTS:
 {secs}
 <h2>Questions</h2>{faq}
 {cta}
+{land}
 <h2>More guides</h2><div class="bgrid small">{rel}</div>
 </article></main>'''
     d = ROOT / 'blog' / p['slug']; d.mkdir(parents=True, exist_ok=True); (d / 'index.html').write_text(h + body + t)

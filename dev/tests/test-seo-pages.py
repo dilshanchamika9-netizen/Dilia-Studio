@@ -33,6 +33,16 @@ with sync_playwright() as p:
         ok(pg.locator('footer a[href$="dilia-pdf/"]').count() >= 1, slug + ' footer links Dilia PDF')
     ok(any('free-pdf-editor-for-windows' in x for x in [pathlib.Path('_redirects').read_text()]) and '/dilia-pdf-windows/ /free-pdf-editor-for-windows/ 301' in pathlib.Path('_redirects').read_text(), 'old Windows address redirects')
     pg.goto(B); ok(pg.locator('a[href="dilia-pdf/"]').count() >= 1, 'home page links Dilia PDF')
+    # new guides: load, links resolve, link to the landing pages, name no other company
+    BRANDS = ['sejda', 'ilovepdf', 'smallpdf', 'pdf24', 'pdfgear', 'pdf candy', 'stirling', 'adobe', 'acrobat', 'foxit', 'canva', 'xodo', 'nitro', 'wondershare', 'updf']
+    for slug in ('make-a-pdf-editable', 'free-pdf-editor-no-watermark', 'edit-pdf-privately', 'edit-pdf-on-windows-free', 'edit-pdf-on-phone', 'convert-pdf-to-word-and-edit', 'create-a-fillable-pdf-form', 'add-text-to-a-pdf'):
+        pg.goto(B + 'blog/' + slug + '/'); txt = pg.inner_text('main').lower()
+        ok(pg.locator('h1').count() == 1 and len(txt) > 1500, slug + ' has a heading and real content (%d chars)' % len(txt))
+        ok(not [b for b in BRANDS if b in txt], slug + ' names no other company: ' + str([b for b in BRANDS if b in txt]))
+        ok(pg.locator('main a[href$="/dilia-pdf/"]').count() == 1, slug + ' links Dilia PDF')
+        for h in sorted(set(x.split('#')[0] for x in pg.eval_on_selector_all('main a', 'a=>a.map(x=>x.href)') if x.startswith(B))):
+            r = ctx.request.get(h); ok(r.status == 200, slug + ' link ' + h + ' -> %d' % r.status)
+    pg.goto(B + 'blog/'); ok(pg.locator('a[href="make-a-pdf-editable/"]').count() == 1, 'blog index lists the new guides')
     # no-upload + no-watermark claims
     pg.goto(B + 'edit-pdf/'); src = TMP / 'UNIQUEFILENAME9137.pdf'; src.write_bytes(base64.b64decode(pg.evaluate(MAKE)))
     pg.wait_for_timeout(500); reqs.clear()
