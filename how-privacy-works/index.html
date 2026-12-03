@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' data: blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How Dilia keeps your files on your device | Dilia</title>
+<meta name="description" content="What happens to a file you open in a Dilia tool, what does leave your device, how to check it yourself, and the automated test that runs before every…">
+<!-- seo -->
+<link rel="canonical" href="https://getdilia.com/how-privacy-works/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dilia">
+<meta property="og:title" content="How Dilia keeps your files on your device | Dilia">
+<meta property="og:description" content="What happens to a file you open in a Dilia tool, what does leave your device, how to check it yourself, and the automated test that runs before every…">
+<meta property="og:url" content="https://getdilia.com/how-privacy-works/">
+<meta property="og:image" content="https://getdilia.com/assets/share/home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How Dilia keeps your files on your device | Dilia">
+<meta name="twitter:description" content="What happens to a file you open in a Dilia tool, what does leave your device, how to check it yourself, and the automated test that runs before every…">
+<meta name="twitter:image" content="https://getdilia.com/assets/share/home.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"How Dilia keeps your files on your device | Dilia","url":"https://getdilia.com/how-privacy-works/","description":"What happens to a file you open in a Dilia tool, what does leave your device, how to check it yourself, and the automated test that runs before every…"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://getdilia.com/"},{"@type":"ListItem","position":2,"name":"How Dilia keeps your files on your device","item":"https://getdilia.com/how-privacy-works/"}]}]}</script>
+<!-- /seo -->
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/palette.css">
+<link rel="stylesheet" href="../assets/library.css">
+<link rel="stylesheet" href="../assets/dark.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true"><defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e5007d"/><stop offset=".55" stop-color="#7a5cff"/><stop offset="1" stop-color="#009fe3"/></linearGradient><symbol id="mark" viewBox="0 0 48 48"><path fill-rule="evenodd" d="M8 6h19l13 13v5A18 18 0 0 1 22 42H8zM16 14v20h6a10 10 0 0 0 10-10v-3l-7-7z" fill="url(#dg)"/><path d="M27 6v13h13z" fill="var(--fold,#0b1220)"/></symbol></defs></svg>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="../"><svg><use href="#mark"/></svg><span class="wm"><span class="w">Dilia</span></span></a>
+    <nav class="links" aria-label="Main">
+      <button type="button" class="mbtn" data-menu aria-expanded="false" aria-controls="mega"><i class="adot t"></i>Tools<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <a class="opt area-l" href="../life/"><i class="adot l"></i>Life</a>
+      <a class="opt area-p" href="../play/"><i class="adot p"></i>Play</a>
+      <a class="opt area-r" href="../news/"><i class="adot r"></i>Pulse</a>
+    </nav>
+    <button type="button" class="sbtn" data-palette aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="sl">Search tools</span><span class="k" data-mod aria-hidden="true">Ctrl</span><span class="k" aria-hidden="true">K</span></button>
+    <a class="btn sm" href="../merge-pdf/">Merge PDFs</a>
+  </div>
+</header>
+
+<section class="lib-hero">
+  <div class="flow" aria-hidden="true"><canvas id="ink"></canvas></div>
+  <div class="veil" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="kicker">How privacy works</p>
+    <h1>How Dilia keeps your files on your device</h1>
+    <p class="sub">Last updated 3 December 2026. This page explains the promise and how it is tested.</p>
+  </div>
+</section>
+
+
+<main class="lib wrap legal-doc" id="lib">
+<h2>The promise</h2>
+<p><b>Dilia processes the files you choose inside your browser. Dilia does not upload the contents or the names of those files.</b></p>
+<p>Your browser still contacts our host to load the page itself, and a few pages count visits. Those requests tell the host ordinary things such as your IP address and which page you opened. They never carry your files. Both are explained below.</p>
+<h2>What happens when you pick a file</h2>
+<ol>
+<li>You choose a file. Your browser gives the page access to that one file, on your device.</li>
+<li>The tool reads it into your browser's memory and works on it there. Heavy work (reading a PDF, for example) runs in a background worker, also inside your browser.</li>
+<li>The result is made in memory and handed to you as a download. Nothing is sent to a server at any step.</li>
+</ol>
+<h2>What does leave your device</h2>
+<ul>
+<li><b>Loading the site.</b> To show you a page, your browser asks Cloudflare (our host) for the page, its scripts, styles and fonts. Cloudflare may keep ordinary server logs, such as your IP address, the page address and the time.</li>
+<li><b>Visit counting on some pages.</b> Guides, Pulse, public holiday pages, many games, some Life pages, the section lists and the privacy page use Cloudflare Web Analytics. It is never on the Home page, the file tools, the text tools or the Dilia PDF app.</li>
+<li><b>Nothing else.</b> No ads, no accounts, no third-party fonts, no tracking scripts from other companies on the tool pages.</li>
+</ul>
+<p>The Dilia PDF app for Windows has no network access at all.</p>
+<h2>Check it yourself</h2>
+<ol>
+<li>Open a tool, for example <a href="../merge-pdf/">Merge PDF</a>.</li>
+<li>Open your browser's developer tools (press F12, or on a Mac Option+Command+I) and choose the <b>Network</b> tab.</li>
+<li>Tick <b>Preserve log</b> so nothing is cleared, then choose your file and run the tool.</li>
+<li>Look at the list. You will see only requests for this site's own files, and they are plain downloads (GET). There is no upload, and no request carries your file.</li>
+<li>For the strongest check, load the page, then turn off your internet connection and run the tool again. It still works.</li>
+</ol>
+<h2>The automated test</h2>
+<p>Before every release, a test runs against the real site files. It does this:</p>
+<ul>
+<li>It creates files whose contents <b>and</b> name contain a unique marker text, <code>DILIA-PRIVACY-TEST-938472</code>.</li>
+<li>It attaches them to every page that has a file picker (all of the file tools, 134 at the time of writing), and presses the main button where there is one.</li>
+<li>It runs nine complete jobs to a finished download, including a 12 MB PDF.</li>
+<li>It records every network request made by the page, its workers and its service worker. The release is stopped if any request is an upload (anything other than a plain download), goes to another website, has a body, or contains the marker in its address, headers or body, in plain text, URL-encoded, hex or base64.</li>
+<li>It checks that the test would really catch a leak, by feeding it made-up leaking requests that must all be flagged.</li>
+<li>A second test opens files with hostile names, metadata and SVG content to check that nothing in a file can become part of the page or run as script.</li>
+</ul>
+<h2>What this does not prove</h2>
+<ul>
+<li>The tests run in Chrome. Other browsers use the same code, but they are not part of the automated test.</li>
+<li>A browser extension or a managed device can see your files regardless of any website.</li>
+<li>No test can prove that a bug will never exist. If you find a case where a file leaves your device, please <a href="../contact/">tell us</a>.</li>
+</ul>
+<h2>More</h2>
+<p><a href="../privacy/">Privacy policy</a> · <a href="../licences/">Open-source licences</a> · <a href="../terms/">Terms of use</a></p>
+</main>
+
+<footer class="sfoot"><div class="wrap"><div class="cols"><div><a class="brand" href="../"><svg><use href="#mark"/></svg><span class="wm"><span class="w">Dilia</span></span></a><p>Everyday tools that work on your device. Free, no sign-up.</p></div><div><h2>PDF</h2><ul><li><a href="../merge-pdf/">Merge PDF</a></li><li><a href="../compress-pdf/">Compress PDF</a></li><li><a href="../split-pdf/">Split PDF</a></li><li><a href="../sign-pdf/">Sign PDF</a></li><li><a href="../pdf-to-jpg/">PDF to JPG</a></li><li><a href="../pdf/">All PDF tools</a></li></ul></div><div><h2>Image</h2><ul><li><a href="../compress-image/">Compress image</a></li><li><a href="../resize-image/">Resize image</a></li><li><a href="../heic-to-jpg/">HEIC to JPG</a></li><li><a href="../crop-image/">Crop image</a></li><li><a href="../image/">All image tools</a></li></ul></div><div><h2>Life</h2><ul><li><a href="../public-holidays/">Public holidays</a></li><li><a href="../world-clock/">World clock</a></li><li><a href="../holiday-planner/">Holiday planner</a></li><li><a href="../trip-planner/">Trip planner</a></li><li><a href="../life/">All of Life</a></li></ul></div><div><h2>Play</h2><ul><li><a href="../daily-path/">Daily path</a></li><li><a href="../daily-sudoku/">Daily sudoku</a></li><li><a href="../solitaire/">Solitaire</a></li><li><a href="../chess/">Chess</a></li><li><a href="../play/">All games</a></li></ul></div><div><h2>Dilia</h2><ul><li><a href="../tools.html">All tools</a></li><li><a href="../news/">Pulse</a></li><li><a href="../blog/">Guides</a></li><li><a href="../privacy/">Privacy</a></li><li><a href="../terms/">Terms</a></li><li><a href="../contact/">Contact</a></li></ul></div></div><div class="bot"><span>&copy; <span data-year></span> Dilia</span><span>Your files are processed in your browser.</span></div></div></footer>
+
+<script src="../assets/tools.js"></script>
+<script src="../assets/wave.js"></script>
+<script src="../assets/palette.js"></script>
+<script src="../assets/menu.js"></script>
+<script src="../assets/common.js"></script>
+
+
+</body>
+</html>

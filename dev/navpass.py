@@ -31,13 +31,13 @@ FCOLS = [('PDF', [('Merge PDF', 'merge-pdf/'), ('Compress PDF', 'compress-pdf/')
          ('Image', [('Compress image', 'compress-image/'), ('Resize image', 'resize-image/'), ('HEIC to JPG', 'heic-to-jpg/'), ('Crop image', 'crop-image/'), ('All image tools', 'image/')]),
          ('Life', [('Public holidays', 'public-holidays/'), ('World clock', 'world-clock/'), ('Holiday planner', 'holiday-planner/'), ('Trip planner', 'trip-planner/'), ('All of Life', 'life/')]),
          ('Play', [('Daily path', 'daily-path/'), ('Daily sudoku', 'daily-sudoku/'), ('Solitaire', 'solitaire/'), ('Chess', 'chess/'), ('All games', 'play/')]),
-         ('Dilia', [('All tools', 'tools.html'), ('Pulse', 'news/'), ('Guides', 'blog/'), ('Privacy', 'privacy/')])]
+         ('Dilia', [('All tools', 'tools.html'), ('Pulse', 'news/'), ('Guides', 'blog/'), ('Privacy', 'privacy/'), ('Terms', 'terms/'), ('Contact', 'contact/')])]
 FOOT = re.compile(r'<footer class="(?:foot|sfoot)">.*?</footer>', re.S)
 def footer(p):
     cols = ''.join(f'<div><h2>{h}</h2><ul>' + ''.join(f'<li><a href="{p}{u}">{n}</a></li>' for n, u in l) + '</ul></div>' for h, l in FCOLS)
     return (f'<footer class="sfoot"><div class="wrap"><div class="cols"><div><a class="brand" href="{p or "./"}"><svg><use href="#mark"/></svg><span class="wm"><span class="w">Dilia</span></span></a>'
             f'<p>Everyday tools that work on your device. Free, no sign-up.</p></div>{cols}</div>'
-            '<div class="bot"><span>&copy; <span data-year></span> Dilia</span><span>Nothing you add leaves your device.</span></div></div></footer>')
+            '<div class="bot"><span>&copy; <span data-year></span> Dilia</span><span>Your files are processed in your browser.</span></div></div></footer>')
 
 # GitHub Pages ignores _headers, so the same Content-Security-Policy goes into every page as a meta tag.
 # frame-ancestors only works as a real header (browsers ignore it in a meta tag), so it is left out here.

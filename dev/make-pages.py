@@ -1050,17 +1050,17 @@ PRIVACY_MAIN = """<main class="lib wrap legal-doc" id="lib">
 <h2>Sharing</h2>
 <p>Dilia does not sell your data. It does not receive the files you open in its tools. Apart from the hosting logs and visit counting described above, no data about your visit goes to anyone.</p>
 <h2>Security</h2>
-<p>The app runs in a locked-down window, serves only its own files, and blocks all network requests. Found a security problem? Please report it privately at <a href="https://github.com/dilshanchamika9-netizen/Dilia-Studio/security/advisories/new">github.com/dilshanchamika9-netizen/Dilia-Studio/security</a>.</p>
+<p>The app runs in a locked-down window, serves only its own files, and blocks all network requests. Found a security problem? Please report it privately by email to <a href="mailto:support@getdilia.com">support@getdilia.com</a> with the word Security in the subject.</p>
 <h2>Changes and contact</h2>
-<p>If this policy changes, the date at the top changes. Questions: open an issue at <a href="https://github.com/dilshanchamika9-netizen/Dilia-Studio/issues">github.com/dilshanchamika9-netizen/Dilia-Studio/issues</a>. Dilia is published by Dilshan Chamika.</p>
+<p>If this policy changes, the date at the top changes. Questions: email <a href="mailto:support@getdilia.com">support@getdilia.com</a>. Dilia is an independent project. See also <a href="../how-privacy-works/">how privacy works</a> (with the test that checks it), the <a href="../terms/">terms of use</a> and the <a href="../licences/">open-source licences</a>.</p>
 </main>"""
 
 # ---------------- privacy policy page (Microsoft Store policy 10.5.1 needs a real page for the Windows app) ----------------
 _pv = base
 _pv = _pv.replace('<title>All Tools - Free Online | Dilia</title>', '<title>Privacy policy | Dilia</title>')
-_pv = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="What Dilia and the Dilia PDF Windows app do with your files and data. Short answer: your files stay on your device.">', _pv, count=1)
-_pv = _pv.replace('<p class="kicker">All Dilia tools</p>', '<p class="kicker">Privacy policy</p>').replace('<h1>Pick a tool.</h1>', '<h1>Your files stay on your device.</h1>')
-_pv = _pv.replace('<p class="sub">Every tool runs in your browser. Tap what you want to do, or search.</p>', '<p class="sub">Last updated 29 November 2026. This page covers the Dilia website and the Dilia PDF app for Windows.</p>')
+_pv = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="What Dilia and the Dilia PDF Windows app do with your files and data. Short answer: your files are processed on your device and not uploaded.">', _pv, count=1)
+_pv = _pv.replace('<p class="kicker">All Dilia tools</p>', '<p class="kicker">Privacy policy</p>').replace('<h1>Pick a tool.</h1>', '<h1>Your files are processed on your device.</h1>')
+_pv = _pv.replace('<p class="sub">Every tool runs in your browser. Tap what you want to do, or search.</p>', '<p class="sub">Last updated 3 December 2026. This page covers the Dilia website and the Dilia PDF app for Windows.</p>')
 _pv = re.sub(r'\s*<label class="search".*?</label>', '', _pv, flags=re.S)
 _pv = _pv.replace('<section class="goals wrap" id="goals" aria-labelledby="gh"></section>\n', '')
 _pv = _pv.replace('<main class="lib wrap" id="lib"></main>', PRIVACY_MAIN)
@@ -1068,6 +1068,23 @@ _pv = _pv.replace('<script src="assets/tools-page.js"></script>', '')
 _pv = up(_pv)
 _d = ROOT / 'privacy'; _d.mkdir(exist_ok=True); (_d / 'index.html').write_text(_pv)
 print('wrote privacy/')
+
+# ---------------- terms, contact, how privacy works, licences (dev/legal_pages.py) ----------------
+import sys as _sys; _sys.path.insert(0, str(ROOT / 'dev'))
+import legal_pages as _lp
+for _pg in _lp.PAGES:
+    _h = base
+    _h = _h.replace('<title>All Tools - Free Online | Dilia</title>', '<title>' + _pg['title'] + '</title>')
+    _h = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="' + _pg['desc'] + '">', _h, count=1)
+    _h = _h.replace('<p class="kicker">All Dilia tools</p>', '<p class="kicker">' + _pg['kicker'] + '</p>').replace('<h1>Pick a tool.</h1>', '<h1>' + _pg['h1'] + '</h1>')
+    _h = _h.replace('<p class="sub">Every tool runs in your browser. Tap what you want to do, or search.</p>', '<p class="sub">' + _pg['sub'] + '</p>')
+    _h = re.sub(r'\s*<label class="search".*?</label>', '', _h, flags=re.S)
+    _h = _h.replace('<section class="goals wrap" id="goals" aria-labelledby="gh"></section>\n', '')
+    _h = _h.replace('<main class="lib wrap" id="lib"></main>', _pg['main'])
+    _h = _h.replace('<script src="assets/tools-page.js"></script>', '')
+    _h = up(_h)
+    _d = ROOT / _pg['slug']; _d.mkdir(exist_ok=True); (_d / 'index.html').write_text(_h)
+    print('wrote', _pg['slug'] + '/')
 
 # ---------------- old line addresses: /studio/ -> /pdf/, /pixel/ -> /image/ (old links keep working) ----------------
 for old, new, label in (('studio', 'pdf', 'Dilia PDF'), ('pixel', 'image', 'Dilia Image')):

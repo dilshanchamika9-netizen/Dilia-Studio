@@ -3,7 +3,7 @@
   "productName": "Dilia PDF",
   "version": "1.0.4",
   "description": "Dilia PDF: read, edit, sign and convert PDFs. Files stay on your computer.",
-  "author": "Dilshan Chamika",
+  "author": "Dilia",
   "license": "UNLICENSED",
   "private": true,
   "main": "main.js",
@@ -87,9 +87,5 @@
       "loadBrowserProcessSpecificV8Snapshot": false,
       "grantFileProtocolExtraPrivileges": false
     }
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/dilshanchamika9-netizen/Dilia-Studio.git"
   }
 }

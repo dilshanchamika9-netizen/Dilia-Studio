@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' data: blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Open-source licences | Dilia</title>
+<meta name="description" content="The open-source libraries, fonts and data files used by Dilia, with their versions and licences.">
+<!-- seo -->
+<link rel="canonical" href="https://getdilia.com/licences/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dilia">
+<meta property="og:title" content="Open-source licences | Dilia">
+<meta property="og:description" content="The open-source libraries, fonts and data files used by Dilia, with their versions and licences.">
+<meta property="og:url" content="https://getdilia.com/licences/">
+<meta property="og:image" content="https://getdilia.com/assets/share/home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Open-source licences | Dilia">
+<meta name="twitter:description" content="The open-source libraries, fonts and data files used by Dilia, with their versions and licences.">
+<meta name="twitter:image" content="https://getdilia.com/assets/share/home.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Open-source licences | Dilia","url":"https://getdilia.com/licences/","description":"The open-source libraries, fonts and data files used by Dilia, with their versions and licences."},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://getdilia.com/"},{"@type":"ListItem","position":2,"name":"Open-source licences","item":"https://getdilia.com/licences/"}]}]}</script>
+<!-- /seo -->
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/palette.css">
+<link rel="stylesheet" href="../assets/library.css">
+<link rel="stylesheet" href="../assets/dark.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true"><defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e5007d"/><stop offset=".55" stop-color="#7a5cff"/><stop offset="1" stop-color="#009fe3"/></linearGradient><symbol id="mark" viewBox="0 0 48 48"><path fill-rule="evenodd" d="M8 6h19l13 13v5A18 18 0 0 1 22 42H8zM16 14v20h6a10 10 0 0 0 10-10v-3l-7-7z" fill="url(#dg)"/><path d="M27 6v13h13z" fill="var(--fold,#0b1220)"/></symbol></defs></svg>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="../"><svg><use href="#mark"/></svg><span class="wm"><span class="w">Dilia</span></span></a>
+    <nav class="links" aria-label="Main">
+      <button type="button" class="mbtn" data-menu aria-expanded="false" aria-controls="mega"><i class="adot t"></i>Tools<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <a class="opt area-l" href="../life/"><i class="adot l"></i>Life</a>
+      <a class="opt area-p" href="../play/"><i class="adot p"></i>Play</a>
+      <a class="opt area-r" href="../news/"><i class="adot r"></i>Pulse</a>
+    </nav>
+    <button type="button" class="sbtn" data-palette aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="sl">Search tools</span><span class="k" data-mod aria-hidden="true">Ctrl</span><span class="k" aria-hidden="true">K</span></button>
+    <a class="btn sm" href="../merge-pdf/">Merge PDFs</a>
+  </div>
+</header>
+
+<section class="lib-hero">
+  <div class="flow" aria-hidden="true"><canvas id="ink"></canvas></div>
+  <div class="veil" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="kicker">Licences</p>
+    <h1>Open-source licences</h1>
+    <p class="sub">Last updated 3 December 2026.</p>
+  </div>
+</section>
+
+
+<main class="lib wrap legal-doc" id="lib">
+<h2>Open-source software in Dilia</h2>
+<p>Dilia is built with the open-source components below. Each one keeps its own licence, and its licence text is shipped with the site in <code>assets/vendor</code> and <code>assets/fonts</code>. Versions are the ones in use on 3 December 2026.</p>
+<ul>
+<li><b>pdf-lib</b> 1.17.1: Builds and changes PDF files. Licence: MIT. <a href="https://github.com/Hopding/pdf-lib" rel="noopener noreferrer">Source</a></li>
+<li><b>PDF.js</b> 6.5.438: Shows PDF pages and reads their text. Licence: Apache-2.0. <a href="https://github.com/mozilla/pdf.js" rel="noopener noreferrer">Source</a></li>
+<li><b>qpdf (WebAssembly build)</b> qpdf-wasm 0.3.1: Repairs, protects and unlocks PDFs. Licence: Apache-2.0 (qpdf), ISC (wrapper). <a href="https://github.com/qpdf/qpdf" rel="noopener noreferrer">Source</a></li>
+<li><b>pako</b> 2.1.0: Compression used inside PDF and PNG files. Licence: MIT and Zlib. <a href="https://github.com/nodeca/pako" rel="noopener noreferrer">Source</a></li>
+<li><b>Tesseract.js and Tesseract OCR</b> tesseract.js 7.0.0, core 6.1.2: Reads text from scanned pages (OCR). Licence: Apache-2.0. <a href="https://github.com/naptha/tesseract.js" rel="noopener noreferrer">Source</a></li>
+<li><b>Tesseract English language data (tessdata_best)</b> eng.traineddata: English text recognition model. Licence: Apache-2.0. <a href="https://github.com/tesseract-ocr/tessdata_best" rel="noopener noreferrer">Source</a></li>
+<li><b>jsQR</b> bundled: Reads QR codes from pictures and the camera. Licence: Apache-2.0. <a href="https://github.com/cozmo/jsQR" rel="noopener noreferrer">Source</a></li>
+<li><b>qrcode-generator</b> 2.0.4: Draws QR codes. Licence: MIT. <a href="https://github.com/kazuhikoarase/qrcode-generator" rel="noopener noreferrer">Source</a></li>
+<li><b>Sortable</b> 1.15.2: Drag to reorder lists and pages. Licence: MIT. <a href="https://github.com/SortableJS/Sortable" rel="noopener noreferrer">Source</a></li>
+<li><b>UPNG.js</b> 2.1.0: Reads and writes PNG pictures. Licence: MIT. <a href="https://github.com/photopea/UPNG.js" rel="noopener noreferrer">Source</a></li>
+<li><b>UTIF.js</b> bundled: Reads TIFF pictures. Licence: MIT. <a href="https://github.com/photopea/UTIF.js" rel="noopener noreferrer">Source</a></li>
+<li><b>gifenc</b> 1.0.3: Writes GIF pictures. Licence: MIT. <a href="https://github.com/mattdesl/gifenc" rel="noopener noreferrer">Source</a></li>
+<li><b>gifuct-js</b> 2.1.2: Reads GIF pictures. Licence: MIT. <a href="https://github.com/matt-way/gifuct-js" rel="noopener noreferrer">Source</a></li>
+<li><b>jSquash (AVIF and WebP)</b> avif 2.1.1, webp 1.5.0: Writes AVIF and WebP pictures. Licence: Apache-2.0; codecs libavif, libaom (BSD-2), libwebp (BSD-3). <a href="https://github.com/jamsinclair/jSquash" rel="noopener noreferrer">Source</a></li>
+<li><b>SVGO</b> 4.1.0: Makes SVG files smaller. Licence: MIT. <a href="https://github.com/svg/svgo" rel="noopener noreferrer">Source</a></li>
+<li><b>heic2any</b> 0.0.4: Opens HEIC (iPhone) pictures. Licence: MIT; contains libheif under LGPL-3.0. <a href="https://github.com/alexcorvi/heic2any" rel="noopener noreferrer">Source</a></li>
+<li><b>Archivo (font)</b> bundled: Page headings and text. Licence: SIL Open Font License 1.1. <a href="https://github.com/Omnibus-Type/Archivo" rel="noopener noreferrer">Source</a></li>
+<li><b>Dancing Script (font)</b> bundled: Signature style in Sign PDF. Licence: SIL Open Font License 1.1. <a href="https://github.com/impallari/DancingScript" rel="noopener noreferrer">Source</a></li>
+</ul>
+<h2>Notes</h2>
+<ul>
+<li>The HEIC reader (heic2any) contains <b>libheif</b>, which is licensed under the GNU LGPL 3.0. Its source code is available from the libheif project at <a href="https://github.com/strukturag/libheif" rel="noopener noreferrer">github.com/strukturag/libheif</a>.</li>
+<li>Public holiday data is generated with the open-source Python package <b>holidays</b> (MIT licence), and moon-based dates are marked as estimates. Country facts and city data on the Life pages show their sources on the page that uses them.</li>
+<li>Third-party names and trademarks belong to their owners. Dilia is not affiliated with any of them.</li>
+</ul>
+<h2>Questions</h2>
+<p>Licence questions: <a href="../contact/">contact page</a>.</p>
+</main>
+
+<footer class="sfoot"><div class="wrap"><div class="cols"><div><a class="brand" href="../"><svg><use href="#mark"/></svg><span class="wm"><span class="w">Dilia</span></span></a><p>Everyday tools that work on your device. Free, no sign-up.</p></div><div><h2>PDF</h2><ul><li><a href="../merge-pdf/">Merge PDF</a></li><li><a href="../compress-pdf/">Compress PDF</a></li><li><a href="../split-pdf/">Split PDF</a></li><li><a href="../sign-pdf/">Sign PDF</a></li><li><a href="../pdf-to-jpg/">PDF to JPG</a></li><li><a href="../pdf/">All PDF tools</a></li></ul></div><div><h2>Image</h2><ul><li><a href="../compress-image/">Compress image</a></li><li><a href="../resize-image/">Resize image</a></li><li><a href="../heic-to-jpg/">HEIC to JPG</a></li><li><a href="../crop-image/">Crop image</a></li><li><a href="../image/">All image tools</a></li></ul></div><div><h2>Life</h2><ul><li><a href="../public-holidays/">Public holidays</a></li><li><a href="../world-clock/">World clock</a></li><li><a href="../holiday-planner/">Holiday planner</a></li><li><a href="../trip-planner/">Trip planner</a></li><li><a href="../life/">All of Life</a></li></ul></div><div><h2>Play</h2><ul><li><a href="../daily-path/">Daily path</a></li><li><a href="../daily-sudoku/">Daily sudoku</a></li><li><a href="../solitaire/">Solitaire</a></li><li><a href="../chess/">Chess</a></li><li><a href="../play/">All games</a></li></ul></div><div><h2>Dilia</h2><ul><li><a href="../tools.html">All tools</a></li><li><a href="../news/">Pulse</a></li><li><a href="../blog/">Guides</a></li><li><a href="../privacy/">Privacy</a></li><li><a href="../terms/">Terms</a></li><li><a href="../contact/">Contact</a></li></ul></div></div><div class="bot"><span>&copy; <span data-year></span> Dilia</span><span>Your files are processed in your browser.</span></div></div></footer>
+
+<script src="../assets/tools.js"></script>
+<script src="../assets/wave.js"></script>
+<script src="../assets/palette.js"></script>
+<script src="../assets/menu.js"></script>
+<script src="../assets/common.js"></script>
+
+
+</body>
+</html>

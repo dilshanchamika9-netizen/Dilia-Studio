@@ -79,13 +79,25 @@ window.Kit = (() => {
   /* ---- ZIP (stored, no compression; PDFs and images are already compressed) ---- */
   const crcT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
   const crc32 = u8 => { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = crcT[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  // Entry names come from file names, PDF bookmarks and the like. Folders inside the ZIP are allowed (Word and PowerPoint files need
+  // them), but never a way out of the unzip folder: no '..', no leading '/', no drive letters, no backslashes, no control characters,
+  // and no two entries with the same name.
+  const zipName = (raw, seen) => {
+    const parts = String(raw).replace(/[\u0000-\u001f\u007f]/g, '').replace(/\\/g, '/').replace(/:/g, '-').split('/').map(s => s.trim()).filter(s => s && s !== '.' && s !== '..');
+    let n = parts.join('/') || 'file';
+    const dot = n.lastIndexOf('.'), slash = n.lastIndexOf('/'), base = dot > slash + 1 ? n.slice(0, dot) : n, ext = dot > slash + 1 ? n.slice(dot) : '';
+    for (let k = 2; seen.has(n.toLowerCase()); k++) n = base + ' (' + k + ')' + ext;
+    seen.add(n.toLowerCase()); return n;
+  };
   function zip(files) {                // [{name, data:Uint8Array}] -> Blob
-    const enc = new TextEncoder(), d = new Date();
+    if (files.length > 65535) throw new Error('A ZIP can hold up to 65,535 files. Process fewer files at a time.');
+    const enc = new TextEncoder(), d = new Date(), seen = new Set();
     const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
     const date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
     const parts = [], central = []; let offset = 0;
     for (const f of files) {
-      const name = enc.encode(f.name), crc = crc32(f.data), size = f.data.length;
+      const name = enc.encode(zipName(f.name, seen)), crc = crc32(f.data), size = f.data.length;
+      if (size > 0xFFFFFFFF || offset + 30 + name.length + size > 0xFFFFFFFF) throw new Error('This ZIP would be larger than 4 GB, which the ZIP format used here cannot hold. Process fewer files at a time.');
       const lh = new DataView(new ArrayBuffer(30));
       lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
       lh.setUint16(10, time, true); lh.setUint16(12, date, true); lh.setUint32(14, crc, true);
