@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' data: blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Edit a PDF Without Uploading It - Free and Private | Dilia</title>
+<meta name="description" content="Dilia edits PDFs inside your browser, so your file is never uploaded. See how to check it yourself in the Network tab.">
+<!-- seo -->
+<link rel="canonical" href="https://getdilia.com/edit-pdf-without-uploading/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dilia">
+<meta property="og:title" content="Edit a PDF Without Uploading It - Free and Private | Dilia">
+<meta property="og:description" content="Dilia edits PDFs inside your browser, so your file is never uploaded. See how to check it yourself in the Network tab.">
+<meta property="og:url" content="https://getdilia.com/edit-pdf-without-uploading/">
+<meta property="og:image" content="https://getdilia.com/assets/share/home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Edit a PDF Without Uploading It - Free and Private | Dilia">
+<meta name="twitter:description" content="Dilia edits PDFs inside your browser, so your file is never uploaded. See how to check it yourself in the Network tab.">
+<meta name="twitter:image" content="https://getdilia.com/assets/share/home.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Edit a PDF Without Uploading It - Free and Private | Dilia","url":"https://getdilia.com/edit-pdf-without-uploading/","description":"Dilia edits PDFs inside your browser, so your file is never uploaded. See how to check it yourself in the Network tab."},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://getdilia.com/"},{"@type":"ListItem","position":2,"name":"Edit a PDF without uploading it","item":"https://getdilia.com/edit-pdf-without-uploading/"}]}]}</script>
+<!-- /seo -->
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/palette.css">
+<link rel="stylesheet" href="../assets/library.css">
+<link rel="stylesheet" href="../assets/dark.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true"><defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e5007d"/><stop offset=".55" stop-color="#7a5cff"/><stop offset="1" stop-color="#009fe3"/></linearGradient><symbol id="mark" viewBox="0 0 48 48"><path fill-rule="evenodd" d="M8 6h19l13 13v5A18 18 0 0 1 22 42H8zM16 14v20h6a10 10 0 0 0 10-10v-3l-7-7z" fill="url(#dg)"/><path d="M27 6v13h13z" fill="var(--fold,#0b1220)"/></symbol></defs></svg>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="../"><svg><use href="#mark"/></svg><span class="wm"><span class="w">Dilia</span></span></a>
+    <nav class="links" aria-label="Main">
+      <button type="button" class="mbtn" data-menu aria-expanded="false" aria-controls="mega"><i class="adot t"></i>Tools<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <a class="opt area-l" href="../life/"><i class="adot l"></i>Life</a>
+      <a class="opt area-p" href="../play/"><i class="adot p"></i>Play</a>
+      <a class="opt area-r" href="../news/"><i class="adot r"></i>Pulse</a>
+    </nav>
+    <button type="button" class="sbtn" data-palette aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="sl">Search tools</span><span class="k" data-mod aria-hidden="true">Ctrl</span><span class="k" aria-hidden="true">K</span></button>
+    <a class="btn sm" href="../merge-pdf/">Merge PDFs</a>
+  </div>
+</header>
+
+<section class="lib-hero">
+  <div class="flow" aria-hidden="true"><canvas id="ink"></canvas></div>
+  <div class="veil" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="kicker">Privacy</p>
+    <h1>Edit a PDF without uploading it</h1>
+    <p class="sub">Your file stays on your device. Here is how to prove it.</p>
+  </div>
+</section>
+
+
+<main class="lib wrap legal-doc" id="lib">
+<p><a class="btn" href="../edit-pdf/">Open the PDF editor</a></p>
+<h2>What other PDF sites do</h2>
+<p>Most free PDF sites send your file to their server, work on it there and send it back. That is why they say they delete files later. This is what two of them say on their own pages:</p>
+<table>
+<thead><tr><th scope="col">Site</th><th scope="col">What it says about your file</th></tr></thead>
+<tbody>
+<tr><td>Sejda (web)</td><td>Files are deleted automatically after 2 hours.</td></tr>
+<tr><td>iLovePDF (web)</td><td>Files are deleted automatically after 2 hours.</td></tr>
+<tr><td>Dilia PDF</td><td>Nothing is uploaded, so there is nothing to delete.</td></tr>
+</tbody>
+</table>
+<p>Taken from their public pages in December 2026. Their terms can change, so check the current wording.</p>
+<h2>What Dilia does</h2>
+<p>Dilia reads your file inside your browser and works on it in your browser's memory. The result is handed to you as a download. No server gets the file or its name.</p>
+<h2>Check it yourself in one minute</h2>
+<ol>
+<li>Open <a href="../merge-pdf/">Merge PDF</a> or <a href="../edit-pdf/">Edit PDF</a>.</li>
+<li>Open your browser's developer tools (F12, or Option+Command+I on a Mac) and choose the <b>Network</b> tab.</li>
+<li>Tick <b>Preserve log</b>, then choose your file and run the tool.</li>
+<li>Look at the list. You will only see requests for this site's own pages, scripts and fonts. No request carries your file.</li>
+</ol>
+<p>The full explanation, including what does leave your device when you load a page, is on <a href="../how-privacy-works/">How privacy works</a>.</p>
+<h2>The Windows app</h2>
+<p>The Dilia PDF app for Windows has no network access at all. See <a href="../free-pdf-editor-for-windows/">Dilia PDF for Windows</a>.</p>
+<p>Back to <a href="../dilia-pdf/">Dilia PDF</a>.</p>
+</main>
+
+<footer class="sfoot"><div class="wrap"><div class="cols"><div><a class="brand" href="../"><svg><use href="#mark"/></svg><span class="wm"><span class="w">Dilia</span></span></a><p>Everyday tools that work on your device. Free, no sign-up.</p></div><div><h2>PDF</h2><ul><li><a href="../merge-pdf/">Merge PDF</a></li><li><a href="../compress-pdf/">Compress PDF</a></li><li><a href="../split-pdf/">Split PDF</a></li><li><a href="../sign-pdf/">Sign PDF</a></li><li><a href="../pdf-to-jpg/">PDF to JPG</a></li><li><a href="../pdf/">All PDF tools</a></li></ul></div><div><h2>Image</h2><ul><li><a href="../compress-image/">Compress image</a></li><li><a href="../resize-image/">Resize image</a></li><li><a href="../heic-to-jpg/">HEIC to JPG</a></li><li><a href="../crop-image/">Crop image</a></li><li><a href="../image/">All image tools</a></li></ul></div><div><h2>Life</h2><ul><li><a href="../public-holidays/">Public holidays</a></li><li><a href="../world-clock/">World clock</a></li><li><a href="../holiday-planner/">Holiday planner</a></li><li><a href="../trip-planner/">Trip planner</a></li><li><a href="../life/">All of Life</a></li></ul></div><div><h2>Play</h2><ul><li><a href="../daily-path/">Daily path</a></li><li><a href="../daily-sudoku/">Daily sudoku</a></li><li><a href="../solitaire/">Solitaire</a></li><li><a href="../chess/">Chess</a></li><li><a href="../play/">All games</a></li></ul></div><div><h2>Dilia</h2><ul><li><a href="../tools.html">All tools</a></li><li><a href="../news/">Pulse</a></li><li><a href="../blog/">Guides</a></li><li><a href="../changelog/">What's new</a></li><li><a href="../dilia-pdf/">Dilia PDF</a></li><li><a href="../free-pdf-editor/">Free PDF editor</a></li><li><a href="../free-pdf-editor-for-windows/">Windows app</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../privacy/">Privacy</a></li><li><a href="../terms/">Terms</a></li><li><a href="../contact/">Contact</a></li></ul></div></div><div class="bot"><span>&copy; <span data-year></span> Dilia</span><span>Your files are processed in your browser.</span></div></div></footer>
+
+<script src="../assets/tools.js"></script>
+<script src="../assets/wave.js"></script>
+<script src="../assets/palette.js"></script>
+<script src="../assets/menu.js"></script>
+<script src="../assets/common.js"></script>
+
+
+</body>
+</html>

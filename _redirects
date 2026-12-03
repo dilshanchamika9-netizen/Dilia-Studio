@@ -13,6 +13,7 @@ https://www.getdilia.com/* https://getdilia.com/:splat 301
 /crop.html /crop-pdf/ 301
 /delete.html /delete-pdf-pages/ 301
 /deskew.html /straighten-scanned-pdf/ 301
+/dilia-pdf-windows/ /free-pdf-editor-for-windows/ 301
 /edit.html /edit-pdf/ 301
 /extract.html /extract-pdf-pages/ 301
 /extractimg.html /extract-images-from-pdf/ 301

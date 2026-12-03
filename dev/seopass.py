@@ -34,6 +34,9 @@ U = lambda s: html.unescape(re.sub(r'<[^>]+>', '', s)).strip()
 
 # Titles and descriptions rewritten from what people actually typed in Google (Search Console, 1 Dec 2026). Page address -> (title, description).
 OVERRIDES = {
+    'edit-pdf/': ('Edit PDF Online Free - Change Text, No Upload', 'Edit text in a PDF, add images, shapes and signatures. Free, no upload, no sign-up, no watermark. Runs in your browser.'),
+    'pdf/': ('Free PDF Tools Online - Edit, Merge, Sign, Compress | Dilia PDF', 'Edit, merge, sign, compress, convert and protect PDFs free. Files stay on your device. No upload, no account.'),
+    'merge-pdf/': ('Merge PDF Files Free - No Upload, No Sign-up', 'Combine PDF files into one in your browser. Free, no upload, no account, no watermark. Reorder pages before you save.'),
     'blog/rotate-pdf-pages/': ('How to Rotate a PDF and Save It (Free, Online)', 'Rotate PDF pages and save the file so they stay rotated. Turn one page or the whole PDF in your browser. Free, no upload, no sign-up.'),
     'rotate-pdf/': ('Rotate PDF Pages Online and Save - Free', 'Rotate one page or a whole PDF and save it so it stays rotated. Free, private, runs in your browser. No upload, no sign-up.'),
     'quiz-maker/': ('Free Quiz Maker: Make a Multiple-Choice Quiz Online', 'Make a multiple-choice question quiz, play it on one screen with a score, and save it as a file to share. Free, no ads, no sign-up.'),
@@ -205,7 +208,7 @@ def not_found():
 
 
 def run():
-    changed, maps, redirects = guide_links(), {}, []
+    changed, maps, redirects = guide_links(), {}, [('/dilia-pdf-windows/', '/free-pdf-editor-for-windows/')]
     for f, rel in pages():
         s = f.read_text(); url = url_of(rel)
         if is_redirect(s):
