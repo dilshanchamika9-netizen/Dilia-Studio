@@ -22,7 +22,7 @@ def save(pg):
     with pg.expect_download(timeout=60000) as d: pg.click('#go')
     f = TMP / ('edreorder-' + d.value.suggested_filename); d.value.save_as(f)
     return pg.evaluate(READ, base64.b64encode(f.read_bytes()).decode())
-def handle(pg, k): pg.locator('.pblk').nth(k).locator('.pframe').hover(); return pg.locator('.pblk').nth(k).locator('[data-pa="drag"]')
+def handle(pg, k): pg.evaluate('window.scrollTo(0,0)'); pg.wait_for_timeout(250); pg.locator('.pblk').nth(k).locator('.pframe').hover(); return pg.locator('.pblk').nth(k).locator('[data-pa="drag"]')
 def drag_to(pg, k, target_k, below=False, steps=6):
     h = handle(pg, k); hb = h.bounding_box(); tb = pg.locator('.pblk').nth(target_k).locator('.pframe').bounding_box()
     pg.mouse.move(hb['x'] + hb['width'] / 2, hb['y'] + hb['height'] / 2); pg.mouse.down()
@@ -44,21 +44,21 @@ with sync_playwright() as p:
     drag_to(pg, 1, 1); pg.mouse.up(); pg.wait_for_timeout(200)
     ok(pg.evaluate(ORDER) == [0, 1, 2], 'dropping on its own place changes nothing')
     # move page 1 to the end
-    drag_to(pg, 0, 2, below=True); pg.mouse.up(); pg.wait_for_timeout(500)
+    drag_to(pg, 0, 2, below=True); pg.mouse.up(); pg.wait_for_timeout(1300)
     ok(pg.evaluate(ORDER) == [1, 2, 0], 'page 1 dragged to the end: %s' % pg.evaluate(ORDER))
     ok(pg.locator('.ptag').all_inner_texts() == ['1 / 3', '2 / 3', '3 / 3'], 'page numbers follow the new order')
     # move page 3 (old page 1) to the top
-    drag_to(pg, 2, 0, below=False); pg.mouse.up(); pg.wait_for_timeout(500)
+    drag_to(pg, 2, 0, below=False); pg.mouse.up(); pg.wait_for_timeout(1300)
     ok(pg.evaluate(ORDER) == [0, 1, 2], 'dragged back to the top: %s' % pg.evaluate(ORDER))
     # move page 1 between 2 and 3
-    drag_to(pg, 0, 2, below=False); pg.mouse.up(); pg.wait_for_timeout(500)
+    drag_to(pg, 0, 2, below=False); pg.mouse.up(); pg.wait_for_timeout(1300)
     ok(pg.evaluate(ORDER) == [1, 0, 2], 'dropped between pages: %s' % pg.evaluate(ORDER))
-    pg.click('#undo'); pg.wait_for_timeout(400); ok(pg.evaluate(ORDER) == [0, 1, 2], 'Undo puts the old order back')
+    pg.click('#undo'); pg.wait_for_timeout(1300); ok(pg.evaluate(ORDER) == [0, 1, 2], 'Undo puts the old order back')
     # keyboard: arrow down on page 1 handle
-    h = handle(pg, 0); h.focus(); pg.keyboard.press('ArrowDown'); pg.wait_for_timeout(500)
+    h = handle(pg, 0); h.focus(); pg.keyboard.press('ArrowDown'); pg.wait_for_timeout(1300)
     ok(pg.evaluate(ORDER) == [1, 0, 2], 'arrow down on the handle moves the page: %s' % pg.evaluate(ORDER))
     ok(pg.evaluate("document.activeElement && document.activeElement.dataset.pa") == 'drag', 'focus stays on the moved page handle')
-    pg.keyboard.press('ArrowDown'); pg.wait_for_timeout(500); pg.keyboard.press('ArrowDown'); pg.wait_for_timeout(300)
+    pg.keyboard.press('ArrowDown'); pg.wait_for_timeout(1300); pg.keyboard.press('ArrowDown'); pg.wait_for_timeout(300)
     ok(pg.evaluate(ORDER) == [1, 2, 0], 'arrow down stops at the last page: %s' % pg.evaluate(ORDER))
     # save: order, sizes, field travels with its page
     r = save(pg)
