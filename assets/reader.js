@@ -606,7 +606,7 @@ async function runFind(silent) {
     if (t.hits.length >= 5000) break;
   }
   t.pages.forEach(p => drawHits(t, p));
-  $('#rqn').textContent = t.hits.length ? plural(t.hits.length, 'match', 'matches').replace('matchs', 'matches') + (t.hits.length >= 5000 ? ' (first 5,000)' : '') : 'No matches. Scanned pages have no text to search.';
+  $('#rqn').textContent = t.hits.length ? plural(t.hits.length, 'match', 'matches').replace('matchs', 'matches') + (t.hits.length >= 5000 ? ' (first 5,000)' : '') : ($('#rqWord').checked || $('#rqCase').checked ? 'No matches. Try turning off Whole words or Match case.' : 'No matches. Scanned pages have no text to search.');
   if (prefs.panel === 'results' || t.hits.length) showPanel('results');
   if (t.hits.length && !silent) { const k = t.hits.findIndex(h => h.i >= t.cur - 1); t.hi = (k < 0 ? 0 : k) - 1; hit(1); }
 }
@@ -670,7 +670,7 @@ async function full() {
   if (document.fullscreenElement) { document.exitFullscreen(); return; }
   if (!T || !app.requestFullscreen) return;
   pre = { layout: T.layout, zoom: T.zoom }; T.layout = 'single'; T.zoom = 'page';
-  try { await app.requestFullscreen(); } catch (e) { T.layout = pre.layout; T.zoom = pre.zoom; pre = null; return; }
+  try { await app.requestFullscreen(); } catch (e) { T.layout = pre.layout; T.zoom = pre.zoom; pre = null; toast('Full screen is not available here. Press F11 to use your browser or window full screen.'); return; }
   app.classList.add('present'); relayout(T, false); goTo(T, T.cur);
 }
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && pre && T) { app.classList.remove('present'); T.layout = pre.layout; T.zoom = pre.zoom; pre = null; laySel.value = T.layout; relayout(T, false); goTo(T, T.cur); } else if (document.fullscreenElement && T) setTimeout(() => relayout(T, false), 60); });

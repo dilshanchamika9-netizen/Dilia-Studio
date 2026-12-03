@@ -72,6 +72,30 @@ def _plan_main():
     out.append('<p>Want something added? <a href="../contact/">Send a suggestion</a>. See what has already shipped in <a href="../changelog/">What\'s new</a>.</p>\n</main>')
     return '\n'.join(out)
 
+
+STORE = 'https://apps.microsoft.com/detail/9P8PSN4PBZ5H'
+def _win_main():
+    return f"""<main class="lib wrap legal-doc" id="lib">
+<p><a class="btn" href="{STORE}" target="_blank" rel="noopener">Get Dilia PDF from the Microsoft Store</a></p>
+<h2>What it is</h2>
+<p>Dilia PDF is a free PDF reader and toolkit for Windows that works offline. Open a PDF, fix it, convert it or share it, and your files stay on your PC.</p>
+<h2>What you can do</h2>
+<ul>
+<li><b>Read.</b> Tabs for several PDFs, recent files and favourites, page thumbnails, bookmarks, search with match case and whole words, single and two-page views, night reading, read mode and full screen.</li>
+<li><b>Edit.</b> Change existing text, add text, photos and shapes, highlight, draw and fill forms.</li>
+<li><b>Sign.</b> Sign with a drawn, typed or uploaded signature.</li>
+<li><b>Organise.</b> Merge, split, rotate, delete and reorder pages.</li>
+<li><b>Convert.</b> PDF to Word, PowerPoint and images, and images to PDF.</li>
+<li><b>Protect.</b> Redact, add a password, or remove one you know.</li>
+<li><b>Print, measure and listen.</b> Print page ranges, measure distances and areas, and read aloud with the voices on your PC.</li>
+</ul>
+<h2>Your files stay on your PC</h2>
+<p>The app processes files on your computer and does not upload them. Read how this works and how we test it on <a href="../how-privacy-works/">How privacy works</a>.</p>
+<h2>No Windows PC?</h2>
+<p>The same tools run in your browser, with nothing to install: <a href="../pdf/">Dilia PDF tools on the web</a> and the <a href="../pdf-reader/">PDF reader</a>.</p>
+<p>Questions or problems? <a href="../contact/">Contact us</a>. See recent changes in <a href="../changelog/">What's new</a>.</p>
+</main>"""
+
 PAGES = [
  dict(slug='changelog', title="What's new | Dilia", kicker="What's new", h1="What's new",
   desc='Recent changes to the free Dilia tools: new tools, new features and fixes, newest first.',
@@ -79,4 +103,7 @@ PAGES = [
  dict(slug='roadmap', title='Roadmap | Dilia', kicker='Roadmap', h1='Roadmap',
   desc='What Dilia is working on next, and what it will not do. No dates, no promises.',
   sub=f'Last updated {UPDATED}.', main=_plan_main()),
+ dict(slug='dilia-pdf-windows', title='Dilia PDF for Windows - Free Offline PDF Reader and Editor | Dilia', kicker='Windows app', h1='Dilia PDF for Windows',
+  desc='Dilia PDF is a free offline PDF reader and editor for Windows. Read, edit, sign, merge, convert and print PDFs. Your files stay on your PC.',
+  sub='Free from the Microsoft Store. Works offline.', main=_win_main()),
 ]

@@ -182,10 +182,10 @@ app.whenReady().then(() => {
   ses.setSpellCheckerEnabled(false);                         // otherwise Chromium downloads spelling dictionaries from Google
   try { ses.setSpellCheckerLanguages([]); } catch (e) { /* not on macOS */ }
   ses.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*', 'ftp://*/*'] }, (_d, cb) => cb({ cancel: true }));   // no network at all
-  const allowed = (perm, details) => perm === 'clipboard-sanitized-write' ||
+  const allowed = (perm, details) => perm === 'clipboard-sanitized-write' || perm === 'fullscreen' ||
     (perm === 'media' && details && Array.isArray(details.mediaTypes) && details.mediaTypes.length > 0 && details.mediaTypes.every(t => t === 'video'));
   ses.setPermissionRequestHandler((wc, perm, cb, details) => cb(!!win && wc === win.webContents && allowed(perm, details)));
-  ses.setPermissionCheckHandler((_wc, perm, origin) => origin === ORIGIN && (perm === 'clipboard-sanitized-write' || perm === 'media'));
+  ses.setPermissionCheckHandler((_wc, perm, origin) => origin === ORIGIN && (perm === 'clipboard-sanitized-write' || perm === 'media' || perm === 'fullscreen'));
   app.on('web-contents-created', (_e, wc) => {
     wc.on('will-attach-webview', ev => ev.preventDefault());
     wc.setWindowOpenHandler(({ url }) => { openOutside(url); return { action: 'deny' }; });

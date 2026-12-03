@@ -31,7 +31,7 @@ FCOLS = [('PDF', [('Merge PDF', 'merge-pdf/'), ('Compress PDF', 'compress-pdf/')
          ('Image', [('Compress image', 'compress-image/'), ('Resize image', 'resize-image/'), ('HEIC to JPG', 'heic-to-jpg/'), ('Crop image', 'crop-image/'), ('All image tools', 'image/')]),
          ('Life', [('Public holidays', 'public-holidays/'), ('World clock', 'world-clock/'), ('Holiday planner', 'holiday-planner/'), ('Trip planner', 'trip-planner/'), ('All of Life', 'life/')]),
          ('Play', [('Daily path', 'daily-path/'), ('Daily sudoku', 'daily-sudoku/'), ('Solitaire', 'solitaire/'), ('Chess', 'chess/'), ('All games', 'play/')]),
-         ('Dilia', [('All tools', 'tools.html'), ('Pulse', 'news/'), ('Guides', 'blog/'), ("What's new", 'changelog/'), ('Roadmap', 'roadmap/'), ('Privacy', 'privacy/'), ('Terms', 'terms/'), ('Contact', 'contact/')])]
+         ('Dilia', [('All tools', 'tools.html'), ('Pulse', 'news/'), ('Guides', 'blog/'), ("What's new", 'changelog/'), ('Windows app', 'dilia-pdf-windows/'), ('Roadmap', 'roadmap/'), ('Privacy', 'privacy/'), ('Terms', 'terms/'), ('Contact', 'contact/')])]
 FOOT = re.compile(r'<footer class="(?:foot|sfoot)">.*?</footer>', re.S)
 def footer(p):
     cols = ''.join(f'<div><h2>{h}</h2><ul>' + ''.join(f'<li><a href="{p}{u}">{n}</a></li>' for n, u in l) + '</ul></div>' for h, l in FCOLS)
