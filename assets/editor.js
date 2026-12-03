@@ -760,6 +760,13 @@ pagesEl.addEventListener('pointermove', e => {
 function endDrag() {
   if (!drag) return;
   const o = drag.o;
+  const DRAGONLY = ['shape', 'box', 'ellipse', 'whiteout', 'redact', 'highlight', 'underline', 'strike', 'link'];
+  if (drag.kind === 'rect' && DRAGONLY.includes(o.type)) {
+    if (o.w * S < 6 || o.h * S < 6) {                                  // a plain click draws nothing; only a drag makes the shape
+      objs = objs.filter(x => x !== o); sel = null; drag = null; drawObjs(); props(); summary(); return;
+    }
+    sel = o.id; drag = null; setTool('select'); drawObjs(); props(); summary(); return;   // one shape per drag, then back to Select
+  }
   if (drag.kind === 'rect' && (o.w * S < 6 && o.h * S < 6 || o.kind === 'check')) { const d = DEF[o.type === 'field' ? 'f-' + o.kind : o.type]; if (o.kind !== 'check' || o.w * S < 6) { o.w = d.w; o.h = d.h; o.y -= d.h / 2; } if (o.kind === 'check') o.h = o.w = Math.max(10, Math.min(40, Math.max(o.w, o.h))); }
   if (drag.kind === 'draw' && o.pts.length < 2) { o.pts.push([o.pts[0][0] + .5, o.pts[0][1] + .5]); o.w = o.h = .5; }
   if (drag.kind === 'line' && Math.hypot(o.pts[1][0] - o.pts[0][0], o.pts[1][1] - o.pts[0][1]) * S < 6) { o.pts[1] = [o.pts[0][0] + 120, o.pts[0][1]]; bbox(o); }
