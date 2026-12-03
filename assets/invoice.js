@@ -16,11 +16,16 @@ const newItem = () => ({ desc: '', qty: '1', price: '', disc: '', rate: null, co
 const st = {
   type: 'invoice', country: REGION, cur: P[REGION].cur, curTouched: false, inclusive: false, supplyType: 'intra', taxName: 'Tax', customRates: '10, 0',
   sName: '', sAddr: '', sTax: '', sExtra: '', sEmail: '', sPhone: '', bName: '', bAddr: '', bTax: '', bExtra: '',
-  num: 'INV-001', date: today(), supply: '', due: '', valid: '', po: '', place: '', method: '', paid: '', notes: '', terms: '', logo: null, items: [newItem()]
+  num: 'INV-001', date: today(), supply: '', due: '', valid: '', po: '', place: '', method: '', paid: '', notes: '', terms: '', logo: null, footer: null, layout: 'classic', logoPos: 'left', logoSize: 'm', accent: '#e5007d', font: 'sans', size: 'A4', showDisc: true, showTax: true, showRef: true, showTerms: true, showNotes: true, items: [newItem()]
 };
 const preset = () => P[st.country];
-const TYPES = { invoice: 'Invoice', quote: 'Quote', receipt: 'Receipt' };
-const NUMDEF = { invoice: 'INV-001', quote: 'QUO-001', receipt: 'REC-001' };
+const TYPES = { invoice: 'Invoice', proforma: 'Proforma invoice', credit: 'Credit note', quote: 'Quote', receipt: 'Receipt', po: 'Purchase order', delivery: 'Delivery note' };
+const NUMDEF = { invoice: 'INV-001', proforma: 'PRO-001', credit: 'CN-001', quote: 'QUO-001', receipt: 'REC-001', po: 'PO-001', delivery: 'DN-001' };
+const PAPERTITLE = { proforma: 'Proforma Invoice', credit: 'Credit Note', quote: 'Quote', receipt: 'Receipt', po: 'Purchase Order', delivery: 'Delivery Note' };
+const docTitle = () => st.type === 'invoice' ? preset().title : PAPERTITLE[st.type];
+const flags = () => ({ chk: st.type === 'invoice' || st.type === 'credit', pay: st.type === 'invoice' || st.type === 'proforma', money: st.type !== 'delivery' });
+const LAYOUTS = ['classic', 'modern', 'minimal', 'sidebar'], POS = ['left', 'center', 'right'], LSIZE = ['s', 'm', 'l'], FONTS = ['sans', 'serif', 'mono', 'system'], SIZES = ['A4', 'Letter'];
+const SWATCH = ['#e5007d', '#2563eb', '#0f766e', '#c2410c', '#7c3aed', '#0b1220'];
 
 /* ---------- rates ---------- */
 function rates() {
@@ -32,7 +37,7 @@ function rates() {
 const rateOf = it => { const l = rates(), n = M.parse(it.rate); return !isNaN(n) && l.some(x => x.v === n) ? n : l[0].v; };
 
 /* ---------- form building ---------- */
-const conds = [], labels = [];
+const conds = [], labels = [], segs = [], chks = [];
 let curSection = FORM;
 function section(title) { const s = el('fieldset', 'iv-sec'); s.append(el('legend', '', title)); FORM.append(s); curSection = s; return s; }
 function wrap(id, label, node, opts = {}) {
@@ -51,10 +56,10 @@ function area(id, key, label, opts = {}) {
   a.addEventListener('input', () => { st[key] = a.value; update(); }); ctl[key] = a; return wrap(id, label, a, { wide: true, ...opts });
 }
 const ctl = {};
-function seg(id, label, opts, key, after) {
-  const w = el('div', 'tf wide'); w.append(el('span', 'lbl', label)); const g = el('div', 'iv-seg'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', label);
+function seg(id, label, opts, key, after, show) {
+  const w = el('div', 'tf wide'); if (show) conds.push([w, show]); w.append(el('span', 'lbl', label)); const g = el('div', 'iv-seg'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', label);
   Object.entries(opts).forEach(([v, t]) => { const b = el('button', 'iv-sg', t); b.type = 'button'; b.dataset.v = v; b.addEventListener('click', () => { st[key] = v; after && after(v); sync(); update(); }); g.append(b); });
-  w.append(g); curSection.append(w); ctl[key + 'Seg'] = g; return g;
+  w.append(g); curSection.append(w); segs.push([g, key]); return g;
 }
 
 /* ---------- items ---------- */
@@ -78,6 +83,13 @@ function buildItems() {
   });
 }
 
+function imgPick(id, label, key) {
+  const w = el('div', 'tf wide'), l = el('label', 'lbl', label); l.htmlFor = id; const i = el('input'); i.type = 'file'; i.id = id; i.accept = 'image/png,image/jpeg,image/webp';
+  const rm = el('button', 'btn ghost sm', 'Remove'); rm.type = 'button'; rm.setAttribute('aria-label', 'Remove ' + key);
+  i.addEventListener('change', () => { const f = i.files[0]; if (st[key]) URL.revokeObjectURL(st[key]); st[key] = null; if (f && /^image\/(png|jpeg|webp)$/.test(f.type) && f.size <= 3e6) st[key] = URL.createObjectURL(f); else if (f) { i.value = ''; note('The picture must be a PNG, JPG or WebP file under 3 MB.'); } update(); });
+  rm.addEventListener('click', () => { if (st[key]) URL.revokeObjectURL(st[key]); st[key] = null; i.value = ''; update(); });
+  const r = el('div', 'iv-pick'); r.append(i, rm); w.append(l, r); curSection.append(w);
+}
 function buildForm() {
   const act = el('div', 'iv-act');
   const pb = el('button', 'btn', 'Print or save as PDF'); pb.type = 'button'; pb.id = 'ivPrint'; pb.addEventListener('click', printDoc);
@@ -92,13 +104,13 @@ function buildForm() {
   c.addEventListener('change', () => { st.country = c.value; if (!st.curTouched) { st.cur = preset().cur; ctl.cur.value = st.cur; } st.items.forEach(i => { i.rate = null; }); buildItems(); sync(); update(); });
   wrap('country', 'Country', c, { half: true }); ctl.country = c;
   text('cur', 'cur', 'Currency code', { half: true, max: 3, hint: 'Any code, for example USD, EUR, LKR.', after: () => { st.curTouched = true; } });
-  text('taxName', 'taxName', 'Tax name', { half: true, max: 20, show: () => preset().custom, hint: 'For example VAT, GST, Sales tax.' });
-  text('customRates', 'customRates', 'Tax rates in %', { half: true, max: 40, show: () => preset().custom, hint: 'Separate with commas, for example 15, 5, 0.', after: buildItems });
+  text('taxName', 'taxName', 'Tax name', { half: true, max: 20, show: () => preset().custom && flags().money, hint: 'For example VAT, GST, Sales tax.' });
+  text('customRates', 'customRates', 'Tax rates in %', { half: true, max: 40, show: () => preset().custom && flags().money, hint: 'Separate with commas, for example 15, 5, 0.', after: buildItems });
   const inc = el('input'); inc.type = 'checkbox'; inc.checked = st.inclusive; inc.addEventListener('change', () => { st.inclusive = inc.checked; update(); });
-  const iw = el('div', 'tf wide iv-chk'); const il = el('label', 'iv-cl'); inc.id = 'inclusive'; il.append(inc, document.createTextNode(' Prices already include tax')); iw.append(il); curSection.append(iw);
+  const iw = el('div', 'tf wide iv-chk'); conds.push([iw, () => flags().money]); const il = el('label', 'iv-cl'); inc.id = 'inclusive'; il.append(inc, document.createTextNode(' Prices already include tax')); iw.append(il); curSection.append(iw);
   const gs = el('div', 'tf wide'); conds.push([gs, () => preset().gst]); const gl = el('span', 'lbl', 'Where is the sale?'); gs.append(gl);
   const gg = el('div', 'iv-seg'); gg.setAttribute('role', 'group'); gg.setAttribute('aria-label', 'Where is the sale?');
-  [['intra', 'Same state (CGST + SGST)'], ['inter', 'Other state (IGST)']].forEach(([v, t]) => { const b = el('button', 'iv-sg', t); b.type = 'button'; b.dataset.v = v; b.addEventListener('click', () => { st.supplyType = v; sync(); update(); }); gg.append(b); }); gs.append(gg); curSection.append(gs); ctl.gstSeg = gg;
+  [['intra', 'Same state (CGST + SGST)'], ['inter', 'Other state (IGST)']].forEach(([v, t]) => { const b = el('button', 'iv-sg', t); b.type = 'button'; b.dataset.v = v; b.addEventListener('click', () => { st.supplyType = v; sync(); update(); }); gg.append(b); }); gs.append(gg); curSection.append(gs); segs.push([gg, 'supplyType']);
 
   section('Your business');
   text('sName', 'sName', 'Business name', { wide: true });
@@ -106,9 +118,17 @@ function buildForm() {
   text('sTax', 'sTax', () => preset().sTax, { half: true });
   text('sExtra', 'sExtra', () => preset().sExtra || '', { half: true, show: () => !!preset().sExtra });
   text('sEmail', 'sEmail', 'Email', { half: true, type: 'text' }); text('sPhone', 'sPhone', 'Phone', { half: true });
-  const lw = el('div', 'tf wide'); const ll = el('label', 'lbl', 'Logo (optional)'); ll.htmlFor = 'logo'; const lg = el('input'); lg.type = 'file'; lg.id = 'logo'; lg.accept = 'image/png,image/jpeg,image/webp';
-  lg.addEventListener('change', () => { const f = lg.files[0]; if (st.logo) URL.revokeObjectURL(st.logo); st.logo = null; if (f && /^image\/(png|jpeg|webp)$/.test(f.type) && f.size <= 3e6) st.logo = URL.createObjectURL(f); else if (f) { lg.value = ''; note('The logo must be a PNG, JPG or WebP picture under 3 MB.'); } update(); });
-  lw.append(ll, lg); curSection.append(lw);
+  section('Design');
+  seg('ivLayout', 'Layout', { classic: 'Classic', modern: 'Modern', minimal: 'Minimal', sidebar: 'Side panel' }, 'layout');
+  seg('ivLogoPos', 'Logo position', { left: 'Left', center: 'Centre', right: 'Right' }, 'logoPos', null, () => st.layout !== 'sidebar');
+  seg('ivLogoSize', 'Logo size', { s: 'Small', m: 'Medium', l: 'Large' }, 'logoSize');
+  const aw = el('div', 'tf wide'); const al = el('label', 'lbl', 'Accent colour'); al.htmlFor = 'accent'; const ar = el('div', 'iv-sw'); const ac = el('input'); ac.type = 'color'; ac.id = 'accent'; ac.value = st.accent; ac.addEventListener('input', () => { st.accent = ac.value; update(); }); ctl.accent = ac; ar.append(ac);
+  SWATCH.forEach(c => { const b = el('button', 'iv-dot'); b.type = 'button'; b.setAttribute('aria-label', 'Colour ' + c); b.style.background = c; b.addEventListener('click', () => { st.accent = c; ac.value = c; update(); }); ar.append(b); }); aw.append(al, ar); curSection.append(aw);
+  const fs = el('select', 'dd'); [['sans', 'Sans-serif (Archivo)'], ['serif', 'Serif'], ['mono', 'Typewriter'], ['system', 'System font']].forEach(([v, t]) => { const o = el('option', '', t); o.value = v; fs.append(o); }); fs.value = st.font; fs.addEventListener('change', () => { st.font = fs.value; update(); }); wrap('font', 'Font', fs, { half: true }); ctl.font = fs;
+  seg('ivSize', 'Page size', { A4: 'A4', Letter: 'Letter' }, 'size');
+  imgPick('logo', 'Logo (PNG, JPG or WebP, under 3 MB)', 'logo'); imgPick('footerimg', 'Footer image: banner, stamp or signature (under 3 MB)', 'footer');
+  [['showRef', 'Show reference line'], ['showDisc', 'Show discount column'], ['showTax', 'Show tax rate column'], ['showTerms', 'Show payment details'], ['showNotes', 'Show notes']].forEach(([k, t]) => {
+    const w = el('div', 'tf iv-chk half'), l = el('label', 'iv-cl'), i = el('input'); i.type = 'checkbox'; i.id = k; i.checked = st[k]; i.addEventListener('change', () => { st[k] = i.checked; update(); }); l.append(i, document.createTextNode(' ' + t)); w.append(l); curSection.append(w); chks.push([i, k]); });
 
   section('Customer');
   text('bName', 'bName', 'Name', { wide: true }); area('bAddr', 'bAddr', 'Address', { rows: 3 });
@@ -117,11 +137,11 @@ function buildForm() {
   section('Details');
   text('num', 'num', () => TYPES[st.type] + ' number', { half: true, max: 40 });
   text('date', 'date', () => st.type === 'receipt' ? 'Date paid' : TYPES[st.type] + ' date', { half: true, type: 'date' });
-  text('supply', 'supply', () => preset().words ? 'Date of delivery' : 'Date of supply (if different)', { half: true, type: 'date', show: () => st.type !== 'quote' });
-  text('due', 'due', 'Due date', { half: true, type: 'date', show: () => st.type === 'invoice' });
+  text('supply', 'supply', () => preset().words || st.type === 'delivery' ? 'Date of delivery' : 'Date of supply (if different)', { half: true, type: 'date', show: () => st.type !== 'quote' });
+  text('due', 'due', () => st.type === 'po' ? 'Deliver by' : 'Due date', { half: true, type: 'date', show: () => flags().pay || st.type === 'po' });
   text('valid', 'valid', 'Valid until', { half: true, type: 'date', show: () => st.type === 'quote' });
   text('place', 'place', () => preset().place || '', { half: true, show: () => !!preset().place });
-  text('po', 'po', 'Purchase order or reference', { half: true, max: 60 });
+  text('po', 'po', () => st.type === 'credit' ? 'Original invoice number' : st.type === 'po' ? 'Reference' : 'Purchase order or reference', { half: true, max: 60 });
   text('method', 'method', 'Payment method', { half: true, max: 60, show: () => st.type === 'receipt' || !!preset().pay });
 
   section('Lines');
@@ -129,15 +149,16 @@ function buildForm() {
   const add = el('button', 'btn ghost sm', 'Add a line'); add.type = 'button'; add.id = 'ivAdd'; add.addEventListener('click', () => { if (st.items.length < MAXROWS) { st.items.push(newItem()); buildItems(); update(); const last = ITEMS.querySelector('.iv-row:last-child input'); last && last.focus(); } }); curSection.append(add);
 
   section('Payment and notes');
-  text('paid', 'paid', 'Amount already paid', { half: true, inputMode: 'decimal', show: () => st.type === 'invoice' });
-  area('terms', 'terms', 'Payment details (bank, terms)', { rows: 3 });
+  text('paid', 'paid', 'Amount already paid', { half: true, inputMode: 'decimal', show: () => flags().pay });
+  area('terms', 'terms', () => st.type === 'po' || st.type === 'delivery' ? 'Terms' : 'Payment details (bank, terms)', { rows: 3 });
   area('notes', 'notes', 'Notes', { rows: 3 });
   const safe = el('p', 'safe'); safe.textContent = 'Made in this tab. Nothing is uploaded or stored. Use Save draft to keep your work as a file on your device.'; FORM.append(safe);
 }
 
 /* ---------- sync form with state ---------- */
 function sync() {
-  document.querySelectorAll('.iv-seg').forEach(g => g.querySelectorAll('.iv-sg').forEach(b => { const key = g === ctl.typeSeg ? st.type : g === ctl.gstSeg ? st.supplyType : null; b.setAttribute('aria-pressed', String(b.dataset.v === key)); }));
+  segs.forEach(([g, key]) => g.querySelectorAll('.iv-sg').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(st[key])))));
+  ITEMS && ITEMS.classList.toggle('nomoney', !flags().money);
   conds.forEach(([w, fn]) => { w.hidden = !fn(); }); labels.forEach(f => f());
 }
 function note(msg) { INFO.dataset.flash = msg; update(); }
@@ -164,57 +185,92 @@ function compute() {
     if (!isNaN(items[n].qty) && items[n].qty < 0) errs.push('Line ' + (n + 1) + ': quantity is below 0.');
     if (!isNaN(items[n].disc) && (items[n].disc < 0 || items[n].disc > 100)) errs.push('Line ' + (n + 1) + ': discount must be between 0 and 100.');
   });
-  const p = M.parse(st.paid); if (st.paid.trim() !== '' && isNaN(p)) errs.push('Amount already paid is not a number.');
+  const p = flags().pay ? M.parse(st.paid) : 0; if (flags().pay && st.paid.trim() !== '' && isNaN(p)) errs.push('Amount already paid is not a number.');
   const split = preset().gst ? st.supplyType : '';
+  if (st.type === 'delivery') { return { r: M.compute(items.map(i => ({ ...i, price: 0 })), false, D, ''), items, errs: errs.filter(e => !/price|discount/.test(e)), paid: 0 }; }
   return { r: M.compute(items, st.inclusive, D, split), items, errs, paid: isNaN(p) ? 0 : p };
 }
 
 function renderPaper(c) {
-  const p = preset(), isInv = st.type === 'invoice', title = st.type === 'invoice' ? p.title : TYPES[st.type];
-  const head = el('div', 'iv-head'), from = el('div', 'iv-from');
-  if (st.logo) { const im = el('img', 'iv-logo'); im.src = st.logo; im.alt = 'Logo'; from.append(im); }
-  if (st.sName.trim()) from.append(el('div', 'iv-name', st.sName)); lines(from, st.sAddr);
-  if (st.sTax.trim()) from.append(el('div', '', p.sTax.replace(/ \(if.*\)$/, '') + ': ' + st.sTax));
-  if (p.sExtra && st.sExtra.trim()) from.append(el('div', '', p.sExtra + ': ' + st.sExtra));
-  if (st.sEmail.trim()) from.append(el('div', '', st.sEmail)); if (st.sPhone.trim()) from.append(el('div', '', st.sPhone));
-  const meta = el('div', 'iv-meta'); meta.append(el('h2', 'iv-title', title));
-  kv(meta, 'No.', st.num.trim()); kv(meta, st.type === 'receipt' ? 'Date paid' : 'Date', dstr(st.date));
-  if (st.type !== 'quote') kv(meta, p.words ? 'Delivery date' : 'Date of supply', dstr(st.supply));
-  if (isInv) kv(meta, 'Due', dstr(st.due)); if (st.type === 'quote') kv(meta, 'Valid until', dstr(st.valid));
-  kv(meta, 'Reference', st.po.trim()); if (p.place) kv(meta, p.place, st.place.trim()); if (st.type === 'receipt' || p.pay) kv(meta, 'Payment method', st.method.trim());
-  head.append(from, meta);
-
-  const bill = el('div', 'iv-bill'); bill.append(el('div', 'iv-cap', st.type === 'quote' ? 'Prepared for' : st.type === 'receipt' ? 'Received from' : 'Bill to'));
-  if (st.bName.trim()) bill.append(el('div', 'iv-name', st.bName)); lines(bill, st.bAddr);
-  if (st.bTax.trim()) bill.append(el('div', '', p.bTax.replace(/ \(if.*\)$/, '') + ': ' + st.bTax));
-  if (p.bExtra && st.bExtra.trim()) bill.append(el('div', '', p.bExtra + ': ' + st.bExtra));
-
-  const tb = el('table', 'iv-tbl'), cap = el('caption', 'sr-only', 'Lines'); tb.append(cap);
-  const th = el('tr'); [['Description', ''], ['Qty', 'n'], ['Price', 'n'], ['Disc.', 'n'], [p.tax + ' %', 'n'], [st.inclusive ? 'Amount (tax incl.)' : 'Amount', 'n']].forEach(([t, k]) => { const h = el('th', k, t); h.scope = 'col'; th.append(h); });
-  const thead = el('thead'); thead.append(th); tb.append(thead); const tbody = el('tbody'); let shown = 0;
+  const p = preset(), F = flags(), title = docTitle(), isSide = st.layout === 'sidebar';
+  PAPER.className = ['paper', 'lay-' + st.layout, 'pos-' + st.logoPos, 'ls-' + st.logoSize, 'font-' + st.font, 'sz-' + st.size.toLowerCase()].join(' ');
+  const hex = /^#[0-9a-f]{6}$/i.test(st.accent) ? st.accent : '#e5007d', lum = (parseInt(hex.slice(1, 3), 16) * 0.299 + parseInt(hex.slice(3, 5), 16) * 0.587 + parseInt(hex.slice(5, 7), 16) * 0.114) / 255;
+  PAPER.style.setProperty('--ac', hex); PAPER.style.setProperty('--acf', lum > 0.62 ? '#0b1220' : '#ffffff');
+  const logo = () => { if (!st.logo) return null; const im = el('img', 'iv-logo'); im.src = st.logo; im.alt = 'Logo'; return im; };
+  const fromB = (withLogo) => {
+    const d = el('div', 'iv-from'); const lg = withLogo && logo(); if (lg) d.append(lg);
+    if (st.sName.trim()) d.append(el('div', 'iv-name', st.sName)); lines(d, st.sAddr);
+    if (st.sTax.trim()) d.append(el('div', '', p.sTax.replace(/ \(if.*\)$/, '') + ': ' + st.sTax));
+    if (p.sExtra && st.sExtra.trim()) d.append(el('div', '', p.sExtra + ': ' + st.sExtra));
+    if (st.sEmail.trim()) d.append(el('div', '', st.sEmail)); if (st.sPhone.trim()) d.append(el('div', '', st.sPhone)); return d;
+  };
+  const metaB = (withTitle, withLogo) => {
+    const m = el('div', 'iv-meta'); const lg = withLogo && logo(); if (lg) m.append(lg); if (withTitle) m.append(el('h2', 'iv-title', title));
+    kv(m, 'No.', st.num.trim()); kv(m, st.type === 'receipt' ? 'Date paid' : 'Date', dstr(st.date));
+    if (st.type !== 'quote') kv(m, p.words || st.type === 'delivery' ? 'Delivery date' : 'Date of supply', dstr(st.supply));
+    if (F.pay) kv(m, 'Due', dstr(st.due)); if (st.type === 'po') kv(m, 'Deliver by', dstr(st.due)); if (st.type === 'quote') kv(m, 'Valid until', dstr(st.valid));
+    if (st.showRef) kv(m, st.type === 'credit' ? 'Original invoice' : 'Reference', st.po.trim());
+    if (p.place) kv(m, p.place, st.place.trim()); if (st.type === 'receipt' || p.pay) kv(m, 'Payment method', st.method.trim()); return m;
+  };
+  const billB = () => {
+    const d = el('div', 'iv-bill'); d.append(el('div', 'iv-cap', { quote: 'Prepared for', receipt: 'Received from', po: 'Supplier', delivery: 'Deliver to', credit: 'Credit to' }[st.type] || 'Bill to'));
+    if (st.bName.trim()) d.append(el('div', 'iv-name', st.bName)); lines(d, st.bAddr);
+    if (st.bTax.trim()) d.append(el('div', '', p.bTax.replace(/ \(if.*\)$/, '') + ': ' + st.bTax));
+    if (p.bExtra && st.bExtra.trim()) d.append(el('div', '', p.bExtra + ': ' + st.bExtra)); return d;
+  };
+  /* table */
+  const showDisc = F.money && st.showDisc && c.items.some(i => i.disc > 0), showTax = F.money && st.showTax;
+  const tb = el('table', 'iv-tbl'); tb.append(el('caption', 'sr-only', 'Lines'));
+  const cols = [['Description', '']]; cols.push(['Qty', 'n']); if (F.money) cols.push(['Price', 'n']); if (showDisc) cols.push(['Disc.', 'n']); if (showTax) cols.push([p.tax + ' %', 'n']); if (F.money) cols.push([st.inclusive ? 'Amount (tax incl.)' : 'Amount', 'n']);
+  const th = el('tr'); cols.forEach(([t, k]) => { const h = el('th', k, t); h.scope = 'col'; th.append(h); }); const thead = el('thead'); thead.append(th); tb.append(thead);
+  const tbody = el('tbody'); let shown = 0;
   st.items.forEach((it, n) => {
-    if (!it.desc.trim() && !it.price.trim()) return; shown++;
+    if (!it.desc.trim() && !it.price.trim() && !(st.type === 'delivery' && it.qty.trim() && it.desc.trim())) return; shown++;
     const tr = el('tr'), d = el('td'); d.append(el('div', '', it.desc)); if (p.hsn && it.code.trim()) d.append(el('div', 'iv-sub', 'HSN/SAC ' + it.code)); tr.append(d);
-    const q = c.items[n]; const num = (x, f) => el('td', 'n', isNaN(x) ? '' : f(x));
-    tr.append(num(q.qty, plainNum), num(q.price, v => fmt(v)), el('td', 'n', q.disc ? plainNum(q.disc) + '%' : ''), el('td', 'n', plainNum(q.rate) + '%'), el('td', 'n', fmt(c.r.lines[n]))); tbody.append(tr);
+    const q = c.items[n]; tr.append(el('td', 'n', isNaN(q.qty) ? '' : plainNum(q.qty)));
+    if (F.money) tr.append(el('td', 'n', isNaN(q.price) ? '' : fmt(q.price)));
+    if (showDisc) tr.append(el('td', 'n', q.disc ? plainNum(q.disc) + '%' : '')); if (showTax) tr.append(el('td', 'n', plainNum(q.rate) + '%'));
+    if (F.money) tr.append(el('td', 'n', fmt(c.r.lines[n]))); tbody.append(tr);
   });
-  if (!shown) { const tr = el('tr'), td = el('td', 'iv-empty', 'Add a line to see it here.'); td.colSpan = 6; tr.append(td); tbody.append(tr); }
+  if (!shown) { const tr = el('tr'), td = el('td', 'iv-empty', 'Add a line to see it here.'); td.colSpan = cols.length; tr.append(td); tbody.append(tr); }
   tb.append(tbody);
-
+  /* totals */
   const tot = el('div', 'iv-tot'); const row = (k, v, cls) => { const d = el('div', 'iv-tr' + (cls ? ' ' + cls : '')); d.append(el('span', '', k), el('b', '', v)); tot.append(d); };
   const r = c.r, multi = r.groups.length > 1;
-  row(st.inclusive ? 'Subtotal (before ' + p.tax + ')' : 'Subtotal', fmt(r.net));
-  r.groups.forEach(g => {
-    if (p.gst && st.supplyType === 'intra') { row('CGST ' + plainNum(g.rate / 2) + '%', fmt(g.cgst)); row('SGST ' + plainNum(g.rate / 2) + '%', fmt(g.sgst)); }
-    else row((p.gst ? 'IGST ' : p.tax + ' ') + plainNum(g.rate) + '%' + (multi ? ' on ' + fmt(g.net) : ''), fmt(g.tax));
-  });
-  row(isInv ? 'Total' : st.type === 'receipt' ? 'Total paid' : 'Total', fmt(r.total), 'big');
-  if (isInv && c.paid) { row('Paid', fmt(c.paid)); row('Balance due', fmt(Math.round((r.total - c.paid) * Math.pow(10, D)) / Math.pow(10, D)), 'big'); }
+  if (F.money) {
+    row(st.inclusive ? 'Subtotal (before ' + p.tax + ')' : 'Subtotal', fmt(r.net));
+    r.groups.forEach(g => {
+      if (p.gst && st.supplyType === 'intra') { row('CGST ' + plainNum(g.rate / 2) + '%', fmt(g.cgst)); row('SGST ' + plainNum(g.rate / 2) + '%', fmt(g.sgst)); }
+      else row((p.gst ? 'IGST ' : p.tax + ' ') + plainNum(g.rate) + '%' + (multi ? ' on ' + fmt(g.net) : ''), fmt(g.tax));
+    });
+    row(st.type === 'receipt' ? 'Total paid' : st.type === 'credit' ? 'Total credit' : 'Total', fmt(r.total), 'big');
+    if (F.pay && c.paid) { row('Paid', fmt(c.paid)); row('Balance due', fmt(Math.round((r.total - c.paid) * Math.pow(10, D)) / Math.pow(10, D)), 'big'); }
+  }
+  const extras = el('div', 'iv-extra');
+  if (F.money && p.words && UNITS[st.cur]) extras.append(el('p', 'iv-words', 'Total in words: ' + M.totalWords(r.total, UNITS[st.cur][0], UNITS[st.cur][1], D)));
+  const blk = (cap, txt) => { const b = el('div', 'iv-blk'); b.append(el('div', 'iv-cap', cap)); lines(b, txt); extras.append(b); };
+  if (st.showTerms && st.terms.trim()) blk(st.type === 'po' || st.type === 'delivery' ? 'Terms' : 'Payment details', st.terms);
+  if (st.showNotes && st.notes.trim()) blk('Notes', st.notes);
+  const foot = st.footer ? (() => { const f = el('div', 'iv-foot'), im = el('img'); im.src = st.footer; im.alt = 'Footer'; f.append(im); return f; })() : null;
 
-  PAPER.replaceChildren(head, bill, tb, tot);
-  if (p.words && UNITS[st.cur]) PAPER.append(el('p', 'iv-words', 'Total in words: ' + M.totalWords(r.total, UNITS[st.cur][0], UNITS[st.cur][1], D)));
-  if (st.terms.trim()) { const b = el('div', 'iv-blk'); b.append(el('div', 'iv-cap', 'Payment details')); lines(b, st.terms); PAPER.append(b); }
-  if (st.notes.trim()) { const b = el('div', 'iv-blk'); b.append(el('div', 'iv-cap', 'Notes')); lines(b, st.notes); PAPER.append(b); }
+  /* layouts */
+  let body;
+  if (isSide) {
+    const aside = el('aside', 'iv-aside'), main = el('div', 'iv-main'), lg = logo(); if (lg) aside.append(lg); aside.append(fromB(false), billB());
+    main.append(metaB(true, false), tb, tot, extras); body = [el('div', 'iv-sbwrap')]; body[0].append(aside, main);
+  } else if (st.layout === 'modern') {
+    const band = el('div', 'iv-band'), left = el('div', 'iv-bandl'), lg = logo(); if (lg) left.append(lg); const nm = fromB(false); left.append(nm); band.append(left, el('h2', 'iv-title', title));
+    const two = el('div', 'iv-two'); two.append(billB(), metaB(false, false)); body = [band, two, tb, tot, extras];
+  } else if (st.layout === 'minimal') {
+    const top = el('div', 'iv-mintop'), lg = logo(); if (lg) top.append(lg); top.append(fromB(false), el('h2', 'iv-title', title));
+    const two = el('div', 'iv-two'); two.append(billB(), metaB(false, false)); body = [top, two, tb, tot, extras];
+  } else {
+    const head = el('div', 'iv-head'); const pos = st.logoPos;
+    if (pos === 'center' && st.logo) { const c0 = el('div', 'iv-logoc'); c0.append(logo()); head.classList.add('has-c'); body = [c0]; } else body = [];
+    head.append(fromB(pos === 'left'), metaB(true, pos === 'right')); body.push(head, billB(), tb, tot, extras);
+  }
+  if (foot) body.push(foot);
+  PAPER.replaceChildren(...body);
 }
 
 /* ---------- side panel ---------- */
@@ -224,12 +280,13 @@ function renderInfo(c) {
   const a = el('div', 'iv-card');
   if (c.errs.length) { const e = el('div', 'iv-bad'); e.setAttribute('role', 'alert'); c.errs.slice(0, 4).forEach(x => e.append(el('div', '', x))); a.append(e); }
   if (INFO.dataset.flash) { const e = el('div', 'iv-bad'); e.setAttribute('role', 'alert'); e.textContent = INFO.dataset.flash; a.append(e); delete INFO.dataset.flash; }
-  if (st.type === 'invoice') {
-    a.append(el('h3', '', p.name + ': ' + (miss.length ? 'still needed for a tax invoice' : 'required fields are filled')));
+  const F = flags();
+  if (F.chk) {
+    a.append(el('h3', '', p.name + ': ' + (miss.length ? 'still needed for a ' + (st.type === 'credit' ? 'credit note' : 'tax invoice') : 'required fields are filled')));
     if (miss.length) { const u = el('ul', 'iv-miss'); miss.forEach(m => u.append(el('li', '', m))); a.append(u); } else a.append(el('p', 'iv-ok', 'Every field this tool can check is filled in.'));
-  } else a.append(el('h3', '', TYPES[st.type] + ': ' + p.name), el('p', 'iv-ok', st.type === 'quote' ? 'A quote is an offer, not a tax invoice. Make the invoice when the work is done.' : 'Tax rules for receipts differ by country. Check yours before you rely on this one.'));
-  if (st.type === 'invoice' && p.notes.length) { const u = el('ul', 'iv-notes'); p.notes.forEach(n => u.append(el('li', '', n))); a.append(el('h4', '', 'Also required, not checked by this tool'), u); }
-  if (p.warn) { const w = el('div', 'iv-warn'); w.append(el('b', '', 'Printed invoices may not be enough. '), document.createTextNode(p.warn)); a.append(w); }
+  } else a.append(el('h3', '', TYPES[st.type] + ': ' + p.name), el('p', 'iv-ok', { quote: 'A quote is an offer, not a tax invoice. Make the invoice when the work is done.', proforma: 'A proforma invoice is a request for payment before the sale. It is not a tax invoice. Issue the tax invoice when the sale is made.', po: 'A purchase order is an order to a supplier. It is not a tax document.', delivery: 'A delivery note lists the goods handed over. It shows no prices.' }[st.type] || 'Tax rules for receipts differ by country. Check yours before you rely on this one.'));
+  if (F.chk && p.notes.length) { const u = el('ul', 'iv-notes'); p.notes.forEach(n => u.append(el('li', '', n))); a.append(el('h4', '', 'Also required, not checked by this tool'), u); }
+  if (p.warn && F.chk) { const w = el('div', 'iv-warn'); w.append(el('b', '', 'Printed invoices may not be enough. '), document.createTextNode(p.warn)); a.append(w); }
   if (p.src.length) {
     const s2 = el('div', 'iv-src'); s2.append(el('h4', '', 'Checked against official sources on ' + dstr(M.CHECKED)));
     const u = el('ul'); p.src.forEach(([t, h]) => { const li = el('li'), l = el('a', '', t); l.href = h; l.target = '_blank'; l.rel = 'noopener noreferrer'; li.append(l); u.append(li); }); s2.append(u); a.append(s2);
@@ -250,10 +307,10 @@ function update() {
 
 /* ---------- print, draft ---------- */
 function printDoc() {
-  const old = document.title; document.title = (st.type === 'invoice' ? preset().title : TYPES[st.type]).replace(/[\\/:*?"<>|]/g, '') + ' ' + st.num.replace(/[\\/:*?"<>|]/g, '');
+  const old = document.title; document.title = docTitle().replace(/[\\/:*?"<>|]/g, '') + ' ' + st.num.replace(/[\\/:*?"<>|]/g, '');
   const back = () => { document.title = old; window.removeEventListener('afterprint', back); }; window.addEventListener('afterprint', back); window.print(); setTimeout(back, 4000);
 }
-const KEYS = ['type', 'country', 'cur', 'inclusive', 'supplyType', 'taxName', 'customRates', 'sName', 'sAddr', 'sTax', 'sExtra', 'sEmail', 'sPhone', 'bName', 'bAddr', 'bTax', 'bExtra', 'num', 'date', 'supply', 'due', 'valid', 'po', 'place', 'method', 'paid', 'notes', 'terms'];
+const KEYS = ['type', 'country', 'cur', 'inclusive', 'supplyType', 'taxName', 'customRates', 'sName', 'sAddr', 'sTax', 'sExtra', 'sEmail', 'sPhone', 'bName', 'bAddr', 'bTax', 'bExtra', 'num', 'date', 'supply', 'due', 'valid', 'po', 'place', 'method', 'paid', 'notes', 'terms', 'layout', 'logoPos', 'logoSize', 'accent', 'font', 'size', 'showDisc', 'showTax', 'showRef', 'showTerms', 'showNotes'];
 function saveDraft() {
   const o = { dilia: 'invoice-draft', v: 1 }; KEYS.forEach(k => { o[k] = st[k]; }); o.items = st.items.map(i => ({ desc: i.desc, qty: i.qty, price: i.price, disc: i.disc, rate: i.rate, code: i.code }));
   const a = el('a'); const u = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' })); a.href = u; a.download = 'Dilia-' + (st.num.replace(/[^\w.-]+/g, '-') || 'invoice') + '-draft.json'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000);
@@ -264,13 +321,13 @@ async function loadDraft(f) {
   if (!o || o.dilia !== 'invoice-draft' || !P[o.country] || !TYPES[o.type] || !Array.isArray(o.items)) return note('That file is not a Dilia draft.');
   const fresh = defaults(); KEYS.forEach(k => { const v = o[k]; if (typeof v === typeof fresh[k]) fresh[k] = typeof v === 'string' ? v.slice(0, 1500) : v; });
   fresh.items = o.items.slice(0, MAXROWS).map(i => ({ desc: String(i.desc || '').slice(0, 200), qty: String(i.qty == null ? '' : i.qty).slice(0, 60), price: String(i.price == null ? '' : i.price).slice(0, 60), disc: String(i.disc == null ? '' : i.disc).slice(0, 60), rate: i.rate == null ? null : String(i.rate).slice(0, 10), code: String(i.code || '').slice(0, 12) }));
-  if (!fresh.items.length) fresh.items = [newItem()]; fresh.curTouched = true; apply(fresh);
+  if (!fresh.items.length) fresh.items = [newItem()]; if (!LAYOUTS.includes(fresh.layout)) fresh.layout = 'classic'; if (!POS.includes(fresh.logoPos)) fresh.logoPos = 'left'; if (!LSIZE.includes(fresh.logoSize)) fresh.logoSize = 'm'; if (!FONTS.includes(fresh.font)) fresh.font = 'sans'; if (!SIZES.includes(fresh.size)) fresh.size = 'A4'; if (!/^#[0-9a-f]{6}$/i.test(fresh.accent)) fresh.accent = '#e5007d'; fresh.curTouched = true; apply(fresh);
 }
-function defaults() { return { type: 'invoice', country: REGION, cur: P[REGION].cur, curTouched: false, inclusive: false, supplyType: 'intra', taxName: 'Tax', customRates: '10, 0', sName: '', sAddr: '', sTax: '', sExtra: '', sEmail: '', sPhone: '', bName: '', bAddr: '', bTax: '', bExtra: '', num: 'INV-001', date: today(), supply: '', due: '', valid: '', po: '', place: '', method: '', paid: '', notes: '', terms: '', logo: null, items: [newItem()] }; }
+function defaults() { return { layout: 'classic', logoPos: 'left', logoSize: 'm', accent: '#e5007d', font: 'sans', size: 'A4', showDisc: true, showTax: true, showRef: true, showTerms: true, showNotes: true, footer: null, type: 'invoice', country: REGION, cur: P[REGION].cur, curTouched: false, inclusive: false, supplyType: 'intra', taxName: 'Tax', customRates: '10, 0', sName: '', sAddr: '', sTax: '', sExtra: '', sEmail: '', sPhone: '', bName: '', bAddr: '', bTax: '', bExtra: '', num: 'INV-001', date: today(), supply: '', due: '', valid: '', po: '', place: '', method: '', paid: '', notes: '', terms: '', logo: null, items: [newItem()] }; }
 function apply(o) {
-  if (st.logo && o.logo !== st.logo) { URL.revokeObjectURL(st.logo); } Object.assign(st, o);
+  [['logo'], ['footer']].forEach(([k]) => { if (st[k] && o[k] !== st[k]) URL.revokeObjectURL(st[k]); }); Object.assign(st, o);
   Object.keys(ctl).forEach(k => { if (k in st && ctl[k] && 'value' in ctl[k] && typeof st[k] === 'string') ctl[k].value = st[k]; }); ctl.country.value = st.country; ctl.cur.value = st.cur;
-  $('#inclusive').checked = st.inclusive; const lg = $('#logo'); if (lg && !st.logo) lg.value = ''; buildItems(); update();
+  $('#inclusive').checked = st.inclusive; chks.forEach(([i, k]) => { i.checked = st[k]; }); ['logo', 'footerimg'].forEach(id => { const f = $('#' + id); if (f) f.value = ''; }); buildItems(); update();
 }
 function reset() { apply(defaults()); }
 

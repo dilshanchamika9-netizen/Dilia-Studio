@@ -49,6 +49,32 @@ with sync_playwright() as p:
     pg.click('.iv-sg[data-v=quote]'); ok('Quote' in paper() and 'QUO-001' in paper(), 'quote'); ok(pg.locator('#due:visible').count() == 0, 'quote hides due')
     pg.click('.iv-sg[data-v=receipt]'); ok('Receipt' in paper() and 'Total paid' in paper(), 'receipt')
     pg.click('text=Invoice >> nth=0') if False else pg.click('.iv-sg[data-v=invoice]')
+    # more document types
+    pg.select_option('#country', 'AE'); pg.fill('#sName', 'Acme LLC'); pg.fill('#bName', 'Client'); pg.fill('#it0d', 'Widget'); pg.fill('#it0p', '10'); pg.fill('#it0q', '3')
+    for v, title in (('proforma', 'Proforma Invoice'), ('credit', 'Credit Note'), ('po', 'Purchase Order'), ('delivery', 'Delivery Note')):
+        pg.click('.iv-sg[data-v=%s]' % v); ok(title in paper(), 'type ' + v)
+    ok('Price' not in paper() and 'Total' not in paper() and 'Widget' in paper() and 'QTY' in paper(), 'delivery note has no prices: ' + paper())
+    pg.click('.iv-sg[data-v=credit]'); ok('Original invoice number' in info(), 'credit needs original invoice'); pg.fill('#po', 'INV-9'); ok('Original invoice' in paper() and 'Total credit' in paper(), 'credit paper')
+    pg.click('.iv-sg[data-v=proforma]'); ok('not a tax invoice' in info(), 'proforma note'); pg.click('.iv-sg[data-v=invoice]')
+    # layouts, colour, font, size, footer, hide
+    png = os.path.join(tempfile.mkdtemp(), 'f.png'); import base64; open(png, 'wb').write(base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='))
+    for lay in ('modern', 'minimal', 'sidebar', 'classic'):
+        pg.click('.iv-sg[data-v=%s]' % lay); ok(pg.get_attribute('#ivPaper', 'class').find('lay-' + lay) > 0 and 'Acme LLC' in paper() and 'Widget' in paper(), 'layout ' + lay)
+    pg.click('.iv-dot >> nth=1'); ok(pg.evaluate("getComputedStyle(document.getElementById('ivPaper')).getPropertyValue('--ac').trim()") == '#2563eb', 'accent colour')
+    pg.select_option('#font', 'serif'); ok('font-serif' in pg.get_attribute('#ivPaper', 'class'), 'font')
+    pg.click('.iv-sg[data-v=Letter]'); ok('sz-letter' in pg.get_attribute('#ivPaper', 'class'), 'letter size')
+    pg.set_input_files('#logo', png); ok(pg.locator('#ivPaper img.iv-logo').count() == 1, 'logo shown'); pg.set_input_files('#footerimg', png); ok(pg.locator('#ivPaper .iv-foot img').count() == 1, 'footer shown')
+    pg.click('.iv-sg[data-v=right]'); ok('pos-right' in pg.get_attribute('#ivPaper', 'class'), 'logo right')
+    pg.click('.iv-sg[data-v=sidebar]'); ok(pg.locator('#ivPaper .iv-aside img.iv-logo').count() == 1, 'logo in side panel'); pg.click('.iv-sg[data-v=classic]')
+    pg.click('[aria-label="Remove logo"]'); ok(pg.locator('#ivPaper img.iv-logo').count() == 0, 'logo removed')
+    pg.fill('#it0d', 'Widget'); pg.fill('#notes', 'Thanks'); ok('Thanks' in paper(), 'notes shown'); pg.uncheck('#showNotes'); ok('Thanks' not in paper(), 'notes hidden')
+    pg.uncheck('#showTax'); ok('VAT %' not in paper(), 'tax column hidden'); pg.check('#showTax'); pg.check('#showNotes')
+    pg.click('.iv-sg[data-v=modern]'); pg.click('.iv-dot >> nth=2'); pg.fill('#num', 'D-1')
+    with pg.expect_download() as d2: pg.click('#ivSave')
+    dj = json.load(open(d2.value.path())); ok(dj['layout'] == 'modern' and dj['accent'] == '#0f766e' and dj['font'] == 'serif' and dj['size'] == 'Letter', 'design saved in draft')
+    pg.click('.iv-sg[data-v=classic]'); pg.once('dialog', lambda dl: dl.accept()); pg.click('#ivClear')
+    pg.set_input_files('#ivLoad', d2.value.path()); pg.wait_for_timeout(600); ok('lay-modern' in pg.get_attribute('#ivPaper', 'class') and pg.input_value('#font') == 'serif', 'design loaded')
+    pg.click('.iv-sg[data-v=classic]')
     # draft round trip
     pg.select_option('#country', 'GB'); pg.fill('#sName', 'Draft Ltd'); pg.fill('#num', 'INV-77')
     with pg.expect_download() as d: pg.click('#ivSave')

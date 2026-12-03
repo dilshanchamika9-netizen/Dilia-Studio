@@ -109,11 +109,12 @@
 
   /* s: the form values as plain strings. Returns the labels of the fields a tax invoice in that country needs and the form lacks. */
   function missing(s, preset) {
-    const p = PRESETS[preset] || PRESETS.XX; if (s.type !== 'invoice') return [];
+    const p = PRESETS[preset] || PRESETS.XX; if (s.type !== 'invoice' && s.type !== 'credit') return [];
     const has = k => k === 'sName' ? !!s.sName.trim() : k === 'sAddr' ? !!s.sAddr.trim() : k === 'sTax' ? !!s.sTax.trim() : k === 'bName' ? !!s.bName.trim() : k === 'bAddr' ? !!s.bAddr.trim()
       : k === 'num' ? !!s.num.trim() : k === 'date' ? !!s.date : k === 'supply' ? !!s.supply : k === 'place' ? !!s.place.trim()
       : k === 'items' ? s.items.some(i => i.desc.trim() && !isNaN(parse(i.qty)) && parse(i.qty) > 0 && !isNaN(parse(i.price))) : true;
-    return p.req.filter(k => !has(k)).map(k => k === 'sTax' ? 'Your ' + p.sTax.charAt(0).toLowerCase() + p.sTax.slice(1) : k === 'place' ? (p.place || 'Place of supply') : LABELS[k]);
+    const lack = p.req.filter(k => !has(k)).map(k => k === 'sTax' ? 'Your ' + p.sTax.charAt(0).toLowerCase() + p.sTax.slice(1) : k === 'place' ? (p.place || 'Place of supply') : LABELS[k]);
+    if (s.type === 'credit' && !String(s.po || '').trim()) lack.push('Original invoice number'); return lack;
   }
 
   const api = { PRESETS, CHECKED, parse, decimals, compute, words, totalWords, missing, rnd };

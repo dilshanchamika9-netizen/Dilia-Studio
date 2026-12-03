@@ -69,3 +69,47 @@
 .iv .tcard textarea{min-height:76px}
 body[data-calc=inv] .steps{display:none}
 .paper h2.iv-title,.paper .iv-name,.paper .iv-tr b,.paper .iv-kv b{color:#0b1220!important}
+/* design options */
+.iv-sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.iv-sw input[type=color]{width:44px;height:36px;padding:2px;border:0;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line2);cursor:pointer}
+.iv-dot{width:28px;height:28px;border-radius:50%;border:0;cursor:pointer;box-shadow:0 0 0 2px #fff,0 0 0 3px #0b122040}
+.iv-dot:focus-visible{outline:2px solid var(--magenta);outline-offset:3px}
+.iv-pick{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.iv-pick input{flex:1 1 200px;min-width:0;width:auto}
+.iv-chk.half{flex:1 1 calc(50% - 6px);min-width:170px}
+.iv-items.nomoney .tf.p,.iv-items.nomoney .tf.dc,.iv-items.nomoney .tf.r{display:none}
+.paper.font-serif{font-family:Georgia,'Times New Roman',serif}.paper.font-mono{font-family:'Courier New',Courier,monospace}.paper.font-system{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+.paper .iv-logo{max-height:64px;max-width:200px}.paper.ls-s .iv-logo{max-height:40px;max-width:130px}.paper.ls-l .iv-logo{max-height:96px;max-width:280px}
+.paper .iv-foot{margin-top:28px}.paper .iv-foot img{display:block;max-width:100%;max-height:110px;margin:0 auto;object-fit:contain}
+.paper .iv-logoc{text-align:center;margin-bottom:14px}.paper .iv-logoc .iv-logo{margin:0 auto}
+.paper.pos-right .iv-meta .iv-logo{margin:0 0 10px auto}
+.paper .iv-title{color:var(--ac,#0b1220)}
+.paper .iv-tbl th{border-bottom-color:var(--ac,#0b1220)}
+.paper .iv-tr.big{border-top-color:var(--ac,#0b1220)}
+.paper .iv-two{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;margin-bottom:20px}.paper .iv-two .iv-bill{margin:0;flex:1 1 0;min-width:0}.paper .iv-two .iv-meta{flex:0 1 260px}
+/* modern */
+.paper.lay-modern{padding:0 0 30px;overflow:hidden}
+.paper.lay-modern>*:not(.iv-band){margin-left:38px;margin-right:38px}.paper.lay-modern>.iv-tot{margin-left:auto}
+.paper.lay-modern .iv-band{background:var(--ac);color:var(--acf);display:flex;justify-content:space-between;gap:24px;align-items:center;padding:28px 38px;margin-bottom:24px}
+.paper.lay-modern .iv-bandl{min-width:0;overflow-wrap:anywhere}.paper.lay-modern .iv-bandl .iv-logo{margin-bottom:8px}
+.paper.lay-modern .iv-band .iv-title{color:var(--acf)!important;margin:0}
+.paper.lay-modern .iv-tbl th{background:#f3f4f8;color:#0b1220}
+.paper.lay-modern.pos-center .iv-bandl{text-align:center;flex:1}.paper.lay-modern.pos-right .iv-band{flex-direction:row-reverse}.paper.lay-modern.pos-right .iv-bandl{text-align:right}
+/* minimal */
+.paper.lay-minimal .iv-mintop{text-align:center;border-bottom:2px solid var(--ac);padding-bottom:16px;margin-bottom:20px;overflow-wrap:anywhere}
+.paper.lay-minimal .iv-mintop .iv-logo{margin:0 0 10px}.paper.lay-minimal.pos-center .iv-mintop .iv-logo{margin:0 auto 10px}.paper.lay-minimal.pos-right .iv-mintop .iv-logo{margin:0 0 10px auto}
+.paper.lay-minimal.pos-left .iv-mintop,.paper.lay-minimal.pos-right .iv-mintop{text-align:left}.paper.lay-minimal.pos-right .iv-mintop{text-align:right}
+.paper.lay-minimal .iv-title{margin:12px 0 0;text-transform:uppercase;letter-spacing:.14em;font-size:20px}
+.paper.lay-minimal .iv-tbl th{border-bottom-width:1px}
+/* side panel */
+.paper.lay-sidebar{padding:0;overflow:hidden}
+.paper .iv-sbwrap{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:520px}
+.paper .iv-aside{background:var(--ac);color:var(--acf);padding:30px 20px;overflow-wrap:anywhere}
+.paper .iv-aside .iv-logo{margin-bottom:16px}.paper .iv-aside .iv-from{margin-bottom:22px}.paper .iv-aside .iv-cap{color:inherit;opacity:.75}
+.paper .iv-main{padding:30px 28px;min-width:0}.paper .iv-main .iv-meta{text-align:left;min-width:0;margin-bottom:18px}
+.paper.lay-sidebar .iv-foot{margin:0;padding:0 28px 26px}
+@page letter{size:letter;margin:12mm}@page a4{size:A4;margin:12mm}
+.paper.sz-letter{page:letter}.paper.sz-a4{page:a4}
+@media(max-width:560px){.paper .iv-sbwrap{grid-template-columns:150px minmax(0,1fr)}}
+.paper.lay-modern>.iv-tbl{width:calc(100% - 76px)}
+.paper .iv-aside .iv-name,.paper.lay-modern .iv-band .iv-name{color:inherit!important}
+.paper .iv-sbwrap .iv-tbl{width:100%}
