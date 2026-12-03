@@ -58,7 +58,8 @@ with sync_playwright() as p:
     pg.click('.iv-sg[data-v=proforma]'); ok('not a tax invoice' in info(), 'proforma note'); pg.click('.iv-sg[data-v=invoice]')
     # layouts, colour, font, size, footer, hide
     png = os.path.join(tempfile.mkdtemp(), 'f.png'); import base64; open(png, 'wb').write(base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='))
-    for lay in ('modern', 'minimal', 'sidebar', 'classic'):
+    ok(pg.locator('#ivLayout .iv-tpl').count() == 9, 'nine templates in the picker')
+    for lay in ('elegant', 'boxed', 'corporate', 'stripe', 'bold', 'modern', 'minimal', 'sidebar', 'classic'):
         pg.click('.iv-sg[data-v=%s]' % lay); ok(pg.get_attribute('#ivPaper', 'class').find('lay-' + lay) > 0 and 'Acme LLC' in paper() and 'Widget' in paper(), 'layout ' + lay)
     pg.click('.iv-dot >> nth=1'); ok(pg.evaluate("getComputedStyle(document.getElementById('ivPaper')).getPropertyValue('--ac').trim()") == '#2563eb', 'accent colour')
     pg.select_option('#font', 'serif'); ok('font-serif' in pg.get_attribute('#ivPaper', 'class'), 'font')

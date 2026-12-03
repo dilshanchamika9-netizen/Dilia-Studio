@@ -16,7 +16,7 @@ const newItem = () => ({ desc: '', qty: '1', price: '', disc: '', rate: null, co
 const st = {
   type: 'invoice', country: REGION, cur: P[REGION].cur, curTouched: false, inclusive: false, supplyType: 'intra', taxName: 'Tax', customRates: '10, 0',
   sName: '', sAddr: '', sTax: '', sExtra: '', sEmail: '', sPhone: '', bName: '', bAddr: '', bTax: '', bExtra: '',
-  num: 'INV-001', date: today(), supply: '', due: '', valid: '', po: '', place: '', method: '', paid: '', notes: '', terms: '', logo: null, footer: null, layout: 'classic', logoPos: 'left', logoSize: 'm', accent: '#e5007d', font: 'sans', size: 'A4', showDisc: true, showTax: true, showRef: true, showTerms: true, showNotes: true, items: [newItem()]
+  num: 'INV-001', date: today(), supply: '', due: '', valid: '', po: '', place: '', method: '', paid: '', notes: '', terms: '', logo: null, footer: null, layout: 'classic', logoPos: 'left', logoSize: 'm', accent: '#1f3a5f', font: 'sans', size: 'A4', showDisc: true, showTax: true, showRef: true, showTerms: true, showNotes: true, items: [newItem()]
 };
 const preset = () => P[st.country];
 const TYPES = { invoice: 'Invoice', proforma: 'Proforma invoice', credit: 'Credit note', quote: 'Quote', receipt: 'Receipt', po: 'Purchase order', delivery: 'Delivery note' };
@@ -24,8 +24,9 @@ const NUMDEF = { invoice: 'INV-001', proforma: 'PRO-001', credit: 'CN-001', quot
 const PAPERTITLE = { proforma: 'Proforma Invoice', credit: 'Credit Note', quote: 'Quote', receipt: 'Receipt', po: 'Purchase Order', delivery: 'Delivery Note' };
 const docTitle = () => st.type === 'invoice' ? preset().title : PAPERTITLE[st.type];
 const flags = () => ({ chk: st.type === 'invoice' || st.type === 'credit', pay: st.type === 'invoice' || st.type === 'proforma', money: st.type !== 'delivery' });
-const LAYOUTS = ['classic', 'modern', 'minimal', 'sidebar'], POS = ['left', 'center', 'right'], LSIZE = ['s', 'm', 'l'], FONTS = ['sans', 'serif', 'mono', 'system'], SIZES = ['A4', 'Letter'];
-const SWATCH = ['#e5007d', '#2563eb', '#0f766e', '#c2410c', '#7c3aed', '#0b1220'];
+const LAYOUTS = ['classic', 'elegant', 'boxed', 'corporate', 'stripe', 'bold', 'modern', 'minimal', 'sidebar'], POS = ['left', 'center', 'right'], LSIZE = ['s', 'm', 'l'], FONTS = ['sans', 'serif', 'mono', 'system'], SIZES = ['A4', 'Letter'];
+const SWATCH = ['#1f3a5f', '#2563eb', '#0f766e', '#c2410c', '#7c3aed', '#0b1220', '#e5007d'];
+const TNAME = { classic: 'Classic', elegant: 'Elegant', boxed: 'Boxed', corporate: 'Corporate', stripe: 'Stripe', bold: 'Bold', modern: 'Header band', minimal: 'Minimal', sidebar: 'Side panel' };
 
 /* ---------- rates ---------- */
 function rates() {
@@ -56,6 +57,30 @@ function area(id, key, label, opts = {}) {
   a.addEventListener('input', () => { st[key] = a.value; update(); }); ctl[key] = a; return wrap(id, label, a, { wide: true, ...opts });
 }
 const ctl = {};
+
+/* template picker with small drawings */
+const SVGNS = 'http://www.w3.org/2000/svg';
+function thumb(id) {
+  const v = document.createElementNS(SVGNS, 'svg'); v.setAttribute('viewBox', '0 0 60 78'); v.setAttribute('aria-hidden', 'true'); v.setAttribute('class', 'iv-th');
+  const r = (x, y, w, h, c, rx) => { const e = document.createElementNS(SVGNS, 'rect'); e.setAttribute('x', x); e.setAttribute('y', y); e.setAttribute('width', w); e.setAttribute('height', h); e.setAttribute('class', c); if (rx) e.setAttribute('rx', rx); v.append(e); };
+  r(0.5, 0.5, 59, 77, 'th-pg', 3);
+  const rows = (x, y, w) => { r(x, y, w, 2.5, 'th-ac'); for (let i = 0; i < 3; i++) r(x, y + 6 + i * 6, w, 1.6, 'th-ln'); };
+  if (id === 'classic') { r(6, 7, 14, 5, 'th-ac'); r(36, 7, 18, 3, 'th-ink'); r(36, 12, 18, 1.6, 'th-ln'); r(6, 24, 20, 1.6, 'th-ln'); rows(6, 34, 48); r(34, 62, 20, 4, 'th-ac'); }
+  else if (id === 'elegant') { r(6, 6, 22, 5, 'th-ac'); r(44, 6, 10, 5, 'th-ln'); r(6, 15, 48, 0.8, 'th-ln'); for (let i = 0; i < 3; i++) r(6 + i * 17, 20, 14, 8, 'th-ln'); rows(6, 36, 48); r(36, 62, 18, 4, 'th-ac'); }
+  else if (id === 'boxed') { r(6, 6, 16, 4, 'th-ac'); r(6, 14, 21, 12, 'th-bx', 2); r(33, 14, 21, 12, 'th-bx', 2); r(6, 32, 48, 5, 'th-tn', 2.5); for (let i = 0; i < 3; i++) r(6, 41 + i * 6, 48, 1.6, 'th-ln'); r(30, 62, 24, 9, 'th-ac', 2); }
+  else if (id === 'corporate') { r(0.5, 0.5, 59, 4, 'th-ac'); r(6, 9, 16, 4, 'th-ink'); r(6, 18, 21, 10, 'th-ol', 2); r(33, 18, 21, 10, 'th-ol', 2); r(6, 33, 48, 5, 'th-ac'); for (let i = 0; i < 3; i++) r(6, 42 + i * 6, 48, 1.6, 'th-ln'); r(32, 64, 22, 6, 'th-ac', 1); }
+  else if (id === 'stripe') { r(0.5, 0.5, 6, 77, 'th-ac'); r(13, 8, 16, 4, 'th-ink'); r(36, 8, 18, 3, 'th-ln'); r(13, 24, 20, 1.6, 'th-ln'); rows(13, 34, 41); r(34, 62, 20, 4, 'th-ac'); }
+  else if (id === 'bold') { r(6, 7, 34, 7, 'th-ac'); r(6, 17, 48, 2, 'th-ac'); r(6, 24, 20, 1.6, 'th-ln'); r(6, 34, 48, 5, 'th-ink'); for (let i = 0; i < 3; i++) r(6, 43 + i * 6, 48, 1.6, 'th-ln'); r(30, 64, 24, 7, 'th-tn'); }
+  else if (id === 'modern') { r(0.5, 0.5, 59, 17, 'th-ac'); r(6, 6, 14, 5, 'th-wh'); r(36, 7, 18, 3, 'th-wh'); r(6, 24, 20, 1.6, 'th-ln'); rows(6, 34, 48); r(34, 62, 20, 4, 'th-ac'); }
+  else if (id === 'minimal') { r(20, 7, 20, 3, 'th-ink'); r(14, 12, 32, 1.6, 'th-ln'); r(6, 18, 48, 1, 'th-ac'); r(6, 26, 20, 1.6, 'th-ln'); rows(6, 36, 48); r(34, 62, 20, 4, 'th-ink'); }
+  else { r(0.5, 0.5, 19, 77, 'th-ac'); r(4, 8, 11, 3, 'th-wh'); r(4, 16, 11, 1.6, 'th-wh'); r(26, 8, 28, 4, 'th-ink'); rows(26, 30, 28); r(36, 62, 18, 4, 'th-ac'); }
+  return v;
+}
+function tplPick() {
+  const w = el('div', 'tf wide'); w.append(el('span', 'lbl', 'Template')); const g = el('div', 'iv-tpls'); g.id = 'ivLayout'; g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Template');
+  LAYOUTS.forEach(v => { const b = el('button', 'iv-sg iv-tpl'); b.type = 'button'; b.dataset.v = v; b.append(thumb(v), el('span', '', TNAME[v])); b.addEventListener('click', () => { st.layout = v; sync(); update(); }); g.append(b); });
+  w.append(g); curSection.append(w); segs.push([g, 'layout']);
+}
 function seg(id, label, opts, key, after, show) {
   const w = el('div', 'tf wide'); if (show) conds.push([w, show]); w.append(el('span', 'lbl', label)); const g = el('div', 'iv-seg'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', label);
   Object.entries(opts).forEach(([v, t]) => { const b = el('button', 'iv-sg', t); b.type = 'button'; b.dataset.v = v; b.addEventListener('click', () => { st[key] = v; after && after(v); sync(); update(); }); g.append(b); });
@@ -119,7 +144,7 @@ function buildForm() {
   text('sExtra', 'sExtra', () => preset().sExtra || '', { half: true, show: () => !!preset().sExtra });
   text('sEmail', 'sEmail', 'Email', { half: true, type: 'text' }); text('sPhone', 'sPhone', 'Phone', { half: true });
   section('Design');
-  seg('ivLayout', 'Layout', { classic: 'Classic', modern: 'Modern', minimal: 'Minimal', sidebar: 'Side panel' }, 'layout');
+  tplPick();
   seg('ivLogoPos', 'Logo position', { left: 'Left', center: 'Centre', right: 'Right' }, 'logoPos', null, () => st.layout !== 'sidebar');
   seg('ivLogoSize', 'Logo size', { s: 'Small', m: 'Medium', l: 'Large' }, 'logoSize');
   const aw = el('div', 'tf wide'); const al = el('label', 'lbl', 'Accent colour'); al.htmlFor = 'accent'; const ar = el('div', 'iv-sw'); const ac = el('input'); ac.type = 'color'; ac.id = 'accent'; ac.value = st.accent; ac.addEventListener('input', () => { st.accent = ac.value; update(); }); ctl.accent = ac; ar.append(ac);
@@ -194,8 +219,8 @@ function compute() {
 function renderPaper(c) {
   const p = preset(), F = flags(), title = docTitle(), isSide = st.layout === 'sidebar';
   PAPER.className = ['paper', 'lay-' + st.layout, 'pos-' + st.logoPos, 'ls-' + st.logoSize, 'font-' + st.font, 'sz-' + st.size.toLowerCase()].join(' ');
-  const hex = /^#[0-9a-f]{6}$/i.test(st.accent) ? st.accent : '#e5007d', lum = (parseInt(hex.slice(1, 3), 16) * 0.299 + parseInt(hex.slice(3, 5), 16) * 0.587 + parseInt(hex.slice(5, 7), 16) * 0.114) / 255;
-  PAPER.style.setProperty('--ac', hex); PAPER.style.setProperty('--acf', lum > 0.62 ? '#0b1220' : '#ffffff');
+  const hex = /^#[0-9a-f]{6}$/i.test(st.accent) ? st.accent : '#1f3a5f', lum = (parseInt(hex.slice(1, 3), 16) * 0.299 + parseInt(hex.slice(3, 5), 16) * 0.587 + parseInt(hex.slice(5, 7), 16) * 0.114) / 255;
+  PAPER.style.setProperty('--ac', hex); const mix = (a) => '#' + [1, 3, 5].map(i => Math.round(255 - (255 - parseInt(hex.slice(i, i + 2), 16)) * a).toString(16).padStart(2, '0')).join(''); PAPER.style.setProperty('--act', mix(0.07)); PAPER.style.setProperty('--act2', mix(0.16)); FORM.style.setProperty('--thc', hex); PAPER.style.setProperty('--acf', lum > 0.62 ? '#0b1220' : '#ffffff');
   const logo = () => { if (!st.logo) return null; const im = el('img', 'iv-logo'); im.src = st.logo; im.alt = 'Logo'; return im; };
   const fromB = (withLogo) => {
     const d = el('div', 'iv-from'); const lg = withLogo && logo(); if (lg) d.append(lg);
@@ -258,6 +283,14 @@ function renderPaper(c) {
   if (isSide) {
     const aside = el('aside', 'iv-aside'), main = el('div', 'iv-main'), lg = logo(); if (lg) aside.append(lg); aside.append(fromB(false), billB());
     main.append(metaB(true, false), tb, tot, extras); body = [el('div', 'iv-sbwrap')]; body[0].append(aside, main);
+  } else if (st.layout === 'elegant' || st.layout === 'boxed' || st.layout === 'corporate') {
+    body = []; if (st.logo) { const lr = el('div', 'iv-logorow'); lr.append(logo()); body.push(lr); }
+    const fr = fromB(false); fr.prepend(el('div', 'iv-cap', 'From'));
+    if (st.layout === 'elegant') {
+      const head = el('div', 'iv-head iv-eleg'); head.append(el('h2', 'iv-title', title)); const grid = el('div', 'iv-grid3'); grid.append(fr, billB(), metaB(false, false)); body.push(head, grid, tb, tot, extras);
+    } else {
+      const head = el('div', 'iv-head'); head.append(fr, el('h2', 'iv-title', title)); const two = el('div', 'iv-two'); two.append(billB(), metaB(false, false)); body.push(head, two, tb, tot, extras);
+    }
   } else if (st.layout === 'modern') {
     const band = el('div', 'iv-band'), left = el('div', 'iv-bandl'), lg = logo(); if (lg) left.append(lg); const nm = fromB(false); left.append(nm); band.append(left, el('h2', 'iv-title', title));
     const two = el('div', 'iv-two'); two.append(billB(), metaB(false, false)); body = [band, two, tb, tot, extras];
@@ -321,9 +354,9 @@ async function loadDraft(f) {
   if (!o || o.dilia !== 'invoice-draft' || !P[o.country] || !TYPES[o.type] || !Array.isArray(o.items)) return note('That file is not a Dilia draft.');
   const fresh = defaults(); KEYS.forEach(k => { const v = o[k]; if (typeof v === typeof fresh[k]) fresh[k] = typeof v === 'string' ? v.slice(0, 1500) : v; });
   fresh.items = o.items.slice(0, MAXROWS).map(i => ({ desc: String(i.desc || '').slice(0, 200), qty: String(i.qty == null ? '' : i.qty).slice(0, 60), price: String(i.price == null ? '' : i.price).slice(0, 60), disc: String(i.disc == null ? '' : i.disc).slice(0, 60), rate: i.rate == null ? null : String(i.rate).slice(0, 10), code: String(i.code || '').slice(0, 12) }));
-  if (!fresh.items.length) fresh.items = [newItem()]; if (!LAYOUTS.includes(fresh.layout)) fresh.layout = 'classic'; if (!POS.includes(fresh.logoPos)) fresh.logoPos = 'left'; if (!LSIZE.includes(fresh.logoSize)) fresh.logoSize = 'm'; if (!FONTS.includes(fresh.font)) fresh.font = 'sans'; if (!SIZES.includes(fresh.size)) fresh.size = 'A4'; if (!/^#[0-9a-f]{6}$/i.test(fresh.accent)) fresh.accent = '#e5007d'; fresh.curTouched = true; apply(fresh);
+  if (!fresh.items.length) fresh.items = [newItem()]; if (!LAYOUTS.includes(fresh.layout)) fresh.layout = 'classic'; if (!POS.includes(fresh.logoPos)) fresh.logoPos = 'left'; if (!LSIZE.includes(fresh.logoSize)) fresh.logoSize = 'm'; if (!FONTS.includes(fresh.font)) fresh.font = 'sans'; if (!SIZES.includes(fresh.size)) fresh.size = 'A4'; if (!/^#[0-9a-f]{6}$/i.test(fresh.accent)) fresh.accent = '#1f3a5f'; fresh.curTouched = true; apply(fresh);
 }
-function defaults() { return { layout: 'classic', logoPos: 'left', logoSize: 'm', accent: '#e5007d', font: 'sans', size: 'A4', showDisc: true, showTax: true, showRef: true, showTerms: true, showNotes: true, footer: null, type: 'invoice', country: REGION, cur: P[REGION].cur, curTouched: false, inclusive: false, supplyType: 'intra', taxName: 'Tax', customRates: '10, 0', sName: '', sAddr: '', sTax: '', sExtra: '', sEmail: '', sPhone: '', bName: '', bAddr: '', bTax: '', bExtra: '', num: 'INV-001', date: today(), supply: '', due: '', valid: '', po: '', place: '', method: '', paid: '', notes: '', terms: '', logo: null, items: [newItem()] }; }
+function defaults() { return { layout: 'classic', logoPos: 'left', logoSize: 'm', accent: '#1f3a5f', font: 'sans', size: 'A4', showDisc: true, showTax: true, showRef: true, showTerms: true, showNotes: true, footer: null, type: 'invoice', country: REGION, cur: P[REGION].cur, curTouched: false, inclusive: false, supplyType: 'intra', taxName: 'Tax', customRates: '10, 0', sName: '', sAddr: '', sTax: '', sExtra: '', sEmail: '', sPhone: '', bName: '', bAddr: '', bTax: '', bExtra: '', num: 'INV-001', date: today(), supply: '', due: '', valid: '', po: '', place: '', method: '', paid: '', notes: '', terms: '', logo: null, items: [newItem()] }; }
 function apply(o) {
   [['logo'], ['footer']].forEach(([k]) => { if (st[k] && o[k] !== st[k]) URL.revokeObjectURL(st[k]); }); Object.assign(st, o);
   Object.keys(ctl).forEach(k => { if (k in st && ctl[k] && 'value' in ctl[k] && typeof st[k] === 'string') ctl[k].value = st[k]; }); ctl.country.value = st.country; ctl.cur.value = st.cur;

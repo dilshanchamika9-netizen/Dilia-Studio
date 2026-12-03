@@ -123,6 +123,7 @@
 :root[data-theme=dark] .iv-miss li{color:#f57a70}
 :root[data-theme=dark] .iv-warn{background:#ffbb0026;color:#ffcb66}
 :root[data-theme=dark] .iv-sw input[type=color]{background:#131b30}
+:root[data-theme=dark] .iv-sg.iv-tpl[aria-pressed=true]{background:#131b30}
 :root[data-theme=dark] .qcard,:root[data-theme=dark] .qbox{background:#131b30;box-shadow:0 0 0 1px var(--line),0 10px 30px -18px #00000040}
 :root[data-theme=dark] .qf input[type=text],:root[data-theme=dark] .qf input[type=url],:root[data-theme=dark] .qf input[type=email],:root[data-theme=dark] .qf input[type=tel],:root[data-theme=dark] .qf input[type=number],:root[data-theme=dark] .qf input[type=datetime-local],:root[data-theme=dark] .qf textarea,:root[data-theme=dark] #bList{background:#131b30}
 :root[data-theme=dark] .qc input[type=color]{background:#131b30}
