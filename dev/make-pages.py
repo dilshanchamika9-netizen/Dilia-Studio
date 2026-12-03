@@ -660,10 +660,16 @@ CALCS = [dict(id=i, name=n, crumb=n, kind='calc', mode=mode, lead=lead, desc=seo
 def inv_main(t):
     head = '<div class="ws-head wrap"><div><p class="crumb"><a href="tools.html">Tools</a><span>/</span>' + t['crumb'] + '</p><h1>' + t['name'] + '</h1><p class="lead">' + t['lead'] + '</p></div></div>'
     body = ('<div class="tx calc iv wrap"><section class="tcard iv-form" id="ivForm" aria-label="Invoice details"></section>'
-            '<div class="iv-side"><div class="iv-info" id="ivInfo" aria-live="polite"></div><div class="iv-paperwrap"><article class="paper" id="ivPaper" aria-label="Preview"></article></div></div></div>')
+            '<div class="iv-side"><div class="iv-info" id="ivInfo" aria-live="polite"></div><div class="iv-paperwrap" tabindex="0" role="region" aria-label="Page preview"><article class="paper" id="ivPaper" aria-label="Preview"></article></div></div></div>')
+    return '<main class="ws-page" data-calc-page>\n  ' + head + '\n  ' + body + '\n</main>'
+def res_main(t):
+    head = '<div class="ws-head wrap"><div><p class="crumb"><a href="tools.html">Tools</a><span>/</span>' + t['crumb'] + '</p><h1>' + t['name'] + '</h1><p class="lead">' + t['lead'] + '</p></div></div>'
+    body = ('<div class="tx calc iv wrap"><section class="tcard iv-form" id="rsForm" aria-label="Resume details"></section>'
+            '<div class="iv-side"><div class="iv-info" id="rsInfo" aria-live="polite"></div><div class="iv-paperwrap" tabindex="0" role="region" aria-label="Page preview"><article class="paper rs" id="rsPaper" aria-label="Preview"></article></div></div></div>')
     return '<main class="ws-page" data-calc-page>\n  ' + head + '\n  ' + body + '\n</main>'
 def calc_main(t):
     if t['mode'] == 'inv': return inv_main(t)
+    if t['mode'] == 'res': return res_main(t)
     head = '<div class="ws-head wrap"><div><p class="crumb"><a href="tools.html">Tools</a><span>/</span>' + t['crumb'] + '</p><h1>' + t['name'] + '</h1><p class="lead">' + t['lead'] + '</p></div></div>'
     safe = '<p class="safe">' + SHIELD + 'Worked out in this tab. Nothing is uploaded or stored.</p>'
     body = ('<div class="tx calc wrap"><section class="tcard" aria-label="Your numbers"><div id="cIn"></div>' + safe + '</section>'
@@ -681,6 +687,9 @@ def calc_page(t):
     if t['mode'] == 'inv':
         head = head.replace('assets/calc.css">', 'assets/calc.css">\n<link rel="stylesheet" href="assets/invoice.css">')
         tail = tail.replace('<script src="assets/calcmath.js"></script>\n<script src="assets/calctool.js"></script>', '<script src="assets/invoicemath.js"></script>\n<script src="assets/invoice.js"></script>')
+    if t['mode'] == 'res':
+        head = head.replace('assets/calc.css">', 'assets/calc.css">\n<link rel="stylesheet" href="assets/invoice.css">\n<link rel="stylesheet" href="assets/resume.css">')
+        tail = tail.replace('<script src="assets/calcmath.js"></script>\n<script src="assets/calctool.js"></script>', '<script src="assets/resume.js"></script>')
     head = head.replace('<body class="work"', '<body class="work" data-calc="' + t['mode'] + '" data-preset="' + t['preset'] + '"')
     return head + calc_main(t) + tail
 

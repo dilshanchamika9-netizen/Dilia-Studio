@@ -5,6 +5,7 @@ UPDATED = '3 December 2026'
 # (date label, [lines]) newest first. Only changes a visitor can see or use.
 LOG = [
  ('3 December 2026', [
+  '<b>Resume builder (new).</b> Make a CV or resume with six templates: three plain ones that job-site systems read well, and three creative ones (Neon, Orbit, Aurora). Add experience, education, projects, skills, languages, certifications, your own sections and an optional photo. Pick your colour and font, then print or save as a PDF. See the <a href="../resume-builder/">Resume builder</a>.',
   '<b>Invoice generator (new).</b> Make an invoice, quote, receipt, proforma invoice, credit note, purchase order or delivery note, then print it or save it as a PDF. Tax presets for the UAE, Saudi Arabia, the UK, Germany, France, India, Sri Lanka, Australia, Singapore and Canada, each with its official source and the date it was checked, or set your own tax name and rate. Nine templates, your own logo and footer image, accent colour, fonts, A4 or Letter. See the <a href="../invoice-generator/">Invoice generator</a>.',
   '<b>Compress PDF:</b> pick a target size (500 KB to 10 MB) and Dilia looks for the lightest setting that fits.',
   '<b>Reader:</b> a Menu button, a new empty tab, close crosses on panels, a visible Save as, PDF to Word and PowerPoint in the app tools, drag to reorder tabs, attach a file to a PDF, and search highlights now match the whole word.',
@@ -47,8 +48,7 @@ LOG = [
 
 # (status, title, one line)
 PLAN = [
- ('Next', 'Resume builder', 'Build a CV in your browser and save it as a PDF, with templates, like the invoice generator.'),
- ('Planned', 'Edit PDF: floating toolbar', 'A small toolbar that appears next to the item you select.'),
+ ('Next', 'Edit PDF: floating toolbar', 'A small toolbar that appears next to the item you select.'),
  ('Planned', 'Edit PDF: drag to reorder pages', 'Drag page thumbnails to put pages in a new order.'),
  ('Planned', 'Redact PDF: form fields', 'Remove the contents of form fields as well as the page text.'),
  ('Planned', 'Reader: re-editable edits', 'Reopen a PDF and change marks you made earlier.'),

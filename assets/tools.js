@@ -111,6 +111,7 @@ window.DILIA_TOOLS = [
     { id: 'cpct', slug: 'percentage-calculator', name: 'Percentage calculator', desc: 'Percent of, percent change, increase and decrease.', ready: 1, icon: 'M5 19 19 5M7 8a1.5 1.5 0 1 0 0-.01M17 17a1.5 1.5 0 1 0 0-.01' },
     { id: 'cvat', slug: 'vat-calculator', name: 'VAT calculator', desc: 'Add VAT to a price or take it out.', ready: 1, icon: 'M5 19 19 5M7 8a1.5 1.5 0 1 0 0-.01M17 17a1.5 1.5 0 1 0 0-.01' },
     { id: 'cinv', slug: 'invoice-generator', name: 'Invoice generator', desc: 'Invoice, quote or receipt with your country tax rules.', ready: 1, icon: 'M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7M9 8h2' },
+    { id: 'cres', slug: 'resume-builder', name: 'Resume builder', desc: 'CV or resume with 6 templates. Print or save as PDF.', ready: 1, icon: 'M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h8M8 8h3' },
     { id: 'cloan', slug: 'loan-calculator', name: 'Loan calculator', desc: 'Monthly payment, total interest, schedule.', ready: 1, icon: 'M4 6h16v12H4zM4 10h16M8 15h3' },
     { id: 'ccomp', slug: 'compound-interest-calculator', name: 'Compound interest', desc: 'See how savings grow over time.', ready: 1, icon: 'M4 19h16M6 16l4-4 3 3 5-7' },
     { id: 'unit', slug: 'unit-converter', name: 'Unit converter', desc: 'Length, weight, temperature and more in one place.', ready: 1, icon: 'M4 17h16M7 17v-3M11 17v-5M15 17v-3M19 17v-5M5 7h14' },
@@ -259,6 +260,7 @@ window.DILIA_LINES = [
   ] },
   { id: 'calc', name: 'Calc', title: 'Dilia Calc', kind: 'Calculators', href: 'calc/', blurb: 'Percentages, VAT, loans and savings.', cats: [
     ['Money', ['cinv', 'cloan', 'ccomp', 'cvat']],
+    ['Documents', ['cres']],
     ['Everyday', ['cpct']],
     ['Dates and time', ['dd', 'dtz'], ['dadd', 'dage', 'dwk', 'dwork']],
     ['Holidays and work', ['dhol', 'dgrat']],

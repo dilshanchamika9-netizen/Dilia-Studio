@@ -15,7 +15,7 @@ with sync_playwright() as p:
     ok(pg.locator('main a[href="../invoice-generator/"]').count() == 1, 'changelog links the invoice generator')
     ok(pg.locator('main a[href="../roadmap/"]').count() == 1, 'changelog links the roadmap')
     pg.goto(base + '/roadmap/'); t = pg.inner_text('main')
-    ok('Resume builder' in t and 'Not planned' in t and 'No dates' in t.replace('no dates', 'No dates') or 'There are no dates' in t, 'roadmap content')
+    ok('floating toolbar' in t and 'Not planned' in t and 'No dates' in t.replace('no dates', 'No dates') or 'There are no dates' in t, 'roadmap content')
     ok(pg.locator('main a[href="../changelog/"]').count() == 1, 'roadmap links the changelog')
     for u in ('/', '/contact/', '/invoice-generator/', '/merge-pdf/'):
         pg.goto(base + u); h = pg.eval_on_selector_all('footer a', 'a=>a.map(x=>x.getAttribute("href"))')
