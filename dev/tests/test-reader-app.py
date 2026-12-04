@@ -83,8 +83,8 @@ async def main():
         rp = await pg.evaluate('window.__readerPrint')
         ck('APP-04 print dialog with live preview opens', rp['sheets'] == 4 and await pg.evaluate("document.querySelector('.rpbox canvas').width") > 100, rp)
         txt = await pg.inner_text('#rdlg')
-        for want in ['Pages to print', 'Current view', 'Odd pages only', 'Reverse pages', 'Fit', 'Actual size', 'Shrink oversized pages', 'Custom scale', 'Poster', 'Multiple', 'Booklet', 'Auto portrait/landscape', 'Paper size', 'Document and markups', 'Form fields only', 'Summarise comments', 'greyscale', 'Save ink/toner', 'High quality', 'Scale:']:
-            ck(f'APP-04 dialog has "{want}"', want in txt)
+        for want in ['Pages to print', 'Current view', 'Odd pages only', 'Reverse pages', 'Fit', 'Actual size', 'Shrink oversized pages', 'Custom scale', 'Poster', 'Multiple', 'Booklet', 'Auto portrait/landscape', 'Paper', 'Document and markups', 'Form fields only', 'Summarise comments', 'greyscale', 'Save ink/toner', 'High quality', 'Scale:']:
+            ck(f'APP-04 dialog has "{want}"', want.lower() in txt.lower())
         SAFE = 6.35 * 72 / 25.4
         await pg.select_option('#rdlg select[name=paper]', 'a4'); await pg.wait_for_timeout(500)
         rp = await pg.evaluate('window.__readerPrint')

@@ -211,6 +211,8 @@
 :root[data-theme=dark] .pinsm{background:var(--paper,#131b30);box-shadow:0 14px 30px -14px #00000059}
 :root[data-theme=dark] .loupe{background:#131b30;box-shadow:0 0 0 1px #0b122059,0 14px 30px -10px #00000080}
 :root[data-theme=dark] .loupe b{color:var(--ink);background:#131b30}
+:root[data-theme=dark] .ebar.more .eside::before{background:linear-gradient(90deg,#131b3000,#131b30)}
+:root[data-theme=dark] .ebar{background:#131b30}
 :root[data-theme=dark] body.rapp{background:#0b1120}
 :root[data-theme=dark] .rd{background:#0b1120}
 :root[data-theme=dark] .rtabs{background:#0b1120}
@@ -251,6 +253,37 @@
 :root[data-theme=dark] .rnotext{background:#ff8e0026;color:#f39372;box-shadow:0 10px 30px -12px #00000066}
 :root[data-theme=dark] .rtop{background:#0b1120}
 :root[data-theme=dark] .rmenu{background:#131b30;box-shadow:0 12px 40px -10px #00000066,0 0 0 1px #0b12201a}
+:root[data-theme=dark] .rrback,:root[data-theme=dark] .rrx{background:#131b30}
+:root[data-theme=dark] .rrpg{background:#131b30;box-shadow:-24px 30px 60px -24px #00000055,0 0 0 1px #0b12200d}
+:root[data-theme=dark] .rrbadge{background:#131b30;box-shadow:0 10px 24px -8px #00000040}
+:root[data-theme=dark] .rrchip{background:#131b30}
+:root[data-theme=dark] .rrfn{background:#131b30}
+:root[data-theme=dark] .rrsec{background:#131b30}
+:root[data-theme=dark] .rrsec:hover,:root[data-theme=dark] .rrtile:hover,:root[data-theme=dark] .rrch:not(:disabled):hover{background:#0000ff26}
+:root[data-theme=dark] .rrch{background:#131b30}
+:root[data-theme=dark] .rrch .n{background:#ff007926}
+:root[data-theme=dark] .rrtile{background:#131b30}
+:root[data-theme=dark] .rrtile.c1 .ic{background:#ff007926}
+:root[data-theme=dark] .rrtile.c2 .ic{background:#00aeff26}
+:root[data-theme=dark] .rrtile.c3 .ic{background:#ffc70026}
+:root[data-theme=dark] .rrtile.c4 .ic{background:#0b1120}
+:root[data-theme=dark] .rdeck{background:#131b30}
+:root[data-theme=dark] .rcmd{background:#131b30}
+:root[data-theme=dark] .rcmdl{background:#131b30;box-shadow:0 20px 50px -12px #00000040}
+:root[data-theme=dark] .rcmdi[aria-selected=true],:root[data-theme=dark] .rcmdi:hover{background:#ff007926}
+:root[data-theme=dark] .rdtabs{background:#0b1120}
+:root[data-theme=dark] .rdtab[aria-selected=true]{background:#131b30;box-shadow:0 1px 3px #00000026}
+:root[data-theme=dark] .risl{background:#131b30}
+:root[data-theme=dark] .risl.pins{background:linear-gradient(#131b30,#131b30) padding-box,linear-gradient(120deg,#009fe366,#e5007d66,#ffc40066) border-box}
+:root[data-theme=dark] .rdi{background:#0b1120}
+:root[data-theme=dark] .rdeck .rbtn.rdt svg{background:#0b1120}
+:root[data-theme=dark] .rdt.cm .rdi{background:#ff007926}
+:root[data-theme=dark] .rdt.cc .rdi{background:#00aeff26}
+:root[data-theme=dark] .rdt.cy .rdi{background:#ffc70026}
+:root[data-theme=dark] .rdt.cg .rdi{background:#0b1120}
+:root[data-theme=dark] .rpset .rfs{background:#0b1120}
+:root[data-theme=dark] .rpset select,:root[data-theme=dark] .rpset input[type=number],:root[data-theme=dark] .rpset .rrange{background:#131b30}
+:root[data-theme=dark] .rpbox{background:#0b1120}
 :root[data-theme=dark] .ahero{background:linear-gradient(180deg,color-mix(in srgb,var(--acol) 14%,#131b30),#131b30)}
 :root[data-theme=dark] .acard{background:#131b30;box-shadow:0 1px 2px #0000000d,0 6px 18px -8px #00000026}
 :root[data-theme=dark] .acard:hover{box-shadow:0 1px 2px #0000000d,0 18px 40px -16px #00000040}
@@ -278,3 +311,4 @@
 @media (max-width:960px){:root[data-theme=dark] .side-in{box-shadow:0 -10px 30px -12px #00000033}}
 @media print{:root[data-theme=dark] html,:root[data-theme=dark] body{background:#131b30 !important}}
 @media(max-width:700px){:root[data-theme=dark] .rside{box-shadow:10px 0 30px -18px #00000060}}
+@media(max-width:760px){:root[data-theme=dark] .rd .rsheet:not([hidden]){background:#131b30;box-shadow:0 -12px 40px -10px #00000055}:root[data-theme=dark] .rshgrab{background:#0b1120}}

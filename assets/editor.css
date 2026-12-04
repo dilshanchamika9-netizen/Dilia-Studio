@@ -199,3 +199,26 @@ body.pgdragging,body.pgdragging *{cursor:grabbing!important;user-select:none}
 .pblk.dragging{opacity:.4}
 .pblk.dropb::before,.pblk.dropa::after{content:"";display:block;width:100%;height:5px;border-radius:3px;background:linear-gradient(90deg,#22d3ee,#8b5cff 55%,#ff4d8d);box-shadow:0 0 12px #8b5cff99}
 .pblk.dropb::before{order:-2;margin-bottom:-2px}
+
+/* one-row toolbar: tools scroll sideways, undo/redo/zoom stay at the right (owner rule: everything at your fingertips, no stacked rows) */
+.ebar{flex-wrap:nowrap;gap:8px}
+.etools{flex:1 1 auto;min-width:0;max-width:none;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden}
+.eside{position:relative}
+.ebar.more .eside::before{content:"";position:absolute;left:-34px;top:0;bottom:0;width:30px;background:linear-gradient(90deg,#fff0,#fff);pointer-events:none}
+@media(max-width:640px){.props .ptip{flex:1 0 100%!important}}
+.inapp .eside label.btn{display:none}
+@media(max-width:700px){.etools{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden}}
+@media(max-width:640px){                                    /* phone: every tool in view, undo/redo/zoom flow in the same rows (two rows, not three) */
+  .ebar{flex-wrap:wrap;padding:6px;gap:0;justify-content:flex-start}
+  .etools{display:contents}
+  .etools .esep{display:none}
+  .eside{width:auto;gap:0;margin-left:0;display:contents}
+  .eside .zoom{display:none}
+  .eside .ebtn{width:32px;height:44px}
+  .etools>.etool,.etools>.emenu>.etool{min-width:44px;padding:6px 2px 5px;font-size:11px}
+  .ebar.more .eside::before{display:none}
+}
+.ebar{backdrop-filter:none;-webkit-backdrop-filter:none;background:#fff}
+.inapp .ebar{top:0}
+@media(min-width:961px){.inapp .props{top:69px}}
+.etools{gap:0}.etools>.etool,.etools>.emenu>.etool{min-width:50px;padding:7px 3px 6px}

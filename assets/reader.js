@@ -159,11 +159,11 @@ function closeBlank() {
   if (!was) return;
   if (tabs.length) activate(tabs[tabs.length - 1]); else { app.classList.remove('withtabs'); app.dataset.state = 'start'; document.title = 'PDF Reader - Free Online | Dilia PDF'; showRecent(); }
 }
-function activate(t) {
+function activate(t) { if (ready && ready.t && ready.t !== t) closeReady();
   if (T === t) return;
   if (blankEl) blankEl.setAttribute('aria-selected', 'false');
   if (T) { T.top = view.scrollTop; T.wrap.hidden = true; T.tabEl.setAttribute('aria-selected', 'false'); T.pages.forEach(release); stopSpeak(); }
-  T = t; app.dataset.state = 'doc';
+  T = t; app.dataset.state = 'doc'; setTimeout(deckStatus, 0);
   t.wrap.hidden = false; t.tabEl.setAttribute('aria-selected', 'true'); t.tabEl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   document.title = (t.dirty ? '• ' : '') + t.name + ' - Dilia PDF';
   laySel.value = t.layout; view.classList.toggle('measuring', !!measure.on);
@@ -266,10 +266,21 @@ function goTo(t, n, top) {
   if (t.layout !== 'single') view.scrollTop = offsetTop(p.el) - GAP + y; else view.scrollTop = y;
   updPage();
 }
+/* the page size, always in view in the bottom bar (A4, Letter ... with millimetres) */
+const PSIZE = [['A4', 210, 297], ['Letter', 215.9, 279.4], ['Legal', 215.9, 355.6], ['A3', 297, 420], ['A5', 148, 210], ['Tabloid', 279.4, 431.8], ['B5', 176, 250], ['Executive', 184.2, 266.7]];
+const pszEl = el('span', 'rpsz'); pszEl.title = 'Page size of the current page';
+function pageSize() {
+  const p = T && T.pages[T.cur - 1]; if (!p || !p.w0 || !p.h0) { pszEl.hidden = true; return; }
+  const a = p.w0 * 25.4 / 72, b = p.h0 * 25.4 / 72, lo = Math.min(a, b), hi = Math.max(a, b);
+  const nm = PSIZE.find(([, w, h]) => Math.abs(lo - w) <= 2 && Math.abs(hi - h) <= 2);
+  const r = v => (Math.round(v * 10) / 10).toString();
+  pszEl.hidden = false; pszEl.textContent = (nm ? nm[0] + ' · ' : '') + `${r(a)} × ${r(b)} mm` + (a > b ? ' · landscape' : '');
+}
 function updPage() {
   if (!T) { pgIn.value = ''; pgsEl.textContent = 'of 0'; return; }
   pgIn.value = T.cur; pgsEl.textContent = 'of ' + T.n;
   $('#rPrev').disabled = T.cur <= 1; $('#rNext').disabled = T.cur >= T.n;
+  pageSize();
   const th = panel.querySelector('.rth[aria-current]'); if (th) th.removeAttribute('aria-current');
   const nt = panel.querySelector(`.rth[data-n="${T.cur}"]`); if (nt) { nt.setAttribute('aria-current', 'page'); if (!nt.matches(':hover')) nt.scrollIntoView({ block: 'nearest' }); }
 }
@@ -870,9 +881,11 @@ function toolsMenu() {
   body.append(el('p', 'rtip', 'Changes come back to this tab. Nothing is saved to your file until you press Save (Ctrl+S).'), wrap);
   b.hidden = false; b.querySelector('.rtbtn').focus();
 }
-function openTool(id) {
+const EDITORS = new Set(['edit', 'annotate', 'forms', 'sign', 'add', 'redact']);   // tool pages built on the editor: they can reopen applied edits
+const liveSession = t => t && t.session && t.session.file === t.file && t.session.base instanceof ArrayBuffer ? t.session : null;
+function openTool(id, focus) {
   const d = TOOLDEF[id]; if (!d || !T) return;
-  toolBox(); tool.t = T; tool.id = id; tool.sent = false;
+  closeReady(); toolBox(); tool.t = T; tool.id = id; tool.sent = false; tool.focus = focus || null;
   $('#rToolTitle').textContent = d.name + ': ' + T.name;
   const body = $('#rToolBody'); body.textContent = '';
   const f = el('iframe', 'rtoolf'); f.title = d.name; f.src = '../' + d.slug + '/?app=1'; tool.frame = f; body.append(f);
@@ -884,22 +897,80 @@ addEventListener('message', async e => {
   if (e.origin !== location.origin || !tool.frame || e.source !== tool.frame.contentWindow || !e.data) return;
   const t = tool.t; if (!t || !tabs.includes(t)) return;
   if (e.data.type === 'dilia-ready' && !tool.sent) {
-    tool.sent = true; const bytes = await t.file.arrayBuffer();
-    tool.frame.contentWindow.postMessage({ type: 'dilia-file', name: t.name, mod: t.mod, act: NEWDOC.has(tool.id) ? (['extract', 'merge', 'mix', 'nup'].includes(tool.id) ? 'new' : 'download') : 'replace', bytes }, location.origin, [bytes]);
+    tool.sent = true; const ses = EDITORS.has(tool.id) ? liveSession(t) : null;
+    const bytes = ses ? ses.base.slice(0) : await t.file.arrayBuffer();     // reopened edits start again from the file before Apply
+    const session = ses ? { state: ses.state, blanks: ses.blanks, used: ses.used, seq: ses.seq, imgs: ses.imgs, focus: tool.focus } : null;
+    if (!tool.frame || tool.t !== t) return;                  // the tool was closed while the file was being read
+    tool.frame.contentWindow.postMessage({ type: 'dilia-file', name: t.name, mod: t.mod, act: NEWDOC.has(tool.id) ? (['extract', 'merge', 'mix', 'nup'].includes(tool.id) ? 'new' : 'download') : 'replace', bytes, session }, location.origin, [bytes]);
   } else if (e.data.type === 'dilia-result' && e.data.bytes instanceof ArrayBuffer) {
     const id = tool.id, name = String(e.data.name || t.name).replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_');
     const file = new File([e.data.bytes], NEWDOC.has(id) ? name : t.name, { type: 'application/pdf', lastModified: Date.now() });
+    const ses = e.data.session && typeof e.data.session === 'object' ? e.data.session : null;
     closeTool();
-    if (NEWDOC.has(id)) await openOne(file, null, { dirty: true });
-    else await openOne(file, t.handle, { replace: t, dirty: true });
-    toast(NEWDOC.has(id) ? 'Opened as a new document. Press Ctrl+S to save it.' : 'Changes applied. Press Ctrl+S to save them to your file.');
+    const nt = NEWDOC.has(id) ? await openOne(file, null, { dirty: true }) : await openOne(file, t.handle, { replace: t, dirty: true });
+    if (!nt) return;
+    if (!NEWDOC.has(id) && ses && ses.base instanceof ArrayBuffer) nt.session = { ...ses, file: nt.file, tool: id };
+    showReady(nt, id, ses);
   }
 });
+/* ---------- Ready screen: after a tool is applied, everything needed next is one click away ---------- */
+const RI = { dl: 'M12 4v11m0 0-4-4m4 4 4-4M5 20h14', save: 'M5 4h11l3 3v13H5zM8 4v5h7M8 20v-6h8v6', saveas: 'M5 4h11l3 3v13H5zM8 4v5h7M12 13v6M9 16h6',
+  print: 'M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z', back: 'M15 18l-6-6 6-6', x: 'M6 6l12 12M18 6 6 18', ok: 'M5 12l5 5 9-10', find: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
+  file: 'M6 3h8l4 4v14H6zM14 3v4h4', edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4' };
+const svgI = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; };
+const rbtn = (cls, icon, label, fn) => { const b = el('button', cls); b.type = 'button'; if (icon) b.append(svgI(icon)); b.append(el('span', '', label)); if (fn) b.addEventListener('click', fn); return b; };
+var ready = { box: null, t: null };
+function closeReady(focusView) { if (ready.box) { ready.box.remove(); ready.box = null; } ready.t = null; if (focusView) view.focus(); }
+function showReady(t, id, ses) {
+  closeReady();
+  const d = TOOLDEF[id] || { name: 'Tool' }, edits = EDITORS.has(id), live = liveSession(t), changes = ses && Array.isArray(ses.changes) ? ses.changes.slice(0, 30) : [];
+  const box = el('div', 'rready'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'rReadyH');
+  const top = el('div', 'rrtop');
+  if (edits && live) top.append(rbtn('rrback', RI.back, 'Back to editing', () => openTool(live.tool)));
+  const x = rbtn('rrx', RI.x, 'Close', () => closeReady(true)); x.title = 'Close and view the document (Esc)'; top.append(x);
+  const wrap = el('div', 'rrwrap');
+  const stage = el('div', 'rrstage'), pg = el('div', 'rrpg'), cv = el('canvas'), badge = el('span', 'rrbadge'); badge.append(svgI(RI.ok)); pg.append(cv, badge);
+  const meta = el('div', 'rrmeta'); [plural(t.n, 'page'), kb(t.size), edits && changes.length ? plural(changes.length, 'change') : d.name, 'Processed on your device'].forEach(m => meta.append(el('span', 'rrchip', m)));
+  stage.append(pg, meta);
+  const main = el('div', 'rrmain');
+  const h = el('h2', 'rrh'); h.id = 'rReadyH'; h.append('Your PDF is ', el('span', '', 'ready.'));
+  const saveLabel = DESK || t.handle ? 'Save' : 'Download';
+  const sub = el('p', 'rrsub', DESK ? 'Save it to your file, or keep going.' : saveLabel === 'Save' ? 'Save it to your file, or keep going.' : 'Download it, or keep going.' + (edits && live ? ' Your edits stay editable.' : ''));
+  const fn = el('div', 'rrfn'); fn.append(svgI(RI.file), el('b', '', t.name.replace(/\.pdf$/i, '')), el('em', '', '.pdf'));
+  const acts = el('div', 'rracts');
+  const big = rbtn('rrbig', DESK || t.handle ? RI.save : RI.dl, saveLabel, async () => { if (await saveDoc(t, false)) { big.querySelector('span').textContent = DESK || t.handle ? 'Saved' : 'Downloaded'; big.classList.add('done'); } });
+  const k = el('kbd', '', 'Ctrl S'); big.append(k);
+  acts.append(big, rbtn('rrsec', RI.saveas, 'Save as', () => saveDoc(t, true)), rbtn('rrsec', RI.print, 'Print', () => { closeReady(); printDoc(); }));
+  main.append(h, sub, fn, acts);
+  if (edits && changes.length) {
+    const hd = el('div', 'rrh3'); hd.append(el('span', '', 'Your changes')); if (live) hd.append(el('b', '', 'Tap one to edit it again'));
+    const list = el('ol', 'rrlist');
+    changes.forEach((c, i) => { const li = el('li'); const b = el('button', 'rrch'); b.type = 'button'; b.append(el('span', 'n', String(i + 1)), el('span', 'l', String(c.label || '')), el('small', '', c.page ? 'Page ' + c.page : ''));
+      if (live) b.addEventListener('click', () => openTool(live.tool, c.id || null)); else b.disabled = true; li.append(b); list.append(li); });
+    main.append(hd, list);
+    if (!live) main.append(el('p', 'rrnote', 'These edits cannot be reopened because pages from another PDF were added.'));
+  }
+  const nh = el('div', 'rrh3'); nh.append(el('span', '', 'Next for this document')); main.append(nh);
+  const nx = el('div', 'rrnext');
+  [['sign', 'c1', 'Add a signature or initials'], ['compress', 'c3', 'Make the file smaller'], ['merge', 'c2', 'Join with another PDF'], ['protect', 'c4', 'Lock it with a password']]
+    .filter(([tid]) => TOOLDEF[tid] && TOOLDEF[tid].ready && tid !== id).forEach(([tid, c, desc]) => {
+      const b = el('button', 'rrtile ' + c); b.type = 'button'; const ic = el('span', 'ic'); ic.innerHTML = window.diliaIcon ? diliaIcon(TOOLDEF[tid].icon) : '';
+      const tx = el('span'); tx.append(el('b', '', TOOLDEF[tid].name), el('small', '', desc)); b.append(ic, tx); b.addEventListener('click', () => openTool(tid)); nx.append(b); });
+  const all = rbtn('rrall', RI.find, 'All tools', () => { closeReady(); toolsMenu(); });
+  main.append(nx, all);
+  wrap.append(stage, main); box.append(top, wrap); $('.rbody').append(box); ready.box = box; ready.t = t;
+  big.focus();
+  (async () => { try { const page = await t.doc.getPage(1), v0 = page.getViewport({ scale: 1 }), sc = Math.min(2, (devicePixelRatio || 1)) * 300 / v0.width, v = page.getViewport({ scale: sc });
+    cv.width = Math.round(v.width); cv.height = Math.round(v.height); await page.render({ canvasContext: cv.getContext('2d'), viewport: v }).promise; } catch (e) { cv.remove(); } })();
+}
+$('.rtop').addEventListener('click', e => { if (ready.box && e.target.closest('button,[role=tab]')) closeReady(); }, true);
+addEventListener('keydown', e => { if (ready.box && e.key === 'Escape' && !dlg.open) { e.preventDefault(); e.stopImmediatePropagation(); closeReady(true); } }, true);
 $('#rTools').addEventListener('click', toolsMenu);
 $('#rEdit').addEventListener('click', () => { if (T) openTool('edit'); });
 
 /* ---------- save: over the original file when the browser allows it, otherwise a download ---------- */
-function mark(t) { t.tabEl.firstChild.textContent = (t.dirty ? '• ' : '') + t.name.replace(/\.pdf$/i, ''); t.tabEl.title = t.name + (t.dirty ? ' (not saved)' : ''); if (t === T) document.title = (t.dirty ? '• ' : '') + t.name + ' - Dilia PDF'; }
+function mark(t) { if (t === T) setTimeout(deckStatus, 0); t.tabEl.firstChild.textContent = (t.dirty ? '• ' : '') + t.name.replace(/\.pdf$/i, ''); t.tabEl.title = t.name + (t.dirty ? ' (not saved)' : ''); if (t === T) document.title = (t.dirty ? '• ' : '') + t.name + ' - Dilia PDF'; }
 function downloadCopy(t) { const u = URL.createObjectURL(t.file); save(u, t.name); setTimeout(() => URL.revokeObjectURL(u), 5000); }
 async function writeTo(h, t) { const w = await h.createWritable(); await w.write(t.file); await w.close(); }
 async function saveDoc(t, as) {
@@ -1071,6 +1142,142 @@ mbox.addEventListener('keydown', e => {
 document.addEventListener('pointerdown', e => { if (!mbox.hidden && !mbox.contains(e.target) && !mbtn.contains(e.target)) closeMenu(); });
 addEventListener('blur', () => closeMenu());
 
+/* ---------- Command deck: every tool visible and labelled, grouped in tabs like a ribbon (owner rule: everything at your fingertips) ---------- */
+const DKI = { pin: 'M9 4h6l-1 5 3 3H7l3-3zM12 12v8', plus: 'M12 5v14M5 12h14', up: 'M6 15l6-6 6 6', down: 'M6 9l6 6 6-6', find: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
+  grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', save: 'M5 4h11l3 3v13H5zM8 4v5h7M8 20v-6h8v6', edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4' };
+const PIN_KEY = 'dilia-pins', PIN_DEF = ['edit', 'sign', 'merge', 'compress'];
+const toolOk = id => TOOLDEF[id] && TOOLDEF[id].ready;
+const dk = { tab: 'Home', pins: (() => { try { const v = JSON.parse(localStorage.getItem(PIN_KEY)); if (Array.isArray(v)) return v.filter(toolOk).slice(0, 8); } catch (e) { /* none */ } return PIN_DEF.filter(toolOk); })(),
+  open: (() => { try { return localStorage.getItem('dilia-deck') !== 'closed'; } catch (e) { return true; } })() };
+const savePins = () => { try { localStorage.setItem(PIN_KEY, JSON.stringify(dk.pins)); } catch (e) { /* private mode */ } };
+const DTABS = [['Home'], ['Edit', 0], ['Pages', 1], ['Stamp', 2], ['Protect', 3], ['Convert', 4], ['View']];
+const deck = el('div', 'rdeck'); deck.setAttribute('aria-label', 'Tools');
+const dk1 = el('div', 'rdk1'), dk2 = el('div', 'rdk2'); dk2.id = 'rdkPanel'; dk2.setAttribute('role', 'tabpanel');
+const cmdWrap = el('div', 'rcmd'), cmd = el('input'); cmd.id = 'rCmd'; cmd.type = 'search'; cmd.placeholder = 'Search tools or type an action'; cmd.autocomplete = 'off'; cmd.setAttribute('aria-label', 'Search tools and actions'); cmd.setAttribute('role', 'combobox'); cmd.setAttribute('aria-expanded', 'false'); cmd.setAttribute('aria-controls', 'rCmdList');
+const cmdList = el('div', 'rcmdl'); cmdList.id = 'rCmdList'; cmdList.setAttribute('role', 'listbox'); cmdList.hidden = true;
+cmdWrap.append(svgI(DKI.find), cmd, el('kbd', '', 'Ctrl K'), cmdList);
+const seg = el('div', 'rdtabs'); seg.setAttribute('role', 'tablist'); seg.setAttribute('aria-label', 'Tool groups');
+DTABS.forEach(([n]) => { const b = el('button', 'rdtab', n); b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.tab = n; b.setAttribute('aria-controls', 'rdkPanel'); b.addEventListener('click', () => { dk.tab = n; if (!dk.open) setDeck(true); drawDeck(); }); seg.append(b); });
+const st = el('span', 'rdst'); st.setAttribute('aria-live', 'polite');
+const fold = el('button', 'rdfold'); fold.type = 'button'; fold.addEventListener('click', () => setDeck(!dk.open));
+dk1.append(cmdWrap, seg, st, fold); deck.append(dk1, dk2);
+function setDeck(on) { dk.open = on; try { localStorage.setItem('dilia-deck', on ? 'open' : 'closed'); } catch (e) { /* ignore */ } deck.classList.toggle('shut', !on); fold.textContent = ''; fold.append(svgI(on ? DKI.up : DKI.down)); fold.setAttribute('aria-label', on ? 'Hide the tool buttons' : 'Show the tool buttons'); fold.title = fold.getAttribute('aria-label'); fold.setAttribute('aria-expanded', on); if (T) relayout(T, true); }
+function deckStatus() { const t = T; st.textContent = ''; if (!t) return; st.classList.toggle('dirty', !!t.dirty); st.append(el('i'), t.dirty ? 'Not saved yet' : 'All changes saved'); }
+const moved = {};       // existing toolbar buttons, moved into the deck with a label (they keep their ids and handlers)
+function mv(id, label) { const b = moved[id] || $('#' + id); if (!b) return null; if (!moved[id]) { [...b.childNodes].forEach(n => { if (n.nodeName.toLowerCase() !== 'svg') n.remove(); }); b.append(el('span', 'rdl', label)); } moved[id] = b; b.classList.add('rdt'); b.classList.remove('rbtxt', 'rsa'); return b; }
+function proxy(id, label) {       // a labelled copy of a button that stays in the bottom bar
+  const o = $('#' + id); if (!o) return null; const b = el('button', 'rdt'); b.type = 'button'; b.dataset.proxy = id; b.title = o.title || label;
+  const ic = el('span', 'rdi'); const sv = o.querySelector('svg'); if (sv) ic.append(sv.cloneNode(true)); b.append(ic, el('span', 'rdl', label));
+  if (o.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', o.getAttribute('aria-pressed'));
+  b.addEventListener('click', () => { o.click(); setTimeout(() => { if (o.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', o.getAttribute('aria-pressed')); }, 50); }); return b;
+}
+const VIEWP = [['rFind', 'Search'], ['rReadMode', 'Read mode'], ['rFull', 'Full screen'], ['rNight', 'Night'], ['rSpeak', 'Read aloud'], ['rMeasure', 'Measure'], ['rInfo', 'Properties']];
+function toolBtn(id, c) {
+  const d = TOOLDEF[id], b = el('button', 'rdt ' + (c || '')); b.type = 'button'; b.dataset.tool = id; b.title = d.desc ? d.name + ': ' + d.desc : d.name;
+  const ic = el('span', 'rdi'); ic.innerHTML = window.diliaIcon ? diliaIcon(d.icon) : ''; b.append(ic, el('span', 'rdl', d.short || d.name));
+  b.addEventListener('click', () => { if (!T) { toast('Open a PDF first.'); return; } openTool(id); });
+  b.addEventListener('contextmenu', e => { e.preventDefault(); togglePin(id); });
+  let lp = 0; b.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') lp = setTimeout(() => { lp = -1; togglePin(id); }, 550); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(k => b.addEventListener(k, () => { if (lp > 0) clearTimeout(lp); }));
+  b.addEventListener('click', e => { if (lp === -1) { e.stopImmediatePropagation(); lp = 0; } }, true);
+  if (dk.pins.includes(id)) b.classList.add('pinned');
+  return b;
+}
+function togglePin(id) {
+  const i = dk.pins.indexOf(id);
+  if (i >= 0) dk.pins.splice(i, 1); else { if (dk.pins.length >= 8) { toast('You can pin up to 8 tools. Unpin one first.', true); return; } dk.pins.push(id); }
+  savePins(); toast(TOOLDEF[id].name + (i >= 0 ? ' unpinned.' : ' pinned to Home.')); drawDeck(); drawSheet();
+}
+function island(label, items, cls) { const g = el('div', 'risl ' + (cls || '')), r = el('div', 'rislr'); items.filter(Boolean).forEach(x => r.append(x)); g.append(r, el('div', 'risll', label)); return g; }
+const TOOLC = { 0: 'cm', 1: 'cc', 2: 'cy', 3: 'cg', 4: 'cc' };
+const groupOf = id => APPTOOLS.findIndex(([, ids]) => ids.includes(id));
+function drawDeck() {
+  seg.querySelectorAll('.rdtab').forEach(b => { const on = b.dataset.tab === dk.tab; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
+  dk2.textContent = '';
+  const tb = id => toolOk(id) ? toolBtn(id, TOOLC[groupOf(id)]) : null;
+  if (dk.tab === 'Home') {
+    const add = el('button', 'rdt rdadd'); add.type = 'button'; add.title = 'Pin a tool'; const ai = el('span', 'rdi'); ai.append(svgI(DKI.plus)); add.append(ai, el('span', 'rdl', 'Pin a tool'));
+    add.addEventListener('click', () => { cmd.dataset.pin = '1'; cmd.placeholder = 'Type a tool to pin it'; cmd.focus(); showCmd(); });
+    const pins = island('Your pins', [...dk.pins.map(tb), add], 'pins'); pins.title = 'Right-click a tool (or press and hold on a touch screen) to pin or unpin it';
+    dk2.append(pins, island('File', [mv('rOpen', 'Open'), mv('rSave', 'Save'), mv('rSaveAs', 'Save as'), mv('rPrint', 'Print')]),
+      island('Pages', ['delete', 'rotate', 'reorder'].map(tb)), island('Document', ['compress', 'protect', 'pdf2word'].map(tb)), island('More', [mv('rTools', 'All tools')]));
+  } else if (dk.tab === 'View') {
+    dk2.append(island('Find', [proxy('rFind', 'Search')]), island('Read', VIEWP.slice(1, 5).map(([i, l]) => proxy(i, l))), island('Measure', [proxy('rMeasure', 'Measure')]), island('Document', [proxy('rInfo', 'Properties')]));
+  } else {
+    const k = DTABS.find(x => x[0] === dk.tab)[1], ids = APPTOOLS[k][1].filter(toolOk), half = Math.ceil(ids.length / (ids.length > 7 ? 2 : 1));
+    dk2.append(island(APPTOOLS[k][0], ids.slice(0, half).map(tb)));
+    if (ids.length > half) dk2.append(island('More', ids.slice(half).map(tb)));
+  }
+  const keep = el('div', 'rdpark'); keep.hidden = true;      // moved buttons that this tab does not show stay in the document (hidden) so shortcuts and ids keep working
+  Object.values(moved).forEach(b => { if (!dk2.contains(b)) keep.append(b); }); dk2.append(keep);
+  if (moved.rEdit && !dk2.contains(moved.rEdit)) keep.append(moved.rEdit);
+}
+/* command search (Ctrl K): runs a tool or an action without hunting through tabs */
+function cmdItems() {
+  const out = [];
+  APPTOOLS.forEach(([g, ids]) => ids.filter(toolOk).forEach(id => out.push({ name: TOOLDEF[id].name, sub: g, words: (TOOLDEF[id].name + ' ' + (TOOLDEF[id].desc || '') + ' ' + id).toLowerCase(), tool: id })));
+  if (!cmd.dataset.pin) MENU.forEach(([g, items]) => items.forEach(([label, key, fn, need]) => { if (/\.\.\.$/.test(label) && /Edit, sign/.test(label)) return; out.push({ name: label.replace(/\.\.\.$/, ''), sub: g, key, words: (label + ' ' + g).toLowerCase(), fn, need }); }));
+  return out;
+}
+let cmdSel = 0, cmdRes = [];
+function showCmd() {
+  const q = cmd.value.trim().toLowerCase(), all = cmdItems();
+  cmdRes = !q ? (cmd.dataset.pin ? all.filter(x => !dk.pins.includes(x.tool)) : all.filter(x => x.tool && dk.pins.includes(x.tool)).concat(all.filter(x => !x.tool).slice(0, 6)))
+    : all.map(x => ({ x, s: x.name.toLowerCase().startsWith(q) ? 0 : x.name.toLowerCase().includes(q) ? 1 : q.split(/\s+/).every(w => x.words.includes(w)) ? 2 : 9 })).filter(r => r.s < 9).sort((a, b) => a.s - b.s).map(r => r.x);
+  cmdRes = cmdRes.slice(0, 9); cmdSel = 0; cmdList.textContent = '';
+  if (!cmdRes.length) cmdList.append(el('p', 'rcmdn', 'No tool matches. Try another word.'));
+  cmdRes.forEach((r, i) => { const b = el('button', 'rcmdi'); b.type = 'button'; b.setAttribute('role', 'option'); b.id = 'rCmdO' + i; b.tabIndex = -1;
+    const ic = el('span', 'rdi'); if (r.tool && window.diliaIcon) ic.innerHTML = diliaIcon(TOOLDEF[r.tool].icon); b.append(ic, el('span', 'n', r.name), el('small', '', r.key || r.sub));
+    b.addEventListener('mousedown', e => e.preventDefault()); b.addEventListener('click', () => runCmd(i)); cmdList.append(b); });
+  cmdList.hidden = false; cmd.setAttribute('aria-expanded', 'true'); markCmd();
+}
+function markCmd() { cmdList.querySelectorAll('.rcmdi').forEach((b, i) => b.setAttribute('aria-selected', i === cmdSel)); cmd.setAttribute('aria-activedescendant', cmdRes.length ? 'rCmdO' + cmdSel : ''); }
+function hideCmd() { cmdList.hidden = true; cmd.setAttribute('aria-expanded', 'false'); if (cmd.dataset.pin) { delete cmd.dataset.pin; cmd.placeholder = 'Search tools or type an action'; } }
+function runCmd(i) {
+  const r = cmdRes[i]; if (!r) return; const pin = !!cmd.dataset.pin; cmd.value = ''; hideCmd(); cmd.blur();
+  if (pin) { if (r.tool) togglePin(r.tool); return; }
+  if (r.tool) { if (!T) { toast('Open a PDF first.'); return; } openTool(r.tool); return; }
+  if (r.need && !T) { toast('Open a PDF first.'); return; }
+  setTimeout(() => { try { r.fn(); } catch (e) { toast('That did not work. Try again.', true); } }, 0);
+}
+cmd.addEventListener('input', showCmd); cmd.addEventListener('focus', showCmd); cmd.addEventListener('blur', () => setTimeout(hideCmd, 120));
+cmd.addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (cmdRes.length) { cmdSel = (cmdSel + (e.key === 'ArrowDown' ? 1 : -1) + cmdRes.length) % cmdRes.length; markCmd(); } }
+  else if (e.key === 'Enter') { e.preventDefault(); runCmd(cmdSel); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cmd.value = ''; hideCmd(); view.focus(); }
+});
+seg.addEventListener('keydown', e => { if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; const i = DTABS.findIndex(x => x[0] === dk.tab), n = DTABS[(i + (e.key === 'ArrowRight' ? 1 : -1) + DTABS.length) % DTABS.length][0]; dk.tab = n; drawDeck(); seg.querySelector(`[data-tab="${n}"]`).focus(); });
+window.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'k' && !dlg.open && !(tool.box && !tool.box.hidden)) { e.preventDefault(); e.stopImmediatePropagation(); if (innerWidth <= 760) openSheet(true); else cmd.focus(); } }, true);
+/* phone: a thumb dock at the bottom and a sheet with every tool */
+const dock = el('nav', 'rdock'); dock.setAttribute('aria-label', 'Quick tools');
+const sheet = el('div', 'rsheet'); sheet.hidden = true; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', 'All tools');
+function dockBtn(label, icon, fn, cls) { const b = el('button', 'rdk ' + (cls || '')); b.type = 'button'; const k = el('span', 'rdkk'); if (icon.startsWith('M')) k.append(svgI(icon)); else k.innerHTML = icon; b.append(k, el('span', '', label)); b.addEventListener('click', fn); return b; }
+const tIcon = id => window.diliaIcon && TOOLDEF[id] ? diliaIcon(TOOLDEF[id].icon) : DKI.edit;
+dock.append(dockBtn('Edit', tIcon('edit'), () => T ? openTool('edit') : toast('Open a PDF first.')), dockBtn('Sign', tIcon('sign'), () => T ? openTool('sign') : toast('Open a PDF first.')),
+  dockBtn('All tools', DKI.grid, () => openSheet(false), 'main'), dockBtn('Save', DKI.save, () => T ? saveDoc(T, false) : toast('Open a PDF first.')), dockBtn('Search', DKI.find, () => openSheet(true)));
+function drawSheet() {
+  sheet.textContent = ''; const grab = el('button', 'rshgrab'); grab.type = 'button'; grab.setAttribute('aria-label', 'Close'); grab.addEventListener('click', closeSheet);
+  const sq = el('input', 'rshq'); sq.type = 'search'; sq.placeholder = 'Search tools'; sq.setAttribute('aria-label', 'Search tools');
+  const body = el('div', 'rshb'); sheet.append(grab, sq, body);
+  const grid = (title, ids) => { if (!ids.length) return; body.append(el('h3', '', title)); const g = el('div', 'rshg'); ids.forEach(id => { const b = toolBtn(id, TOOLC[groupOf(id)]); b.addEventListener('click', closeSheet); g.append(b); }); body.append(g); };
+  const draw = () => { body.textContent = ''; const q = sq.value.trim().toLowerCase();
+    if (q) { grid('Results', APPTOOLS.flatMap(([, ids]) => ids).filter(id => toolOk(id) && (TOOLDEF[id].name + ' ' + (TOOLDEF[id].desc || '')).toLowerCase().includes(q))); if (!body.children.length) body.append(el('p', 'rcmdn', 'No tool matches. Try another word.')); return; }
+    grid('Your pins: press and hold any tool to pin it', dk.pins); APPTOOLS.forEach(([g, ids]) => grid(g, ids.filter(toolOk)));
+    body.append(el('h3', '', 'View and file')); const g = el('div', 'rshg'); [...VIEWP, ['rLayoutP', '']].forEach(([i, l]) => { const b = i === 'rLayoutP' ? null : proxy(i, l); if (b) { b.addEventListener('click', closeSheet); g.append(b); } });
+    [['Save as', () => saveDoc(T, true), 'M5 4h11l3 3v13H5zM8 4v5h7M12 13v6M9 16h6'], ['Print', () => printDoc(), 'M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z'], ['Open', () => openPicker(), 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z']].forEach(([l, fn, d]) => {
+      const b = el('button', 'rdt'); b.type = 'button'; const ic = el('span', 'rdi'); ic.append(svgI(d)); b.append(ic, el('span', 'rdl', l)); b.addEventListener('click', () => { closeSheet(); if (!T && l !== 'Open') { toast('Open a PDF first.'); return; } fn(); }); g.append(b); });
+    body.append(g); };
+  sq.addEventListener('input', draw); draw(); sheet._q = sq;
+}
+function openSheet(search) { drawSheet(); sheet.hidden = false; app.classList.add('sheeton'); if (search) sheet._q.focus(); else sheet.querySelector('.rdt') && sheet.querySelector('.rdt').focus(); }
+function closeSheet() { sheet.hidden = true; app.classList.remove('sheeton'); }
+sheet.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeSheet(); } });
+document.addEventListener('pointerdown', e => { if (!sheet.hidden && !sheet.contains(e.target) && !dock.contains(e.target)) closeSheet(); });
+/* mount: deck under the document tabs, the old view controls become a slim bar at the bottom (page, zoom, layout, rotate) */
+const rbarEl = $('.rbar'); $('#rNext').after(pszEl); rbarEl.before(deck); $('.rbody').after(rbarEl); rbarEl.classList.add('rstat'); app.append(dock, sheet);
+mbtn.hidden = true;
+setDeck(dk.open); drawDeck(); deckStatus();
+
 /* ---------- shared with reader-print.js and reader-mark.js ---------- */
 const API = {
   get T() { return T; }, get tabs() { return tabs; }, view, app, dlg, DESK, PX, el, icon, toast, ask, ensure, textOf, rotOf, can, openOne, openTool, relayout,
@@ -1083,5 +1290,5 @@ if (window.DiliaMark) window.DiliaMark.init(API);
 
 /* ---------- start ---------- */
 night(prefs.night); toggleSide(prefs.side); showRecent(); updPage();
-window.__reader = { get tabs() { return tabs; }, get T() { return T; }, measure, goTo: n => T && goTo(T, n), saveDoc, openTool };
+window.__reader = { appTools: () => APPTOOLS.flatMap(([, ids]) => ids).filter(id => TOOLDEF[id] && TOOLDEF[id].ready), get tabs() { return tabs; }, get T() { return T; }, measure, goTo: n => T && goTo(T, n), saveDoc, openTool };
 }

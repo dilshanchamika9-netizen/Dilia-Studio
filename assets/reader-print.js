@@ -16,14 +16,22 @@ const MM = 72 / 25.4, SAFE = 6.35 * MM, GUT = 3 * MM, CAP = 24e6;
 const PAPERS = [['a4', 'A4', 210, 297], ['letter', 'Letter', 215.9, 279.4], ['legal', 'Legal', 215.9, 355.6], ['a3', 'A3', 297, 420], ['a5', 'A5', 148, 210], ['tabloid', 'Tabloid', 279.4, 431.8], ['pdf', 'Same as the PDF page', 0, 0]];
 const DEF = { printer: '', copies: 1, collate: true, grey: false, toner: false, pages: 'all', range: '', subset: 'all', reverse: false, mode: 'size', size: 'fit', scale: 100,
   tile: 100, overlap: 0, labels: true, cuts: true, nup: '2', cols: 2, rows: 2, order: 'h', border: false, bsub: 'both', bfrom: 1, bto: 0, bind: 'left',
-  orient: 'auto', paper: '', annots: 'all', summary: false, duplex: false, flip: 'long', hq: false };
-const KEEP = ['printer', 'collate', 'grey', 'toner', 'mode', 'size', 'scale', 'tile', 'overlap', 'labels', 'cuts', 'nup', 'cols', 'rows', 'order', 'border', 'bind', 'orient', 'paper', 'annots', 'duplex', 'flip', 'hq'];
+  orient: 'auto', paper: '', paperPicked: false, annots: 'all', summary: false, duplex: false, flip: 'long', hq: false };
+const KEEP = ['printer', 'collate', 'grey', 'toner', 'mode', 'size', 'scale', 'tile', 'overlap', 'labels', 'cuts', 'nup', 'cols', 'rows', 'order', 'border', 'bind', 'orient', 'paper', 'paperPicked', 'annots', 'duplex', 'flip', 'hq'];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, Number.isFinite(+v) ? +v : a));
 const mm = v => (v / MM).toFixed(1).replace(/\.0$/, '');
 function prefs() {
   let o = {}; try { o = JSON.parse(localStorage.getItem('dilia-print') || '{}'); } catch (e) { o = {}; }
   const S = Object.assign({}, DEF); KEEP.forEach(k => { if (o && k in o && typeof o[k] === typeof DEF[k]) S[k] = o[k]; });
-  if (!PAPERS.some(p => p[0] === S.paper)) S.paper = /^(en-(US|CA|PH)|es-(MX|US))/.test(navigator.language || '') ? 'letter' : 'a4';
+  if (!S.paperPicked || !PAPERS.some(p => p[0] === S.paper)) S.paper = homePaper();       // A4 unless the person chose another size themselves
+  return S;
+}
+function homePaper() {                                   // Letter only where Letter is the local paper (by time zone, not by Windows language: English (US) is common in A4 countries)
+  let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { tz = ''; }
+  const lang = navigator.language || '';
+  if (tz === 'Asia/Manila') return 'letter';
+  if (/^America\//.test(tz) && /^(en-(US|CA)|es-(MX|US)|fr-CA)$|^en$/.test(lang) && !/^America\/(Argentina|Sao_Paulo|Montevideo|Asuncion|Lima|Bogota|Caracas|La_Paz|Guayaquil|Santiago)/.test(tz)) return 'letter';
+  return 'a4';
   return S;
 }
 function keepPrefs(S) { const o = {}; KEEP.forEach(k => { o[k] = S[k]; }); try { localStorage.setItem('dilia-print', JSON.stringify(o)); } catch (e) { /* storage blocked */ } }
@@ -233,11 +241,14 @@ async function open(A) {
   const fs = (legend, ...n) => { const f = el('fieldset', 'rfs'); f.append(el('legend', '', legend), ...n); return f; };
 
   const left = el('div', 'rpset');
+  const paperSel = sel('paper', PAPERS.map(p => [p[0], p[1] + (p[2] ? ` (${p[2]} x ${p[3]} mm)` : '')]), 'Paper size');
+  paperSel.addEventListener('change', () => { S.paperPicked = true; });
   if (DESK) {
     const ps = printers.length ? sel('printer', printers.map(p => [p.name, p.label + (p.def ? ' (default)' : '')]), 'Printer') : el('span', 'rpnote', 'No printer found. Use the Windows print window below.');
-    left.append(fs('Printer', ps, row(lab('Copies', num('copies', 1, 99, 'Copies')), chk('collate', 'Collate'))));
-  } else left.append(el('p', 'rpnote', 'Your browser asks for the printer, copies and two-sided printing in the next window.'));
-  left.append(row(chk('grey', 'Print in greyscale (black and white)'), chk('toner', 'Save ink/toner')));
+    if (ps.tagName === 'SELECT') ps.classList.add('rpwide');
+    left.append(fs('Printer and paper', lab('Printer', ps), lab('Paper', paperSel), row(lab('Copies', num('copies', 1, 99, 'Copies')), chk('collate', 'Collate'))));
+  } else left.append(fs('Paper', lab('Paper', paperSel), el('p', 'rpnote', 'Your browser asks for the printer, copies and two-sided printing in the next window.')));
+  left.append(fs('Colour', chk('grey', 'Print in greyscale (black and white)'), chk('toner', 'Save ink/toner')));
   const range = el('input'); range.type = 'text'; range.className = 'rrange'; range.name = 'range'; range.placeholder = 'e.g. 1, 6-18, 33'; range.setAttribute('aria-label', 'Pages to print'); range.value = S.range;
   range.addEventListener('focus', () => { const r = ui.pages.querySelector('input[value=some]'); if (!r.checked) { r.checked = true; S.pages = 'some'; changed(); } });
   range.addEventListener('input', () => { S.range = range.value; changed(); });
@@ -254,11 +265,10 @@ async function open(A) {
     lab('Binding', sel('bind', [['left', 'Left'], ['right', 'Right']], 'Binding'))), row(lab('Sheets from', num('bfrom', 1, 9999, 'First sheet')), lab('to', num('bto', 0, 9999, 'Last sheet (0 = last)'))), el('p', 'rpnote', 'Fold the printed stack in the middle. Both sides need two-sided printing, flipped on the short edge.'));
   left.append(fs('Page sizing and handling', rad('mode', [['size', 'Size'], ['poster', 'Poster'], ['multiple', 'Multiple'], ['booklet', 'Booklet']], 'rpseg'), pSize, pPoster, pMulti, pBook));
   left.append(fs('Orientation', rad('orient', [['auto', 'Auto portrait/landscape'], ['portrait', 'Portrait'], ['landscape', 'Landscape']])));
-  left.append(fs('Paper', row(lab('Paper size', sel('paper', PAPERS.map(p => [p[0], p[1] + (p[2] ? ` (${p[2]} x ${p[3]} mm)` : '')]), 'Paper size')))));
   left.append(fs('Comments and forms', sel('annots', [['all', 'Document and markups'], ['doc', 'Document'], ['forms', 'Form fields only']], 'Comments and forms'), chk('summary', 'Summarise comments (adds pages at the end)')));
   if (DESK) left.append(fs('Two-sided', chk('duplex', 'Print on both sides of paper'), rad('flip', [['long', 'Flip on long edge'], ['short', 'Flip on short edge']])));
   const hq = chk('hq', 'High quality (300 dpi, slower)'); if (lowOnly) { ui.hq.disabled = true; hq.title = 'The maker of this PDF allows low-quality printing only.'; }
-  left.append(hq);
+  left.append(fs('Quality', hq));
 
   const box = el('div', 'rpbox'), pv = el('canvas'); pv.setAttribute('aria-label', 'Print preview'); pv.setAttribute('role', 'img'); box.append(pv);
   const prev = el('button', 'btn ghost sm', '‹'), next = el('button', 'btn ghost sm', '›'), at = el('span', 'rpat');

@@ -25,16 +25,12 @@ async def main():
         pg.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e)))
         await pg.goto(B); await pg.wait_for_timeout(600)
 
-        # Menu with no document: Open is on, document commands are off
-        ck('Menu button is visible on the start screen', await pg.is_visible('#rMenu'))
-        await pg.click('#rMenu'); await pg.wait_for_timeout(100)
-        ck('Menu opens', await pg.is_visible('#rmenu') and await pg.get_attribute('#rMenu', 'aria-expanded') == 'true')
-        items = await pg.evaluate("[...document.querySelectorAll('#rmenu .rmi')].map(b => [b.firstChild.textContent, b.disabled])")
-        d = dict(items)
-        ck('Menu lists Open, Save, Save as, Print, Full screen, PDF to Word', all(k in d for k in ['Open PDF...', 'Save', 'Save as...', 'Print...', 'Full screen', 'PDF to Word']), list(d))
-        ck('Open is enabled and Save is disabled without a document', d.get('Open PDF...') is False and d.get('Save') is True)
-        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(100)
-        ck('Escape closes the menu', not await pg.is_visible('#rmenu'))
+        # Command deck with no document: tools visible, Open usable, no hidden Menu button
+        ck('No Menu button (everything is on the deck)', not await pg.is_visible('#rMenu'))
+        ck('Deck tabs visible on the start screen', await pg.locator('.rdtab').count() == 7 and await pg.is_visible('.rdtab[data-tab=Home]'))
+        ck('Open is on the deck', await pg.is_visible('#rOpen') and 'Open' in await pg.inner_text('#rOpen'))
+        await pg.click('.rdt[data-tool=compress]'); await pg.wait_for_timeout(200)
+        ck('A tool without a document asks to open a PDF first', 'Open a PDF first' in await pg.evaluate("document.body.innerText"))
 
         await pg.set_input_files('#rpick', os.path.join(FX, 'edge.pdf')); await until(pg, '__reader.tabs.length === 1 && document.querySelector(".rp[data-n=\\"1\\"] canvas")')
         await pg.wait_for_timeout(500)
@@ -51,8 +47,8 @@ async def main():
         await pg.evaluate("(() => { window.__sp = 0; window.showSaveFilePicker = async () => { window.__sp++; throw new DOMException('x', 'AbortError'); }; })()")
         await pg.click('#rSaveAs'); await pg.wait_for_timeout(300)
         ck('Save as opens the save-to-another-file picker', await pg.evaluate('window.__sp') == 1)
-        await pg.click('#rMenu'); await pg.get_by_role('menuitem', name='Save as...').click(); await pg.wait_for_timeout(300)
-        ck('Menu > Save as does the same', await pg.evaluate('window.__sp') == 2)
+        await pg.keyboard.press('Control+k'); await pg.keyboard.type('save as'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(300)
+        ck('Ctrl K > Save as does the same', await pg.evaluate('window.__sp') == 2)
 
         # New tab opens an empty tab first, no file dialog
         await pg.evaluate("(() => { window.__fc = 0; window.showOpenFilePicker = async () => { window.__fc++; throw new DOMException('x', 'AbortError'); }; })()")
@@ -89,8 +85,8 @@ async def main():
         src = await pg.evaluate("document.querySelector('.rtoolf') && document.querySelector('.rtoolf').src")
         ck('PDF to Word opens inside the app', bool(src) and 'pdf-to-word' in src and 'app=1' in src, src)
         await pg.click('#rToolBack'); await pg.wait_for_timeout(200)
-        await pg.click('#rMenu'); await pg.get_by_role('menuitem', name='PDF to Word').click(); await pg.wait_for_timeout(500)
-        ck('Menu > PDF to Word opens it too', bool(await pg.evaluate("document.querySelector('.rtoolf') && document.querySelector('.rtoolf').src.includes('pdf-to-word')")))
+        await pg.click('.rdtab[data-tab=Convert]'); await pg.click('.rdt[data-tool=pdf2word]'); await pg.wait_for_timeout(500)
+        ck('Deck > Convert > PDF to Word opens it too', bool(await pg.evaluate("document.querySelector('.rtoolf') && document.querySelector('.rtoolf').src.includes('pdf-to-word')")))
         await pg.click('#rToolBack'); await pg.wait_for_timeout(200)
 
         # closing the last document with an empty tab open lands on that empty tab

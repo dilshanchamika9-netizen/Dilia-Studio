@@ -23,6 +23,7 @@ window.Kit = (() => {
     addEventListener('message', e => {
       if (e.origin !== location.origin || e.source !== window.parent || !e.data || e.data.type !== 'dilia-file') return;
       const pick = document.getElementById('pick'); if (!pick || !(e.data.bytes instanceof ArrayBuffer)) return;
+      api.appSession = e.data.session && typeof e.data.session === 'object' ? e.data.session : null;
       const f = new File([e.data.bytes], String(e.data.name || 'document.pdf'), { type: 'application/pdf', lastModified: e.data.mod || Date.now() });
       const dt = new DataTransfer(); dt.items.add(f); pick.files = dt.files; pick.dispatchEvent(new Event('change', { bubbles: true }));
       const say = { replace: 'Apply to document', 'new': 'Open as new document' }[e.data.act];   // the result goes back to the app, not to Downloads
@@ -35,9 +36,9 @@ window.Kit = (() => {
     const a = document.createElement('a'); a.href = url; a.download = name;
     document.body.append(a); a.click(); a.remove();
   }
-  function save(url, name) {
+  function save(url, name, session) {
     if (APP && /\.pdf$/i.test(name)) {
-      fetch(url).then(r => r.arrayBuffer()).then(b => window.parent.postMessage({ type: 'dilia-result', name, bytes: b }, location.origin, [b])).catch(() => download(url, name));
+      fetch(url).then(r => r.arrayBuffer()).then(b => window.parent.postMessage({ type: 'dilia-result', name, bytes: b, session: session || null }, location.origin, [b])).catch(() => download(url, name));
       return;
     }
     download(url, name);
@@ -199,5 +200,6 @@ window.Kit = (() => {
   }
   const isPdf = f => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name);
 
-  return { APP, $, kb, plural, esc, COLORS, toast, save, cleanName, parseRanges, compress, zip, dropAnywhere, renderThumb, thumbs, openPdf, isPdf };
+  const api = { appSession: null, APP, $, kb, plural, esc, COLORS, toast, save, cleanName, parseRanges, compress, zip, dropAnywhere, renderThumb, thumbs, openPdf, isPdf };
+  return api;
 })();

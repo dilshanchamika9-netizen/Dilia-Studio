@@ -68,7 +68,7 @@ with sync_playwright() as p:
         tool(pg, 'text'); top(pg); pg.mouse.click(*page_xy(pg, 120, 150)); pg.wait_for_timeout(200); pg.keyboard.type('Colour'); pg.wait_for_timeout(100)
         pick(pg, 'color', (430, 60)); ok(last(pg)['type'] == 'text' and last(pg)['color'] == RED and last(pg)['text'] == 'Colour', t + f"typed text takes the picked colour {last(pg)} {pg.locator('.props').inner_text()[:80]!r}")
         # turned page and zoom still read the right spot
-        pg.keyboard.press('Escape'); top(pg); pg.click('[data-pa="rr"]'); pg.wait_for_timeout(500); pg.click('#zin'); pg.wait_for_timeout(600)
+        pg.keyboard.press('Escape'); top(pg); pg.click('[data-pa="rr"]'); pg.wait_for_timeout(500); pg.click('#zin' if pg.is_visible('#zin') else '.pblk >> nth=0 >> [data-pa="zin"]'); pg.wait_for_timeout(600)
         tool(pg, 'sh-diamond', 'shapes'); pg.click('.pdrop[data-pick="color"]')
         pg.locator('.epage').first.evaluate("e => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 300)"); pg.wait_for_timeout(300)
         S = pg.evaluate('window.__dilia.S'); b = pg.locator('.epage').first.bounding_box()

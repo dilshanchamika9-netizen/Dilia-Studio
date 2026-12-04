@@ -15,6 +15,7 @@ let formVals = {};         // name -> value (only changed fields)
 const imgs = new Map();    // imgId -> {url, bytes, kind, w, h}
 let tool = 'select', sel = null, editing = null, S = 1, zoom = 1, seq = 0, busy = false, lastUrl = null, dirty = false;
 let hist = [], fut = [];
+let pendUsed = [];          // app: text lines already edited in a reopened session, per page id
 let order = [];             // page ids in the order shown and saved (ids index pv; blank pages are appended to pv)
 const shown = () => order.map(i => pv[i]);
 
@@ -234,7 +235,7 @@ async function load(list) {
   if (!r.js) { ws.classList.remove('working'); toast(`${r.name} could not be shown. It may be damaged.`, true); return; }
   if (doc && doc.js) doc.js.destroy();
   stopPick(); exts.length = 0;
-  doc = r; objs = []; formVals = {}; fields = []; hist = []; fut = []; sel = null; editing = null; dirty = false;
+  doc = r; objs = []; formVals = {}; fields = []; hist = []; fut = []; sel = null; editing = null; dirty = false; pendUsed = [];
   imgs.forEach(i => URL.revokeObjectURL(i.url)); imgs.clear();
   pv = [];
   for (let i = 0; i < doc.count; i++) {
@@ -252,8 +253,11 @@ async function load(list) {
   order = pv.map((_, i) => i);
   ws.classList.remove('working');
   outName.value = doc.name.replace(/\.pdf$/i, '');
-  clearDone(); build();
+  clearDone();
+  const ses = Kit.appSession; Kit.appSession = null;
+  if (ses) restoreSession(ses); else build();
   setTool(START === 'redact' ? 'redact' : START === 'edit' ? 'edit' : START === 'sign' ? 'select' : START === 'annotate' ? 'highlight' : START === 'add' ? 'text' : 'select');
+  if (ses) { if (ses.focus) focusObj(ses.focus); return; }
   if (START === 'forms') toast(fields.length ? `${plural(fields.length, 'field')} found. Click a field to fill it in.` : 'This PDF has no fillable fields. Use Text to type anywhere on the page.', !fields.length);
   if (START === 'sign') openSign();
 }
@@ -626,8 +630,10 @@ async function loadText(p) {
       p.text.push(tt);
     }
   } catch (e) { /* no text */ }
+  markUsed(p);
   drawTextHits();
 }
+function markUsed(p) { const pu = pendUsed[pv.indexOf(p)]; if (pu && p.text) pu.forEach(k => { if (p.text[k]) p.text[k].used = true; }); }
 function drawTextHits() {
   pv.forEach((p, i) => {
     if (!p.layer) return;
@@ -1427,6 +1433,51 @@ async function build_() {
   bytes = await arrange(bytes);
   return { bytes, problems };
 }
+/* ---------- Dilia PDF app: after Apply the app keeps the original file and these edits (in memory only, never in the PDF),
+   so Back to editing reopens them as live, editable items ---------- */
+const LAB = { image: 'Added an image', sign: 'Added your signature', highlight: 'Highlighted text', underline: 'Underlined text', strike: 'Struck out text', draw: 'Drew on the page',
+  note: 'Added a note', link: 'Added a link', field: 'Added a form field', redact: 'Marked an area to black out', whiteout: 'Covered an area with White-out' };
+function changeList() {
+  const live = new Set(order), out = [], cut = s => { s = s.replace(/\s+/g, ' ').trim(); return '"' + (s.length > 36 ? s.slice(0, 34) + '…' : s) + '"'; };
+  objs.forEach(o => {
+    if (!live.has(o.p) || (o.type === 'whiteout' && objs.some(x => x.woId === o.id))) return;
+    const label = o.type === 'text' ? (o.src ? (o.text.trim() === o.src.str.trim() ? 'Moved or restyled ' + cut(o.src.str) : 'Changed ' + cut(o.src.str) + ' to ' + cut(o.text)) : 'Added text ' + cut(o.text))
+      : LAB[o.type] || 'Added a shape';
+    out.push({ id: o.id, page: order.indexOf(o.p) + 1, label });
+  });
+  const fc = Object.keys(formVals).length; if (fc) out.push({ id: null, page: 0, label: 'Filled in ' + plural(fc, 'form field') });
+  if (doc && (order.length !== doc.count || order.some((v, k) => v !== k) || pv.some(p => p.xr))) out.push({ id: null, page: 0, label: 'Changed, added or turned pages' });
+  return out;
+}
+function appSession() {
+  if (!doc) return null;
+  const extra = pv.slice(doc.count);
+  if (extra.some(p => !p.blank)) return { changes: changeList(), stuck: true };      // pages from another PDF cannot be rebuilt later
+  const ids = new Set(objs.filter(o => o.img).map(o => o.img));
+  return { base: doc.bytes.slice().buffer, state: snap(), blanks: extra.map(p => [p.w, p.h]), seq,
+    used: pv.map(p => p.text ? p.text.map((t, k) => t.used ? k : -1).filter(k => k >= 0) : (pendUsed[pv.indexOf(p)] || [])),
+    imgs: [...ids].filter(id => imgs.has(id)).map(id => { const im = imgs.get(id); return { id, bytes: im.bytes.slice().buffer, kind: im.kind, w: im.w, h: im.h }; }),
+    changes: changeList() };
+}
+function restoreSession(s) {
+  try {
+    (s.blanks || []).forEach(([w, h]) => pv.push(blankPage(w, h)));
+    (s.imgs || []).forEach(im => imgs.set(im.id, { url: URL.createObjectURL(new Blob([im.bytes], { type: im.kind === 'png' ? 'image/png' : 'image/jpeg' })), bytes: new Uint8Array(im.bytes), kind: im.kind, w: im.w, h: im.h }));
+    const d = JSON.parse(s.state);
+    if (!Array.isArray(d.objs) || !Array.isArray(d.order) || d.order.some(i => !pv[i])) throw new Error('bad session');
+    objs = d.objs; formVals = d.formVals || {}; order = d.order; (d.xr || []).forEach((r, i) => { if (pv[i]) pv[i].xr = r; });
+    seq = Math.max(seq, +s.seq || 0); pendUsed = Array.isArray(s.used) ? s.used : [];
+    pv.forEach(markUsed);
+  } catch (e) { objs = []; formVals = {}; order = pv.slice(0, doc.count).map((_, i) => i); pv.length = doc.count; toast('Your earlier changes could not be reopened.', true); }
+  build(); props(); summary();
+}
+function focusObj(id) {
+  const o = objOf(id); if (!o) return;
+  sel = o.id; drawObjs(); props();
+  setTimeout(() => { const e = pagesEl.querySelector(`.obj[data-id="${o.id}"]`) || (pv[o.p] && pv[o.p].el); e && e.scrollIntoView({ block: 'center' }); }, 120);
+}
+/* fade the right edge of the tool row while more tools are hidden to the right */
+{ const et = document.querySelector('.etools'); if (et) { const f = () => et.parentElement.classList.toggle('more', et.scrollLeft + et.clientWidth < et.scrollWidth - 4); et.addEventListener('scroll', f, { passive: true }); addEventListener('resize', f); setTimeout(f, 300); } }
 go.addEventListener('click', async () => {
   if (busy || go.disabled) return;
   endEdit();
@@ -1437,7 +1488,7 @@ go.addEventListener('click', async () => {
     prog.style.width = '100%';
     const blob = new Blob([r.bytes], { type: 'application/pdf' }), name = cleanName(outName.value, 'edited', 'pdf');
     if (lastUrl) URL.revokeObjectURL(lastUrl);
-    lastUrl = URL.createObjectURL(blob); save(lastUrl, name);
+    lastUrl = URL.createObjectURL(blob); save(lastUrl, name, Kit.APP ? appSession() : null);
     $('#doneName').textContent = name; $('#doneInfo').textContent = `${plural(order.length, 'page')}, ${kb(blob.size)}`;
     $('#again').href = lastUrl; $('#again').download = name; $('#done').hidden = false; dirty = false;
     if (r.problems.length) toast(`${plural(r.problems.length, 'form field')} could not be filled: ${r.problems.slice(0, 3).join(', ')}.`, true);
