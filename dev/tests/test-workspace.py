@@ -63,12 +63,15 @@ async def main():
         await pg.evaluate("async()=>{const b=await (await fetch('/dev/tests/fixtures/invoice-table.pdf')).arrayBuffer();await DiliaHandoff.put([new File([b],'handed.pdf',{type:'application/pdf'})]);}")
         await pg.goto(B + 'compress-pdf/'); f = await frame(pg); await pg.wait_for_timeout(500)
         ck('home hand-off: dropped PDF opens Compress', f is not None and '/compress-pdf/app/' in f.url and 'handed' in await pg.inner_text('#rtabs'))
-        # Home: Choose file -> pick Compress -> workspace opens with the file and Compress ready
+        # Home: Choose file with a PDF -> straight into the PDF workspace with the file open (no chooser in between)
         await pg.goto(B); await pg.wait_for_timeout(400)
-        await pg.set_input_files('#pl-file', FX); await pg.wait_for_timeout(300)
-        ck('home: Choose file shows the tool chooser', await pg.is_visible('#fit') and 'Compress' in await pg.inner_text('#fit-g'))
-        await pg.click('#fit-g button:has-text("Compress")'); f = await frame(pg); await pg.wait_for_timeout(500)
-        ck('home: chosen file opens in the workspace with Compress', f is not None and '/compress-pdf/app/' in f.url and 'invoice-table' in await pg.inner_text('#rtabs'))
+        await pg.set_input_files('#pl-file', FX); await pg.wait_for_timeout(2500)
+        ck('home: a chosen PDF opens in the PDF workspace at once', '/pdf-reader/' in pg.url and 'invoice-table' in await pg.inner_text('#rtabs'))
+        # private windows that refuse files in IndexedDB: the Cache route still carries the file
+        await pg.goto(B); await pg.wait_for_timeout(400)
+        await pg.evaluate("() => { indexedDB.open = () => { throw new Error('blocked in private mode'); }; }")
+        await pg.set_input_files('#pl-file', FX2); await pg.wait_for_timeout(2500)
+        ck('home: hand-off works when IndexedDB is blocked', '/pdf-reader/' in pg.url and 'ten' in await pg.inner_text('#rtabs'))
         # phone: the address shows its tool, dock present
         ph = await (await br.new_context(viewport={'width': 390, 'height': 844})).new_page()
         await ph.goto(B + 'sign-pdf/'); await ph.wait_for_timeout(300)

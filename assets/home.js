@@ -94,7 +94,7 @@
   })();
 
   /* ---------- drop a file anywhere: show the tools that fit, then open one with the file ready ---------- */
-  const veil = $('veil'), fit = $('fit');
+  const veil = $('veil'), fit = $('fit'), dz = $('pl-drop');
   const PDF_TOOLS = ['compress', 'merge', 'split', 'edit', 'sign', 'protect', 'unlock', 'ocr', 'pdf2img', 'pdf2word', 'pdf2ppt', 'redact', 'watermark', 'number', 'rotate', 'reorder', 'delete', 'extract', 'crop', 'forms', 'flatten', 'repair'];
   const IMG_TOOLS = ['img2pdf', 'scan'];
   const kind = f => /\.ai$/i.test(f.name) ? 'ai' : /\.pdf$/i.test(f.name) || f.type === 'application/pdf' ? 'pdf' : /\.(jpe?g|png|webp|gif|bmp|avif|tiff?)$/i.test(f.name) || /^image\//.test(f.type) ? 'img' : '';
@@ -108,8 +108,14 @@
     if (!hasFiles(e)) return; e.preventDefault(); depth = 0; veil.classList.remove('on');
     const files = [...e.dataTransfer.files]; if (files.length) showFit(files);
   });
+  async function toWorkspace(pdfs) {
+    if (dz) dz.classList.add('busy');
+    try { await DiliaHandoff.put(pdfs); } catch (err) { /* the workspace then asks for the file */ }
+    location.href = DROOT + 'pdf-reader/';
+  }
   function showFit(files) {
     const k = kind(files[0]), same = files.filter(f => kind(f) === k);
+    if (k === 'pdf') { toWorkspace(same); return; }
     const g = $('fit-g'); g.textContent = '';
     $('fit-k').textContent = same.length > 1 ? same.length + ' files' : (k ? ({ pdf: 'PDF', ai: 'Illustrator file', img: 'Picture' })[k] : 'File');
     $('fit-t').textContent = same.length > 1 ? same.map(f => f.name).slice(0, 2).join(', ') + (same.length > 2 ? ' and ' + (same.length - 2) + ' more' : '') : files[0].name;
@@ -129,7 +135,7 @@
   fit.addEventListener('mousedown', e => { if (e.target === fit) fit.hidden = true; });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !fit.hidden) fit.hidden = true; });
   /* Choose file and paste: the same chooser as a drop */
-  const pf = $('pl-file'), dz = $('pl-drop');
+  const pf = $('pl-file');
   if (pf) pf.addEventListener('change', () => { const fs = [...pf.files]; pf.value = ''; if (fs.length) showFit(fs); });
   if (dz) { dz.addEventListener('click', e => { if (e.target === dz || e.target.closest('.pl-tx,.pl-ring')) pf.click(); });
     addEventListener('dragenter', e => { if (hasFiles(e)) dz.classList.add('over'); }); addEventListener('drop', () => dz.classList.remove('over')); addEventListener('dragleave', () => { if (!depth) dz.classList.remove('over'); }); }

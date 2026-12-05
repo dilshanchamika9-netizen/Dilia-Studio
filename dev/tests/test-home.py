@@ -49,8 +49,11 @@ async def main():
                     ok(await pg.locator('.planet').count() == 0 and (await pg.locator('.ed-demo').is_visible() or w < 1000), 'demo / planets')
                     # Microsoft Store (owner 28 Nov 2026): shown to everyone, every Store link goes to the real listing in a new tab
                     st = await pg.evaluate("[...document.querySelectorAll('a[href*=\"apps.microsoft.com\"]')].map(a=>[a.href,a.target,a.rel])")
-                    ok(len(st) == 3 and all(h == 'https://apps.microsoft.com/detail/9P8PSN4PBZ5H' and t == '_blank' and 'noopener' in r for h,t,r in st), f'store links {st}')
-                    ok(await pg.locator('.st-ms').is_visible() and await pg.locator('.st-pill').is_visible(), 'store card / pill hidden')
+                    ok(len(st) == 2 and all(h == 'https://apps.microsoft.com/detail/9P8PSN4PBZ5H' and t == '_blank' and 'noopener' in r for h,t,r in st), f'store links {st}')
+                    # owner 6 Dec 2026: the Store card sits beside the drop zone on the first screen, no pill above the heading
+                    sb = await pg.evaluate("document.querySelector('.st-ms').getBoundingClientRect().bottom")
+                    ok(await pg.locator('.st-ms').is_visible() and sb < 900 and await pg.locator('.st-pill').count() == 0, f'store card not on the first screen ({sb})')
+                    ok(await pg.evaluate("document.querySelector('#pl-drop').getBoundingClientRect().bottom") < 900, 'drop zone not on the first screen')
                     ok(await pg.evaluate('document.documentElement.scrollWidth') <= w, 'page scrolls sideways')
                     ok('Emily Carter' in await pg.inner_html('.st-sig'), 'signature name')
                     # Today: life card shows a holiday (UAE time zone in this test), read card is a real guide
@@ -72,7 +75,8 @@ async def main():
                     await pg.evaluate("""()=>{const dt=new DataTransfer();dt.items.add(new File(['%PDF-1.4'],'a.pdf',{type:'application/pdf'}));
                       for(const t of ['dragenter','drop'])window.dispatchEvent(new DragEvent(t,{dataTransfer:dt,bubbles:true,cancelable:true}));}""")
                     await pg.wait_for_timeout(200)
-                    ok(not await pg.get_attribute('#fit', 'hidden') is not None and 'Compress' in await pg.inner_text('#fit-g'), 'file drop: chooser did not open')
+                    await pg.wait_for_timeout(1500)
+                    ok('/pdf-reader/' in pg.url, f'file drop: a PDF did not go straight to the PDF workspace ({pg.url})')
                 await pg.close()
         await br.close()
     print(n, 'checks,', len(fails), 'failed')

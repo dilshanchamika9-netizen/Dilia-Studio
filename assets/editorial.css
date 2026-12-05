@@ -255,3 +255,23 @@ html[data-theme=dark] .pl-btn{background:#f4f6fb;color:#0b1220}
 @media (prefers-reduced-motion:reduce){.pl-drop:before,.pl-fly i{animation:none}}
 @media (max-width:640px){.pl-fly{right:12px;top:10px}}
 .ed-hero .ed-left{position:relative;z-index:3}.ed-hero .finder{position:relative;z-index:4}
+/* hero v2 (owner 6 Dec 2026): the drop zone and the Store card are both on the first screen */
+.ed-home .ed-hero{padding:26px 0 64px;gap:48px;align-items:start}
+.ed-home .ed-hero h1{font-size:clamp(40px,4.5vw,66px);margin-top:10px}
+.ed-home .ed-hero .ed-sub{margin-top:14px;font-size:17.5px;max-width:540px}
+.ed-home .pl-dock{margin-top:20px}
+.ed-right{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.ed-right .ed-demo{width:100%;transform:scale(.86);transform-origin:50% 0;margin-bottom:-70px}
+.st-proud{position:relative;width:min(540px,100%);margin-top:0}
+.st-proud .st-card{margin-top:0;width:100%;box-shadow:0 30px 70px -30px #0078d466,0 0 0 1px #0078d41a}
+.st-badge{position:absolute;z-index:3;left:50%;top:-14px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:#0b1220;color:#fff;font:700 12px var(--font);letter-spacing:.02em;white-space:nowrap;box-shadow:0 8px 20px -8px #0078d4}
+.st-badge svg{width:15px;height:15px;color:#00a4ef}
+html[data-theme=dark] .st-badge{background:#f4f6fb;color:#0b1220}
+.pl-drop.busy{cursor:progress;opacity:.7}
+@media (max-width:1000px){.ed-right .ed-demo{transform:none;margin-bottom:0}.ed-right{order:2}}
+.ed-right{padding-top:34px}
+.ed-right .st-seal{display:none}
+.ed-right .ed-demo{transform:scale(.8);margin-bottom:-96px}
+.st-proud{margin-top:22px}
+@media (max-width:1000px){.ed-right{padding-top:0}.ed-right .ed-demo{transform:none;margin-bottom:0}}
+html[data-theme=dark] .pl-drop .pl-tx small{color:#aab2c3}
