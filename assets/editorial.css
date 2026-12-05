@@ -275,3 +275,8 @@ html[data-theme=dark] .st-badge{background:#f4f6fb;color:#0b1220}
 .st-proud{margin-top:22px}
 @media (max-width:1000px){.ed-right{padding-top:0}.ed-right .ed-demo{transform:none;margin-bottom:0}}
 html[data-theme=dark] .pl-drop .pl-tx small{color:#aab2c3}
+/* the Store card sits under the demo, never on top of it */
+.ed-right .ed-demo{transform:none;margin-bottom:0;zoom:.7}
+.ed-right .st-proud{margin-top:26px}
+@media (max-width:1000px){.ed-right .ed-demo{zoom:1}}
+.ed-right .st-ring{display:none}
