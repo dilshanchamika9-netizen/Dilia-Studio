@@ -377,7 +377,7 @@ body.rapp:has(.rd.readmode) .rd{height:100dvh}
 .rdt.pinned:after{content:"";position:absolute;top:4px;right:12px;width:7px;height:7px;border-radius:50%;background:var(--magenta);box-shadow:0 0 0 2px #fff}
 .risl.pins .rdt.pinned:after{display:none}
 .rdadd .rdi{background:none;border:1.5px dashed var(--line2);color:var(--muted)}
-.rd[data-state=start] .rdeck .rdt:not(#rOpen):not([data-tool]){opacity:.45}
+.rd[data-state=start] .rdeck .rdt:not(#rOpen):not([data-tool]) .rdi{opacity:.45}
 .rd[data-state=start] .rdst{display:none}
 /* the old toolbar becomes a slim bar under the pages: page, zoom, layout, rotate */
 .rbar.rstat{border-bottom:0;border-top:1px solid var(--line);min-height:42px;padding:3px 8px;justify-content:center}

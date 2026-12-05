@@ -975,7 +975,7 @@ def reader_page():
       </div>
     </section>
   </div>
-  <input id="rpick" class="vh" type="file" accept="application/pdf,.pdf" multiple>
+  <input id="rpick" class="vh" type="file" accept="application/pdf,.pdf" multiple aria-label="Choose PDF files">
   <div id="rprint" aria-hidden="true"></div>
   <dialog class="rdlg" id="rdlg"></dialog>
 </main>

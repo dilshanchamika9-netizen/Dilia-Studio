@@ -41,7 +41,7 @@ def xml_ok(z):
     return ''
 
 def run(pg, slug, files, timeout=60000):
-    pg.goto(B + slug + '/'); pg.set_input_files('#pick', [str(f) for f in files])
+    pg.goto(B + slug + ('/app/' if (pathlib.Path(__file__).resolve().parents[2] / slug / 'app').is_dir() else '/')); pg.set_input_files('#pick', [str(f) for f in files])   # PDF tools run at /<slug>/app/
     for _ in range(100):
         if pg.evaluate("!document.getElementById('go').disabled"): break
         pg.wait_for_timeout(100)
@@ -54,7 +54,7 @@ with sync_playwright() as p:
     br = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     ctx = br.new_context(accept_downloads=True); pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)[:150]))
-    pg.goto(B + 'pdf-to-word/')
+    pg.goto(B + 'pdf-to-word/app/')
     for k, name in (('doc', 'Quarterly Report.pdf'), ('scan', 'scan.pdf'), ('ai', 'Logo Design.ai'), ('nopdf', 'old-save.ai')):
         (TMP / name).write_bytes(base64.b64decode(pg.evaluate(MAKE, k)))
     doc, scan, ai, nopdf = TMP / 'Quarterly Report.pdf', TMP / 'scan.pdf', TMP / 'Logo Design.ai', TMP / 'old-save.ai'
@@ -71,7 +71,7 @@ with sync_playwright() as p:
     cells = [re.sub(r'<[^>]+>', '', c) for c in re.findall(r'<w:tc>(.*?)</w:tc>', x)]
     ok(cells == ['Item', 'Qty', 'Total', 'Cable', '12', '546.00', 'Switch', '100', '325.00'], f'word: table cells in the right columns {cells}')
     ok(x.count('<w:sectPr>') == 2 and 'w:orient="landscape"' in x, 'word: page sizes kept (portrait, then landscape)')
-    pg.goto(B + 'pdf-to-word/'); pg.set_input_files('#pick', str(scan)); pg.wait_for_timeout(1500); pg.click('#go')
+    pg.goto(B + 'pdf-to-word/app/'); pg.set_input_files('#pick', str(scan)); pg.wait_for_timeout(1500); pg.click('#go')
     seen = ''
     for _ in range(40):
         seen = pg.inner_text('#toasts')
@@ -95,7 +95,7 @@ with sync_playwright() as p:
     data = out.read_bytes()
     ok(name == 'Logo Design.pdf' and data.startswith(b'%PDF-'), f'ai: one PDF with the same name ({name})')
     ok(b'PieceInfo' not in data and len(data) < ai.stat().st_size / 5, f'ai: Illustrator editing data removed ({len(data)} of {ai.stat().st_size} bytes)')
-    pg.goto(B + 'pdf-to-word/')
+    pg.goto(B + 'pdf-to-word/app/')
     ok(pg.evaluate("async b => (await PDFLib.PDFDocument.load(Uint8Array.from(atob(b), c => c.charCodeAt(0)))).getPageCount()", base64.b64encode(data).decode()) == 2, 'ai: each artboard is one page')
     for bad, want in ((nopdf, 'saved without PDF content'), (TMP / 'old.ai', 'PostScript')):
         pg.goto(B + 'ai-to-pdf/'); pg.set_input_files('#pick', str(bad)); pg.wait_for_timeout(1500)

@@ -59,7 +59,7 @@ with sync_playwright() as p:
     vis = pg.evaluate("[...document.querySelectorAll('input[type=text],input[type=search]')].filter(i=>i.offsetParent).length")
     ok(vis == 1, f'D1: Home shows {vis} search boxes')
     ok(pg.evaluate("(()=>{const b=document.querySelector('header .sbtn');return b.classList.contains('only') && b.querySelector('.sl').offsetWidth===0})()"), 'D1: Home header search is not icon-only')
-    ok(pg.inner_text('h1').startswith('Get it done.'), 'D2: Home headline is not the §5.1 one')
+    ok(pg.inner_text('h1').startswith('Every PDF tool.'), 'D2: Home headline is not the PDF-first one (owner 5 Dec 2026)')
     ok(pg.locator('.planet').count() == 0 and 'Point at a planet' not in pg.content(), 'D3: planets still on Home')
     ok(pg.locator('.ed-demo').is_visible(), 'D2: live demo missing at 1440')
     dt = pg.inner_text('#t-date'); ok('AH' not in dt and 'Jumada' not in dt and 'Day ' not in dt, f'D5: date line for an en-US visitor: {dt}')
@@ -71,7 +71,7 @@ with sync_playwright() as p:
     pg.reload(); pg.wait_for_function("document.getElementById('t-cc').value === 'BR'", timeout=5000)
     ok('Brazil' in pg.inner_text('#t-sub'), 'D4: country choice not remembered')
     # D17 lockup: line name 45-50% of the wordmark, baseline-aligned (desktop), stacked under it below 600 px
-    pg.goto(B + 'merge-pdf/', wait_until='load')
+    pg.goto(B + 'merge-pdf/app/', wait_until='load')
     r = pg.evaluate("(()=>{const w=document.querySelector('header .wm .w'),l=document.querySelector('header .wm .l');const fw=parseFloat(getComputedStyle(w).fontSize),fl=parseFloat(getComputedStyle(l).fontSize);return [fl/fw, getComputedStyle(l).fontWeight]})()")
     ok(0.44 <= r[0] <= 0.51 and int(r[1]) >= 600, f'D17: line name ratio {r[0]:.2f} weight {r[1]}')
     # D8 Merge empty state, D10 disabled button contrast and reason
