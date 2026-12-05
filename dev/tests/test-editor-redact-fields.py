@@ -27,7 +27,7 @@ with sync_playwright() as p:
     ctx = br.new_context(accept_downloads=True, viewport={'width': 1300, 'height': 2400}); pg = ctx.new_page(); errs = []
     pg.on('dialog', lambda d: d.accept())
     pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
-    pg.goto(B + 'redact-pdf/'); src = TMP / 'edredact-src.pdf'; src.write_bytes(base64.b64decode(pg.evaluate(MAKE)))
+    pg.goto(B + 'redact-pdf/app/'); src = TMP / 'edredact-src.pdf'; src.write_bytes(base64.b64decode(pg.evaluate(MAKE)))
     pg.set_input_files('#pick', str(src)); pg.wait_for_timeout(1800)
     pg.locator('.etool[data-t="redact"]').first.evaluate('e => e.click()'); pg.wait_for_timeout(150)
     pg.locator('.epage').first.evaluate("e => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 260)"); pg.wait_for_timeout(250)

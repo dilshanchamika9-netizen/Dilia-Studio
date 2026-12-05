@@ -32,7 +32,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     def fresh(f):
         pg = b.new_page(accept_downloads=True); pg.on('pageerror', lambda e: errs.append(str(e)))
-        pg.goto(U + 'compress-pdf/'); pg.wait_for_timeout(700)
+        pg.goto(U + 'compress-pdf/app/'); pg.wait_for_timeout(700)
         pg.locator('input[type=file]').first.set_input_files(str(f)); pg.wait_for_timeout(2500); return pg
     def run(pg):
         with pg.expect_download(timeout=90000) as d: pg.get_by_role('button', name='Compress and download', exact=True).click()

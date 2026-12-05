@@ -37,7 +37,7 @@ with sync_playwright() as p:
         ctx = br.new_context(accept_downloads=True, viewport={'width': w, 'height': h}, has_touch=touch, is_mobile=touch, device_scale_factor=3 if w == 390 else 1)
         pg = ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)[:200])); pg.on('console', lambda m: errs.append(m.text[:200]) if m.type == 'error' else None)
-        pg.goto(B + 'edit-pdf/')
+        pg.goto(B + 'edit-pdf/app/')
         f = TMP / 'col.pdf'; f.write_bytes(base64.b64decode(pg.evaluate(MAKE)))
         pg.set_input_files('#pick', str(f)); pg.wait_for_timeout(2000)
         t = f'{w}px: '

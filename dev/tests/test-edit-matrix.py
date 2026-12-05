@@ -19,7 +19,7 @@ with sync_playwright() as p:
     for src in sorted(FX.glob('mx-*.pdf')):
         for li in range(4):
             ctx = br.new_context(accept_downloads=True, viewport={'width': 1400, 'height': 1000}); pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)[:120]))
-            pg.goto(B + 'edit-pdf/'); pg.set_input_files('#pick', str(src)); pg.wait_for_timeout(2200)
+            pg.goto(B + 'edit-pdf/app/'); pg.set_input_files('#pick', str(src)); pg.wait_for_timeout(2200)
             T = pg.evaluate("window.__dilia.pv[0].text.map(t => ({s: t.str, x: t.x, b: t.base, w: t.w, z: t.size}))")
             L = [(k, t) for k, t in enumerate(T) if t['s'][0].isalpha() and any(c.isdigit() for c in t['s'])]
             if len(L) < 4: L = [(k, t) for k, t in enumerate(T) if t['s'].isalpha() and len(t['s']) >= 5][:4]
@@ -33,7 +33,7 @@ with sync_playwright() as p:
             m = pg.evaluate(CMP, [base64.b64encode(src.read_bytes()).decode(), base64.b64encode(out.read_bytes()).decode(), box]); ctx.close()
             ok(m < 0.12, f'{src.stem} line {li + 1} "{t["s"]}": unchanged part looks different ({m:.2f})')
     # on-screen text while editing: Type3 fonts (Chrome) cannot be used as a web font, so the bold line must be shown in a bold fallback, not regular
-    pg = br.new_context(viewport={'width': 1400, 'height': 1000}).new_page(); pg.goto(B + 'edit-pdf/'); pg.set_input_files('#pick', str(FX / 'mx-Inter.pdf')); pg.wait_for_timeout(2200)
+    pg = br.new_context(viewport={'width': 1400, 'height': 1000}).new_page(); pg.goto(B + 'edit-pdf/app/'); pg.set_input_files('#pick', str(FX / 'mx-Inter.pdf')); pg.wait_for_timeout(2200)
     T = pg.evaluate("window.__dilia.pv[0].text.map(t => t.str)"); k = [i for i, t in enumerate(T) if t.startswith('Closing')][0]
     pg.locator(f'.thit[data-t="{k}"]').first.click(); pg.wait_for_timeout(500)
     st = pg.evaluate("(() => { const c = getComputedStyle(document.querySelector('.otext')); return [c.fontWeight, c.fontFamily]; })()")

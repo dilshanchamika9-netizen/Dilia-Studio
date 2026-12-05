@@ -75,7 +75,7 @@ def zip_checks():
     from playwright.sync_api import sync_playwright
     bad = []
     with sync_playwright() as p:
-        br = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox']); pg = br.new_page(); pg.goto(B + 'merge-pdf/', wait_until='load')
+        br = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox']); pg = br.new_page(); pg.goto(B + 'merge-pdf/app/', wait_until='load')
         names = pg.evaluate("""async () => {
           const z = Kit.zip([{ name: '../../evil.txt', data: new Uint8Array([1]) }, { name: 'C:\\\\Windows\\\\x.txt', data: new Uint8Array([1]) }, { name: '/abs/y.txt', data: new Uint8Array([1]) },
                              { name: 'ok.txt', data: new Uint8Array([1]) }, { name: 'ok.txt', data: new Uint8Array([2]) }, { name: '..', data: new Uint8Array([1]) }, { name: 'a\\u0000b\\n.txt', data: new Uint8Array([1]) },

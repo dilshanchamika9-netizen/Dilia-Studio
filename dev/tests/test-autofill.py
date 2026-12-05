@@ -10,7 +10,7 @@ async def main():
     b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     ctx=await b.new_context(viewport={'width':1300,'height':900}); pg=await ctx.new_page()
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
-    await pg.goto('http://localhost:8765/fill-pdf-form/'); 
+    await pg.goto('http://localhost:8765/fill-pdf-form/app/'); 
     ck('My details button present on the fill-form page', bool(await pg.query_selector('#myBtn')))
     await pg.set_input_files('#pick',FIX+'/form.pdf'); await pg.wait_for_selector('.fld',timeout=15000); await pg.wait_for_timeout(800)
     ck('14 fields found', await pg.evaluate("__dilia.fields.length")==14, await pg.evaluate("__dilia.fields.length"))
@@ -53,7 +53,7 @@ async def main():
     fv={k:v.get('/V') for k,v in (PdfReader(OUT+'/filled.pdf').get_fields() or {}).items()}
     ck('saved PDF contains the filled values (earlier typed Temp kept, not overwritten)', fv.get('First_Name')=='Temp' and fv.get('Last_Name')=='Example' and fv.get('Email_Address')=='d@example.com' and fv.get('Bank_Account_Name') in (None,''), {k:fv[k] for k in list(fv)[:4]})
     # other editor pages have no My details
-    pg2=await ctx.new_page(); await pg2.goto('http://localhost:8765/edit-pdf/'); ck('no button on other editors', not await pg2.query_selector('#myBtn'))
+    pg2=await ctx.new_page(); await pg2.goto('http://localhost:8765/edit-pdf/app/'); ck('no button on other editors', not await pg2.query_selector('#myBtn'))
     ck('no console errors', not errs, errs[:3])
     await b.close()
   print('FAILS', fails); import sys; sys.exit(1 if fails or errs else 0)

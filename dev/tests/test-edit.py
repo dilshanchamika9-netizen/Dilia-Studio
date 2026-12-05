@@ -31,7 +31,7 @@ with sync_playwright() as p:
     ctx = br.new_context(accept_downloads=True); pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
     # 1) embedded subset font (CID TrueType), weight must stay
-    pg.goto(B + 'edit-pdf/'); pg.set_input_files('#pick', str(FX / 'edit-cid-bold.pdf')); pg.wait_for_timeout(2500)
+    pg.goto(B + 'edit-pdf/app/'); pg.set_input_files('#pick', str(FX / 'edit-cid-bold.pdf')); pg.wait_for_timeout(2500)
     r = edit(pg, 'Opening Balance', 'Opening Balance Balance')
     if r:
         info, b64 = r
@@ -43,7 +43,7 @@ with sync_playwright() as p:
         ok('Opening Balance Balance' in txt, f'new words are in the text layer ({txt[:80]})')
         # known, planned (step C): when the edit cannot be written in place, the old words stay under the white box in the text layer
     # 2) standard fonts: bold line stays bold, a regular line stays regular
-    pg.goto(B + 'edit-pdf/'); b64 = pg.evaluate(MAKE_STD)
+    pg.goto(B + 'edit-pdf/app/'); b64 = pg.evaluate(MAKE_STD)
     (TMP / 'edit-std.pdf').write_bytes(__import__('base64').b64decode(b64)); pg.set_input_files('#pick', str(TMP / 'edit-std.pdf')); pg.wait_for_timeout(2000)
     r = edit(pg, 'Total Deposits', 'Total Deposits 2')
     if r:
@@ -51,7 +51,7 @@ with sync_playwright() as p:
         ok(info[1] is True and 'Helvetica-Bold' in (info[0] or ''), f'standard bold font and weight detected ({info})')
         ok('Helvetica-Bold' in fonts and 'Helvetica' in fonts and len(fonts) == 2, f'no extra font added ({fonts})')
     # 3) PDFs that write every space as a non-breaking space (Chrome tables): spaces must stay spaces in the original bold font, no boxes
-    pg.goto(B + 'edit-pdf/'); pg.set_input_files('#pick', str(FX / 'edit-nbsp.pdf')); pg.wait_for_timeout(2500)
+    pg.goto(B + 'edit-pdf/app/'); pg.set_input_files('#pick', str(FX / 'edit-nbsp.pdf')); pg.wait_for_timeout(2500)
     old = 'Muhammad Al-Tayeb Al-Tunisi Street - Al-Khalidiya Dist. P.O. BOX 18253 JEDDAH'
     r = edit(pg, old, old + ' X')
     if r:
@@ -62,7 +62,7 @@ with sync_playwright() as p:
     # 3b) Word PDFs (Tahoma-Bold subset): code 0 (.notdef box) is also listed as a space; the real space code must win, and a line with spaces is never drawn on screen in the PDF subset font (browsers draw its space as a box)
     cm = '1 begincodespacerange <0000> <FFFF> endcodespacerange 1 beginbfrange <0000> <0003> [<0020> <004D> <0075> <0020>] endbfrange'
     ok(pg.evaluate("t => window.__dilia.parseToUnicode(t).map.get(' ')", cm) == '0003', 'ToUnicode: space maps to the real space code, not .notdef (code 0)')
-    pg.goto(B + 'edit-pdf/'); pg.set_input_files('#pick', str(FX / 'edit-nbsp.pdf')); pg.wait_for_timeout(2500)
+    pg.goto(B + 'edit-pdf/app/'); pg.set_input_files('#pick', str(FX / 'edit-nbsp.pdf')); pg.wait_for_timeout(2500)
     texts = pg.evaluate("window.__dilia.pv[0].text.map(t => t.str)"); k = [i for i, t in enumerate(texts) if t.strip() == old]
     if k:
         pg.locator(f'.thit[data-t="{k[0]}"]').first.click(); pg.wait_for_timeout(500)
@@ -70,27 +70,27 @@ with sync_playwright() as p:
         ok('g_d' not in fnt, f'on-screen line with spaces does not use the PDF subset font ({fnt})')
     # 3c) LaTeX (pdflatex, Type1 subsets): ToUnicode lists whole code ranges but the file only holds the glyphs the page shows; spaces are kerns. Only shown codes may be used: no space, hyphen = the shown code, no letters that were never printed
     FINDF = """async (a) => { const d = window.__dilia; const t = d.pv[0].text.find(t => t.str.startsWith(a)); const f = d.findOrig(d.lib, 0, t.fn, false); return [f.map.has(' '), f.map.get('-') || null, f.map.has('f'), f.map.has('M')]; }"""
-    pg.goto(B + 'edit-pdf/'); pg.set_input_files('#pick', str(FX / 'edit-latex-times.pdf')); pg.wait_for_timeout(2500)
+    pg.goto(B + 'edit-pdf/app/'); pg.set_input_files('#pick', str(FX / 'edit-latex-times.pdf')); pg.wait_for_timeout(2500)
     sp, hy, ff, mm = pg.evaluate(FINDF, 'Muhammad')
     ok(sp is False, 'LaTeX: no space glyph is claimed (spaces are gaps)')
     ok(hy == '2D', f'LaTeX: hyphen uses the code the page shows, not its visible-hyphen twin ({hy})')
     ok(mm is True, 'LaTeX: shown letters stay usable')
-    pg.goto(B + 'edit-pdf/'); pg.set_input_files('#pick', str(FX / 'edit-latex-cm.pdf')); pg.wait_for_timeout(2500)
+    pg.goto(B + 'edit-pdf/app/'); pg.set_input_files('#pick', str(FX / 'edit-latex-cm.pdf')); pg.wait_for_timeout(2500)
     sp, hy, ff, mm = pg.evaluate(FINDF, 'Muhammad')
     ok(sp is False, 'LaTeX CM: no space glyph is claimed')
     # 3d) the old words are really removed from the page text (not just hidden under a white box): copy and search must not find them
-    pg.goto(B + 'edit-pdf/'); pg.set_input_files('#pick', str(FX / 'edit-nbsp.pdf')); pg.wait_for_timeout(2500)
+    pg.goto(B + 'edit-pdf/app/'); pg.set_input_files('#pick', str(FX / 'edit-nbsp.pdf')); pg.wait_for_timeout(2500)
     r = edit(pg, old, 'Qx7 Replaced')
     if r:
         txt = pg.evaluate(TEXT, r[1]).replace('\u00a0', ' ').replace('|', '')
         ok('Replaced' in txt and 'Tunisi' not in txt and 'JEDDAH' not in txt, f'Chrome line: old text removed from the saved page ({txt[:100]!r})')
-    pg.goto(B + 'edit-pdf/'); pg.set_input_files('#pick', str(FX / 'edit-latex-times.pdf')); pg.wait_for_timeout(2500)
+    pg.goto(B + 'edit-pdf/app/'); pg.set_input_files('#pick', str(FX / 'edit-latex-times.pdf')); pg.wait_for_timeout(2500)
     r = edit(pg, 'Name TOY TRIANGLE CO', 'Qx7 Replaced')
     if r:
         txt = pg.evaluate(TEXT, r[1]).replace('|', '')
         ok('Replaced' in txt and 'TRIANGLE' not in txt, f'LaTeX line: old text removed from the saved page ({txt[:100]!r})')
     # 4) bold text whose font is NAMED Regular (names lie): the editor must still see bold by looking at the printed weight
-    pg.goto(B + 'edit-pdf/'); pg.set_input_files('#pick', str(FX / 'edit-bold-named-regular.pdf')); pg.wait_for_timeout(2500)
+    pg.goto(B + 'edit-pdf/app/'); pg.set_input_files('#pick', str(FX / 'edit-bold-named-regular.pdf')); pg.wait_for_timeout(2500)
     r = edit(pg, old, old + ' X')
     if r:
         info, b64 = r; fonts = pg.evaluate(FONTS, b64)

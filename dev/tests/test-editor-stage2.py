@@ -34,7 +34,7 @@ with sync_playwright() as p:
     br = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     ctx = br.new_context(accept_downloads=True, viewport={'width': 1300, 'height': 1300}); pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
-    pg.goto(B + 'edit-pdf/')
+    pg.goto(B + 'edit-pdf/app/')
     a = TMP / 'st2-a.pdf'; a.write_bytes(base64.b64decode(pg.evaluate(MAKE, ['A', 3])))
     bq = TMP / 'st2-b.pdf'; bq.write_bytes(base64.b64decode(pg.evaluate(MAKE, ['B', 2])))
     pg.set_input_files('#pick', str(a)); pg.wait_for_timeout(1800)
@@ -89,7 +89,7 @@ with sync_playwright() as p:
 
     # 6) phone: every tool reachable without sideways scrolling
     m = br.new_page(viewport={'width': 390, 'height': 844}); m.on('pageerror', lambda e: errs.append(str(e)[:200]))
-    m.goto(B + 'edit-pdf/'); m.set_input_files('#pick', str(a)); m.wait_for_timeout(1500)
+    m.goto(B + 'edit-pdf/app/'); m.set_input_files('#pick', str(a)); m.wait_for_timeout(1500)
     sw = m.evaluate("(() => { const t = document.querySelector('.etools'); return [t.scrollWidth, t.clientWidth]; })()")
     inside = m.evaluate("[...document.querySelectorAll('.etools > .etool, .etools > .emenu')].every(e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })")
     ok(sw[0] <= sw[1] + 1 and inside, f'phone toolbar wraps, nothing off screen ({sw})')

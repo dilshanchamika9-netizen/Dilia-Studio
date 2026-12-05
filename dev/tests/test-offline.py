@@ -39,7 +39,7 @@ with sync_playwright() as p:
         c = b.new_context(accept_downloads=True); pg = c.new_page(); errs = []; lost = []
         pg.on('pageerror', lambda e: errs.append(str(e)[:120]))
         c.on('requestfailed', lambda r: lost.append(r.url.replace(B, '')))
-        pg.goto(B + slug + '/', wait_until='load')
+        pg.goto(B + slug + '/app/', wait_until='load')   # the tool screen; the address itself opens the PDF workspace
         ready = False
         for _ in range(100):   # polled with evaluate(): the site's security policy blocks wait_for_function
             ready = pg.evaluate("""async () => { if (!navigator.serviceWorker.controller) return false;
@@ -71,7 +71,7 @@ with sync_playwright() as p:
     # a locked file opened on Unlock PDF with the connection down: two separate background jobs after the loss
     DOWN.clear()
     c = b.new_context(accept_downloads=True); pg = c.new_page()
-    pg.goto(B + 'unlock-pdf/', wait_until='load'); pg.wait_for_timeout(6000); DOWN.set()
+    pg.goto(B + 'unlock-pdf/app/', wait_until='load'); pg.wait_for_timeout(6000); DOWN.set()
     try:
         pg.locator('input[type=file]').first.set_input_files(str(locked)); pg.wait_for_timeout(3000)
         pg.locator('main input[type=password]:visible').first.fill('Test-pass-123')
@@ -82,7 +82,7 @@ with sync_playwright() as p:
     # edit, sign and compress: save after the loss
     tmp = pathlib.Path(tempfile.mkdtemp())
     DOWN.clear()   # a large noisy photo inside a PDF, so Compress has something to shrink (made in the browser: no extra libraries)
-    c = b.new_context(); pg = c.new_page(); pg.goto(B + 'compress-pdf/', wait_until='load')
+    c = b.new_context(); pg = c.new_page(); pg.goto(B + 'compress-pdf/app/', wait_until='load')
     data = pg.evaluate("""async () => { const k = document.createElement('canvas'); k.width = 1800; k.height = 1400; const x = k.getContext('2d'), d = x.createImageData(1800, 1400);
         for (let i = 0; i < d.data.length; i++) d.data[i] = i % 4 === 3 ? 255 : 90 + Math.random() * 90; x.putImageData(d, 0, 0);
         const doc = await PDFLib.PDFDocument.create(), img = await doc.embedJpg(k.toDataURL('image/jpeg', 1));
@@ -91,7 +91,7 @@ with sync_playwright() as p:
     for slug in ('edit-pdf', 'sign-pdf', 'compress-pdf'):
         DOWN.clear()
         c = b.new_context(accept_downloads=True); pg = c.new_page()
-        pg.goto(B + slug + '/', wait_until='load'); pg.wait_for_timeout(6000); DOWN.set()
+        pg.goto(B + slug + '/app/', wait_until='load')   # the tool screen; the address itself opens the PDF workspace; pg.wait_for_timeout(6000); DOWN.set()
         try:
             pg.locator('input[type=file]').first.set_input_files(str(tmp / 'photo.pdf') if slug == 'compress-pdf' else pdf); pg.wait_for_timeout(3500)
             if slug == 'sign-pdf':   # the signature window opens by itself: draw, place it
@@ -109,9 +109,9 @@ with sync_playwright() as p:
         c.close()
     # back online: the saved copy is never used while the network answers
     DOWN.clear()
-    c = b.new_context(); pg = c.new_page(); pg.goto(B + 'merge-pdf/', wait_until='load'); pg.wait_for_timeout(2000)
-    pg.evaluate("async () => { const c = await caches.open('dilia-assets-v1'); await c.put(new URL('../assets/countrydata.json', location.href).href, new Response('STALE')); }")
-    t = pg.evaluate("fetch('../assets/countrydata.json').then(r => r.text())")
+    c = b.new_context(); pg = c.new_page(); pg.goto(B + 'merge-pdf/app/', wait_until='load'); pg.wait_for_timeout(2000)
+    pg.evaluate("async () => { const c = await caches.open('dilia-assets-v1'); await c.put(new URL('../../assets/countrydata.json', location.href).href, new Response('STALE')); }")
+    t = pg.evaluate("fetch('../../assets/countrydata.json').then(r => r.text())")
     ok(t != 'STALE' and len(t) > 100, 'online: the fresh file wins over the saved copy')
     kept = pg.evaluate("(async () => (await (await caches.open('dilia-assets-v1')).keys()).map(r => new URL(r.url).pathname))()")
     ok(all(k.startswith('/assets/') for k in kept), 'only site files under assets/ are saved')

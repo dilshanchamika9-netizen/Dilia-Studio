@@ -10,7 +10,7 @@ async def main():
     b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     pg=await b.new_page(); pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
-    await pg.goto(U+'compress-pdf/'); await pg.wait_for_timeout(800)
+    await pg.goto(U+'compress-pdf/app/'); await pg.wait_for_timeout(800)
     ck('guard loaded', await pg.evaluate("!!window.DiliaGuard && PDFLib.PDFDocument.__guarded===true"))
     ck('main thread has no qpdf', await pg.evaluate("typeof Module==='undefined'"))
     async def run(js): return await pg.evaluate(js)

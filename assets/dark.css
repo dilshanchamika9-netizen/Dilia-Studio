@@ -286,6 +286,8 @@
 :root[data-theme=dark] .rpset .rfs{background:#0b1120}
 :root[data-theme=dark] .rpset select,:root[data-theme=dark] .rpset input[type=number],:root[data-theme=dark] .rpset .rrange{background:#131b30}
 :root[data-theme=dark] .rpbox{background:#0b1120}
+:root[data-theme=dark] .rhero .rkick{background:#ff007926}
+:root[data-theme=dark] .rwsall a{background:#131b30}
 :root[data-theme=dark] .ahero{background:linear-gradient(180deg,color-mix(in srgb,var(--acol) 14%,#131b30),#131b30)}
 :root[data-theme=dark] .acard{background:#131b30;box-shadow:0 1px 2px #0000000d,0 6px 18px -8px #00000026}
 :root[data-theme=dark] .acard:hover{box-shadow:0 1px 2px #0000000d,0 18px 40px -16px #00000040}

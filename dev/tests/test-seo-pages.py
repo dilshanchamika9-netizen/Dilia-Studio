@@ -44,7 +44,7 @@ with sync_playwright() as p:
             r = ctx.request.get(h); ok(r.status == 200, slug + ' link ' + h + ' -> %d' % r.status)
     pg.goto(B + 'blog/'); ok(pg.locator('a[href="make-a-pdf-editable/"]').count() == 1, 'blog index lists the new guides')
     # no-upload + no-watermark claims
-    pg.goto(B + 'edit-pdf/'); src = TMP / 'UNIQUEFILENAME9137.pdf'; src.write_bytes(base64.b64decode(pg.evaluate(MAKE)))
+    pg.goto(B + 'edit-pdf/app/'); src = TMP / 'UNIQUEFILENAME9137.pdf'; src.write_bytes(base64.b64decode(pg.evaluate(MAKE)))
     pg.wait_for_timeout(500); reqs.clear()
     pg.set_input_files('#pick', str(src)); pg.wait_for_timeout(1800)
     pg.click('.etool[data-t="text"]'); pg.wait_for_timeout(100)

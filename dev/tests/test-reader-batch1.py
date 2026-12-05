@@ -29,11 +29,13 @@ async def main():
         ck('No Menu button (everything is on the deck)', not await pg.is_visible('#rMenu'))
         ck('Deck tabs visible on the start screen', await pg.locator('.rdtab').count() == 7 and await pg.is_visible('.rdtab[data-tab=Home]'))
         ck('Open is on the deck', await pg.is_visible('#rOpen') and 'Open' in await pg.inner_text('#rOpen'))
-        await pg.click('.rdt[data-tool=compress]'); await pg.wait_for_timeout(200)
-        ck('A tool without a document asks to open a PDF first', 'Open a PDF first' in await pg.evaluate("document.body.innerText"))
-
-        await pg.set_input_files('#rpick', os.path.join(FX, 'edge.pdf')); await until(pg, '__reader.tabs.length === 1 && document.querySelector(".rp[data-n=\\"1\\"] canvas")')
-        await pg.wait_for_timeout(500)
+        await pg.evaluate('window.showOpenFilePicker = undefined')
+        async with pg.expect_file_chooser() as fc: await pg.click('.rdt[data-tool=compress]')
+        ck('A tool without a document opens the file picker', fc is not None)
+        await (await fc.value).set_files(os.path.join(FX, 'edge.pdf')); await until(pg, '__reader.tabs.length === 1 && document.querySelector(".rp[data-n=\\"1\\"] canvas")')
+        await pg.wait_for_timeout(800)
+        ck('then the chosen tool opens with the file', await pg.is_visible('.rtool') and '/compress-pdf/app/' in (await pg.evaluate("(document.querySelector('.rtoolf')||{}).src||''")))
+        await pg.click('#rToolBack'); await pg.wait_for_timeout(300)
 
         # Close cross on the left panels
         ck('Close cross is in the left pane', await pg.is_visible('#rSideX') and await pg.is_visible('#rside'))

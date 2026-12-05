@@ -31,6 +31,7 @@ step "Reader: remove a page with X, Ctrl+Z undo" python3 dev/tests/test-reader-r
 step "Reader batch 1: Menu, empty New tab, close cross on panels, Save as button, PDF to Word in the app" python3 dev/tests/test-reader-batch1.py
 step "Reader batch 2: drag tabs, attach a file to a PDF, search highlight exact" python3 dev/tests/test-reader-batch2.py
 step "Reader: ready screen after Apply, edits stay editable (Back to editing, Your changes)" python3 dev/tests/test-reader-ready.py
+step "One PDF workspace: every PDF tool address opens it with the tool ready" python3 dev/tests/test-workspace.py
 step "Reader: command deck (ribbon tabs, pins, Ctrl K search) and phone thumb dock" python3 dev/tests/test-reader-deck.py
 step "Reader: A4 paper default, page size in the bottom bar, print dialog layout" python3 dev/tests/test-reader-paper.py
 step "PDF to Excel: invoice table, every value in its own cell" python3 dev/tests/test-pdf-to-excel.py

@@ -29,10 +29,12 @@
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="../assets/palette.css">
 <link rel="stylesheet" href="../assets/work.css">
+<link rel="stylesheet" href="../assets/reader.css">
 <link rel="stylesheet" href="../assets/dark.css">
+<link rel="apple-touch-icon" href="../assets/app/icon-192.png">
 <script src="../assets/theme.js"></script>
 </head>
-<body class="work" data-tool="extract">
+<body class="work rapp" data-tool="html2pdf">
 <svg class="sprite" aria-hidden="true"><defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e5007d"/><stop offset=".55" stop-color="#7a5cff"/><stop offset="1" stop-color="#009fe3"/></linearGradient><symbol id="mark" viewBox="0 0 48 48"><path fill-rule="evenodd" d="M8 6h19l13 13v5A18 18 0 0 1 22 42H8zM16 14v20h6a10 10 0 0 0 10-10v-3l-7-7z" fill="url(#dg)"/><path d="M27 6v13h13z" fill="var(--fold,#0b1220)"/></symbol></defs></svg>
 
 <header class="nav solid" data-solid="1">
@@ -48,77 +50,53 @@
   </div>
 </header>
 
-<main class="ws-page">
-  <div class="ws-head wrap">
-    <div>
-      <p class="crumb"><a href="../tools.html">Tools</a><span>/</span>Extract pages</p>
-      <h1>Extract pages</h1>
-      <p class="lead">Choose the pages to keep and save them as a new PDF. Click pages or type numbers like 2-5, 9.</p>
-      <ol class="steps" aria-label="Steps"><li class="s1"><i>1</i><span>Add your file</span></li><li class="s2"><i>2</i><span>Set it up</span></li><li class="s3"><i>3</i><span>Download</span></li></ol>
+<main class="rpage">
+  <div class="rd" id="rd" data-state="start" data-tool="extract">
+    <div class="rtop"><button type="button" class="rmenub" id="rMenu" aria-haspopup="menu" aria-expanded="false" aria-controls="rmenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+    <div class="rtabs" id="rtabs" role="tablist" aria-label="Open documents"><button type="button" class="rnew" id="rNewTab" aria-label="New tab" title="New tab (Ctrl+T)">+</button></div></div>
+    <div class="rbar" role="toolbar" aria-label="Reader tools"><button type="button" class="rbtn" id="rOpen" aria-label="Open PDF" title="Open PDF (Ctrl+O)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button><button type="button" class="rbtn" id="rSide" aria-label="Show or hide panels" title="Show or hide panels (F4)" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM9 4v16"/></svg></button><span class="rsep" aria-hidden="true"></span><button type="button" class="rbtn" id="rPrev" aria-label="Previous page" title="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><span class="rpg"><input id="rPg" type="text" inputmode="numeric" value="" aria-label="Page number" autocomplete="off"><span id="rPgs">of 0</span></span><button type="button" class="rbtn" id="rNext" aria-label="Next page" title="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><span class="rsep" aria-hidden="true"></span><button type="button" class="rbtn" id="rZout" aria-label="Zoom out" title="Zoom out (Ctrl+-)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><select id="rZoom" class="rsel" aria-label="Zoom"><option value="custom" hidden>100%</option><option value="width">Fit width</option><option value="page">Fit page</option><option value="1">Actual size</option><option value="0.5">50%</option><option value="0.75">75%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option><option value="4">400%</option></select><button type="button" class="rbtn" id="rZin" aria-label="Zoom in" title="Zoom in (Ctrl++)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><span class="rsep" aria-hidden="true"></span><select id="rLayout" class="rsel" aria-label="Page layout"><option value="cont">Scrolling</option><option value="single">One page</option><option value="two">Two pages</option><option value="cover">Two pages, cover</option></select><button type="button" class="rbtn" id="rRotL" aria-label="Rotate view left" title="Rotate view left (Ctrl+Shift+-)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg></button><button type="button" class="rbtn" id="rRotR" aria-label="Rotate view right" title="Rotate view right (Ctrl+Shift++)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></button><span class="rgrow"></span><button type="button" class="rbtn rbtxt" id="rEdit" aria-label="Edit text and images" title="Edit text and images"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg><span>Edit</span></button><span class="rsep" aria-hidden="true"></span><button type="button" class="rbtn" id="rFind" aria-label="Search the text" title="Search the text (Ctrl+F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg></button><button type="button" class="rbtn" id="rMeasure" aria-label="Measure" title="Measure" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17 17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2"/></svg></button><button type="button" class="rbtn" id="rSpeak" aria-label="Read aloud" title="Read aloud (Ctrl+Shift+Y)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button><button type="button" class="rbtn" id="rNight" aria-label="Night reading" title="Night reading" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15A8 8 0 1 1 9 4a6 6 0 0 0 11 11z"/></svg></button><button type="button" class="rbtn" id="rPrint" aria-label="Print" title="Print (Ctrl+P)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/></svg></button><button type="button" class="rbtn" id="rSave" aria-label="Save" title="Save (Ctrl+S)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg></button><button type="button" class="rbtn rbtxt rsa" id="rSaveAs" aria-label="Save as, to another file or folder" title="Save as a new file (Ctrl+Shift+S)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM8 4v5h7M8 20v-6h8v6"/></svg><span>Save as</span></button><button type="button" class="rbtn" id="rInfo" aria-label="Document properties" title="Document properties (Ctrl+D)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5v.5"/></svg></button><button type="button" class="rbtn" id="rReadMode" aria-label="Read mode" title="Read mode (Ctrl+H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h7a3 3 0 0 1 2 1 3 3 0 0 1 2-1h7v14h-7a2 2 0 0 0-2 1 2 2 0 0 0-2-1H3z"/></svg></button><button type="button" class="rbtn" id="rFull" aria-label="Full screen" title="Full screen (Ctrl+L)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button type="button" class="rbtn" id="rTools" aria-label="Edit, sign or change this PDF" title="Edit, sign or change this PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7l3-3 3 3-3 3M4 20l9-9M15 13l5 5-2 2-5-5"/></svg></button><button type="button" class="rbtn" id="rInstall" aria-label="Install Dilia PDF as an app" title="Install Dilia PDF as an app" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/></svg></button></div>
+    <div class="rfind" id="rfind" hidden role="search"><input id="rq" type="search" placeholder="Find in document" aria-label="Find in document" autocomplete="off" spellcheck="false"><label class="rchk"><input type="checkbox" id="rqCase"> Match case</label><label class="rchk"><input type="checkbox" id="rqWord"> Whole words</label><button type="button" class="rbtn" id="rqPrev" aria-label="Previous match" title="Previous match (Shift+Enter)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><button type="button" class="rbtn" id="rqNext" aria-label="Next match" title="Next match (Enter)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><span class="rqn" id="rqn" aria-live="polite"></span><button type="button" class="rbtn" id="rqClose" aria-label="Close search" title="Close search (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="rbody">
+      <aside class="rside" id="rside" aria-label="Panels"><div class="rsh"><b>Panels</b><button type="button" class="rsx" id="rSideX" aria-label="Close panels" title="Close panels (F4)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="rsnav" role="tablist" aria-label="Panels"><button type="button" role="tab" class="rsn" data-p="pages" aria-selected="false">Pages</button><button type="button" role="tab" class="rsn" data-p="outline" aria-selected="false">Bookmarks</button><button type="button" role="tab" class="rsn" data-p="files" aria-selected="false">Attachments</button><button type="button" role="tab" class="rsn" data-p="comments" aria-selected="false">Comments</button><button type="button" role="tab" class="rsn" data-p="layers" aria-selected="false">Layers</button><button type="button" role="tab" class="rsn" data-p="results" aria-selected="false">Results</button></div><div class="rspanel" id="rspanel" role="tabpanel"></div></aside>
+      <div class="rview" id="rview" tabindex="0" aria-label="Document pages"></div>
     </div>
-  </div>
-
-  <div class="ws wrap" id="ws" data-state="empty">
-    <section class="board" aria-label="Extract pages">
-      <label class="dropzone" for="pick" id="dropzone">
-        <span class="dz-art" aria-hidden="true">
-          <span class="dz-page p1"></span><span class="dz-page p2"></span><span class="dz-page p3"><svg viewBox="0 0 24 24"><path d="M12 16V5m0 0-4.5 4.5M12 5l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </span>
-        <b>Drop a PDF here</b>
-        <span>or <u>choose a file</u> from your device</span>
-        <small>The file is read by your browser and never uploaded.</small>
-      </label>
-      <input id="pick" class="vh" type="file" accept="application/pdf,.pdf">
-
-      <div class="bar-tools" id="toolbar">
-        <b class="fn" id="fname"></b><p class="tip">Click a page to keep it.</p>
-        <div class="acts"><button class="btn ghost sm" type="button" data-act="all">All</button><button class="btn ghost sm" type="button" data-act="odd">Odd</button><button class="btn ghost sm" type="button" data-act="even">Even</button><button class="btn ghost sm" type="button" data-act="none">None</button><label class="btn ghost sm" for="pick">Change PDF</label></div>
+    <section class="rstart" id="rstart" aria-label="Start">
+      <div class="rhero">
+        <svg class="rmark" aria-hidden="true"><use href="#mark"/></svg>
+        <span class="rkick">PDF workspace · 44 tools in one place</span>
+        <h1>Extract pages</h1>
+        <p>Choose the pages to keep and save them as a new PDF. Click pages or type numbers like 2-5, 9. Nothing is uploaded.</p>
+        <div class="racts"><button type="button" class="btn go" id="rStartOpen">Open PDF</button><span>or drop it anywhere</span></div>
       </div>
-      <div class="optbar"><div class="optfield"><label class="lbl" for="rng">Pages to extract</label><span class="name"><input id="rng" type="text" inputmode="text" placeholder="2-5, 9" spellcheck="false" autocomplete="off"></span><p class="err" id="err" hidden></p></div></div>
-      <div class="grid" id="grid"></div>
+      <div class="rrecent" id="rrecent"></div>
     </section>
-
-    <aside class="side" aria-label="Settings">
-      <div class="side-in">
-        <h2>Your new PDF</h2>
-        <dl class="sum">
-          <div><dt id="l1">Pages in</dt><dd id="s1">0</dd></div>
-          <div><dt id="l2">Pages</dt><dd id="s2">0</dd></div>
-          <div><dt id="l3">Size in</dt><dd id="s3">0</dd></div>
-        </dl>
-        <label class="field" for="outName">File name
-          <span class="name"><input id="outName" type="text" value="" placeholder="Same as your file" spellcheck="false" autocomplete="off"><em id="ext">.pdf</em></span>
-        </label>
-        <button class="btn go" type="button" id="go" disabled>
-          <span class="go-l">Extract and download</span>
-          <span class="go-p" aria-hidden="true"><i id="prog"></i></span>
-        </button>
-        <p class="note" id="note">Add a file to start.</p>
-        <div class="done" id="done" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e5007d"/><path d="m7.5 12.5 3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <div><b id="doneName"></b><span id="doneInfo"></span>
-            <p><a href="#" id="again">Download again</a><button type="button" id="reset">Start over</button></p></div>
-        </div>
-        <p class="safe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v6c0 4.4 3 7.8 7 9 4-1.2 7-4.6 7-9V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Processed in this tab. Nothing is uploaded.</p>
-      </div>
-    </aside>
   </div>
+  <input id="rpick" class="vh" type="file" accept="application/pdf,.pdf" multiple>
+  <div id="rprint" aria-hidden="true"></div>
+  <dialog class="rdlg" id="rdlg"></dialog>
+<section class="rabout rwsabout wrap" aria-label="About Extract pages">
+  <h2>How to use Extract pages</h2>
+  <p>Choose the pages to keep and save them as a new PDF. Click pages or type numbers like 2-5, 9. It runs in your browser: the file is not uploaded and stays on your device.</p>
+  <ol><li>Open your PDF, or drop it anywhere on the page.</li><li>Extract pages opens straight away, with the whole Dilia PDF toolbar still in reach.</li><li>Press Apply. You see the final version, every page, before anything is saved.</li><li>Download it, or carry on with another tool on the same file.</li></ol>
+  <h2>Every PDF tool in one workspace</h2>
+  <p>Switch tools without opening your file again. Your edits stay editable until you close the tab.</p>
+  <ul class="rwsall"><li><a href="../edit-pdf/">Edit text</a></li><li><a href="../annotate-pdf/">Highlight and notes</a></li><li><a href="../fill-pdf-form/">Fill forms</a></li><li><a href="../sign-pdf/">Sign</a></li><li><a href="../add-text-to-pdf/">Add text and images</a></li><li><a href="../redact-pdf/">Redact</a></li><li><a href="../create-fillable-pdf-form/">Create form</a></li><li><a href="../reorder-pdf-pages/">Reorder pages</a></li><li><a href="../delete-pdf-pages/">Delete pages</a></li><li><a href="../rotate-pdf/">Rotate</a></li><li><a href="../crop-pdf/">Crop</a></li><li><a href="../insert-pdf-pages/">Insert or replace pages</a></li><li><a href="../extract-pdf-pages/" aria-current="page">Extract pages</a></li><li><a href="../split-pdf/">Split</a></li><li><a href="../resize-pdf-pages/">Resize pages</a></li><li><a href="../flip-pdf-pages/">Flip pages</a></li><li><a href="../combine-pdf-pages-per-sheet/">Several pages per sheet</a></li><li><a href="../watermark-pdf/">Watermark</a></li><li><a href="../add-page-numbers-to-pdf/">Page numbers</a></li><li><a href="../add-header-footer-to-pdf/">Header and footer</a></li><li><a href="../bates-numbering-pdf/">Bates numbering</a></li><li><a href="../add-bookmarks-to-pdf/">Add bookmarks</a></li><li><a href="../overlay-pdf-letterhead/">Letterhead</a></li><li><a href="../compress-pdf/">Compress</a></li><li><a href="../protect-pdf/">Password protect</a></li><li><a href="../unlock-pdf/">Remove password</a></li><li><a href="../flatten-pdf/">Flatten</a></li><li><a href="../clean-pdf-hidden-data/">PDF cleaner</a></li><li><a href="../edit-pdf-metadata/">Edit properties</a></li><li><a href="../ocr-pdf/">Recognise text</a></li><li><a href="../fast-web-view-pdf/">Fast web view</a></li><li><a href="../pdf-to-grayscale/">Grayscale</a></li><li><a href="../repair-pdf/">Repair</a></li><li><a href="../remove-pdf-annotations/">Remove annotations</a></li><li><a href="../straighten-scanned-pdf/">Straighten scans</a></li><li><a href="../pdf-to-word/">PDF to Word</a></li><li><a href="../pdf-to-powerpoint/">PDF to PowerPoint</a></li><li><a href="../merge-pdf/">Merge</a></li><li><a href="../alternate-mix-pdf-pages/">Alternate and mix</a></li><li><a href="../pdf-to-jpg/">PDF to images</a></li><li><a href="../pdf-to-text/">PDF to text</a></li><li><a href="../pdf-to-excel/">PDF to Excel</a></li><li><a href="../extract-images-from-pdf/">Extract images</a></li><li><a href="../compare-pdf/">Compare</a></li></ul>
+</section>
 </main>
 <footer class="sfoot"><div class="wrap"><div class="cols"><div><a class="brand" href="../"><svg><use href="#mark"/></svg><span class="wm"><span class="w">Dilia</span></span></a><p>Everyday tools that work on your device. Free, no sign-up.</p></div><div><h2>PDF</h2><ul><li><a href="../merge-pdf/">Merge PDF</a></li><li><a href="../compress-pdf/">Compress PDF</a></li><li><a href="../split-pdf/">Split PDF</a></li><li><a href="../sign-pdf/">Sign PDF</a></li><li><a href="../pdf-to-jpg/">PDF to JPG</a></li><li><a href="../pdf/">All PDF tools</a></li></ul></div><div><h2>Image</h2><ul><li><a href="../compress-image/">Compress image</a></li><li><a href="../resize-image/">Resize image</a></li><li><a href="../heic-to-jpg/">HEIC to JPG</a></li><li><a href="../crop-image/">Crop image</a></li><li><a href="../image/">All image tools</a></li></ul></div><div><h2>Life</h2><ul><li><a href="../public-holidays/">Public holidays</a></li><li><a href="../world-clock/">World clock</a></li><li><a href="../holiday-planner/">Holiday planner</a></li><li><a href="../trip-planner/">Trip planner</a></li><li><a href="../life/">All of Life</a></li></ul></div><div><h2>Play</h2><ul><li><a href="../daily-path/">Daily path</a></li><li><a href="../daily-sudoku/">Daily sudoku</a></li><li><a href="../solitaire/">Solitaire</a></li><li><a href="../chess/">Chess</a></li><li><a href="../play/">All games</a></li></ul></div><div><h2>Dilia</h2><ul><li><a href="../tools.html">All tools</a></li><li><a href="../news/">Pulse</a></li><li><a href="../blog/">Guides</a></li><li><a href="../changelog/">What's new</a></li><li><a href="../dilia-pdf/">Dilia PDF</a></li><li><a href="../free-pdf-editor/">Free PDF editor</a></li><li><a href="../free-pdf-editor-for-windows/">Windows app</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../privacy/">Privacy</a></li><li><a href="../terms/">Terms</a></li><li><a href="../contact/">Contact</a></li></ul></div></div><div class="bot"><span>&copy; <span data-year></span> Dilia</span><span>Your files are processed in your browser.</span></div></div></footer>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <div class="dropveil" id="veil" aria-hidden="true"><div><svg><use href="#mark"/></svg><p>Drop to add</p></div></div>
 
-<script src="../assets/vendor/pdf-lib.min.js"></script>
-<script src="../assets/guard.js"></script>
 <script src="../assets/vendor/pdfjs/pdf.js"></script>
-<script src="../assets/vendor/Sortable.min.js"></script>
 
 <script src="../assets/tools.js"></script>
 <script src="../assets/palette.js"></script>
 <script src="../assets/menu.js"></script>
 <script src="../assets/common.js"></script>
 <script src="../assets/kit.js"></script>
-<script src="../assets/ptool.js"></script>
+<script src="../assets/reader-print.js"></script>
+<script src="../assets/reader-mark.js"></script>
+<script src="../assets/reader.js"></script>
 </body>
 </html>

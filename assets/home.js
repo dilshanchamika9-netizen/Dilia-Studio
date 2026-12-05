@@ -128,4 +128,10 @@
   $('fit-x').addEventListener('click', () => { fit.hidden = true; });
   fit.addEventListener('mousedown', e => { if (e.target === fit) fit.hidden = true; });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !fit.hidden) fit.hidden = true; });
+  /* Choose file and paste: the same chooser as a drop */
+  const pf = $('pl-file'), dz = $('pl-drop');
+  if (pf) pf.addEventListener('change', () => { const fs = [...pf.files]; pf.value = ''; if (fs.length) showFit(fs); });
+  if (dz) { dz.addEventListener('click', e => { if (e.target === dz || e.target.closest('.pl-tx,.pl-ring')) pf.click(); });
+    addEventListener('dragenter', e => { if (hasFiles(e)) dz.classList.add('over'); }); addEventListener('drop', () => dz.classList.remove('over')); addEventListener('dragleave', () => { if (!depth) dz.classList.remove('over'); }); }
+  addEventListener('paste', e => { const fs = [...(e.clipboardData && e.clipboardData.files || [])]; if (!fs.length || /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return; e.preventDefault(); showFit(fs); });
 }

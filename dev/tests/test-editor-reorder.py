@@ -32,7 +32,7 @@ with sync_playwright() as p:
     br = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     ctx = br.new_context(accept_downloads=True, viewport={'width': 1300, 'height': 2400}); pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
-    pg.goto(B + 'edit-pdf/'); src = TMP / 'edreorder-src.pdf'; src.write_bytes(base64.b64decode(pg.evaluate(MAKE, 3)))
+    pg.goto(B + 'edit-pdf/app/'); src = TMP / 'edreorder-src.pdf'; src.write_bytes(base64.b64decode(pg.evaluate(MAKE, 3)))
     pg.set_input_files('#pick', str(src)); pg.wait_for_timeout(1800)
     ok(pg.locator('.ptools [data-pa="drag"]').count() == 3, 'a drag handle on every page')
     ok(pg.get_attribute('.ptools [data-pa="drag"]', 'aria-label').startswith('Drag page 1'), 'handle has a clear name')
@@ -65,7 +65,7 @@ with sync_playwright() as p:
     ok([x['text'] for x in r['pages']] == ['P2', 'P3', 'P1'] and [x['w'] for x in r['pages']] == [520, 540, 500], 'saved file has the new order and page sizes: %s' % r['pages'])
     ok(r['field'] == 'Kept' and r['fieldPage'] == 0, 'the form field moved with its page (field value %s, on page index %s)' % (r['field'], r['fieldPage']))
     # long document: auto-scroll while dragging near the bottom edge
-    pg.goto(B + 'edit-pdf/'); big = TMP / 'edreorder-big.pdf'; big.write_bytes(base64.b64decode(pg.evaluate(MAKE, 12)))
+    pg.goto(B + 'edit-pdf/app/'); big = TMP / 'edreorder-big.pdf'; big.write_bytes(base64.b64decode(pg.evaluate(MAKE, 12)))
     pg.set_viewport_size({'width': 1300, 'height': 800}); pg.set_input_files('#pick', str(big)); pg.wait_for_timeout(2500)
     h = handle(pg, 0); hb = h.bounding_box(); pg.mouse.move(hb['x'] + 5, hb['y'] + 5); pg.mouse.down(); pg.mouse.move(600, 790, steps=5); y0 = pg.evaluate('scrollY'); y1 = y0
     for _ in range(40):

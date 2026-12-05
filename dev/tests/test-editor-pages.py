@@ -40,7 +40,7 @@ with sync_playwright() as p:
     br = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     ctx = br.new_context(accept_downloads=True, viewport={'width': 1300, 'height': 1300}); pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
-    pg.goto(B + 'edit-pdf/'); b64 = pg.evaluate(MAKE); src = TMP / 'edpages-src.pdf'; src.write_bytes(base64.b64decode(b64))
+    pg.goto(B + 'edit-pdf/app/'); b64 = pg.evaluate(MAKE); src = TMP / 'edpages-src.pdf'; src.write_bytes(base64.b64decode(b64))
     pg.set_input_files('#pick', str(src)); pg.wait_for_timeout(1800)
     ok(pg.locator('.pblk').count() == 3 and pg.locator('.ptools [data-pa="del"]').count() == 3, 'page bar shown on every page')
     ok(pg.locator('.pins').count() == 4, '"+" add-page button before each page and after the last')
@@ -99,7 +99,7 @@ with sync_playwright() as p:
     ok(r['field'] == 'Kept', f'form field survives the page changes ({r["field"]})')
 
     # page changes alone enable Download
-    pg.goto(B + 'edit-pdf/'); pg.set_input_files('#pick', str(src)); pg.wait_for_timeout(1500)
+    pg.goto(B + 'edit-pdf/app/'); pg.set_input_files('#pick', str(src)); pg.wait_for_timeout(1500)
     ok(pg.is_disabled('#go'), 'nothing changed: Download disabled')
     pg.locator('.pblk').nth(1).locator('[data-pa="rl"]').click(); pg.wait_for_timeout(200)
     ok(not pg.is_disabled('#go'), 'a rotation alone enables Download')
@@ -110,7 +110,7 @@ with sync_playwright() as p:
 
     # every shape in the library: draw, fill, save, and the fill/line colours land in the file
     SH = ['roundrect', 'para', 'tri', 'rtri', 'diamond', 'pent', 'hex', 'arr-r', 'arr-l', 'arr-u', 'arr-d', 'star4', 'star5', 'star6', 'callrect', 'callov', 'cloud', 'heart', 'bolt']
-    pg.goto(B + 'edit-pdf/'); pg.set_input_files('#pick', str(src)); pg.wait_for_timeout(1500)
+    pg.goto(B + 'edit-pdf/app/'); pg.set_input_files('#pick', str(src)); pg.wait_for_timeout(1500)
     ok(pg.locator('.egrid .etool').count() == 24, f'Shapes menu has 24 shapes ({pg.locator(".egrid .etool").count()})')
     for k, sh in enumerate(SH):
         pg.click('.etool[data-m="shapes"]'); pg.click(f'.etool[data-t="sh-{sh}"]')
@@ -132,7 +132,7 @@ with sync_playwright() as p:
     ok(any(str(c).lower() == '#7a5cff' for c in scol), f'line colour in the file ({scol[:4]})')
     # mobile: menus usable at 390 px
     m = br.new_page(viewport={'width': 390, 'height': 844}); m.on('pageerror', lambda e: errs.append(str(e)[:200]))
-    m.goto(B + 'annotate-pdf/'); m.set_input_files('#pick', str(src)); m.wait_for_timeout(1500)
+    m.goto(B + 'annotate-pdf/app/'); m.set_input_files('#pick', str(src)); m.wait_for_timeout(1500)
     m.click('.etool[data-m="shapes"]'); m.wait_for_timeout(150); lb = m.locator('.etool[data-t="arrow"]').bounding_box()
     ok(lb is not None and lb['x'] >= 0 and lb['x'] + lb['width'] <= 390 and m.locator('.etool[data-t="arrow"]').is_visible(), 'Shapes menu fits a phone screen')
     m.click('.etool[data-t="arrow"]'); ok(m.evaluate("document.querySelector('#ws').dataset.tool") == 'arrow', 'arrow picked on phone')

@@ -3,7 +3,7 @@ even when headings, address blocks and a footer cross the table's columns (the o
 import sys, io, zipfile
 import openpyxl
 from playwright.sync_api import sync_playwright
-B = 'http://127.0.0.1:8766/pdf-to-excel/'
+B = 'http://127.0.0.1:8766/pdf-to-excel/app/'
 FX = 'dev/tests/fixtures/invoice-table.pdf'
 fails = []
 def ck(n, c, i=''):

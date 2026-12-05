@@ -1133,6 +1133,73 @@ _f = ROOT / 'public-holidays' / 'index.html'; _t = _f.read_text(); assert _t.cou
 _f.write_text(_t.replace('<!--hy-links-->', '<link rel="stylesheet" href="../assets/holiday-year.css"><h2>2027 holidays by country</h2>\n  <ul class="hylinks">' + ''.join(f'<li><a href="{p["slug"]}/{p["year"]}/">{p["name"]}</a></li>' for p in sorted(_hy, key=lambda p: p['name'])) + '</ul>'))
 _sp.run(['node', str(ROOT / 'dev' / 'make-holiday-pages.mjs')], check=True)
 
+# ---------------- one PDF workspace (owner rule 10, fingertips): every PDF tool address opens the PDF workspace ----------------
+# /merge-pdf/ shows the reader workspace with Merge ready and the tool's own words for Google; the tool screen itself moves to
+# /merge-pdf/app/ (noindex), which the workspace shows inside its work area. Tools that start from non-PDF files keep their page.
+(ROOT / 'merge-pdf' / 'index.html').write_text((ROOT / 'dev' / 'src' / 'merge-pdf.html').read_text())   # merge is hand-written
+_RJS = (ROOT / 'assets' / 'reader.js').read_text()
+WS_GROUPS = [(g, ids) for g, ids in re.findall(r"\['([^']+)', \[((?:'[a-z0-9]+',? ?)+)\]\]", _RJS.split('const APPTOOLS = [', 1)[1].split('];', 1)[0])]
+WS_GROUPS = [(g, re.findall(r"'([a-z0-9]+)'", ids)) for g, ids in WS_GROUPS]
+WS_IDS = [i for _, ids in WS_GROUPS for i in ids]
+assert len(WS_IDS) >= 40, WS_IDS
+_TJS = (ROOT / 'assets' / 'tools.js').read_text()
+TNAME = dict(re.findall(r"id: '([^']+)', slug: '[^']+', name: '([^']+)'", _TJS))
+TDESC = dict(re.findall(r"id: '([^']+)', slug: '[^']+', name: '[^']+',(?: g\w+: '[^']*',)* desc: '([^']+)'", _TJS))
+_SEO = re.compile(r'<!-- seo -->.*?<!-- /seo -->\n?', re.S)
+def _attr(x): return x.replace('&', '&amp;').replace('"', '&quot;').replace('<', '&lt;')
+def ws_steps(tid, name):
+    first = 'Choose two or more PDFs (or drop them anywhere).' if tid in ('merge', 'mix', 'compare') else 'Open your PDF, or drop it anywhere on the page.'
+    return [first, f'{name} opens straight away, with the whole Dilia PDF toolbar still in reach.', 'Press Apply. You see the final version, every page, before anything is saved.', 'Download it, or carry on with another tool on the same file.']
+_reader_base = up(reader_page())
+for tid in WS_IDS:
+    slug = SLUGS[tid]; d = ROOT / slug; src = (d / 'index.html').read_text()
+    # 1) the tool screen, one folder down, for the workspace frame (and for tests); never indexed
+    appv = _SEO.sub('', src)
+    appv = re.sub(r'(href|src|content)="\.\./', r'\1="../../', appv)
+    appv = appv.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">', 1)
+    appv = re.sub(r'<link rel="canonical"[^>]*>\n?', '', appv)
+    (d / 'app').mkdir(exist_ok=True); (d / 'app' / 'index.html').write_text(appv)
+    # 2) the public address: the workspace with this tool ready
+    title = re.search(r'<title>([^<]*)</title>', src).group(1)
+    desc = re.search(r'<meta name="description" content="([^"]*)">', src).group(1)
+    h1 = re.sub(r'<[^>]+>', '', re.search(r'<h1[^>]*>(.*?)</h1>', src, re.S).group(1)).strip()
+    lm = re.search(r'<p class="lead">(.*?)</p>', src, re.S); lead = re.sub(r'<[^>]+>', '', lm.group(1)).strip() if lm else TDESC.get(tid, '')
+    name = TNAME.get(tid, h1); multi = tid in ('merge', 'mix', 'compare')
+    cta = 'Choose PDFs' if multi else 'Open PDF'
+    h = _reader_base
+    h = re.sub(r'<title>[^<]*</title>', '<title>' + title.replace('\\', '\\\\') + '</title>', h, count=1)
+    h = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="' + _attr(desc) + '">', h, count=1)
+    h = h.replace('<link rel="manifest" href="manifest.webmanifest">\n', '')
+    h = h.replace('<div class="rd" id="rd" data-state="start">', f'<div class="rd" id="rd" data-state="start" data-tool="{tid}">')
+    h = h.replace('  <h1 class="vh">Dilia PDF reader</h1>\n', '')
+    h = h.replace('<h2>Dilia PDF</h2>\n        <p>Open and read PDFs with tabs, bookmarks, search, layers, attachments, print, measure and read aloud. Your files stay on this device.</p>',
+                  f'<span class="rkick">PDF workspace · {len(WS_IDS)} tools in one place</span>\n        <h1>{_attr(h1)}</h1>\n        <p>{_attr(lead)} Nothing is uploaded.</p>')
+    h = h.replace('<button type="button" class="btn go" id="rStartOpen">Open PDF</button><span>or drop PDFs anywhere</span>',
+                  f'<button type="button" class="btn go" id="rStartOpen">{cta}</button><span>or drop {"them" if multi else "it"} anywhere</span>')
+    h = re.sub(r'\s*<div class="rhow" id="rhow">.*?</div>', '', h, count=1, flags=re.S)
+    links = ''.join(f'<li><a href="../{SLUGS[i]}/"' + (' aria-current="page"' if i == tid else '') + f'>{_attr(TNAME.get(i, i))}</a></li>' for i in WS_IDS if i in SLUGS)
+    steps = ''.join(f'<li>{x}</li>' for x in ws_steps(tid, name))
+    about = (f'<section class="rabout rwsabout wrap" aria-label="About {_attr(name)}">\n  <h2>How to use {_attr(name)}</h2>\n  <p>{_attr(lead)} It runs in your browser: the file is not uploaded and stays on your device.</p>\n'
+             f'  <ol>{steps}</ol>\n  <h2>Every PDF tool in one workspace</h2>\n  <p>Switch tools without opening your file again. Your edits stay editable until you close the tab.</p>\n  <ul class="rwsall">{links}</ul>\n</section>')
+    h = re.sub(r'\n?<section class="rabout wrap".*?</section>', '', h, count=1, flags=re.S)
+    h = h.replace('\n</main>', '\n' + about + '\n</main>', 1)
+    assert f'data-tool="{tid}"' in h and '<h1>' in h and 'rwsabout' in h, slug
+    (d / 'index.html').write_text(h)
+print('workspace:', len(WS_IDS), 'PDF tool addresses open the PDF workspace')
+
+# Home (PDF first): the quick launcher and the full PDF tool grid come from the same list, so they never drift
+TICON = {m.group(1): m.group(2) for m in re.finditer(r"\{ id: '([^']+)'[^}]*?icon: '([^']+)'", _TJS)}
+def _svg(d): return f'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{d}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+GNAME = {'Edit and review': 'Edit and sign', 'Stamp and number': 'Stamp and number', 'Protect and optimise': 'Protect and optimise', 'Combine and convert': 'Combine and convert', 'Pages': 'Pages'}
+GCLS = ['g1', 'g2', 'g3', 'g4', 'g5']
+quick = ''.join(f'<a class="pl-q {GCLS[[k for k, (_, ids) in enumerate(WS_GROUPS) if i in ids][0]]}" href="{SLUGS[i]}/"><i>{_svg(TICON.get(i, ""))}</i>{_attr(TNAME[i])}</a>' for i in ['edit', 'sign', 'merge', 'compress', 'pdf2word', 'protect'])
+grid = '<div class="pdfx-grid">' + ''.join(f'<div class="pg-col {GCLS[k]}"><h3>{GNAME.get(g, g)}<span>{len([i for i in ids if i in SLUGS])}</span></h3><ul>' + ''.join(f'<li><a href="{SLUGS[i]}/"><i>{_svg(TICON.get(i, ""))}</i>{_attr(TNAME[i])}</a></li>' for i in ids if i in SLUGS) + '</ul></div>' for k, (g, ids) in enumerate(WS_GROUPS)) + '</div>'
+_hp = ROOT / 'index.html'; _hs = _hp.read_text()
+_hs = re.sub(r'<!-- plquick -->.*?<!-- /plquick -->', lambda m: '<!-- plquick --><div class="pl-quick">' + quick + '</div><!-- /plquick -->', _hs, flags=re.S)
+_hs = re.sub(r'<!-- pdfgrid -->.*?<!-- /pdfgrid -->', lambda m: '<!-- pdfgrid -->' + grid + '<!-- /pdfgrid -->', _hs, flags=re.S)
+assert 'pl-quick' in _hs and 'pdfx-grid' in _hs
+_hp.write_text(_hs)
+
 import importlib.util as _nu
 _s = _nu.spec_from_file_location('navpass', str(ROOT / 'dev' / 'navpass.py')); _n = _nu.module_from_spec(_s); _s.loader.exec_module(_n)
 print('menu updated on', _n.run(), 'pages')

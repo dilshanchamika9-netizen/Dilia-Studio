@@ -1170,7 +1170,7 @@ function summary() {
   go.disabled = busy || !doc || (!n && !fc && !pc) || bad || badLink || badField;
   note.textContent = !doc ? 'Add a PDF to start.' : badLink ? 'A link needs a web address starting with https:// (or mailto:), or a page to jump to.' : badField ? 'Each new form field needs its own name, different from the fields already in the PDF. Dropdowns need at least one choice.' : bad ? 'Some text uses letters these fonts cannot save. Change or remove the marked text.'
     : objs.some(o => o.type === 'redact') ? `${plural(objs.filter(o => o.type === 'redact').length, 'redaction')} on ${plural(new Set(objs.filter(o => o.type === 'redact').map(o => o.p)).size, 'page')}. Those pages are saved as pictures, so the hidden content cannot be recovered. Check every black box first.`
-    : !n && !fc && !pc ? 'Make a change, then download.' : `${plural(n + pc, 'change')}${fc ? ` and ${plural(fc, 'filled field')}` : ''} will be saved into the PDF.`;
+    : !n && !fc && !pc ? (Kit.APP ? 'Make a change, then press Apply to see the final version.' : 'Make a change, then download.') : `${plural(n + pc, 'change')}${fc ? ` and ${plural(fc, 'filled field')}` : ''} will be saved into the PDF.`;
 }
 
 /* ---------- saving ---------- */

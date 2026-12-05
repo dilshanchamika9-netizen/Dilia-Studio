@@ -19,7 +19,7 @@ async def frame(pg):
                     if await f.evaluate("document.readyState") == 'complete': return f
                 except Exception: pass
         await pg.wait_for_timeout(150)
-async def add_text(pg, f, words, fx=.25, fy=.55):
+async def add_text(pg, f, words, fx=.25, fy=.3):
     await f.click('.etools [data-t=text]')
     await f.locator('.epage').nth(0).evaluate("(e,fy)=>e.scrollIntoView({block:'start'})", fy); await pg.wait_for_timeout(200)
     bb = await f.locator('.epage').nth(0).bounding_box()
@@ -94,7 +94,7 @@ async def run(vp, name):
         ck(f'{name}: it is selected', await f.locator('.obj.sel').count() == 1)
         # 3) change it, add another, apply: old text gone, no duplicate
         o = f.locator('.obj.sel'); await o.dblclick(); await pg.keyboard.press('Control+a'); await pg.keyboard.type('Second note 222'); await pg.keyboard.press('Escape')
-        await add_text(pg, f, 'Third note 333', .6, .6)
+        await add_text(pg, f, 'Third note 333', .6, .36)
         await f.click('#go'); await pg.wait_for_timeout(2500)
         t = text_of(await tab_bytes(pg))
         ck(f'{name}: changed text saved', 'Second note 222' in t, t[-200:])

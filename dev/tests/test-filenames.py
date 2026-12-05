@@ -15,7 +15,7 @@ for e in ENGINES:
     s = (ROOT / 'assets' / (e + '.js')).read_text()
     bad = re.findall(r"""(?:fallback:\s*|cleanName\([^;]*?,\s*(?:[A-Z]+ \? )?|\.value = (?:multi \? )?)['"]Dilia[-_ ][^'"]*['"]""", s)
     ok(not bad, f'assets/{e}.js brand default name: {bad[:3]}')
-for f in ['dev/make-pages.py', 'merge-pdf/index.html']:
+for f in ['dev/make-pages.py', 'dev/src/merge-pdf.html']:
     bad = re.findall(r"""defname=['"]Dilia|value=["']Dilia-""", (ROOT / f).read_text())
     ok(not bad, f'{f}: brand default name {bad[:3]}')
 gen = [p for p in ROOT.glob('*/index.html') if re.search(r'id="outName"[^>]*value="Dilia-', p.read_text())]
@@ -26,9 +26,9 @@ pdf = tmp / 'Quarterly Report 2026.pdf'; shutil.copy(ROOT / 'dev/tests/fixtures/
 pdf2 = tmp / 'Appendix.pdf'; shutil.copy(ROOT / 'dev/tests/fixtures/edge.pdf', pdf2)
 png = tmp / 'Holiday Photo.png'
 pass   # written below with the browser (a real PNG)
-CASES = [('split-pdf/', [pdf], 'Quarterly Report 2026', None), ('merge-pdf/', [pdf, pdf2], 'Quarterly Report 2026', None),
+CASES = [('split-pdf/app/', [pdf], 'Quarterly Report 2026', None), ('merge-pdf/app/', [pdf, pdf2], 'Quarterly Report 2026', None),
          ('jpg-to-pdf/', [png], 'Holiday Photo', None), ('compress-image/', [png], 'Holiday Photo', None),
-         ('pdf-to-text/', [pdf], 'Quarterly Report 2026', None), ('watermark-pdf/', [pdf], 'Quarterly Report 2026', 'empty')]
+         ('pdf-to-text/app/', [pdf], 'Quarterly Report 2026', None), ('watermark-pdf/app/', [pdf], 'Quarterly Report 2026', 'empty')]
 with sync_playwright() as p:
     br = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     _pg = br.new_page(viewport={'width': 64, 'height': 48}); _pg.set_content('<body style="margin:0;background:#e5007d"></body>'); _pg.screenshot(path=str(png)); _pg.close()

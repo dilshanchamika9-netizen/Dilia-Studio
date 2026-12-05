@@ -73,8 +73,8 @@ def record(ctx, store):
 def worker(part, nparts, fx_dir):
     from playwright.sync_api import sync_playwright
     fx = {k: pathlib.Path(fx_dir) / v for k, v in json.loads((pathlib.Path(fx_dir) / 'index.json').read_text()).items()}
-    pages = sorted(p.parent.relative_to(ROOT).as_posix() + '/' for p in ROOT.glob('*/index.html')
-                   if p.parent.name not in {'blog', 'assets', 'dev', 'desktop', 'node_modules'} and 'type="file"' in p.read_text())
+    pages = sorted(p.parent.relative_to(ROOT).as_posix() + '/' for p in list(ROOT.glob('*/index.html')) + list(ROOT.glob('*/app/index.html'))   # PDF tools run at /<slug>/app/
+                   if p.parent.relative_to(ROOT).parts[0] not in {'blog', 'assets', 'dev', 'desktop', 'node_modules'} and 'type="file"' in p.read_text() and 'class="rd" id="rd"' not in p.read_text())
     mine = [p for i, p in enumerate(pages) if i % nparts == part]
     res = {'checked': 0, 'pressed': 0, 'problems': [], 'websockets': 0}
     with sync_playwright() as p:
@@ -104,8 +104,8 @@ def worker(part, nparts, fx_dir):
 def operations(fx):
     from playwright.sync_api import sync_playwright
     problems, done = [], 0
-    CASES = [('merge-pdf/', ['pdf', 'pdf2']), ('split-pdf/', ['pdf']), ('compress-pdf/', ['pdf']), ('split-pdf/', ['big']), ('watermark-pdf/', ['pdf']),
-             ('pdf-to-text/', ['pdf']), ('jpg-to-pdf/', ['png']), ('compress-image/', ['png']), ('resize-image/', ['png'])]
+    CASES = [('merge-pdf/app/', ['pdf', 'pdf2']), ('split-pdf/app/', ['pdf']), ('compress-pdf/app/', ['pdf']), ('split-pdf/app/', ['big']), ('watermark-pdf/app/', ['pdf']),
+             ('pdf-to-text/app/', ['pdf']), ('jpg-to-pdf/', ['png']), ('compress-image/', ['png']), ('resize-image/', ['png'])]
     with sync_playwright() as p:
         br = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         for path, kinds in CASES:
