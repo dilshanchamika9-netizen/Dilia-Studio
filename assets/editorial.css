@@ -280,3 +280,24 @@ html[data-theme=dark] .pl-drop .pl-tx small{color:#aab2c3}
 .ed-right .st-proud{margin-top:26px}
 @media (max-width:1000px){.ed-right .ed-demo{zoom:1}}
 .ed-right .st-ring{display:none}
+/* hero v3 (owner 6 Dec 2026): app-store standard, the official Store button sits beside the search under the main action;
+   the product picture fills the right column on its own; no empty band under the hero */
+.ed-home .ed-hero{align-items:center;padding:22px 0 30px}
+.ed-right{padding-top:0}
+.ed-right .ed-demo{zoom:1}
+.ed-right .st-ring{display:block}
+.hero-row{display:flex;gap:12px;align-items:stretch;margin-top:14px;width:min(560px,100%)}
+.hero-row .finder{margin-top:0!important;flex:1;min-width:0}
+.st-hero{display:inline-flex;align-items:center;gap:12px;padding:0 20px;border-radius:16px;background:#0b1220;color:#fff;text-decoration:none;white-space:nowrap;flex:none;position:relative;overflow:hidden;box-shadow:0 14px 30px -14px #0078d4;transition:transform .15s}
+.st-hero:before{content:"";position:absolute;inset:-1px;border-radius:17px;padding:1.5px;background:conic-gradient(from var(--pl-a),#00a4ef,#7fba00,#ffb900,#f25022,#00a4ef);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:pl-aur 6s linear infinite}
+.st-hero:hover{transform:translateY(-1px)}
+.st-hero .wl4{width:26px;height:26px}
+.st-hero span{display:flex;flex-direction:column;font:700 16px/1.1 var(--font)}.st-hero small{font:500 11px var(--font);color:#c9cfdb}
+html[data-theme=dark] .st-hero{background:#f4f6fb;color:#0b1220}html[data-theme=dark] .st-hero small{color:#4b5563}
+.st-line{display:flex;align-items:center;gap:7px;margin:10px 4px 0;font-size:13px;color:var(--ed-mut);flex-wrap:wrap}
+.st-line svg{width:16px;height:16px;color:#0f7a43;flex:none}.st-line b{color:var(--ed-ink);font-weight:650}
+.ed-home .pdfx{padding-top:56px}
+@media (prefers-reduced-motion:reduce){.st-hero:before{animation:none}}
+@media (max-width:640px){.hero-row{flex-direction:column}.st-hero{justify-content:center;padding:12px 20px}}
+.st-line{display:block;line-height:1.5}.st-line svg{display:inline-block;vertical-align:-3px;margin-right:6px}
+.hero-row{align-items:center}.st-hero{height:64px}
