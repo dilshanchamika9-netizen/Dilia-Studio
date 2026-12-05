@@ -254,9 +254,11 @@
 :root[data-theme=dark] .rtop{background:#0b1120}
 :root[data-theme=dark] .rmenu{background:#131b30;box-shadow:0 12px 40px -10px #00000066,0 0 0 1px #0b12201a}
 :root[data-theme=dark] .rrback,:root[data-theme=dark] .rrx{background:#131b30}
-:root[data-theme=dark] .rrpg{background:#131b30;box-shadow:-24px 30px 60px -24px #00000055,0 0 0 1px #0b12200d}
-:root[data-theme=dark] .rrbadge{background:#131b30;box-shadow:0 10px 24px -8px #00000040}
-:root[data-theme=dark] .rrchip{background:#131b30}
+:root[data-theme=dark] .rrstage{background:#131b30;box-shadow:0 20px 50px -30px #00000055}
+:root[data-theme=dark] .rrok{background:#00ff7926}
+:root[data-theme=dark] .rrpages{background:#0b1120}
+:root[data-theme=dark] .rrp{background:#131b30;box-shadow:0 1px 3px #00000026,0 8px 20px -12px #00000040}
+:root[data-theme=dark] .rrpn{color:var(--muted);background:#131b30d9}
 :root[data-theme=dark] .rrfn{background:#131b30}
 :root[data-theme=dark] .rrsec{background:#131b30}
 :root[data-theme=dark] .rrsec:hover,:root[data-theme=dark] .rrtile:hover,:root[data-theme=dark] .rrch:not(:disabled):hover{background:#0000ff26}

@@ -910,29 +910,35 @@ addEventListener('message', async e => {
     const nt = NEWDOC.has(id) ? await openOne(file, null, { dirty: true }) : await openOne(file, t.handle, { replace: t, dirty: true });
     if (!nt) return;
     if (!NEWDOC.has(id) && ses && ses.base instanceof ArrayBuffer) nt.session = { ...ses, file: nt.file, tool: id };
-    showReady(nt, id, ses);
+    nt.lastTool = id; showReady(nt, id, ses);
   }
 });
 /* ---------- Ready screen: after a tool is applied, everything needed next is one click away ---------- */
 const RI = { dl: 'M12 4v11m0 0-4-4m4 4 4-4M5 20h14', save: 'M5 4h11l3 3v13H5zM8 4v5h7M8 20v-6h8v6', saveas: 'M5 4h11l3 3v13H5zM8 4v5h7M12 13v6M9 16h6',
   print: 'M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z', back: 'M15 18l-6-6 6-6', x: 'M6 6l12 12M18 6 6 18', ok: 'M5 12l5 5 9-10', find: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
-  file: 'M6 3h8l4 4v14H6zM14 3v4h4', edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4' };
+  file: 'M6 3h8l4 4v14H6zM14 3v4h4', edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4', minus: 'M5 12h14', plus: 'M12 5v14M5 12h14', fit: 'M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4' };
 const svgI = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; };
 const rbtn = (cls, icon, label, fn) => { const b = el('button', cls); b.type = 'button'; if (icon) b.append(svgI(icon)); b.append(el('span', '', label)); if (fn) b.addEventListener('click', fn); return b; };
-var ready = { box: null, t: null };
-function closeReady(focusView) { if (ready.box) { ready.box.remove(); ready.box = null; } ready.t = null; if (focusView) view.focus(); }
+var ready = { box: null, t: null, view: null };
+function closeReady(focusView) { if (ready.view) { ready.view.stop(); ready.view = null; } if (ready.box) { ready.box.remove(); ready.box = null; } ready.t = null; if (focusView) view.focus(); }
 function showReady(t, id, ses) {
   closeReady();
-  const d = TOOLDEF[id] || { name: 'Tool' }, edits = EDITORS.has(id), live = liveSession(t), changes = ses && Array.isArray(ses.changes) ? ses.changes.slice(0, 30) : [];
+  const d = TOOLDEF[id] || { name: 'Changes made' }, edits = EDITORS.has(id), live = liveSession(t), changes = ses && Array.isArray(ses.changes) ? ses.changes.slice(0, 30) : [];
   const box = el('div', 'rready'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'rReadyH');
   const top = el('div', 'rrtop');
   if (edits && live) top.append(rbtn('rrback', RI.back, 'Back to editing', () => openTool(live.tool)));
   const x = rbtn('rrx', RI.x, 'Close', () => closeReady(true)); x.title = 'Close and view the document (Esc)'; top.append(x);
   const wrap = el('div', 'rrwrap');
-  const stage = el('div', 'rrstage'), pg = el('div', 'rrpg'), cv = el('canvas'), badge = el('span', 'rrbadge'); badge.append(svgI(RI.ok)); pg.append(cv, badge);
-  const meta = el('div', 'rrmeta'); [plural(t.n, 'page'), kb(t.size), edits && changes.length ? plural(changes.length, 'change') : d.name, 'Processed on your device'].forEach(m => meta.append(el('span', 'rrchip', m)));
-  stage.append(pg, meta);
+  const stage = el('section', 'rrstage'); stage.setAttribute('aria-label', 'Final version of ' + t.name);
+  const vh = el('div', 'rrvh'), vt = el('div', 'rrvt'), ok = el('span', 'rrok'); ok.append(svgI(RI.ok));
+  vt.append(ok, el('b', '', 'Final version'), el('small', '', [plural(t.n, 'page'), kb(t.size), edits && changes.length ? plural(changes.length, 'change') : d.name].join(' · ')));
+  const zl = el('span', 'rrzl', 'Fit'), zb = (cls, icon, label, fn) => { const b = rbtn('rrzb ' + cls, icon, '', fn); b.setAttribute('aria-label', label); b.title = label; return b; };
+  const zoom = el('div', 'rrzoom'); zoom.append(zb('out', RI.minus, 'Zoom out (Ctrl -)', () => fv.zoom(-1)), zl, zb('in', RI.plus, 'Zoom in (Ctrl +)', () => fv.zoom(1)), zb('fit', RI.fit, 'Fit width (Ctrl 0)', () => fv.zoom(0)));
+  vh.append(vt, zoom);
+  const pages = el('div', 'rrpages'); pages.tabIndex = 0; pages.setAttribute('aria-label', 'Final version pages. Scroll to check every page.');
+  stage.append(vh, pages);
+  const fv = finalView(t, pages, zl);
   const main = el('div', 'rrmain');
   const h = el('h2', 'rrh'); h.id = 'rReadyH'; h.append('Your PDF is ', el('span', '', 'ready.'));
   const saveLabel = DESK || t.handle ? 'Save' : 'Download';
@@ -959,10 +965,48 @@ function showReady(t, id, ses) {
       const tx = el('span'); tx.append(el('b', '', TOOLDEF[tid].name), el('small', '', desc)); b.append(ic, tx); b.addEventListener('click', () => openTool(tid)); nx.append(b); });
   const all = rbtn('rrall', RI.find, 'All tools', () => { closeReady(); toolsMenu(); });
   main.append(nx, all);
-  wrap.append(stage, main); box.append(top, wrap); $('.rbody').append(box); ready.box = box; ready.t = t;
-  big.focus();
-  (async () => { try { const page = await t.doc.getPage(1), v0 = page.getViewport({ scale: 1 }), sc = Math.min(2, (devicePixelRatio || 1)) * 300 / v0.width, v = page.getViewport({ scale: sc });
-    cv.width = Math.round(v.width); cv.height = Math.round(v.height); await page.render({ canvasContext: cv.getContext('2d'), viewport: v }).promise; } catch (e) { cv.remove(); } })();
+  wrap.append(stage, main); box.append(top, wrap); $('.rbody').append(box); ready.box = box; ready.t = t; ready.view = fv;
+  fv.start(); big.focus({ preventScroll: true });
+}
+/* the final version, large and scrollable, so every page can be checked before it is downloaded or saved */
+function finalView(t, pages, zl) {
+  const MAXZ = 4, MINZ = .4, CAP = 300;                  // z = multiple of fit width
+  let z = 1, sizes = [], fit = 1, alive = true, ro = null, io = null; const tasks = new Map();
+  const items = [];
+  const inner = () => Math.max(120, pages.clientWidth - 28);
+  function layout() {
+    fit = inner() / (sizes[0] ? sizes[0].w : 595);
+    const sc = fit * z; zl.textContent = z === 1 ? 'Fit' : Math.round(sc * 100) + '%';
+    items.forEach((it, i) => { const sz = sizes[i] || sizes[0] || { w: 595, h: 842 }; const w = Math.round(sz.w * sc), h = Math.round(sz.h * sc);
+      if (it.w !== w) { it.w = w; it.h = h; it.box.style.width = w + 'px'; it.box.style.height = h + 'px'; it.done = 0; if (it.seen) draw(i); } });
+  }
+  async function draw(i) {
+    const it = items[i]; if (!alive || !it || it.done === it.w) return; it.done = it.w;
+    const old = tasks.get(i); if (old) { try { old.cancel(); } catch (e) { /* gone */ } }
+    try { const page = await t.doc.getPage(i + 1); if (!alive) return;
+      const dpr = Math.min(2, devicePixelRatio || 1), v0 = page.getViewport({ scale: 1 }), v = page.getViewport({ scale: it.w / v0.width * dpr });
+      const cv = el('canvas'); cv.width = Math.round(v.width); cv.height = Math.round(v.height);
+      const task = page.render({ canvasContext: cv.getContext('2d'), viewport: v }); tasks.set(i, task); await task.promise; tasks.delete(i);
+      if (!alive || it.done !== it.w) return; it.box.textContent = ''; it.box.append(cv, el('span', 'rrpn', 'Page ' + (i + 1)));
+    } catch (e) { if (e && e.name === 'RenderingCancelledException') return; it.done = 0; }
+  }
+  return {
+    async start() {
+      const n = Math.min(t.n, CAP);
+      for (let i = 0; i < n; i++) { const b = el('div', 'rrp'); b.setAttribute('aria-label', 'Page ' + (i + 1)); pages.append(b); items.push({ box: b, w: 0, h: 0, done: 0, seen: false }); }
+      if (t.n > CAP) pages.append(el('p', 'rrmore', 'The first ' + CAP + ' pages are shown here. Close this screen to see the rest.'));
+      try { const p1 = await t.doc.getPage(1), v = p1.getViewport({ scale: 1 }); sizes[0] = { w: v.width, h: v.height }; } catch (e) { /* default A4 */ }
+      if (!alive) return; layout();
+      io = new IntersectionObserver(es => es.forEach(en => { const i = items.findIndex(it => it.box === en.target); if (i < 0) return; items[i].seen = en.isIntersecting; if (en.isIntersecting) draw(i); }), { root: pages, rootMargin: '600px 0px' });
+      items.forEach(it => io.observe(it.box));
+      ro = new ResizeObserver(() => layout()); ro.observe(pages);
+      for (let i = 1; i < n && alive; i++) { try { const v = (await t.doc.getPage(i + 1)).getViewport({ scale: 1 }); sizes[i] = { w: v.width, h: v.height }; } catch (e) { break; } }
+      if (alive) layout();
+    },
+    zoom(dir) { const nz = dir === 0 ? 1 : Math.min(MAXZ, Math.max(MINZ, Math.round((z * (dir > 0 ? 1.25 : 0.8)) * 100) / 100)); if (Math.abs(nz - 1) < .06) z = 1; else z = nz;
+      const top = pages.scrollTop / Math.max(1, pages.scrollHeight); layout(); pages.scrollTop = top * pages.scrollHeight; },
+    stop() { alive = false; if (io) io.disconnect(); if (ro) ro.disconnect(); tasks.forEach(k => { try { k.cancel(); } catch (e) { /* gone */ } }); tasks.clear(); }
+  };
 }
 $('.rtop').addEventListener('click', e => { if (ready.box && e.target.closest('button,[role=tab]')) closeReady(); }, true);
 addEventListener('keydown', e => { if (ready.box && e.key === 'Escape' && !dlg.open) { e.preventDefault(); e.stopImmediatePropagation(); closeReady(true); } }, true);
@@ -997,7 +1041,18 @@ async function saveDoc(t, as) {
   }
   downloadCopy(t); t.dirty = false; mark(t); return true;
 }
-$('#rSave').addEventListener('click', () => saveDoc(T, false));
+const saveWord = t => DESK || (t && t.handle) ? 'Save' : 'Download';
+function saveFlow(t) {          // website: a changed file opens the final version first, then Download (or Save over the file) from there
+  if (!t) { toast('Open a PDF first.'); return; }
+  if (!DESK && t.dirty && !(ready.box && ready.t === t)) { const s = liveSession(t); showReady(t, s ? s.tool : t.lastTool, s); return; }
+  saveDoc(t, false);
+}
+function syncSave() {
+  const w = saveWord(T), b = $('#rSave'), lab = b && b.querySelector('.rdl'), d = w === 'Save' ? RI.save : RI.dl;
+  if (b) { if (lab) lab.textContent = w; b.setAttribute('aria-label', w); b.title = w + ' (Ctrl+S)'; const pth = b.querySelector('svg path'); if (pth) pth.setAttribute('d', d); }
+  const db = document.querySelector('.rdock .rdk.save'); if (db) { db.querySelector('span:last-child').textContent = w; const pth = db.querySelector('svg path'); if (pth) pth.setAttribute('d', d); }
+}
+$('#rSave').addEventListener('click', () => saveFlow(T));
 $('#rSaveAs').addEventListener('click', () => { if (T) saveDoc(T, true); });
 $('#rSideX').addEventListener('click', () => toggleSide(false));
 addEventListener('beforeunload', e => { if (tabs.some(t => t.dirty)) { e.preventDefault(); e.returnValue = ''; } });
@@ -1084,7 +1139,8 @@ addEventListener('keydown', e => {
   if (c && !e.shiftKey && k.toLowerCase() === 'z' && !typing && T.undo && T.undo.length) { e.preventDefault(); undoRemove(); return; }
   if (c && !e.shiftKey && k.toLowerCase() === 'f') { e.preventDefault(); openFind(); return; }
   if (c && !e.shiftKey && k.toLowerCase() === 'p') { e.preventDefault(); printDoc(); return; }
-  if (c && k.toLowerCase() === 's') { e.preventDefault(); saveDoc(T, e.shiftKey); return; }
+  if (c && k.toLowerCase() === 's') { e.preventDefault(); if (e.shiftKey) saveDoc(T, true); else saveFlow(T); return; }
+  if (ready.box && ready.view && c && !e.shiftKey && ['+', '=', '-', '0'].includes(k)) { e.preventDefault(); ready.view.zoom(k === '0' ? 0 : k === '-' ? -1 : 1); return; }
   if (c && !e.shiftKey && k.toLowerCase() === 'd') { e.preventDefault(); properties(); return; }
   if (c && !e.shiftKey && k.toLowerCase() === 'l') { e.preventDefault(); full(); return; }
   if (c && !e.shiftKey && k.toLowerCase() === 'h') { e.preventDefault(); readMode(); return; }
@@ -1111,7 +1167,7 @@ addEventListener('keydown', e => {
 /* ---------- Menu: every command in one place, with its shortcut ---------- */
 const mbtn = $('#rMenu'), mbox = el('div', 'rmenu'); mbox.id = 'rmenu'; mbox.hidden = true; mbox.setAttribute('role', 'menu'); mbox.setAttribute('aria-label', 'Menu'); app.append(mbox);
 const MENU = [
-  ['File', [['Open PDF...', 'Ctrl+O', () => openPicker()], ['New tab', 'Ctrl+T', () => showBlank()], ['Save', 'Ctrl+S', () => saveDoc(T, false), 1], ['Save as...', 'Ctrl+Shift+S', () => saveDoc(T, true), 1],
+  ['File', [['Open PDF...', 'Ctrl+O', () => openPicker()], ['New tab', 'Ctrl+T', () => showBlank()], ['Save', 'Ctrl+S', () => saveFlow(T), 1], ['Save as...', 'Ctrl+Shift+S', () => saveDoc(T, true), 1],
     ['Print...', 'Ctrl+P', () => printDoc(), 1], ['Document properties', 'Ctrl+D', () => properties(), 1], ['Close this tab', '', () => closeTab(T), 1]]],
   ['Edit and convert', [['Edit text and images', '', () => openTool('edit'), 1], ['Edit, sign or change this PDF...', '', () => toolsMenu(), 1], ['PDF to Word', '', () => openTool('pdf2word'), 1], ['Find in document', 'Ctrl+F', () => openFind(), 1]]],
   ['View', [['Show or hide panels', 'F4', () => toggleSide(), 1], ['Full screen', 'Ctrl+L', () => full(), 1], ['Read mode', 'Ctrl+H', () => readMode(), 1], ['Night reading', '', () => night(), 1],
@@ -1162,7 +1218,7 @@ const st = el('span', 'rdst'); st.setAttribute('aria-live', 'polite');
 const fold = el('button', 'rdfold'); fold.type = 'button'; fold.addEventListener('click', () => setDeck(!dk.open));
 dk1.append(cmdWrap, seg, st, fold); deck.append(dk1, dk2);
 function setDeck(on) { dk.open = on; try { localStorage.setItem('dilia-deck', on ? 'open' : 'closed'); } catch (e) { /* ignore */ } deck.classList.toggle('shut', !on); fold.textContent = ''; fold.append(svgI(on ? DKI.up : DKI.down)); fold.setAttribute('aria-label', on ? 'Hide the tool buttons' : 'Show the tool buttons'); fold.title = fold.getAttribute('aria-label'); fold.setAttribute('aria-expanded', on); if (T) relayout(T, true); }
-function deckStatus() { const t = T; st.textContent = ''; if (!t) return; st.classList.toggle('dirty', !!t.dirty); st.append(el('i'), t.dirty ? 'Not saved yet' : 'All changes saved'); }
+function deckStatus() { const t = T; syncSave(); st.textContent = ''; if (!t) return; st.classList.toggle('dirty', !!t.dirty); st.append(el('i'), t.dirty ? 'Not saved yet' : 'All changes saved'); }
 const moved = {};       // existing toolbar buttons, moved into the deck with a label (they keep their ids and handlers)
 function mv(id, label) { const b = moved[id] || $('#' + id); if (!b) return null; if (!moved[id]) { [...b.childNodes].forEach(n => { if (n.nodeName.toLowerCase() !== 'svg') n.remove(); }); b.append(el('span', 'rdl', label)); } moved[id] = b; b.classList.add('rdt'); b.classList.remove('rbtxt', 'rsa'); return b; }
 function proxy(id, label) {       // a labelled copy of a button that stays in the bottom bar
@@ -1199,7 +1255,7 @@ function drawDeck() {
     const add = el('button', 'rdt rdadd'); add.type = 'button'; add.title = 'Pin a tool'; const ai = el('span', 'rdi'); ai.append(svgI(DKI.plus)); add.append(ai, el('span', 'rdl', 'Pin a tool'));
     add.addEventListener('click', () => { cmd.dataset.pin = '1'; cmd.placeholder = 'Type a tool to pin it'; cmd.focus(); showCmd(); });
     const pins = island('Your pins', [...dk.pins.map(tb), add], 'pins'); pins.title = 'Right-click a tool (or press and hold on a touch screen) to pin or unpin it';
-    dk2.append(pins, island('File', [mv('rOpen', 'Open'), mv('rSave', 'Save'), mv('rSaveAs', 'Save as'), mv('rPrint', 'Print')]),
+    dk2.append(pins, island('File', [mv('rOpen', 'Open'), mv('rSave', saveWord(T)), mv('rSaveAs', 'Save as'), mv('rPrint', 'Print')]),
       island('Pages', ['delete', 'rotate', 'reorder'].map(tb)), island('Document', ['compress', 'protect', 'pdf2word'].map(tb)), island('More', [mv('rTools', 'All tools')]));
   } else if (dk.tab === 'View') {
     dk2.append(island('Find', [proxy('rFind', 'Search')]), island('Read', VIEWP.slice(1, 5).map(([i, l]) => proxy(i, l))), island('Measure', [proxy('rMeasure', 'Measure')]), island('Document', [proxy('rInfo', 'Properties')]));
@@ -1216,7 +1272,7 @@ function drawDeck() {
 function cmdItems() {
   const out = [];
   APPTOOLS.forEach(([g, ids]) => ids.filter(toolOk).forEach(id => out.push({ name: TOOLDEF[id].name, sub: g, words: (TOOLDEF[id].name + ' ' + (TOOLDEF[id].desc || '') + ' ' + id).toLowerCase(), tool: id })));
-  if (!cmd.dataset.pin) MENU.forEach(([g, items]) => items.forEach(([label, key, fn, need]) => { if (/\.\.\.$/.test(label) && /Edit, sign/.test(label)) return; out.push({ name: label.replace(/\.\.\.$/, ''), sub: g, key, words: (label + ' ' + g).toLowerCase(), fn, need }); }));
+  if (!cmd.dataset.pin) MENU.forEach(([g, items]) => items.forEach(([label, key, fn, need]) => { if (/\.\.\.$/.test(label) && /Edit, sign/.test(label)) return; out.push({ name: label === 'Save' ? saveWord(T) : label.replace(/\.\.\.$/, ''), sub: g, key, words: (label + ' ' + g).toLowerCase(), fn, need }); }));
   return out;
 }
 let cmdSel = 0, cmdRes = [];
@@ -1254,7 +1310,7 @@ const sheet = el('div', 'rsheet'); sheet.hidden = true; sheet.setAttribute('role
 function dockBtn(label, icon, fn, cls) { const b = el('button', 'rdk ' + (cls || '')); b.type = 'button'; const k = el('span', 'rdkk'); if (icon.startsWith('M')) k.append(svgI(icon)); else k.innerHTML = icon; b.append(k, el('span', '', label)); b.addEventListener('click', fn); return b; }
 const tIcon = id => window.diliaIcon && TOOLDEF[id] ? diliaIcon(TOOLDEF[id].icon) : DKI.edit;
 dock.append(dockBtn('Edit', tIcon('edit'), () => T ? openTool('edit') : toast('Open a PDF first.')), dockBtn('Sign', tIcon('sign'), () => T ? openTool('sign') : toast('Open a PDF first.')),
-  dockBtn('All tools', DKI.grid, () => openSheet(false), 'main'), dockBtn('Save', DKI.save, () => T ? saveDoc(T, false) : toast('Open a PDF first.')), dockBtn('Search', DKI.find, () => openSheet(true)));
+  dockBtn('All tools', DKI.grid, () => openSheet(false), 'main'), dockBtn(DESK ? 'Save' : 'Download', DESK ? DKI.save : RI.dl, () => saveFlow(T), 'save'), dockBtn('Search', DKI.find, () => openSheet(true)));
 function drawSheet() {
   sheet.textContent = ''; const grab = el('button', 'rshgrab'); grab.type = 'button'; grab.setAttribute('aria-label', 'Close'); grab.addEventListener('click', closeSheet);
   const sq = el('input', 'rshq'); sq.type = 'search'; sq.placeholder = 'Search tools'; sq.setAttribute('aria-label', 'Search tools');

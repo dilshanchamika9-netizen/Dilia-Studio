@@ -31,7 +31,7 @@ async def desktop(p):
     # Home: pins, file, pages, document, all tools; every label visible
     home = await pg.evaluate("[...document.querySelectorAll('#rdkPanel .rdt')].filter(b=>b.offsetParent).map(b=>b.textContent.trim())")
     ck('desk: Home shows labelled buttons', all(x for x in home) and len(home) >= 14, home)
-    for want in ['Open', 'Save', 'Save as', 'Print', 'Edit text', 'All tools']:
+    for want in ['Open', 'Download', 'Save as', 'Print', 'Edit text', 'All tools']:
         ck(f'desk: Home has {want}', want in home, home)
     ck('desk: Save as label not doubled', home.count('Save as') == 1 and not any('Save asSave as' in h for h in home))
     # every tab: every ready PDF tool reachable in at most 2 clicks
