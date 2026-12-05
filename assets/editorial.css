@@ -270,7 +270,7 @@ html[data-theme=dark] .st-badge{background:#f4f6fb;color:#0b1220}
 .pl-drop.busy{cursor:progress;opacity:.7}
 @media (max-width:1000px){.ed-right .ed-demo{transform:none;margin-bottom:0}.ed-right{order:2}}
 .ed-right{padding-top:34px}
-.ed-right .st-seal{display:none}
+
 .ed-right .ed-demo{transform:scale(.8);margin-bottom:-96px}
 .st-proud{margin-top:22px}
 @media (max-width:1000px){.ed-right{padding-top:0}.ed-right .ed-demo{transform:none;margin-bottom:0}}
@@ -301,3 +301,4 @@ html[data-theme=dark] .st-hero{background:#f4f6fb;color:#0b1220}html[data-theme=
 @media (max-width:640px){.hero-row{flex-direction:column}.st-hero{justify-content:center;padding:12px 20px}}
 .st-line{display:block;line-height:1.5}.st-line svg{display:inline-block;vertical-align:-3px;margin-right:6px}
 .hero-row{align-items:center}.st-hero{height:64px}
+.ed-right .st-seal{display:block}
