@@ -946,7 +946,7 @@ const svgI = d => { const s = document.createElementNS('http://www.w3.org/2000/s
   s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; };
 const rbtn = (cls, icon, label, fn) => { const b = el('button', cls); b.type = 'button'; if (icon) b.append(svgI(icon)); b.append(el('span', '', label)); if (fn) b.addEventListener('click', fn); return b; };
 var ready = { box: null, t: null, view: null };
-function closeReady(focusView) { if (ready.view) { ready.view.stop(); ready.view = null; } if (ready.box) { ready.box.remove(); ready.box = null; } ready.t = null; if (focusView) view.focus(); }
+function closeReady(focusView) { if (ready.folded) { ready.folded = false; setDeck(true, true); } if (ready.view) { ready.view.stop(); ready.view = null; } if (ready.box) { ready.box.remove(); ready.box = null; } ready.t = null; if (focusView) view.focus(); }
 function showReady(t, id, ses) {
   closeReady();
   const d = TOOLDEF[id] || { name: 'Changes made' }, edits = EDITORS.has(id), live = liveSession(t), changes = ses && Array.isArray(ses.changes) ? ses.changes.slice(0, 30) : [];
@@ -991,6 +991,7 @@ function showReady(t, id, ses) {
   const all = rbtn('rrall', RI.find, 'All tools', () => { closeReady(); toolsMenu(); });
   main.append(nx, all);
   wrap.append(stage, main); box.append(top, wrap); $('.rbody').append(box); ready.box = box; ready.t = t; ready.view = fv;
+  if (innerHeight < 1000 && dk.open && !ready.folded) { ready.folded = true; setDeck(false, true); }     // short screen: the final view gets the height
   fv.start(); big.focus({ preventScroll: true });
 }
 /* the final version, large and scrollable, so every page can be checked before it is downloaded or saved */

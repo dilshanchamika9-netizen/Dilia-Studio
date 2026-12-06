@@ -302,3 +302,4 @@ html[data-theme=dark] .st-hero{background:#f4f6fb;color:#0b1220}html[data-theme=
 .st-line{display:block;line-height:1.5}.st-line svg{display:inline-block;vertical-align:-3px;margin-right:6px}
 .hero-row{align-items:center}.st-hero{height:64px}
 .ed-right .st-seal{display:block}
+@media(pointer:coarse){.pl-src span{display:none}}                          /* phones have no Ctrl key */

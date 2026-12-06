@@ -318,3 +318,12 @@ html[data-theme=dark] .go:not([disabled]){background:#f3f5fa;color:#0b1220}
 .inapp body.ed .side{top:64px}
 .inapp body.ed .ws-page{padding-bottom:24px}
 @media(max-width:860px){.inapp body.ed .ws{grid-template-columns:minmax(0,1fr)}}
+/* in the workspace: scrolling past the end of the editor never drags the site (and its footer) along; zoomed pages scroll sideways inside the board */
+.inapp,.inapp body{overscroll-behavior:contain}
+.inapp body.ed .pages{overflow-x:auto;align-items:flex-start}
+.inapp body.ed .pblk{width:max-content;min-width:100%;align-items:center}
+@media(max-width:960px){
+  .inapp body.ed .sum,.inapp body.ed .field{display:none}                 /* phone: the page gets the height; Apply stays in one slim bar */
+  .inapp body.ed .side-in{grid-template-columns:minmax(0,1fr);padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom))}
+  .inapp body.ed .go{width:100%;min-height:46px}
+}
