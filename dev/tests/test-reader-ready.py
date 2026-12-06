@@ -38,7 +38,7 @@ async def run(vp, name):
         # 1) edit + apply -> ready screen
         await pg.evaluate("__reader.openTool('edit')"); f = await frame(pg); await f.wait_for_selector('.epage'); await pg.wait_for_timeout(1200)
         await add_text(pg, f, 'First note 111')
-        await f.click('#go'); await pg.wait_for_timeout(2500)
+        await pg.click('#rGo'); await pg.wait_for_timeout(2500)
         ck(f'{name}: ready screen shows', await pg.is_visible('.rready'))
         ck(f'{name}: heading', 'ready' in (await pg.inner_text('#rReadyH')).lower())
         big = await pg.inner_text('.rrbig')
@@ -69,12 +69,12 @@ async def run(vp, name):
         ck(f'{name}: ribbon says Download', await pg.evaluate("document.querySelector('#rSave').getAttribute('aria-label')") == 'Download')
         if name == 'phone': ck(f'{name}: dock says Download', 'Download' in await pg.inner_text('.rdock .rdk.save'))
         await pg.evaluate("__reader.T.dirty = true")
-        await (pg.click('.rdock .rdk.save') if name == 'phone' else pg.click('#rSave')); await pg.wait_for_timeout(1200)
+        await (pg.click('.rdock .rdk.save') if name == 'phone' else pg.click('#rGo')); await pg.wait_for_timeout(1200)
         ck(f'{name}: changed file: Download opens the final view first', await pg.is_visible('.rready'))
         ck(f'{name}: reopened final view keeps the change list', await pg.locator('.rrch').count() == 1)
         async with pg.expect_download() as d: await pg.click('.rrbig')
         await d.value; await pg.click('.rrx'); await pg.wait_for_timeout(300)
-        async with pg.expect_download() as d: await (pg.click('.rdock .rdk.save') if name == 'phone' else pg.click('#rSave'))
+        async with pg.expect_download() as d: await (pg.click('.rdock .rdk.save') if name == 'phone' else pg.click('#rGo'))
         await d.value; ck(f'{name}: saved file: Download goes straight to the file', await pg.locator('.rready').count() == 0)
         await pg.evaluate("__reader.T.dirty = true")
         if name == 'desktop':
@@ -95,7 +95,7 @@ async def run(vp, name):
         # 3) change it, add another, apply: old text gone, no duplicate
         o = f.locator('.obj.sel'); await o.dblclick(); await pg.keyboard.press('Control+a'); await pg.keyboard.type('Second note 222'); await pg.keyboard.press('Escape')
         await add_text(pg, f, 'Third note 333', .6, .36)
-        await f.click('#go'); await pg.wait_for_timeout(2500)
+        await pg.click('#rGo'); await pg.wait_for_timeout(2500)
         t = text_of(await tab_bytes(pg))
         ck(f'{name}: changed text saved', 'Second note 222' in t, t[-200:])
         ck(f'{name}: old text gone', 'First note 111' not in t)
@@ -107,7 +107,7 @@ async def run(vp, name):
         await pg.click('.rrback'); f = await frame(pg); await f.wait_for_selector('.epage'); await pg.wait_for_timeout(1200)
         n = await f.evaluate("document.querySelectorAll('.obj').length")
         ck(f'{name}: back to editing keeps both items', n == 2, n)
-        await f.click('#go'); await pg.wait_for_timeout(2500)
+        await pg.click('#rGo'); await pg.wait_for_timeout(2500)
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
         ck(f'{name}: Esc closes ready screen', await pg.locator('.rready').count() == 0)
         # 5) a non-editor tool: ready screen without change list or Back

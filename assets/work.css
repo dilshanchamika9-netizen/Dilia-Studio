@@ -327,3 +327,6 @@ html[data-theme=dark] .go:not([disabled]){background:#f3f5fa;color:#0b1220}
   .inapp body.ed .side-in{grid-template-columns:minmax(0,1fr);padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom))}
   .inapp body.ed .go{width:100%;min-height:46px}
 }
+/* Focus mode: the top bar of the workspace carries Apply, so the editor's own side panel goes and the page gets the room */
+.infocus body.ed .side{display:none!important}
+.infocus body.ed .ws{grid-template-columns:minmax(0,1fr)!important}

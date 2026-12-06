@@ -39,14 +39,14 @@ async def main():
         await pg.goto(B + 'edit-pdf/'); await pg.wait_for_timeout(400)
         await pg.set_input_files('#rpick', FX); f = await frame(pg); await pg.wait_for_timeout(1500)
         ck('edit-pdf: file opens the editor at once', f is not None and '/edit-pdf/app/?app=1' in f.url)
-        ck('edit-pdf: ribbon and tabs stay visible in the tool', await pg.is_visible('.rdeck') and await pg.is_visible('#rtabs') and await pg.is_visible('.rtool'))
+        ck('edit-pdf: tool rail, tabs and Apply stay visible in the tool', await pg.is_visible('.rrail') and await pg.is_visible('#rGo') and await pg.is_visible('#rtabs') and await pg.is_visible('.rtool'))
         ck('edit-pdf: bottom bar hidden while a tool is open', not await pg.is_visible('.rstat'))
         # switching tool asks first
-        await pg.click('.rdtab[data-tab=Pages]'); await pg.click('.rdeck .rdt[data-tool=rotate]'); await pg.wait_for_timeout(300)
+        await pg.click('.rrail .rdt[data-tool=rotate]'); await pg.wait_for_timeout(300)
         ck('switching tool asks before leaving', await pg.is_visible('#rdlg') and 'Leave' in await pg.inner_text('#rdlg'))
         await pg.click('#rdlg button[value=no]'); await pg.wait_for_timeout(200)
         ck('Stay keeps the editor', '/edit-pdf/app/' in (await frame(pg)).url)
-        await pg.click('.rdeck .rdt[data-tool=rotate]'); await pg.click('#rdlg button[value=ok]'); await pg.wait_for_timeout(800)
+        await pg.click('.rrail .rdt[data-tool=rotate]'); await pg.click('#rdlg button[value=ok]'); await pg.wait_for_timeout(800)
         ck('Leave opens the other tool', '/rotate-pdf/app/' in (await frame(pg)).url)
         # merge: two files -> merge gets both
         await pg.goto(B + 'merge-pdf/'); await pg.wait_for_timeout(400)

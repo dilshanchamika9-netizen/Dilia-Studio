@@ -877,7 +877,7 @@ function toolBox() {
   b.append(head, body); $('.rbody').append(b); tool.box = b; return b;
 }
 function placeBack() {          // desktop: Back sits in the ribbon row, so the tool gets the full height; phone: in the tool's own top line
-  if (!tool.bk) return; const row = document.querySelector('.rdk1'), phone = matchMedia('(max-width:760px)').matches;
+  if (!tool.bk) return; const row = document.querySelector('.rd.focus .rfbar') || document.querySelector('.rdk1'), phone = matchMedia('(max-width:760px)').matches;
   if (!phone && row) { const st = row.querySelector('.rdst'); if (tool.bk.parentNode !== row) row.insertBefore(tool.bk, st); } else if (tool.bk.parentNode !== tool.head) tool.head.append(tool.bk);
 }
 addEventListener('resize', placeBack);
@@ -911,12 +911,12 @@ async function openTool(id, focus, extra) {
   closeReady(); toolBox(); tool.t = T; tool.id = id; tool.sent = false; tool.focus = focus || null; tool.extra = extra || [];
   $('#rToolTitle').textContent = d.name + ': ' + T.name;
   const body = $('#rToolBody'); body.textContent = '';
-  const f = el('iframe', 'rtoolf'); f.title = d.name; f.src = '../' + d.slug + '/app/?app=1'; tool.frame = f; body.append(f);
-  toolBox().hidden = false; app.classList.add('tooling'); placeBack();
+  const f = el('iframe', 'rtoolf'); f.title = d.name; f.addEventListener('load', () => { try { if (app.classList.contains('focus')) f.contentDocument.documentElement.classList.add('infocus'); } catch (e) { /* other origin */ } }); f.src = '../' + d.slug + '/app/?app=1'; tool.frame = f; body.append(f);
+  toolBox().hidden = false; app.classList.add('tooling'); placeBack(); if (window.__dfx) window.__dfx.sync();
   if (innerHeight < 1000 && dk.open && !tool.folded) { tool.folded = true; setDeck(false, true); }    // short screen: the page gets the height; the button row comes back with the document
 }
 function closeFrame() { if (tool.frame) { tool.frame.src = 'about:blank'; tool.frame.remove(); tool.frame = null; } }
-function closeTool() { closeFrame(); if (tool.box) tool.box.hidden = true; tool.t = null; app.classList.remove('tooling'); if (tool.folded) { tool.folded = false; setDeck(true, true); } view.focus(); }
+function closeTool() { closeFrame(); if (tool.box) tool.box.hidden = true; tool.t = null; app.classList.remove('tooling'); if (tool.folded) { tool.folded = false; setDeck(true, true); } if (window.__dfx) window.__dfx.sync(); view.focus(); }
 addEventListener('message', async e => {
   if (e.origin !== location.origin || !tool.frame || e.source !== tool.frame.contentWindow || !e.data) return;
   const t = tool.t; if (!t || !tabs.includes(t)) return;
@@ -946,7 +946,7 @@ const svgI = d => { const s = document.createElementNS('http://www.w3.org/2000/s
   s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; };
 const rbtn = (cls, icon, label, fn) => { const b = el('button', cls); b.type = 'button'; if (icon) b.append(svgI(icon)); b.append(el('span', '', label)); if (fn) b.addEventListener('click', fn); return b; };
 var ready = { box: null, t: null, view: null };
-function closeReady(focusView) { if (ready.folded) { ready.folded = false; setDeck(true, true); } if (ready.view) { ready.view.stop(); ready.view = null; } if (ready.box) { ready.box.remove(); ready.box = null; } ready.t = null; if (focusView) view.focus(); }
+function closeReady(focusView) { setTimeout(() => window.__dfx && window.__dfx.sync(), 0); if (ready.folded) { ready.folded = false; setDeck(true, true); } if (ready.view) { ready.view.stop(); ready.view = null; } if (ready.box) { ready.box.remove(); ready.box = null; } ready.t = null; if (focusView) view.focus(); }
 function showReady(t, id, ses) {
   closeReady();
   const d = TOOLDEF[id] || { name: 'Changes made' }, edits = EDITORS.has(id), live = liveSession(t), changes = ses && Array.isArray(ses.changes) ? ses.changes.slice(0, 30) : [];
@@ -990,7 +990,7 @@ function showReady(t, id, ses) {
       const tx = el('span'); tx.append(el('b', '', TOOLDEF[tid].name), el('small', '', desc)); b.append(ic, tx); b.addEventListener('click', () => openTool(tid)); nx.append(b); });
   const all = rbtn('rrall', RI.find, 'All tools', () => { closeReady(); toolsMenu(); });
   main.append(nx, all);
-  wrap.append(stage, main); box.append(top, wrap); $('.rbody').append(box); ready.box = box; ready.t = t; ready.view = fv;
+  wrap.append(stage, main); box.append(top, wrap); $('.rbody').append(box); ready.box = box; ready.t = t; ready.view = fv; if (window.__dfx) window.__dfx.sync();
   if (innerHeight < 1000 && dk.open && !ready.folded) { ready.folded = true; setDeck(false, true); }     // short screen: the final view gets the height
   fv.start(); big.focus({ preventScroll: true });
 }
@@ -1247,7 +1247,7 @@ const st = el('span', 'rdst'); st.setAttribute('aria-live', 'polite');
 const fold = el('button', 'rdfold'); fold.type = 'button'; fold.addEventListener('click', () => setDeck(!dk.open));
 dk1.append(cmdWrap, seg, st, fold); deck.append(dk1, dk2);
 function setDeck(on, temp) { dk.open = on; if (!temp) try { localStorage.setItem('dilia-deck', on ? 'open' : 'closed'); } catch (e) { /* ignore */ } deck.classList.toggle('shut', !on); fold.textContent = ''; fold.append(svgI(on ? DKI.up : DKI.down)); fold.setAttribute('aria-label', on ? 'Hide the tool buttons' : 'Show the tool buttons'); fold.title = fold.getAttribute('aria-label'); fold.setAttribute('aria-expanded', on); if (T) relayout(T, true); }
-function deckStatus() { const t = T; syncSave(); st.textContent = ''; if (!t) return; st.classList.toggle('dirty', !!t.dirty); st.append(el('i'), t.dirty ? 'Not saved yet' : 'All changes saved'); }
+function deckStatus() { const t = T; syncSave(); if (window.__dfx) window.__dfx.sync(); st.textContent = ''; if (!t) return; st.classList.toggle('dirty', !!t.dirty); st.append(el('i'), t.dirty ? 'Not saved yet' : 'All changes saved'); }
 const moved = {};       // existing toolbar buttons, moved into the deck with a label (they keep their ids and handlers)
 function mv(id, label) { const b = moved[id] || $('#' + id); if (!b) return null; if (!moved[id]) { [...b.childNodes].forEach(n => { if (n.nodeName.toLowerCase() !== 'svg') n.remove(); }); b.append(el('span', 'rdl', label)); b.setAttribute('aria-label', label); } moved[id] = b; b.classList.add('rdt'); b.classList.remove('rbtxt', 'rsa'); return b; }
 function proxy(id, label) {       // a labelled copy of a button that stays in the bottom bar
@@ -1279,6 +1279,7 @@ function island(label, items, cls) { const g = el('div', 'risl ' + (cls || '')),
 const TOOLC = { 0: 'cm', 1: 'cc', 2: 'cy', 3: 'cg', 4: 'cc' };
 const groupOf = id => APPTOOLS.findIndex(([, ids]) => ids.includes(id));
 function drawDeck() {
+  if (app.classList.contains('focus')) { if (window.__dfx) window.__dfx.rail(); return; }     // focus mode: the rail and top bar hold the tools
   if (WS.tool && !dk.wsSet) { dk.wsSet = 1; const home = dk.pins.concat(['delete', 'rotate', 'reorder', 'compress', 'protect', 'pdf2word']); if (!home.includes(WS.tool)) { const tb = DTABS.find(x => x[1] === groupOf(WS.tool)); if (tb) dk.tab = tb[0]; } }
   seg.querySelectorAll('.rdtab').forEach(b => { const on = b.dataset.tab === dk.tab; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
   dk2.textContent = '';
@@ -1299,6 +1300,7 @@ function drawDeck() {
   const keep = el('div', 'rdpark'); keep.hidden = true;      // moved buttons that this tab does not show stay in the document (hidden) so shortcuts and ids keep working
   Object.values(moved).forEach(b => { if (!dk2.contains(b)) keep.append(b); }); dk2.append(keep);
   if (moved.rEdit && !dk2.contains(moved.rEdit)) keep.append(moved.rEdit);
+  if (window.__dfx) window.__dfx.rail();
 }
 /* command search (Ctrl K): runs a tool or an action without hunting through tabs */
 function cmdItems() {
@@ -1360,11 +1362,52 @@ function drawSheet() {
 function openSheet(search) { drawSheet(); sheet.hidden = false; app.classList.add('sheeton'); if (search) sheet._q.focus(); else sheet.querySelector('.rdt') && sheet.querySelector('.rdt').focus(); }
 function closeSheet() { sheet.hidden = true; app.classList.remove('sheeton'); }
 sheet.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeSheet(); } });
-document.addEventListener('pointerdown', e => { if (!sheet.hidden && !sheet.contains(e.target) && !dock.contains(e.target)) closeSheet(); });
+document.addEventListener('pointerdown', e => { if (!sheet.hidden && !sheet.contains(e.target) && !e.target.closest('.rdock,.rrail')) closeSheet(); });
 /* mount: deck under the document tabs, the old view controls become a slim bar at the bottom (page, zoom, layout, rotate) */
 const rbarEl = $('.rbar'); $('#rNext').after(pszEl); rbarEl.before(deck); $('.rbody').after(rbarEl); rbarEl.classList.add('rstat'); app.append(dock, sheet);
 mbtn.hidden = true;
 setDeck(dk.open); drawDeck(); deckStatus();
+
+/* ---------- Focus mode (owner pick 7 Dec 2026): an open document fills the screen. One top bar (logo, tabs, search, status, one main button),
+   a tool rail on the left, every tool in a drawer. No site menu, ribbon or footer while a PDF is open. ---------- */
+if (!DESK) {
+  const fbar = el('div', 'rfbar'), rail = el('nav', 'rrail'); rail.setAttribute('aria-label', 'Tools');
+  const logo = el('a', 'rflogo'); logo.href = '../'; logo.title = 'Dilia home'; logo.setAttribute('aria-label', 'Dilia home'); logo.innerHTML = '<svg aria-hidden="true"><use href="#mark"/></svg><span>Dilia</span>';
+  const theme = el('button', 'rbtn rftheme'); theme.type = 'button'; theme.setAttribute('aria-label', 'Light or dark'); theme.title = 'Light or dark';
+  theme.append(svgI('M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'));
+  theme.addEventListener('click', () => { const b = document.querySelector('.nav .themebtn'); if (b) b.click(); });
+  const go = el('button', 'rfgo'); go.type = 'button'; go.id = 'rGo'; const files = el('div', 'rffile'); files.setAttribute('role', 'group'); files.setAttribute('aria-label', 'File');
+  const EYE = 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z';
+  const edOpen = () => toolOpen() && EDITORS.has(tool.id);
+  go.addEventListener('click', () => {
+    if (edOpen()) { let b = null; try { b = tool.frame.contentDocument.getElementById('go'); } catch (e) { /* not ready */ }
+      if (!b) { toast('One moment, the tool is still opening.'); return; } if (b.disabled) { toast('Make a change first, then Apply.'); return; } b.click(); return; }
+    if (T) saveFlow(T);
+  });
+  const all = el('button', 'rdt rrall'); all.type = 'button'; all.title = 'Every PDF tool (Ctrl K to search)'; const ai = el('span', 'rdi'); ai.append(svgI(DKI.grid)); all.append(ai, el('span', 'rdl', 'All tools'));
+  all.addEventListener('click', () => { if (sheet.hidden) openSheet(false); else closeSheet(); });
+  const RAIL_MORE = ['reorder', 'rotate', 'pdf2word', 'protect', 'delete', 'split'];
+  function drawRail() { rail.textContent = ''; [...new Set(dk.pins.concat(RAIL_MORE))].filter(toolOk).slice(0, 8).forEach(id => rail.append(toolBtn(id, TOOLC[groupOf(id)]))); rail.append(el('span', 'rrsep'), all); sync(); }
+  function sync() {
+    if (!app.classList.contains('focus')) return;
+    const open = toolOpen() && !ready.box, ed = edOpen();
+    rail.querySelectorAll('.rdt[data-tool]').forEach(b => { const on = open && b.dataset.tool === tool.id; b.classList.toggle('on', on); b.setAttribute('aria-current', on ? 'true' : 'false'); });
+    go.hidden = !T || !!ready.box || (open && !ed) || (!open && app.classList.contains('tooling'));
+    const label = ed ? 'Apply & preview' : T && T.dirty ? 'Preview & download' : saveWord(T);
+    go.textContent = ''; go.append(svgI(ed || (T && T.dirty) ? EYE : RI.dl), el('span', '', label)); go.title = label + (ed ? '' : ' (Ctrl+S)');
+  }
+  function setFocus(on) {
+    if (app.classList.contains('focus') === on) return;
+    app.classList.toggle('focus', on); document.documentElement.classList.toggle('rfocus', on);
+    const rtop = $('.rtop');
+    if (on) { files.append(mv('rOpen', 'Open'), mv('rSaveAs', 'Save as'), mv('rPrint', 'Print')); fbar.append(logo, rtop, cmdWrap, st, files, theme, go); app.prepend(fbar); $('.rbody').prepend(rail); scrollTo(0, 0); }
+    else { app.prepend(rtop); dk1.insertBefore(cmdWrap, seg); dk1.insertBefore(st, fold); fbar.remove(); rail.remove(); closeSheet(); drawDeck(); }
+    placeBack(); drawRail(); if (T) relayout(T, true);
+  }
+  window.__dfx = { sync, rail: drawRail };
+  new MutationObserver(() => setFocus(app.dataset.state === 'doc')).observe(app, { attributes: true, attributeFilter: ['data-state'] });
+  setFocus(app.dataset.state === 'doc');
+}
 
 /* ---------- shared with reader-print.js and reader-mark.js ---------- */
 const API = {

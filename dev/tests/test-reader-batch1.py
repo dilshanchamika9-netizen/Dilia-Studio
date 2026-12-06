@@ -80,15 +80,15 @@ async def main():
         await pg.locator('.rtab.blank .rtx').click(); await pg.wait_for_timeout(200)
 
         # PDF to Word / PowerPoint in the app tools
-        await pg.click('#rTools'); await pg.wait_for_timeout(300)
-        ids = await pg.evaluate("[...document.querySelectorAll('.rtbtn')].map(b => b.dataset.tool)")
-        ck('Tools panel offers PDF to Word and PDF to PowerPoint', 'pdf2word' in ids and 'pdf2ppt' in ids, ids)
-        await pg.click('.rtbtn[data-tool="pdf2word"]'); await pg.wait_for_timeout(600)
+        await pg.click('.rrall'); await pg.wait_for_timeout(300)
+        ids = await pg.evaluate("[...document.querySelectorAll('.rsheet .rdt[data-tool]')].filter(b => b.offsetParent).map(b => b.dataset.tool)")
+        ck('All tools drawer offers PDF to Word and PDF to PowerPoint', 'pdf2word' in ids and 'pdf2ppt' in ids, ids)
+        await pg.locator('.rsheet .rdt[data-tool="pdf2word"]').first.click(); await pg.wait_for_timeout(600)
         src = await pg.evaluate("document.querySelector('.rtoolf') && document.querySelector('.rtoolf').src")
         ck('PDF to Word opens inside the app', bool(src) and 'pdf-to-word' in src and 'app=1' in src, src)
         await pg.click('#rToolBack'); await pg.wait_for_timeout(200)
-        await pg.click('.rdtab[data-tab=Convert]'); await pg.click('.rdt[data-tool=pdf2word]'); await pg.wait_for_timeout(500)
-        ck('Deck > Convert > PDF to Word opens it too', bool(await pg.evaluate("document.querySelector('.rtoolf') && document.querySelector('.rtoolf').src.includes('pdf-to-word')")))
+        await pg.keyboard.press('Control+k'); await pg.keyboard.type('pdf to word'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(500)
+        ck('Ctrl K > PDF to Word opens it too', bool(await pg.evaluate("document.querySelector('.rtoolf') && document.querySelector('.rtoolf').src.includes('pdf-to-word')")))
         await pg.click('#rToolBack'); await pg.wait_for_timeout(200)
 
         # closing the last document with an empty tab open lands on that empty tab
