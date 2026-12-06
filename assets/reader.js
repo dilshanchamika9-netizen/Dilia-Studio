@@ -913,9 +913,10 @@ async function openTool(id, focus, extra) {
   const body = $('#rToolBody'); body.textContent = '';
   const f = el('iframe', 'rtoolf'); f.title = d.name; f.src = '../' + d.slug + '/app/?app=1'; tool.frame = f; body.append(f);
   toolBox().hidden = false; app.classList.add('tooling'); placeBack();
+  if (innerHeight < 1000 && dk.open && !tool.folded) { tool.folded = true; setDeck(false, true); }    // short screen: the page gets the height; the button row comes back with the document
 }
 function closeFrame() { if (tool.frame) { tool.frame.src = 'about:blank'; tool.frame.remove(); tool.frame = null; } }
-function closeTool() { closeFrame(); if (tool.box) tool.box.hidden = true; tool.t = null; app.classList.remove('tooling'); view.focus(); }
+function closeTool() { closeFrame(); if (tool.box) tool.box.hidden = true; tool.t = null; app.classList.remove('tooling'); if (tool.folded) { tool.folded = false; setDeck(true, true); } view.focus(); }
 addEventListener('message', async e => {
   if (e.origin !== location.origin || !tool.frame || e.source !== tool.frame.contentWindow || !e.data) return;
   const t = tool.t; if (!t || !tabs.includes(t)) return;
@@ -1244,7 +1245,7 @@ DTABS.forEach(([n]) => { const b = el('button', 'rdtab', n); b.type = 'button'; 
 const st = el('span', 'rdst'); st.setAttribute('aria-live', 'polite');
 const fold = el('button', 'rdfold'); fold.type = 'button'; fold.addEventListener('click', () => setDeck(!dk.open));
 dk1.append(cmdWrap, seg, st, fold); deck.append(dk1, dk2);
-function setDeck(on) { dk.open = on; try { localStorage.setItem('dilia-deck', on ? 'open' : 'closed'); } catch (e) { /* ignore */ } deck.classList.toggle('shut', !on); fold.textContent = ''; fold.append(svgI(on ? DKI.up : DKI.down)); fold.setAttribute('aria-label', on ? 'Hide the tool buttons' : 'Show the tool buttons'); fold.title = fold.getAttribute('aria-label'); fold.setAttribute('aria-expanded', on); if (T) relayout(T, true); }
+function setDeck(on, temp) { dk.open = on; if (!temp) try { localStorage.setItem('dilia-deck', on ? 'open' : 'closed'); } catch (e) { /* ignore */ } deck.classList.toggle('shut', !on); fold.textContent = ''; fold.append(svgI(on ? DKI.up : DKI.down)); fold.setAttribute('aria-label', on ? 'Hide the tool buttons' : 'Show the tool buttons'); fold.title = fold.getAttribute('aria-label'); fold.setAttribute('aria-expanded', on); if (T) relayout(T, true); }
 function deckStatus() { const t = T; syncSave(); st.textContent = ''; if (!t) return; st.classList.toggle('dirty', !!t.dirty); st.append(el('i'), t.dirty ? 'Not saved yet' : 'All changes saved'); }
 const moved = {};       // existing toolbar buttons, moved into the deck with a label (they keep their ids and handlers)
 function mv(id, label) { const b = moved[id] || $('#' + id); if (!b) return null; if (!moved[id]) { [...b.childNodes].forEach(n => { if (n.nodeName.toLowerCase() !== 'svg') n.remove(); }); b.append(el('span', 'rdl', label)); b.setAttribute('aria-label', label); } moved[id] = b; b.classList.add('rdt'); b.classList.remove('rbtxt', 'rsa'); return b; }
