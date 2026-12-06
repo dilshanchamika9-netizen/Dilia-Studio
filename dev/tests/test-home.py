@@ -76,7 +76,7 @@ async def main():
                       for(const t of ['dragenter','drop'])window.dispatchEvent(new DragEvent(t,{dataTransfer:dt,bubbles:true,cancelable:true}));}""")
                     await pg.wait_for_timeout(200)
                     await pg.wait_for_timeout(1500)
-                    ok('/pdf-reader/' in pg.url, f'file drop: a PDF did not go straight to the PDF workspace ({pg.url})')
+                    ok('/edit-pdf/' in pg.url, f'file drop: a PDF did not go straight to the PDF editor ({pg.url})')
                 await pg.close()
         await br.close()
     print(n, 'checks,', len(fails), 'failed')

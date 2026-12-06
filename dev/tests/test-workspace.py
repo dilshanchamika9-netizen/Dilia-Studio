@@ -66,12 +66,12 @@ async def main():
         # Home: Choose file with a PDF -> straight into the PDF workspace with the file open (no chooser in between)
         await pg.goto(B); await pg.wait_for_timeout(400)
         await pg.set_input_files('#pl-file', FX); await pg.wait_for_timeout(2500)
-        ck('home: a chosen PDF opens in the PDF workspace at once', '/pdf-reader/' in pg.url and 'invoice-table' in await pg.inner_text('#rtabs'))
+        ck('home: a chosen PDF opens in the PDF workspace at once', '/edit-pdf/' in pg.url and 'Edit text' in await pg.inner_text('.rtback') and 'invoice-table' in await pg.inner_text('#rtabs'))
         # private windows that refuse files in IndexedDB: the Cache route still carries the file
         await pg.goto(B); await pg.wait_for_timeout(400)
         await pg.evaluate("() => { indexedDB.open = () => { throw new Error('blocked in private mode'); }; }")
         await pg.set_input_files('#pl-file', FX2); await pg.wait_for_timeout(2500)
-        ck('home: hand-off works when IndexedDB is blocked', '/pdf-reader/' in pg.url and 'ten' in await pg.inner_text('#rtabs'))
+        ck('home: hand-off works when IndexedDB is blocked', '/edit-pdf/' in pg.url and 'ten' in await pg.inner_text('#rtabs'))
         # phone: the address shows its tool, dock present
         ph = await (await br.new_context(viewport={'width': 390, 'height': 844})).new_page()
         await ph.goto(B + 'sign-pdf/'); await ph.wait_for_timeout(300)

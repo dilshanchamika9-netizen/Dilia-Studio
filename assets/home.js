@@ -111,7 +111,7 @@
   async function toWorkspace(pdfs) {
     if (dz) dz.classList.add('busy');
     try { await DiliaHandoff.put(pdfs); } catch (err) { /* the workspace then asks for the file */ }
-    location.href = DROOT + 'pdf-reader/';
+    location.href = DROOT + 'edit-pdf/';
   }
   function showFit(files) {
     const k = kind(files[0]), same = files.filter(f => kind(f) === k);
