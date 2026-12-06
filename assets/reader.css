@@ -519,3 +519,5 @@ html.rfocus body>.nav,html.rfocus body>footer,html.rfocus .rwsabout,html.rfocus 
 :root[data-theme=dark] .rfgo{background:#f4f6fb;color:#0b1220}
 :root[data-theme=dark] .rfgo:hover{background:#fff}
 :root[data-theme=dark] .rfbar .rtabs,:root[data-theme=dark] .rfbar .rtop{background:none}
+.rd.focus .rdt.wsf:not(.on) .rdi{box-shadow:none}
+.rd.focus .rdt.wsf:not(.on) .rdl{color:var(--ink);font-weight:500}
