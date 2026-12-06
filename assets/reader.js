@@ -988,7 +988,7 @@ function showReady(t, id, ses) {
     .filter(([tid]) => TOOLDEF[tid] && TOOLDEF[tid].ready && tid !== id).forEach(([tid, c, desc]) => {
       const b = el('button', 'rrtile ' + c); b.type = 'button'; const ic = el('span', 'ic'); ic.innerHTML = window.diliaIcon ? diliaIcon(TOOLDEF[tid].icon) : '';
       const tx = el('span'); tx.append(el('b', '', TOOLDEF[tid].name), el('small', '', desc)); b.append(ic, tx); b.addEventListener('click', () => openTool(tid)); nx.append(b); });
-  const all = rbtn('rrall', RI.find, 'All tools', () => { closeReady(); toolsMenu(); });
+  const all = rbtn('rrall', RI.find, 'All tools', () => { closeReady(); if (app.classList.contains('focus')) openSheet(true); else toolsMenu(); });
   main.append(nx, all);
   wrap.append(stage, main); box.append(top, wrap); $('.rbody').append(box); ready.box = box; ready.t = t; ready.view = fv; if (window.__dfx) window.__dfx.sync();
   if (innerHeight < 1000 && dk.open && !ready.folded) { ready.folded = true; setDeck(false, true); }     // short screen: the final view gets the height
@@ -1384,7 +1384,7 @@ if (!DESK) {
       if (!b) { toast('One moment, the tool is still opening.'); return; } if (b.disabled) { toast('Make a change first, then Apply.'); return; } b.click(); return; }
     if (T) saveFlow(T);
   });
-  const all = el('button', 'rdt rrall'); all.type = 'button'; all.title = 'Every PDF tool (Ctrl K to search)'; const ai = el('span', 'rdi'); ai.append(svgI(DKI.grid)); all.append(ai, el('span', 'rdl', 'All tools'));
+  const all = el('button', 'rdt rrtools'); all.type = 'button'; all.title = 'Every PDF tool (Ctrl K to search)'; const ai = el('span', 'rdi'); ai.append(svgI(DKI.grid)); all.append(ai, el('span', 'rdl', 'All tools'));
   all.addEventListener('click', () => { if (sheet.hidden) openSheet(false); else closeSheet(); });
   const RAIL_MORE = ['reorder', 'rotate', 'pdf2word', 'protect', 'delete', 'split'];
   function drawRail() { rail.textContent = ''; [...new Set(dk.pins.concat(RAIL_MORE))].filter(toolOk).slice(0, 8).forEach(id => rail.append(toolBtn(id, TOOLC[groupOf(id)]))); rail.append(el('span', 'rrsep'), all); sync(); }

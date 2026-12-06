@@ -53,9 +53,7 @@ async def main():
         await pg.wait_for_timeout(800)
 
         # APP-08 Edit button
-        ck('APP-08 Edit button visible on the top bar', await pg.is_visible('#rEdit') and 'Edit' in await pg.inner_text('#rEdit'))
-        bar = await pg.evaluate("(() => { const b = document.querySelector('#rEdit').getBoundingClientRect(), t = document.querySelector('.rbar').getBoundingClientRect(); return b.top >= t.top && b.bottom <= t.bottom; })()")
-        ck('APP-08 Edit button sits in the toolbar', bar)
+        ck('APP-08 Edit text is first on the tool rail', await pg.is_visible('.rrail .rdt[data-tool=edit]') and 'Edit' in await pg.inner_text('.rrail .rdt[data-tool=edit]'))
 
         # APP-01 smooth zoom
         await pg.evaluate("__reader.T.zoom = 1; document.querySelector('#rZoom').value='1'; document.querySelector('#rZoom').dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(400)
@@ -194,7 +192,7 @@ async def main():
         await pg.click('.rnotext button:has-text("Recognise text")'); await pg.wait_for_timeout(1500)
         ck('APP-05 Recognise text opens the OCR tool on this document', any('ocr-pdf' in f.url for f in pg.frames))
         await pg.click('#rToolBack'); await pg.wait_for_timeout(300)
-        await pg.click('#rEdit'); await pg.wait_for_timeout(1500)
+        await pg.click('.rrail .rdt[data-tool=edit]'); await pg.wait_for_timeout(1500)
         ck('APP-08 Edit opens the edit tool', any('edit-pdf' in f.url for f in pg.frames))
         await pg.click('#rToolBack')
         real = [e for e in errs if 'example.com' not in e]

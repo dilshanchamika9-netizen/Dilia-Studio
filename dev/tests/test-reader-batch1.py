@@ -80,7 +80,7 @@ async def main():
         await pg.locator('.rtab.blank .rtx').click(); await pg.wait_for_timeout(200)
 
         # PDF to Word / PowerPoint in the app tools
-        await pg.click('.rrall'); await pg.wait_for_timeout(300)
+        await pg.click('.rrtools'); await pg.wait_for_timeout(300)
         ids = await pg.evaluate("[...document.querySelectorAll('.rsheet .rdt[data-tool]')].filter(b => b.offsetParent).map(b => b.dataset.tool)")
         ck('All tools drawer offers PDF to Word and PDF to PowerPoint', 'pdf2word' in ids and 'pdf2ppt' in ids, ids)
         await pg.locator('.rsheet .rdt[data-tool="pdf2word"]').first.click(); await pg.wait_for_timeout(600)

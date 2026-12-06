@@ -54,7 +54,7 @@ async def desktop(p):
     ck('desk: bottom bar has page and zoom', await pg.is_visible('.rstat #rPg') and await pg.is_visible('.rstat #rZoom'))
     ck('desk: dock hidden on desktop', not await pg.is_visible('.rdock'))
     # All tools drawer
-    await pg.click('.rrall'); await pg.wait_for_timeout(250)
+    await pg.click('.rrtools'); await pg.wait_for_timeout(250)
     ck('focus: All tools opens the drawer', await pg.is_visible('.rsheet'))
     n = set(await pg.evaluate("[...document.querySelectorAll('.rsheet .rdt[data-tool]')].map(b=>b.dataset.tool)"))
     ck('focus: drawer lists every app tool', ready <= n, sorted(ready - n))
@@ -66,7 +66,7 @@ async def desktop(p):
     await pg.click('.rrail .rdt[data-tool=rotate]')
     ck('focus: rail tool opens', 'rotate' in await tool_src(pg))
     ck('focus: rail marks the open tool', await pg.evaluate("[...document.querySelectorAll('.rrail .rdt.on')].map(b=>b.dataset.tool).join()") == 'rotate'); await back(pg)
-    await pg.click('.rrall'); await pg.wait_for_timeout(200); await pg.mouse.click(1200, 400); await pg.wait_for_timeout(150)
+    await pg.click('.rrtools'); await pg.wait_for_timeout(200); await pg.mouse.click(1200, 400); await pg.wait_for_timeout(150)
     ck('focus: clicking outside closes the drawer', not await pg.is_visible('.rsheet'))
     # night from the floating bar
     await pg.click('.rstat #rNight'); await pg.wait_for_timeout(150)

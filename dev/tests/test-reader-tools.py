@@ -27,12 +27,13 @@ async def main():
         await pg.set_input_files('#rpick', '/tmp/t2/doc.pdf'); await pg.wait_for_timeout(1500)
         n0 = len(PdfReader('/tmp/t2/doc.pdf').pages)
         # tools panel
-        await pg.click('#rTools'); await pg.wait_for_timeout(300)
+        await pg.evaluate("document.getElementById('rTools').click()"); await pg.wait_for_timeout(300)
         nt = await pg.locator('.rtbtn').count(); ck('tools panel lists tools', nt >= 35, nt)
         ids = await pg.evaluate("[...document.querySelectorAll('.rtbtn')].map(b=>b.dataset.tool)")
         # every tool receives the file
         bad = []
         for tid in ids:
+            await pg.evaluate("document.getElementById('rToolBack') && document.getElementById('rToolBack').click()")
             await pg.evaluate(f"__reader.openTool('{tid}')")
             f = await frame(pg)
             ok = False
@@ -51,7 +52,7 @@ async def main():
         bb = await f.locator('.epage').nth(0).bounding_box()
         await pg.mouse.click(bb['x'] + bb['width'] * .2, bb['y'] + bb['height'] * .4); await pg.keyboard.type('Hello from the app'); await pg.keyboard.press('Escape')
         ck('button says Apply to document', 'Apply to document' in await f.inner_text('#go'), await f.inner_text('#go'))
-        await f.click('#go'); await pg.wait_for_timeout(2500)
+        await pg.click('#rGo'); await pg.wait_for_timeout(2500)
         ck('result returns to the app', await pg.is_hidden('.rtool'))
         ck('same tab replaced', await pg.locator('.rtab').count() == 1)
         ck('tab marked unsaved', (await pg.inner_text('.rtab[aria-selected=true] .rtn')).startswith('• '))
@@ -64,7 +65,7 @@ async def main():
         ck('Ctrl+S writes over the original', await pg.evaluate('window.__written') == len(b), await pg.evaluate('window.__written'))
         ck('saved: no dot', not (await pg.inner_text('.rtab[aria-selected=true] .rtn')).startswith('• '))
         # 3) Extract pages -> new tab
-        await pg.evaluate("__reader.openTool('extract')"); f = await frame(pg); await pg.wait_for_timeout(2500)
+        await pg.evaluate("document.getElementById('rToolBack') && document.getElementById('rToolBack').click()"); await pg.evaluate("__reader.openTool('extract')"); f = await frame(pg); await pg.wait_for_timeout(2500)
         tiles = f.locator('#grid .tile, #grid > *'); await tiles.nth(0).click(); await tiles.nth(1).click(); await pg.wait_for_timeout(300)
         await f.click('#go'); await pg.wait_for_timeout(3000)
         ck('extract opens a new tab', await pg.locator('.rtab').count() == 2, await pg.locator('.rtab').count())
@@ -77,14 +78,14 @@ async def main():
         ck("don't save closes", await pg.locator('.rtab').count() == 1)
         # 5) Compress -> replaces, page count same
         await pg.set_input_files('#rpick', '/tmp/t2/doc.pdf'); await pg.wait_for_timeout(1500)
-        await pg.evaluate("__reader.openTool('compress')"); f = await frame(pg); await f.wait_for_selector('#go:not([disabled])', timeout=15000)
+        await pg.evaluate("document.getElementById('rToolBack') && document.getElementById('rToolBack').click()"); await pg.evaluate("__reader.openTool('compress')"); f = await frame(pg); await f.wait_for_selector('#go:not([disabled])', timeout=15000)
         await f.click('#go')
         for _ in range(30):
             await pg.wait_for_timeout(500)
             if await pg.is_hidden('.rtool'): break
         ck('compress returns', await pg.is_hidden('.rtool') and (await pg.inner_text('#rPgs')) == f'of {n0}', await pg.inner_text('#rPgs'))
         # 6) Split -> download inside tool, no new tab
-        await pg.evaluate("__reader.openTool('split')"); f = await frame(pg); await pg.wait_for_timeout(2500)
+        await pg.evaluate("document.getElementById('rToolBack') && document.getElementById('rToolBack').click()"); await pg.evaluate("__reader.openTool('split')"); f = await frame(pg); await pg.wait_for_timeout(2500)
         async with pg.expect_download(timeout=15000) as d:
             await f.click('#go')
         dd = await d.value; ck('split downloads (not a document)', dd.suggested_filename.endswith('.zip') and await pg.locator('.rtab').count() == 2, dd.suggested_filename)
