@@ -113,6 +113,7 @@
     if (dz) dz.classList.add('busy');
     if (window.DiliaWarm) DiliaWarm.run(true);
     try { await DiliaHandoff.put(pdfs); } catch (err) { /* the workspace then asks for the file */ }
+    try { sessionStorage.setItem('dilia-opening', String(Date.now())); } catch (err) { /* storage blocked */ }
     location.href = DROOT + 'edit-pdf/';
   }
   function showFit(files) {

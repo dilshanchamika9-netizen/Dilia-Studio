@@ -1147,7 +1147,11 @@ addEventListener('drop', async e => {
 });
 if (!DESK && window.DiliaWarm && /^(edit|annotate|forms|sign|add|redact)$/.test(WS.tool || '')) DiliaWarm.run(true);   // the editor downloads while the document view draws
 if (!DESK && window.DiliaHandoff) (async () => {     // a PDF dropped or chosen on Home arrives here and opens (with the tool, on a tool address)
-  const fs = await DiliaHandoff.take(); if (fs && fs.length) openFiles(fs.filter(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf').map(file => ({ file })));
+  const clear = () => { document.documentElement.classList.remove('opening'); try { sessionStorage.removeItem('dilia-opening'); } catch (e) { /* storage blocked */ } };
+  setTimeout(clear, 8000);
+  let fs = null; try { fs = await DiliaHandoff.take(); } catch (e) { fs = null; }
+  const pdfs = (fs || []).filter(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf');
+  try { if (pdfs.length) await openFiles(pdfs.map(file => ({ file }))); } finally { clear(); }
 })();
 if (DESK) DESK.onOpen(f => { if (f.bytes) openOne(new File([f.bytes], f.name, { type: 'application/pdf', lastModified: f.mod }), deskHandle(f.id, f.name)).catch(() => toast('That file could not be opened.', true)); });
 if ('launchQueue' in window) launchQueue.setConsumer(async p => { for (const h of p.files || []) { try { await openOne(await h.getFile(), h); } catch (e) { toast('That file could not be opened.', true); } } });
