@@ -28,11 +28,12 @@ window.Kit = (() => {
       const dt = new DataTransfer(); dt.items.add(f);
       if (Array.isArray(e.data.extra) && pick.multiple) e.data.extra.forEach(x => { if (x && x.bytes instanceof ArrayBuffer) dt.items.add(new File([x.bytes], String(x.name || 'document.pdf'), { type: 'application/pdf', lastModified: x.mod || Date.now() })); });
       pick.files = dt.files; pick.dispatchEvent(new Event('change', { bubbles: true }));
+      const ws = document.getElementById('ws'), t0 = Date.now(); (function show() { if (!ws || ws.dataset.state !== 'empty' || Date.now() - t0 > 6000) requestAnimationFrame(() => document.documentElement.classList.remove('wait')); else setTimeout(show, 40); })();
       const say = { replace: 'Apply to document', 'new': 'Open as new document' }[e.data.act];   // the result goes back to the app, not to Downloads
       const lab = document.querySelector('#go .go-l') || document.getElementById('go');
-      if (say && lab) { const fix = () => { if (/download/i.test(lab.textContent)) lab.textContent = say; }; fix(); new MutationObserver(fix).observe(lab, { childList: true, characterData: true, subtree: true }); }
+      if (say && lab) { const fix = () => { if (/download|^save /i.test(lab.textContent.trim())) lab.textContent = say; }; fix(); new MutationObserver(fix).observe(lab, { childList: true, characterData: true, subtree: true }); }
     });
-    addEventListener('load', () => window.parent.postMessage({ type: 'dilia-ready' }, location.origin));
+    addEventListener('load', () => { window.parent.postMessage({ type: 'dilia-ready' }, location.origin); setTimeout(() => document.documentElement.classList.remove('wait'), 8000); });
   }
   function download(url, name) {
     const a = document.createElement('a'); a.href = url; a.download = name;

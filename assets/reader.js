@@ -900,6 +900,8 @@ const liveSession = t => t && t.session && t.session.file === t.file && t.sessio
 const toolOpen = () => !!(tool.frame && tool.box && !tool.box.hidden);
 async function leaveTool(next) {         // switching away from an open tool loses changes that were not applied yet
   if (!toolOpen() || tool.id === next) return true;
+  if (EDITORS.has(tool.id)) { let g = null; try { g = tool.frame.contentDocument.getElementById('go'); } catch (e) { /* not ready */ } if (!g || g.disabled) { closeTool(); return true; } }   // nothing changed yet: just switch
+  else if (!MULTI.has(tool.id)) { closeTool(); return true; }    // other tools hold settings, not changes: switch without asking (merge keeps asking: its added files would be lost)
   const d = TOOLDEF[tool.id] || { name: 'this tool' };
   const r = await ask('Leave ' + d.name + '?', [p_('Changes you have not applied yet will be lost. Press Apply in the tool first to keep them.')], [{ label: 'Stay', value: 'no' }, { label: 'Leave', value: 'ok', primary: true }]);
   if (r === 'ok') { closeTool(); return true; } return false;
@@ -1405,8 +1407,9 @@ if (!DESK) {
     placeBack(); drawRail(); if (T) relayout(T, true);
   }
   window.__dfx = { sync, rail: drawRail };
-  new MutationObserver(() => setFocus(app.dataset.state === 'doc')).observe(app, { attributes: true, attributeFilter: ['data-state'] });
-  setFocus(app.dataset.state === 'doc');
+  const want = () => app.dataset.state === 'doc' || tabs.length > 0;     // a new empty tab next to open documents stays in focus mode
+  new MutationObserver(() => setFocus(want())).observe(app, { attributes: true, attributeFilter: ['data-state'] });
+  setFocus(want());
 }
 
 /* ---------- shared with reader-print.js and reader-mark.js ---------- */

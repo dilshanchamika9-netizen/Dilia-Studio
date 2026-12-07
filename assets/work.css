@@ -330,3 +330,11 @@ html[data-theme=dark] .go:not([disabled]){background:#f3f5fa;color:#0b1220}
 /* Focus mode: the top bar of the workspace carries Apply, so the editor's own side panel goes and the page gets the room */
 .infocus body.ed .side{display:none!important}
 .infocus body.ed .ws{grid-template-columns:minmax(0,1fr)!important}
+/* inside the PDF workspace the tool stays hidden until the file is loaded: no empty "Drop a PDF here" flash */
+.inapp.wait body{visibility:hidden}
+.inapp.wait::after{content:"Opening your PDF…";position:fixed;inset:0;display:grid;place-items:center;font:600 15px/1 Inter,system-ui,sans-serif;color:#5d6573;visibility:visible}
+/* inside the workspace the document comes from the workspace: no "Change PDF" (it would swap the file under the document), no guide link, tool uses the full width */
+.inapp label[for=pick].btn{display:none!important}
+.inapp .guidelink{display:none!important}
+.inapp .ws.wrap{width:calc(100% - 32px);max-width:1500px}
+@media(max-width:760px){.inapp body.ed .props:has(.hint:only-child){display:none}}

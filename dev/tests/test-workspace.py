@@ -41,7 +41,11 @@ async def main():
         ck('edit-pdf: file opens the editor at once', f is not None and '/edit-pdf/app/?app=1' in f.url)
         ck('edit-pdf: tool rail, tabs and Apply stay visible in the tool', await pg.is_visible('.rrail') and await pg.is_visible('#rGo') and await pg.is_visible('#rtabs') and await pg.is_visible('.rtool'))
         ck('edit-pdf: bottom bar hidden while a tool is open', not await pg.is_visible('.rstat'))
-        # switching tool asks first
+        # switching tool: no change made -> switches at once; with a change -> asks first
+        await pg.click('.rrail .rdt[data-tool=compress]'); await pg.wait_for_timeout(800)
+        ck('no change made: switching tool does not ask', not await pg.is_visible('#rdlg') and '/compress-pdf/app/' in (await frame(pg)).url)
+        await pg.click('.rrail .rdt[data-tool=edit]'); await pg.wait_for_timeout(2500)
+        await (await frame(pg)).evaluate("document.getElementById('go').disabled = false")
         await pg.click('.rrail .rdt[data-tool=rotate]'); await pg.wait_for_timeout(300)
         ck('switching tool asks before leaving', await pg.is_visible('#rdlg') and 'Leave' in await pg.inner_text('#rdlg'))
         await pg.click('#rdlg button[value=no]'); await pg.wait_for_timeout(200)
