@@ -53,11 +53,13 @@ async def main():
         await pg.click('.rrail .rdt[data-tool=rotate]'); await pg.click('#rdlg button[value=ok]'); await pg.wait_for_timeout(800)
         ck('Leave opens the other tool', '/rotate-pdf/app/' in (await frame(pg)).url)
         # merge: two files -> merge gets both
+        await pg.evaluate("sessionStorage.clear()")          # a fresh browser tab: the earlier test document is not brought back
         await pg.goto(B + 'merge-pdf/'); await pg.wait_for_timeout(400)
         await pg.set_input_files('#rpick', [FX, FX2]); f = await frame(pg); await pg.wait_for_timeout(2500)
         n = await f.evaluate("document.getElementById('sFiles').textContent.trim()") if f else 0
         ck('merge-pdf: both files reach merge', n == '2', n)
         # a tool with no file open: clicking it opens the picker and then that tool
+        await pg.evaluate("sessionStorage.clear()")
         await pg.goto(B + 'pdf-reader/'); await pg.wait_for_timeout(300); await pg.evaluate('window.showOpenFilePicker = undefined')
         async with pg.expect_file_chooser() as fc: await pg.click('.rdtab[data-tab=Protect]'); await pg.click('.rdeck .rdt[data-tool=protect]')
         await (await fc.value).set_files(FX); f = await frame(pg); await pg.wait_for_timeout(800)
@@ -76,6 +78,17 @@ async def main():
         await pg.evaluate("() => { indexedDB.open = () => { throw new Error('blocked in private mode'); }; }")
         await pg.set_input_files('#pl-file', FX2); await pg.wait_for_timeout(2500)
         ck('home: hand-off works when IndexedDB is blocked', '/edit-pdf/' in pg.url and 'ten' in await pg.inner_text('#rtabs'))
+        # refresh: the open PDF comes back in this tab; closed PDFs do not; another tab (new session) starts empty
+        await pg.evaluate("sessionStorage.clear()"); await pg.goto(B + 'edit-pdf/'); await pg.wait_for_timeout(300)
+        await pg.set_input_files('input[type=file]', FX); await pg.wait_for_timeout(2500)
+        await pg.reload(); await pg.wait_for_timeout(2500)
+        ck('refresh: the open PDF comes back', 'invoice-table' in await pg.inner_text('#rtabs') and await pg.evaluate("document.querySelector('.rd').dataset.state") == 'doc')
+        await pg.evaluate("sessionStorage.removeItem('dilia-sid')"); await pg.reload(); await pg.wait_for_timeout(1500)
+        ck('refresh: a new browser tab does not get the PDF', await pg.evaluate("document.querySelector('.rd').dataset.state") == 'start')
+        await pg.set_input_files('input[type=file]', FX); await pg.wait_for_timeout(2500)
+        await pg.click('#rtabs .rtx'); await pg.wait_for_timeout(800)
+        await pg.reload(); await pg.wait_for_timeout(1500)
+        ck('refresh: a PDF closed on purpose stays closed', await pg.evaluate("document.querySelector('.rd').dataset.state") == 'start')
         # phone: the address shows its tool, dock present
         ph = await (await br.new_context(viewport={'width': 390, 'height': 844})).new_page()
         await ph.goto(B + 'sign-pdf/'); await ph.wait_for_timeout(300)

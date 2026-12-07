@@ -1,6 +1,6 @@
 /* Dilia PDF reader app (Task W, pass 1). Everything runs in this tab; files are never uploaded.
    Security (threat model 05-pdf-app): PDF scripts never run (wrapper forces it), web links ask first, attachments are saved
-   only after a warning and never opened, recent files keep names and file handles only (no contents).
+   only after a warning and never opened, recent files keep names and file handles only (no contents). Open PDFs are held for a refresh in this tab only (see keepNow).
    All text from a PDF reaches the page through textContent, value or the pdf.js text layer (which uses textContent). */
 {
 const { $, kb, plural, toast, save } = Kit;
@@ -39,8 +39,9 @@ const p_ = t => el('p', '', t);
 
 /* ---------- open ---------- */
 async function openFiles(list) {
-  const auto = WS.tool && !WS.done && !tool.frame, before = tabs.length;
-  for (const it of list) await openOne(it.file, it.handle);
+  const auto = !list.back && WS.tool && !WS.done && !tool.frame, before = tabs.length;
+  for (const it of list) { const t = await openOne(it.file, it.handle, it.dirty ? { dirty: true } : {}); if (t && it.act) list.actT = t; }
+  if (list.actT && !(auto && tabs.length > before && toolOk(WS.tool))) activate(list.actT);
   if (!auto || tabs.length <= before || !toolOk(WS.tool)) return;
   WS.done = true; const mine = tabs.slice(before); activate(mine[0]);
   openTool(WS.tool, null, MULTI.has(WS.tool) ? mine.slice(1).map(t => t.file) : []);
@@ -187,6 +188,7 @@ async function closeTab(t, force) {
   }
   const i = tabs.indexOf(t); if (i < 0) return;
   t.pages.forEach(release); t.doc.destroy(); t.wrap.remove(); t.tabEl.remove(); tabs.splice(i, 1);
+  keepSoon();
   if (T === t) { T = null; if (tabs.length) activate(tabs[Math.min(i, tabs.length - 1)]); else if (blankEl) { showBlank(); stopSpeak(); } else { app.dataset.state = 'start'; document.title = WS.title; panel.textContent = ''; showRecent(); stopSpeak(); } }
 }
 
@@ -1042,7 +1044,7 @@ $('#rTools').addEventListener('click', toolsMenu);
 $('#rEdit').addEventListener('click', () => { if (T) openTool('edit'); });
 
 /* ---------- save: over the original file when the browser allows it, otherwise a download ---------- */
-function mark(t) { if (t === T) setTimeout(deckStatus, 0); t.tabEl.firstChild.textContent = (t.dirty ? '• ' : '') + t.name.replace(/\.pdf$/i, ''); t.tabEl.title = t.name + (t.dirty ? ' (not saved)' : ''); if (t === T) document.title = (t.dirty ? '• ' : '') + t.name + ' - Dilia PDF'; }
+function mark(t) { keepSoon(); if (t === T) setTimeout(deckStatus, 0); t.tabEl.firstChild.textContent = (t.dirty ? '• ' : '') + t.name.replace(/\.pdf$/i, ''); t.tabEl.title = t.name + (t.dirty ? ' (not saved)' : ''); if (t === T) document.title = (t.dirty ? '• ' : '') + t.name + ' - Dilia PDF'; }
 function downloadCopy(t) { const u = URL.createObjectURL(t.file); save(u, t.name); setTimeout(() => URL.revokeObjectURL(u), 5000); }
 async function writeTo(h, t) { const w = await h.createWritable(); await w.write(t.file); await w.close(); }
 async function saveDoc(t, as) {
@@ -1085,6 +1087,36 @@ $('#rSaveAs').addEventListener('click', () => { if (T) saveDoc(T, true); });
 $('#rSideX').addEventListener('click', () => toggleSide(false));
 addEventListener('beforeunload', e => { if (tabs.some(t => t.dirty)) { e.preventDefault(); e.returnValue = ''; } });
 
+/* ---------- keep open PDFs through a refresh (this browser tab only) ----------
+   The file is held in this browser's storage on this device so F5 brings the document back. It belongs to this tab: it is deleted when the
+   PDF is closed here, when the tab is closed (the next visit clears it), or after one hour. It is never uploaded. Edits not yet applied are not kept. */
+const SID = (() => { try { let v = sessionStorage.getItem('dilia-sid'); if (!v) { v = Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem('dilia-sid', v); } return v; } catch (e) { return ''; } })();
+function kdb() { return new Promise((ok, no) => { if (!window.indexedDB || !SID) return no(new Error('no idb')); const r = indexedDB.open('dilia-tabs', 1); r.onupgradeneeded = () => r.result.createObjectStore('d', { keyPath: 'k' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); }
+async function kall(fn) { const d = await kdb(); return new Promise((ok, no) => { const tx = d.transaction('d', 'readwrite'), st = tx.objectStore('d'); let out; const r = st.getAll(); r.onsuccess = () => { out = fn(st, r.result || []); }; tx.oncomplete = () => { d.close(); ok(out); }; tx.onerror = tx.onabort = () => { d.close(); no(tx.error); }; }); }
+let keepTimer = 0;
+function keepSoon() { if (DESK || !SID) return; clearTimeout(keepTimer); keepTimer = setTimeout(keepNow, 400); }
+async function keepNow() {
+  try {
+    await kall((st, all) => {
+      const live = new Set(tabs.map(t => SID + '|' + t.id));
+      all.forEach(r => { if (r.sid === SID && !live.has(r.k)) st.delete(r.k); });
+      const act = T && tabs.includes(T) ? T : null;
+      tabs.forEach((t, i) => {
+        const k = SID + '|' + t.id, sig = [i, t === act, !!t.dirty].join();
+        if (t.kfile === t.file && t.ksig === sig) return;
+        st.put({ k, sid: SID, ord: i, act: t === act, dirty: !!t.dirty, name: t.name, mod: t.mod, at: Date.now(), file: t.file }); t.kfile = t.file; t.ksig = sig;
+      });
+    });
+  } catch (e) { /* storage not available: a refresh then starts empty */ }
+}
+async function keptTabs() {      // this tab's documents from before the refresh; anything from another tab or older than an hour is deleted
+  try {
+    return await kall((st, all) => {
+      const mine = []; all.forEach(r => { if (r.sid !== SID || Date.now() - r.at > 3600000) st.delete(r.k); else mine.push(r); });
+      return mine.sort((a, b) => a.ord - b.ord).map(r => ({ file: new File([r.file], r.name, { type: 'application/pdf', lastModified: r.mod }), dirty: r.dirty, act: r.act }));
+    }) || [];
+  } catch (e) { return []; }
+}
 /* ---------- recent files (names and file handles only, on this device) ---------- */
 function idb() { return new Promise((ok, no) => { if (!window.indexedDB) return no(new Error('no idb')); const r = indexedDB.open('dilia-reader', 1); r.onupgradeneeded = () => r.result.createObjectStore('recent', { keyPath: 'key' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); }
 async function store(mode, fn) { const d = await idb(); return new Promise((ok, no) => { const tx = d.transaction('recent', mode), st = tx.objectStore('recent'); const r = fn(st); tx.oncomplete = () => { d.close(); ok(r && r.result); }; tx.onerror = () => { d.close(); no(tx.error); }; }); }
@@ -1151,7 +1183,7 @@ if (!DESK && window.DiliaHandoff) (async () => {     // a PDF dropped or chosen 
   setTimeout(clear, 8000);
   let fs = null; try { fs = await DiliaHandoff.take(); } catch (e) { fs = null; }
   const pdfs = (fs || []).filter(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf');
-  try { if (pdfs.length) await openFiles(pdfs.map(file => ({ file }))); } finally { clear(); }
+  try { if (pdfs.length) await openFiles(pdfs.map(file => ({ file }))); else { const back = await keptTabs(); if (back.length && !tabs.length) { back.back = true; await openFiles(back); } } } finally { clear(); }
 })();
 if (DESK) DESK.onOpen(f => { if (f.bytes) openOne(new File([f.bytes], f.name, { type: 'application/pdf', lastModified: f.mod }), deskHandle(f.id, f.name)).catch(() => toast('That file could not be opened.', true)); });
 if ('launchQueue' in window) launchQueue.setConsumer(async p => { for (const h of p.files || []) { try { await openOne(await h.getFile(), h); } catch (e) { toast('That file could not be opened.', true); } } });

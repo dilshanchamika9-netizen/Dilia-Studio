@@ -521,4 +521,7 @@ html.rfocus body>.nav,html.rfocus body>footer,html.rfocus .rwsabout,html.rfocus 
 :root[data-theme=dark] .rfbar .rtabs,:root[data-theme=dark] .rfbar .rtop{background:none}
 .rd.focus .rdt.wsf:not(.on) .rdi{box-shadow:none}
 .rd.focus .rdt.wsf:not(.on) .rdl{color:var(--ink);font-weight:500}
+.rd.focus[data-state=start] .rbody{display:flex;position:fixed;left:0;top:54px;bottom:0;width:80px;z-index:2}
+.rd.focus[data-state=start] .rbody>:not(.rrail){display:none}
+.rd.focus[data-state=start] .rstart{margin-left:80px}
 .rd.focus[data-state=start] .rfgo,.rd.focus[data-state=start] .rffile>.rdt:not(#rOpen),.rd.focus[data-state=start] .rdst{display:none}
