@@ -1145,6 +1145,7 @@ addEventListener('drop', async e => {
   for (const it of items) { let h = null; try { if (it.getAsFileSystemHandle) { h = await it.getAsFileSystemHandle(); if (h && h.kind !== 'file') h = null; } } catch (x) { h = null; } const f = it.getAsFile(); if (f) list.push({ file: f, handle: h }); }
   openFiles(list);
 });
+if (!DESK && window.DiliaWarm && /^(edit|annotate|forms|sign|add|redact)$/.test(WS.tool || '')) DiliaWarm.run(true);   // the editor downloads while the document view draws
 if (!DESK && window.DiliaHandoff) (async () => {     // a PDF dropped or chosen on Home arrives here and opens (with the tool, on a tool address)
   const fs = await DiliaHandoff.take(); if (fs && fs.length) openFiles(fs.filter(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf').map(file => ({ file })));
 })();

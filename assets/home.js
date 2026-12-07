@@ -108,8 +108,10 @@
     if (!hasFiles(e)) return; e.preventDefault(); depth = 0; veil.classList.remove('on');
     const files = [...e.dataTransfer.files]; if (files.length) showFit(files);
   });
+  if (window.DiliaWarm) { if (document.readyState === 'complete') DiliaWarm.later(); else addEventListener('load', DiliaWarm.later); }
   async function toWorkspace(pdfs) {
     if (dz) dz.classList.add('busy');
+    if (window.DiliaWarm) DiliaWarm.run(true);
     try { await DiliaHandoff.put(pdfs); } catch (err) { /* the workspace then asks for the file */ }
     location.href = DROOT + 'edit-pdf/';
   }

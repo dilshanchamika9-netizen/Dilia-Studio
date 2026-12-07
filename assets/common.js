@@ -11,6 +11,24 @@
   document.querySelectorAll('[data-year]').forEach(e => e.textContent = new Date().getFullYear());
 }
 
+// Warm-up: downloads the PDF engine and the editor in the background so the browser already has them when a PDF is opened.
+// Only this site's own files, fetched at low priority; skipped on Data Saver and slow connections. Nothing is run, nothing leaves the device.
+window.DiliaWarm = (() => {
+  let done = false;
+  const root = document.currentScript ? new URL('../', document.currentScript.src).href : location.origin + '/';
+  const FILES = ['assets/vendor/pdfjs/pdf.js', 'assets/vendor/pdfjs/pdf.worker.min.mjs', 'assets/vendor/pdf-lib.min.js', 'assets/guard.js', 'assets/tools.js', 'assets/palette.js', 'assets/menu.js', 'assets/common.js', 'assets/kit.js', 'assets/editor.js',
+    'assets/site.css', 'assets/palette.css', 'assets/work.css', 'assets/editor.css', 'assets/dark.css', 'edit-pdf/app/'];
+  const ok = () => { const c = navigator.connection; return !(c && (c.saveData || /3g|2g/.test(c.effectiveType || ''))); };
+  const run = force => {
+    if (done || location.protocol === 'file:' || (!force && !ok())) return; done = true;
+    let i = 0;
+    const next = () => { if (i >= FILES.length) return; const u = new URL(FILES[i++], root).href; fetch(u, { priority: 'low' }).then(r => r.arrayBuffer()).catch(() => {}).then(next); };
+    next(); next();
+  };
+  const later = () => { const go = () => setTimeout(run, 1200); if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 4000 }); else go(); };
+  return { run, later };
+})();
+
 // File hand-off between pages. The hub stores a dropped file in this browser's own IndexedDB; the tool page
 // takes it out once, within two minutes, and gives it to the normal file picker. Nothing leaves the device.
 window.DiliaHandoff = (() => {
