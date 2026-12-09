@@ -60,8 +60,11 @@ def worker(part, nparts, fx_dir):
                 for kd in kinds:
                     files = [str(fx[kd])] + ([str(fx['pdf2'])] if kd == 'pdf' and inp.get_attribute('multiple') is not None else [])
                     inp.set_input_files(files); pg.wait_for_timeout(800)
-                    go = pg.locator('#go')
-                    if go.count() and go.first.is_enabled(): go.first.click(timeout=3000); res['runs'] += 1; pg.wait_for_timeout(1800)
+                    go = pg.locator('#go:visible, #rGo:visible')   # the tool's own button, or in the workspace the top Apply that presses it
+                    if go.count() and go.first.is_enabled() and go.first.get_attribute('aria-disabled') != 'true':   # a greyed top Apply counts as not ready, like a disabled button
+                        try: go.first.click(timeout=3000); res['runs'] += 1; pg.wait_for_timeout(1800)
+                        except Exception:
+                            if go.first.get_attribute('aria-disabled') != 'true': raise
                     for b in pg.evaluate(PROBE): res['problems'].append('%s (%s file): %s' % (path, kd, b))
                 for r in store:
                     if not r['url'].startswith((B, 'data:', 'blob:', 'about:')): res['problems'].append('%s: request to %s' % (path, r['url'][:80]))
