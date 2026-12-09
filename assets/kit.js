@@ -26,7 +26,7 @@ window.Kit = (() => {
       const e = { data };
       const pick = document.getElementById('pick'); if (!pick || !(e.data.bytes instanceof ArrayBuffer)) return;
       api.appSession = e.data.session && typeof e.data.session === 'object' ? e.data.session : null;
-      const f = new File([e.data.bytes], String(e.data.name || 'document.pdf'), { type: 'application/pdf', lastModified: e.data.mod || Date.now() });
+      const f = new File([e.data.bytes], String(e.data.name || 'document.pdf'), { type: e.data.type || 'application/pdf', lastModified: e.data.mod || Date.now() });
       const dt = new DataTransfer(); dt.items.add(f);
       if (Array.isArray(e.data.extra) && pick.multiple) e.data.extra.forEach(x => { if (x && x.bytes instanceof ArrayBuffer) dt.items.add(new File([x.bytes], String(x.name || 'document.pdf'), { type: 'application/pdf', lastModified: x.mod || Date.now() })); });
       pick.files = dt.files; pick.dispatchEvent(new Event('change', { bubbles: true }));
@@ -46,6 +46,8 @@ window.Kit = (() => {
     document.body.append(a); a.click(); a.remove();
   }
   function save(url, name, session) {
+    // the Tools workspace lists results and can send them to the next tool: it gets a copy, on this device only
+    try { fetch(url).then(r => r.blob()).then(blob => dispatchEvent(new CustomEvent('dilia-saved', { detail: { name, blob, tab: HOST ? HOST.slug : null } }))).catch(() => {}); } catch (e) { /* not needed */ }
     if (APP && /\.pdf$/i.test(name)) {
       fetch(url).then(r => r.arrayBuffer()).then(b => HOST ? HOST.result({ name, bytes: b, session: session || null }) : window.parent.postMessage({ type: 'dilia-result', name, bytes: b, session: session || null }, location.origin, [b])).catch(() => download(url, name));
       return;
@@ -131,7 +133,7 @@ window.Kit = (() => {
   /* ---- drop files anywhere on the page ---- */
   function dropAnywhere(cb) {
     let depth = 0;
-    const has = e => [...(e.dataTransfer?.types || [])].includes('Files');
+    const has = e => !document.documentElement.classList.contains('tws-off') && [...(e.dataTransfer?.types || [])].includes('Files');   // tws-off: this page's tool is hidden behind another Tools workspace tab
     addEventListener('dragenter', e => { if (!has(e)) return; e.preventDefault(); depth++; document.body.classList.add('dropping'); });
     addEventListener('dragover', e => { if (has(e)) e.preventDefault(); });
     addEventListener('dragleave', e => { if (!has(e)) return; depth = Math.max(0, depth - 1); if (!depth) document.body.classList.remove('dropping'); });

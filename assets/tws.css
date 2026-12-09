@@ -1,0 +1,139 @@
+/* Dilia Tools workspace (Phase 2, mockups A-F approved 5 Dec 2026): toolkits rail, tool tabs, toolkit home, the tool,
+   On this tab / Send the result to / Recent. Image, QR, Calc and Text tool pages and their toolkit pages. */
+.tws{--rail:252px;--flow:286px;position:relative;isolation:isolate;overflow-x:clip;min-height:calc(100vh - 73px);display:flex;flex-direction:column;background:var(--mist)}
+.tws:before,.tws:after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(90px);opacity:.18;pointer-events:none}
+.tws:before{width:520px;height:520px;left:-160px;top:420px;background:var(--cyan)}
+.tws:after{width:480px;height:480px;right:-140px;top:-220px;background:var(--magenta)}
+body[data-tws] .lib-hero,body[data-tws] #goals,body[data-tws] #lib{display:none!important}
+/* bar: search, tabs, status */
+.twbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:10px 14px;background:#ffffffe0;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.twq>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.twq{flex:none;display:flex;align-items:center;gap:8px;width:300px;height:40px;padding:0 10px 0 12px;border:0;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line2);color:var(--muted);font:400 14px var(--font);cursor:pointer;text-align:left}
+.twq:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.twq kbd{white-space:nowrap;margin-left:auto;font:500 11px var(--font);border:1px solid var(--line2);border-radius:6px;padding:1px 6px;color:var(--muted)}
+.twq svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2}
+.twtabs{display:flex;gap:6px;align-items:center;min-width:0;flex:1;overflow-x:auto;scrollbar-width:none;padding:2px}
+.twtab{flex:none;display:flex;align-items:center;gap:8px;height:40px;padding:0 6px 0 8px;border-radius:12px;background:#fff;border:1px solid var(--line);font:500 13.5px var(--font);color:var(--ink);white-space:nowrap;cursor:pointer}
+.twtl{display:flex;align-items:center;gap:8px;height:100%;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer}
+.twtab .d{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:var(--tint);color:var(--hue)}
+.twtab .d svg,.twt .ic svg,.twg .ring svg,.twchips .ring svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.twtab .twx{display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:7px;background:none;color:var(--muted);cursor:pointer;font-size:16px;line-height:1}
+.twtab .twx:hover{background:var(--mist);color:var(--ink)}
+.twtab.on{border-color:transparent;box-shadow:0 0 0 1.5px var(--ink),0 8px 18px -10px #0b122066}
+.twadd{flex:none;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:20px;cursor:pointer}
+.twadd:hover{color:var(--ink);border-color:var(--ink)}
+.twpriv{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.twpriv b{width:8px;height:8px;border-radius:50%;background:#22b46b;box-shadow:0 0 0 4px #22b46b22}
+.twbody{flex:1;display:flex;min-height:0}
+/* rail */
+.twrail{width:var(--rail);flex:none;padding:14px 12px;display:flex;flex-direction:column;gap:8px;border-right:1px solid var(--line);background:#ffffffb3;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.twrail>.in{position:sticky;top:76px;display:flex;flex-direction:column;gap:8px}
+.twh{margin:6px 6px 2px;font:700 10.5px var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.twg{display:flex;align-items:center;gap:11px;width:100%;padding:9px 10px;border:0;border-radius:14px;background:none;font:600 14.5px var(--font);color:var(--ink);position:relative;cursor:pointer;text-align:left}
+.twg:hover{background:#fff}
+.twg .ring{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;position:relative;flex:none;background:var(--tint);color:var(--hue)}
+.twg .ring:before{content:"";position:absolute;inset:-3px;border-radius:50%;padding:2px;background:conic-gradient(from 210deg,var(--hue),transparent 70%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.9}
+.twg .ring svg{width:19px;height:19px}
+.twg>span:nth-child(2){min-width:0;flex:1}
+.twg small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:500 11.5px var(--font);color:var(--muted)}
+.twg em{font:600 11px var(--font);font-style:normal;color:var(--hue);background:var(--tint);border-radius:999px;padding:2px 8px}
+.twg.on{background:#fff;box-shadow:0 12px 26px -16px #0b122055,0 0 0 1px var(--line)}
+.twg.on:after{content:"";position:absolute;left:-12px;top:12px;bottom:12px;width:3px;border-radius:3px;background:linear-gradient(var(--hue),var(--magenta))}
+.twsub{display:flex;flex-direction:column;gap:2px;margin:-2px 0 4px 30px;padding-left:16px;border-left:1.5px dashed var(--line2)}
+.twsub button{display:flex;justify-content:space-between;padding:5px 8px;border:0;border-radius:8px;background:none;font:500 13px var(--font);color:var(--text);cursor:pointer;text-align:left}
+.twsub button:hover{background:#fff}
+.twsub button b{font-weight:500;color:var(--muted);font-size:11.5px}
+.twsub button.on{background:var(--tint);color:var(--ink);font-weight:600}
+.twpdf{margin-top:14px;display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;border:1px dashed var(--line2);font:500 13px var(--font);color:var(--ink);text-decoration:none}
+.twpdf:hover{border-color:var(--magenta)}
+.twpdf .ring{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:#fde8f2;color:var(--magenta-deep,#c2006a)}
+.twpdf svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+.twpdf small{display:block;color:var(--muted);font-size:11.5px}
+/* stage */
+.twmain{flex:1;min-width:0;padding:18px 22px 28px;display:flex;flex-direction:column;gap:14px}
+.twpane[hidden],.twhome[hidden]{display:none!important}
+.twhd{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.twhd h1,.twhd .t1{font:800 32px/1.05 var(--font-display,var(--font));letter-spacing:-.02em;margin:0;color:var(--ink)}
+.twgrad{background:linear-gradient(90deg,var(--hue,#009fe3),var(--magenta));-webkit-background-clip:text;background-clip:text;color:transparent}
+.twhd p{margin:4px 0 0;color:var(--muted);font-size:14.5px}
+.twfil{display:flex;flex-wrap:wrap;gap:6px}
+.twfil button,.twrel a{white-space:nowrap;font:500 13px var(--font);padding:7px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--text);cursor:pointer;text-decoration:none}
+.twfil button:hover,.twrel a:hover{border-color:var(--ink);color:var(--ink)}
+.twfil button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.twgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 12px;align-content:start}
+.twcl{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:8px 0 -2px;font:700 10.5px var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.twcl:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent)}
+.twt{display:flex;align-items:center;gap:10px;padding:10px 30px 10px 10px;border-radius:14px;background:#ffffffe6;border:1px solid var(--line);font:600 14px var(--font);color:var(--ink);position:relative;min-width:0;text-decoration:none;cursor:pointer}
+.twt:hover,.twt:focus-visible{border-color:transparent;box-shadow:0 0 0 1.5px var(--hue),0 18px 30px -18px var(--hue);transform:translateY(-1px);outline:none}
+.twt .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--tint);color:var(--hue);flex:none}
+.twt .ic svg{width:17px;height:17px}
+.twt>span{min-width:0}
+.twt small{display:block;font:400 12px/1.3 var(--font);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.twt kbd{position:absolute;right:8px;top:7px;font:500 10px var(--font);color:#9aa1ae;border:1px solid var(--line);border-radius:5px;padding:0 4px}
+/* a tool inside the stage: its own page, fitted to the stage */
+.twpane .ws-page{padding:0}
+.twpane .wrap{width:100%;max-width:none;margin-left:0;margin-right:0}
+.twpane .crumb,.twpane .steps,.twpane .guidelink{display:none!important}
+.tws .dmod-html.inapp .ws-head{display:block!important}
+.twpane .dmod,.twpane .dmod-html{height:auto;overflow:visible;background:none}
+.twpane .dbody{min-height:0;background:none!important}
+.twpane .ws-head{margin:0 0 14px;padding:0;text-align:left}
+.twpane .ws-head>div{display:flex;flex-direction:column;align-items:flex-start;max-width:none}
+.twpane .ws-head .lead{max-width:760px}
+.twpane .ws-head h1{font:800 32px/1.05 var(--font-display,var(--font));letter-spacing:-.02em;margin:0}
+.twpane .ws-head .lead{margin:6px 0 0;font-size:14.5px;color:var(--muted)}
+.twrel{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;justify-content:flex-start}
+.twpane .ws{grid-template-columns:minmax(0,1fr) 290px;gap:14px}
+.twfoot{display:none;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px;padding:10px;border-radius:16px;background:#ffffffe6;border:1px solid var(--line)}
+.twfoot .h{font:600 11px var(--font);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+/* right: On this tab, Drop, Send to, Recent */
+.twflow{width:var(--flow);flex:none;padding:16px 14px;border-left:1px solid var(--line);background:#ffffffb3;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.twflow>.in{position:sticky;top:76px;display:flex;flex-direction:column;gap:10px}
+.twflow h3{margin:4px 0 0;font:700 10.5px var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.twfile{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border-radius:12px;background:#fff;border:1px solid var(--line);text-align:left;font:inherit;color:inherit}
+button.twfile{cursor:pointer}button.twfile:hover{border-color:var(--ink)}
+.twfile .th{width:40px;height:40px;border-radius:8px;background:linear-gradient(135deg,var(--tint,#cfe9f7),#f7d3e6);flex:none;object-fit:cover}
+.twfile b{display:block;font:600 13px var(--font);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
+.twfile small{font-size:11.5px;color:var(--muted)}
+.twempty{margin:0;font-size:12.5px;color:var(--muted)}
+.twdrop{border:1.5px dashed var(--line2);border-radius:14px;padding:16px;text-align:center;color:var(--muted);font-size:12.5px;background:repeating-linear-gradient(135deg,#fff,#fff 8px,#fafbfc 8px,#fafbfc 16px)}
+.twdrop b{display:block;color:var(--ink);font-size:13.5px;margin-bottom:2px}
+.twsend{display:flex;flex-wrap:wrap;gap:6px}
+.twsend button{display:inline-flex;align-items:center;gap:6px;font:500 13px var(--font);padding:7px 11px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ink);cursor:pointer}
+.twsend button:hover{border-color:var(--magenta)}
+.twsend button:before{content:"→";color:var(--magenta)}
+.tws.dropping .twmain{outline:2px dashed var(--magenta);outline-offset:-8px;border-radius:18px}
+/* toolkit chips (tablet and phone) and phone dock */
+.twchips{display:none;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.twchips button{flex:none;display:flex;align-items:center;gap:7px;padding:6px 12px 6px 6px;border-radius:999px;background:#fff;border:1px solid var(--line);font:600 13px var(--font);white-space:nowrap;color:var(--ink);cursor:pointer}
+.twchips .ring{width:24px;height:24px;border-radius:50%;background:var(--tint);color:var(--hue);display:grid;place-items:center}
+.twchips .ring svg{width:14px;height:14px}
+.twchips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.twdock{display:none;position:fixed;left:0;right:0;bottom:0;height:64px;padding-bottom:env(safe-area-inset-bottom);background:#0b1220;z-index:40;justify-content:space-around;align-items:center}
+.twdock button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:#cdd3de;font:500 11px var(--font);cursor:pointer}
+.twdock svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.twdock .main{color:#fff}.twdock .main i{width:44px;height:36px;border-radius:12px;background:linear-gradient(135deg,var(--cyan),var(--magenta));display:grid;place-items:center}
+.twsheet{position:fixed;left:8px;right:8px;bottom:74px;z-index:41;max-height:60vh;overflow:auto;padding:10px;border-radius:16px;background:#fff;box-shadow:0 20px 50px -20px #0b122088;display:flex;flex-direction:column;gap:6px}
+.twsheet[hidden]{display:none}
+@media(max-width:1279px){.twflow{display:none}.twfoot{display:flex}}
+@media(max-width:1099px){.twrail{display:none}.twchips{display:flex}.twpane .ws{grid-template-columns:minmax(0,1fr) 270px}}
+@media(max-width:760px){
+  .twbar{flex-wrap:wrap;padding:8px 10px;gap:8px;position:static}.twq{width:100%;order:3}.twpriv{display:none}
+  .twmain{padding:12px 12px 140px}.twhd h1,.twhd .t1,.twpane .ws-head h1{font-size:25px}.twhd p{font-size:13px}
+  .twgal{grid-template-columns:1fr 1fr;gap:8px}.twt{padding:9px}.twt small,.twt kbd{display:none}
+  .twdock{display:flex}.twpane .ws{grid-template-columns:minmax(0,1fr)}
+  /* result first on phone */
+  .twpane .tx.calc>.tcard:last-child,.twpane .qr>.qside{order:-1}
+  .twpane .tx.calc,.twpane .qr{display:flex;flex-direction:column}
+  .twpane #ws:not([data-state=empty]) .side{order:-1}
+  .twfoot{margin-bottom:8px}
+}
+/* dark theme */
+:root[data-theme=dark] .twbar{background:#0b1120e6}
+:root[data-theme=dark] .twrail,:root[data-theme=dark] .twflow{background:#0f1628b3}
+:root[data-theme=dark] .twq,:root[data-theme=dark] .twtab,:root[data-theme=dark] .twadd,:root[data-theme=dark] .twt,:root[data-theme=dark] .twfile,:root[data-theme=dark] .twsend button,:root[data-theme=dark] .twfil button,:root[data-theme=dark] .twrel a,:root[data-theme=dark] .twchips button,:root[data-theme=dark] .twfoot,:root[data-theme=dark] .twsheet{background:#131b30;color:var(--ink)}
+:root[data-theme=dark] .twg.on{background:#131b30}
+:root[data-theme=dark] .twg:hover,:root[data-theme=dark] .twsub button:hover{background:#131b30}
+:root[data-theme=dark] .twdrop{background:#131b30}
+:root[data-theme=dark] .twfil button.on,:root[data-theme=dark] .twchips button.on{background:#f4f6fb;color:#0b1220}
+:root[data-theme=dark] .twtab.on{box-shadow:0 0 0 1.5px #f4f6fb}

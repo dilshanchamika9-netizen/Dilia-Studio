@@ -595,7 +595,7 @@ function finish(files, name, info) {
 function clearDone() { const d = $('#done'); if (d) d.hidden = true; }
 $('#reset').addEventListener('click', () => { items.forEach(i => URL.revokeObjectURL(i.url)); items.length = 0; seq = 0; nameTouched = false; $('#outName').value = ''; clearDone(); render(); scrollTo({ top: 0, behavior: 'smooth' }); });
 pick.addEventListener('change', () => { add(pick.files); pick.value = ''; });
-addEventListener('paste', e => { const fs = [...(e.clipboardData ? e.clipboardData.files : [])]; if (fs.length) { e.preventDefault(); add(fs.map((f, i) => f.name && f.name !== 'image.png' ? f : new File([f], `Pasted image ${Date.now() % 100000}-${i + 1}.${(f.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`, { type: f.type }))); } });
+addEventListener('paste', e => { if (document.documentElement.classList.contains('tws-off')) return;   /* hidden behind another Tools workspace tab */ const fs = [...(e.clipboardData ? e.clipboardData.files : [])]; if (fs.length) { e.preventDefault(); add(fs.map((f, i) => f.name && f.name !== 'image.png' ? f : new File([f], `Pasted image ${Date.now() % 100000}-${i + 1}.${(f.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`, { type: f.type }))); } });
 Kit.dropAnywhere(add);
 
 /* unit helpers for the options: keep ratio when typing a size */

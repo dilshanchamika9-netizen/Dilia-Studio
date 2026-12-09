@@ -229,7 +229,7 @@ if (MODE === 'make') {
 } else if (MODE === 'read') {
   const pick = $('#pick'); pick.addEventListener('change', () => { if (pick.files[0]) readFile(pick.files[0]); pick.value = ''; });
   $('#rCam').addEventListener('click', startCam);
-  addEventListener('paste', e => { const f = e.clipboardData && e.clipboardData.files[0]; if (f) { e.preventDefault(); readFile(f); } });
+  addEventListener('paste', e => { if (document.documentElement.classList.contains('tws-off')) return;   /* hidden behind another Tools workspace tab */ const f = e.clipboardData && e.clipboardData.files[0]; if (f) { e.preventDefault(); readFile(f); } });
   Kit.dropAnywhere(fs => { if (fs[0]) readFile(fs[0]); });
   addEventListener('pagehide', stopCam);
 }

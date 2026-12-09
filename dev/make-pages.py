@@ -1205,3 +1205,35 @@ _s = _nu.spec_from_file_location('navpass', str(ROOT / 'dev' / 'navpass.py')); _
 print('menu updated on', _n.run(), 'pages')
 _sd = _nu.spec_from_file_location('makedark', str(ROOT / 'dev' / 'make-dark.py')); _d = _nu.module_from_spec(_sd); _sd.loader.exec_module(_d); print('dark.css', _d.main(), 'bytes')
 _sm = _nu.spec_from_file_location('makemods', str(ROOT / 'dev' / 'make-mods.py')); _m = _nu.module_from_spec(_sm); _sm.loader.exec_module(_m); _m.main()   # tool engines wrapped for the workspace (assets/mod)
+
+# ---------------- Tools workspace (Phase 2): Image, QR, Calc and Text tool pages and their toolkit pages ----------------
+def _tws_pass():
+    """Adds the Tools workspace to every tool page of the four toolkits (only pages built as tool pages: main.ws-page) and to the
+    toolkit pages. Idempotent; runs after every generator so pages written by any of them get it."""
+    tj = (ROOT / 'assets' / 'tools.js').read_text()
+    slugs = dict(re.findall(r"id: '([^']+)', slug: '([^']+)'", tj))
+    lines = tj.split('window.DILIA_LINES', 1)[1]
+    kit_ids, hubs = [], {}
+    for k in ('image', 'qr', 'text', 'calc'):
+        blk = lines.split("id: '%s'" % k, 1)[1].split('] },', 1)[0]
+        hubs[k] = re.search(r"href: '([^']+)'", lines.split("id: '%s'" % k, 1)[1]).group(1)
+        kit_ids += [i for i in re.findall(r"'([a-z0-9]+)'", blk.split('cats:', 1)[1]) if i in slugs and i not in kit_ids]
+    pages, ext = [], []
+    for i in kit_ids:
+        p = ROOT / slugs[i] / 'index.html'
+        if not p.exists(): continue
+        (pages if '<main class="ws-page"' in p.read_text() else ext).append((i, p))
+    ext_ids = ','.join(i for i, _ in ext)
+    def add(p, hub=None):
+        h = p.read_text(); o = h
+        if 'assets/tws.css' not in h: h = h.replace('<link rel="stylesheet" href="../assets/dark.css">', '<link rel="stylesheet" href="../assets/tws.css">\n<link rel="stylesheet" href="../assets/dark.css">', 1)
+        h = re.sub(r'<body([^>]*?)( data-tws(?:-hub|-ext)?="[^"]*"| data-tws)*>', lambda m: '<body' + re.sub(r' data-tws(?:-hub|-ext)?(="[^"]*")?', '', m.group(1)) + ' data-tws' + (' data-tws-hub="%s"' % hub if hub else '') + ' data-tws-ext="%s"' % ext_ids + '>', h, count=1)
+        if 'assets/tws.js' not in h:
+            last = h.rfind('</body>'); h = h[:last] + '<script src="../assets/host.js"></script>\n<script src="../assets/tws.js"></script>\n' + h[last:]
+        if h != o: p.write_text(h)
+    for i, p in pages: add(p)
+    for k, href in hubs.items():
+        p = ROOT / href / 'index.html'
+        if p.exists(): add(p, k)
+    print('tools workspace on', len(pages), 'tool pages and', len(hubs), 'toolkit pages;', len(ext), 'pages keep their own look')
+_tws_pass()

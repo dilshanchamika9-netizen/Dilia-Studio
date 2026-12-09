@@ -69,8 +69,8 @@ with sync_playwright() as p:
     def go(slug):
         return page(slug)
     # hub + tools list
-    pg = br.new_page(); pg.goto(B + '/calc/'); pg.wait_for_selector('#lib .tile, #lib a')
-    h = pg.inner_text('#lib'); ok('Loan calculator' in h and 'VAT calculator' in h and 'Percentage calculator' in h and 'Compound' in h and 'Time zone converter' in h and 'Public holidays' in h and 'UAE gratuity' in h, 'calc hub lists tools')
+    pg = br.new_page(); pg.goto(B + '/calc/'); pg.wait_for_selector('.twhome .twt')   # the Calc toolkit page is the Tools workspace home (Phase 2)
+    h = pg.inner_text('.twhome'); ok('Loan calculator' in h and 'VAT calculator' in h and 'Percentage calculator' in h and 'Compound' in h and 'Time zone converter' in h and 'Public holidays' in h and 'UAE gratuity' in h, 'calc hub lists tools')
     pg.goto(B + '/tools.html'); pg.wait_for_selector('#lib a'); h = pg.inner_text('#lib'); ok('Loan calculator' in h, 'tools.html lists calc'); ok('Coming soon' not in pg.inner_text('#more-lines') or 'Calc' not in pg.inner_text('#more-lines'), 'calc no longer soon')
     # mobile layout: no sideways scroll
     pg = br.new_page(viewport={'width': 360, 'height': 780}); pg.goto(B + '/loan-calculator/'); pg.wait_for_selector('#cOut table')

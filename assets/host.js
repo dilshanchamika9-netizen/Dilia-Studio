@@ -6,8 +6,8 @@
    Nothing leaves the device: the page and scripts come from this site only. */
 window.DiliaHost = (() => {
   const ROOT = new URL('../', document.currentScript.src).href;           // the site root
-  const SKIP = /\/assets\/(theme|tools|palette|menu|common)\.js$/;      // the workspace already has these, or they are page chrome
-  const MODS = new Set(['kit', 'ptool', 'filetool', 'editor', 'mixer', 'merge', 'office']);
+  const SKIP = /\/assets\/(theme|tools|palette|menu|common|analytics)\.js$/;      // the workspace already has these, or they are page chrome
+  const MODS = new Set(['kit', 'ptool', 'filetool', 'editor', 'mixer', 'merge', 'office', 'imgtool', 'qrtool', 'texttool', 'calctool', 'lifecalc', 'invoice', 'resume', 'holidays-ui']);
   const pages = new Map(), scripts = new Map();
   let worker = null, current = null;
   // A tool closed while it was still opening can finish a step afterwards; in a frame that work stopped with the frame.
@@ -33,14 +33,14 @@ window.DiliaHost = (() => {
   const absolute = (root, base) => {               // markup moves to another address: make its relative links point where they did
     root.querySelectorAll('[src],[href]').forEach(n => ['src', 'href'].forEach(a => { const v = n.getAttribute(a); if (v && !/^(#|[a-z][a-z0-9+.-]*:|\/\/)/i.test(v)) n.setAttribute(a, new URL(v, base).href); }));
   };
-  async function page(slug) {
+  async function page(slug) {          // slug: a PDF tool screen (slug/app/); 'page:slug' the Tools workspace runs that tool's own page (slug/)
     if (pages.has(slug)) return pages.get(slug);
-    const url = ROOT + slug + '/app/';
+    const url = /^page:/.test(slug) ? ROOT + slug.slice(5) + '/' : ROOT + slug + '/app/';
     const r = await fetch(url); if (!r.ok) throw new Error('Could not load the ' + slug + ' tool');
     const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
     const keep = [...doc.body.children].filter(n => !n.matches('header.nav, footer, script, .mega, nav.mega, #mega, .pal, #pal'));
     const frag = document.createDocumentFragment(); keep.forEach(n => frag.append(document.importNode(n, true))); absolute(frag, url);
-    const P = { url, frag, cls: doc.body.className, data: { ...doc.body.dataset },
+    const P = { url, frag, cls: doc.body.className, data: { ...doc.body.dataset }, title: doc.title,
       scripts: [...doc.querySelectorAll('script[src]')].map(s => new URL(s.getAttribute('src'), url).href),
       styles: [...doc.querySelectorAll('link[rel=stylesheet]')].map(l => new URL(l.getAttribute('href'), url).href) };
     pages.set(slug, P); return P;
@@ -53,13 +53,17 @@ window.DiliaHost = (() => {
     const run = await load(P);
 
     const outer = document.createElement('div'); outer.className = 'dmod';
-    const html = document.createElement('div'); html.className = 'dmod-html inapp wait' + (opts.focus ? ' infocus' : '');   // hidden until the document is in (kit.js removes wait), so no empty drop screen flashes html.tabIndex = -1;   // a click on the tool's empty area keeps the keys in the tool
+    const html = document.createElement('div'); html.className = 'dmod-html inapp' + (opts.wait === false ? '' : ' wait') + (opts.focus ? ' infocus' : '');   // hidden until the document is in (kit.js removes wait), so no empty drop screen flashes html.tabIndex = -1;   // a click on the tool's empty area keeps the keys in the tool
     const body = document.createElement('div'); body.className = 'dbody ' + P.cls; Object.assign(body.dataset, P.data);
     body.append(P.frag.cloneNode(true)); html.append(body); outer.append(html);
 
-    const subs = [], timers = new Set(), tasks = new Set(), sorts = new Set(), local = Object.create(null);
-    const on = tgt => (type, fn, o) => { const t = type === 'scroll' && (tgt === window || tgt === document) ? html : tgt; t.addEventListener(type, fn, o); subs.push([t, type, fn, o]); };
-    const off = tgt => (type, fn, o) => { const t = type === 'scroll' && (tgt === window || tgt === document) ? html : tgt; t.removeEventListener(type, fn, o); };
+    const subs = [], timers = new Set(), tasks = new Set(), sorts = new Set(), fns = new WeakMap(), local = Object.create(null);
+    // several tools can be open at once (Tools workspace tabs): page-wide drops and pastes reach only the tool that is showing
+    const PAGEWIDE = /^(drag|drop|paste)/;
+    const on = tgt => (type, fn, o) => { const t = type === 'scroll' && (tgt === window || tgt === document) ? html : tgt;
+      let f = fn; if ((tgt === window || tgt === document) && PAGEWIDE.test(type) && typeof fn === 'function') { f = function (e) { if (outer.offsetParent === null && getComputedStyle(outer).position !== 'fixed') return; return fn.call(this, e); }; fns.set(fn, f); }
+      t.addEventListener(type, f, o); subs.push([t, type, f, o]); };
+    const off = tgt => (type, fn, o) => { const t = type === 'scroll' && (tgt === window || tgt === document) ? html : tgt; t.removeEventListener(type, fns.get(fn) || fn, o); };
     const bind = (t, k, v) => typeof v === 'function' && typeof k === 'string' && /^[a-z]/.test(k) ? v.bind(t) : v;
     const W = {
       addEventListener: on(window), removeEventListener: off(window),
@@ -72,7 +76,7 @@ window.DiliaHost = (() => {
       documentElement: html, body,
       getElementById: id => html.querySelector('#' + CSS.escape(id)), querySelector: s => html.querySelector(s), querySelectorAll: s => html.querySelectorAll(s),
       getElementsByClassName: c => html.getElementsByClassName(c), getElementsByTagName: t => html.getElementsByTagName(t),
-      addEventListener: on(document), removeEventListener: off(document)
+      addEventListener: on(document), removeEventListener: off(document), currentScript: null, get baseURI() { return P.url; }
     };
     const doc = new Proxy(document, { get: (t, k) => (k in D ? D[k] : bind(t, k, Reflect.get(t, k))) });
     const win = new Proxy(window, {
@@ -80,7 +84,7 @@ window.DiliaHost = (() => {
       set: (t, k, v) => { local[k] = v; return true; },
       has: (t, k) => k in local || k in W || k in t
     });
-    const pjs = new Proxy(pdfjsLib, { get: (t, k) => k === 'getDocument' ? src => {
+    const pjs = window.pdfjsLib && new Proxy(pdfjsLib, { get: (t, k) => k === 'getDocument' ? src => {
       if (src && typeof src === 'object' && !ArrayBuffer.isView(src) && !(src instanceof ArrayBuffer) && !src.worker) { const w = sharedWorker(); if (w) src = { ...src, worker: w }; }
       const task = t.getDocument(src); tasks.add(task); return task; } : Reflect.get(t, k) });
     const H = {
@@ -97,13 +101,14 @@ window.DiliaHost = (() => {
     };
     W.__diliaHost = H; W.document = doc; W.window = win; W.self = win;
     const base = { window: win, document: doc, addEventListener: W.addEventListener, removeEventListener: W.removeEventListener, scrollTo: W.scrollTo, scrollBy: W.scrollBy,
-      location: W.location, setInterval: W.setInterval, clearInterval: W.clearInterval, pdfjsLib: pjs,
+      location: W.location, setInterval: W.setInterval, clearInterval: W.clearInterval, pdfjsLib: window.pdfjsLib ? pjs : undefined,
+      history: { state: null, length: 1, pushState() {}, replaceState() {}, back() {}, forward() {}, go() {} },     // a tool inside a workspace does not change the workspace's address
       Sortable: window.Sortable && new Proxy(window.Sortable, { get: (t, k) => k === 'create' ? (...a) => { const i = t.create(...a); sorts.add(i); return i; } : Reflect.get(t, k),
         construct: (t, a) => { const i = new t(...a); sorts.add(i); return i; } }) };      // drag lists bind to the whole page: removed with the tool
     H.scope = new Proxy(base, { get: (t, k) => (k in t ? t[k] : local[k]) });       // plus what earlier modules published (Kit, DiliaOffice)
 
     box.append(outer); current = H;
-    try { for (const n of run) window.DiliaMods[n](H); }
+    try { for (const n of run) { D.currentScript = { src: ROOT + 'assets/' + n + '.js' }; window.DiliaMods[n](H); } D.currentScript = null; }
     catch (e) { H.close(); throw e; }
     setTimeout(() => html.classList.remove('wait'), 8000);     // never stay hidden
     if (opts.onReady) opts.onReady(H);
