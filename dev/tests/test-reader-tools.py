@@ -2,7 +2,7 @@ import asyncio, io
 from playwright.async_api import async_playwright
 import sys as _sys, pathlib as _pl
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent)); from nativeframe import native_frame
-NATIVE = 'native' in _sys.argv[1:]   # run the same steps with the tools inside the workspace (Stage B)
+NATIVE = 'frame' not in _sys.argv[1:]   # tools inside the workspace (the default since Stage B); "frame" runs the same steps on the frame fallback
 from pypdf import PdfReader
 B = 'http://localhost:8766/pdf-reader/'
 fails, errs, csp = [], [], []
@@ -24,7 +24,7 @@ async def main():
     async with async_playwright() as p:
         br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         ctx = await br.new_context(viewport={'width': 1440, 'height': 1000}, accept_downloads=True)
-        await ctx.add_init_script("try { localStorage.setItem('dilia-native', '%s'); } catch (e) {}" % ('1' if NATIVE else '0'))   # frame path, or with "native" the tools inside the workspace
+        await ctx.add_init_script("try { localStorage.setItem('dilia-native', '%s'); } catch (e) {}" % ('1' if NATIVE else '0'))   # tools inside the workspace, or with "frame" the frame fallback
         pg = await ctx.new_page()
         pg.on('console', lambda m: (csp.append(m.text) if ('Content Security' in m.text or 'Refused' in m.text) else None, errs.append(m.text) if m.type == 'error' and 'qpdf' not in m.text else None))
         pg.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e)))
@@ -72,7 +72,7 @@ async def main():
         # 3) Extract pages -> new tab
         await pg.evaluate("document.getElementById('rToolBack') && document.getElementById('rToolBack').click()"); await pg.evaluate("__reader.openTool('extract')"); f = await frame(pg); await pg.wait_for_timeout(2500)
         tiles = f.locator('#grid .tile, #grid > *'); await tiles.nth(0).click(); await tiles.nth(1).click(); await pg.wait_for_timeout(300)
-        await f.click('#go'); await pg.wait_for_timeout(3000)
+        await pg.click('#rGo'); await pg.wait_for_timeout(3000)
         ck('extract opens a new tab', await pg.locator('.rtab').count() == 2, await pg.locator('.rtab').count())
         ck('new tab has 2 pages', (await pg.inner_text('#rPgs')) == 'of 2', await pg.inner_text('#rPgs'))
         # 4) close unsaved: cancel keeps, don't save closes
@@ -83,8 +83,8 @@ async def main():
         ck("don't save closes", await pg.locator('.rtab').count() == 1)
         # 5) Compress -> replaces, page count same
         await pg.set_input_files('#rpick', '/tmp/t2/doc.pdf'); await pg.wait_for_timeout(1500)
-        await pg.evaluate("document.getElementById('rToolBack') && document.getElementById('rToolBack').click()"); await pg.evaluate("__reader.openTool('compress')"); f = await frame(pg); await f.wait_for_selector('#go:not([disabled])', timeout=15000)
-        await f.click('#go')
+        await pg.evaluate("document.getElementById('rToolBack') && document.getElementById('rToolBack').click()"); await pg.evaluate("__reader.openTool('compress')"); f = await frame(pg); await f.wait_for_selector('#go:not([disabled])', state='attached', timeout=15000)
+        await pg.click('#rGo')
         for _ in range(30):
             await pg.wait_for_timeout(500)
             if await pg.is_hidden('.rtool'): break
@@ -92,7 +92,7 @@ async def main():
         # 6) Split -> download inside tool, no new tab
         await pg.evaluate("document.getElementById('rToolBack') && document.getElementById('rToolBack').click()"); await pg.evaluate("__reader.openTool('split')"); f = await frame(pg); await pg.wait_for_timeout(2500)
         async with pg.expect_download(timeout=15000) as d:
-            await f.click('#go')
+            await pg.click('#rGo')
         dd = await d.value; ck('split downloads (not a document)', dd.suggested_filename.endswith('.zip') and await pg.locator('.rtab').count() == 2, dd.suggested_filename)
         await pg.click('#rToolBack')
         # 7) forged message ignored

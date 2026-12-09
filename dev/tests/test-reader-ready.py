@@ -1,12 +1,12 @@
 """Ready screen after Apply, and reopening applied edits as live items (Back to editing / Your changes).
-Run with "native" to run the same steps with the tools inside the workspace instead of in a frame (Stage B)."""
+Run with "frame" to run the same steps on the frame fallback instead of the tools inside the workspace (Stage B)."""
 import asyncio, io, sys
 from playwright.async_api import async_playwright
 from pypdf import PdfReader
 B = 'http://localhost:8766/pdf-reader/'
 FX = 'dev/tests/fixtures/edit-cid-bold.pdf'
 fails, errs, csp = [], [], []
-NATIVE = 'native' in sys.argv[1:]
+NATIVE = 'frame' not in sys.argv[1:]   # tools inside the workspace (the default since Stage B); "frame" runs the same steps on the frame fallback
 def ck(n, c, i=''):
     print(('PASS ' if c else 'FAIL ') + n + ('' if c else f'  [{i}]'))
     if not c: fails.append(n)
@@ -36,7 +36,7 @@ async def run(vp, name):
     async with async_playwright() as p:
         br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         ctx = await br.new_context(viewport=vp, accept_downloads=True)
-        await ctx.add_init_script("try { localStorage.setItem('dilia-native', '%s'); } catch (e) {}" % ('1' if NATIVE else '0'))   # frame path, or with "native" the tools inside the workspace
+        await ctx.add_init_script("try { localStorage.setItem('dilia-native', '%s'); } catch (e) {}" % ('1' if NATIVE else '0'))   # tools inside the workspace, or with "frame" the frame fallback
         pg = await ctx.new_page()
         pg.on('console', lambda m: (csp.append(m.text) if ('Content Security' in m.text or 'Refused' in m.text) else None, errs.append(m.text) if m.type == 'error' and 'qpdf' not in m.text else None))
         pg.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e)))
@@ -119,8 +119,8 @@ async def run(vp, name):
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
         ck(f'{name}: Esc closes ready screen', await pg.locator('.rready').count() == 0)
         # 5) a non-editor tool: ready screen without change list or Back
-        await pg.evaluate("__reader.openTool('number')"); f = await frame(pg); await f.wait_for_selector('#go:not([disabled])', timeout=20000)
-        await pg.wait_for_timeout(800); await f.click('#go'); await pg.wait_for_timeout(2500)
+        await pg.evaluate("__reader.openTool('number')"); f = await frame(pg); await f.wait_for_selector('#go:not([disabled])', state='attached', timeout=20000)
+        await pg.wait_for_timeout(800); await pg.click('#rGo'); await pg.wait_for_timeout(2500)
         ck(f'{name}: page numbers show ready screen', await pg.is_visible('.rready'))
         ck(f'{name}: page numbers: no change list', await pg.locator('.rrch').count() == 0)
         # 6) after page numbers the old edit session is stale (file changed): editor opens fresh

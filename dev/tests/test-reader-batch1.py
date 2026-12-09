@@ -4,7 +4,7 @@ import asyncio, os, sys
 from playwright.async_api import async_playwright
 import sys as _sys, pathlib as _pl
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent)); from nativeframe import native_frame
-NATIVE = 'native' in _sys.argv[1:]   # run the same steps with the tools inside the workspace (Stage B)
+NATIVE = 'frame' not in _sys.argv[1:]   # tools inside the workspace (the default since Stage B); "frame" runs the same steps on the frame fallback
 B = 'http://localhost:8766/pdf-reader/'
 FX = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures')
 fails, errs = [], []
@@ -24,7 +24,7 @@ async def main():
     async with async_playwright() as p:
         br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         ctx = await br.new_context(viewport={'width': 1400, 'height': 900}, accept_downloads=True)
-        await ctx.add_init_script("try { localStorage.setItem('dilia-native', '%s'); } catch (e) {}" % ('1' if NATIVE else '0'))   # frame path, or with "native" the tools inside the workspace
+        await ctx.add_init_script("try { localStorage.setItem('dilia-native', '%s'); } catch (e) {}" % ('1' if NATIVE else '0'))   # tools inside the workspace, or with "frame" the frame fallback
         pg = await ctx.new_page()
         pg.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e)))
         await pg.goto(B); await pg.wait_for_timeout(600)
@@ -36,7 +36,7 @@ async def main():
         await pg.evaluate('window.showOpenFilePicker = undefined')
         async with pg.expect_file_chooser() as fc: await pg.click('.rdt[data-tool=compress]')
         ck('A tool without a document opens the file picker', fc is not None)
-        await (await fc.value).set_files(os.path.join(FX, 'edge.pdf')); await until(pg, '__reader.tabs.length === 1 && document.querySelector(".rp[data-n=\\"1\\"] canvas")')
+        await (await fc.value).set_files(os.path.join(FX, 'edge.pdf')); await until(pg, '__reader.tabs.length === 1 && (document.querySelector(".rp[data-n=\\"1\\"] canvas") || document.querySelector(".dmod"))')   # a tool inside the workspace covers the pages, which are drawn when it closes
         await pg.wait_for_timeout(800)
         ck('then the chosen tool opens with the file', await pg.is_visible('.rtool') and '/compress-pdf/app/' in (await pg.evaluate("__reader.toolSrc||''")))
         await pg.click('#rToolBack'); await pg.wait_for_timeout(300)

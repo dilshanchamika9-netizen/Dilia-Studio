@@ -4,7 +4,7 @@ import asyncio, re, sys, pathlib
 from playwright.async_api import async_playwright
 import sys as _sys, pathlib as _pl
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent)); from nativeframe import native_frame
-NATIVE = 'native' in _sys.argv[1:]   # run the same steps with the tools inside the workspace (Stage B)
+NATIVE = 'frame' not in _sys.argv[1:]   # tools inside the workspace (the default since Stage B); "frame" runs the same steps on the frame fallback
 B = 'http://localhost:8766/'; R = pathlib.Path(__file__).resolve().parents[2]
 FX = 'dev/tests/fixtures/invoice-table.pdf'; FX2 = 'dev/tests/fixtures/ten.pdf'
 fails, errs = [], []
@@ -34,7 +34,7 @@ async def main():
     async with async_playwright() as p:
         br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         ctx = await br.new_context(viewport={'width': 1366, 'height': 860}); pg = await ctx.new_page()
-        await ctx.add_init_script("try { localStorage.setItem('dilia-native', '%s'); } catch (e) {}" % ('1' if NATIVE else '0'))   # frame path, or with "native" the tools inside the workspace
+        await ctx.add_init_script("try { localStorage.setItem('dilia-native', '%s'); } catch (e) {}" % ('1' if NATIVE else '0'))   # tools inside the workspace, or with "frame" the frame fallback
         pg.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
         for i in IDS:                       # every address loads, shows its tool highlighted, no errors
             await pg.goto(B + SL[i] + '/'); await pg.wait_for_timeout(250)

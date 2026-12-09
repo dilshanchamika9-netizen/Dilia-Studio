@@ -479,6 +479,8 @@ html.rfocus,html.rfocus body{overflow:hidden}
 .rfgo:hover{background:#1d2740}
 .rfgo:focus-visible{outline:2px solid var(--magenta);outline-offset:2px}
 .rfgo[hidden]{display:none}
+.rfgo.off{opacity:.55}
+.rfgo.off::after{opacity:.4}
 /* tool rail */
 .rrail{width:80px;flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0;background:#fff;border-right:1px solid var(--line);overflow-y:auto;scrollbar-width:none;z-index:46}
 .rrail .rdt{width:70px;padding:6px 2px 5px}

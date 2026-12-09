@@ -3,7 +3,7 @@ import asyncio, sys
 from playwright.async_api import async_playwright
 import sys as _sys, pathlib as _pl
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent)); from nativeframe import native_frame
-NATIVE = 'native' in _sys.argv[1:]   # run the same steps with the tools inside the workspace (Stage B)
+NATIVE = 'frame' not in _sys.argv[1:]   # tools inside the workspace (the default since Stage B); "frame" runs the same steps on the frame fallback
 B = 'http://localhost:8766/pdf-reader/'
 FX = 'dev/tests/fixtures/edit-cid-bold.pdf'
 fails, errs, csp = [], [], []
@@ -21,7 +21,7 @@ async def back(pg):
 async def desktop(p):
     br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     ctx = await br.new_context(viewport={'width': 1366, 'height': 860}); pg = await ctx.new_page()
-    await ctx.add_init_script("try { localStorage.setItem('dilia-native', '%s'); } catch (e) {}" % ('1' if NATIVE else '0'))   # frame path, or with "native" the tools inside the workspace
+    await ctx.add_init_script("try { localStorage.setItem('dilia-native', '%s'); } catch (e) {}" % ('1' if NATIVE else '0'))   # tools inside the workspace, or with "frame" the frame fallback
     pg.on('console', lambda m: (csp.append(m.text) if ('Content Security' in m.text or 'Refused' in m.text) else None, errs.append(m.text) if m.type == 'error' else None))
     pg.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e)))
     await pg.goto(B); await pg.wait_for_timeout(500)
@@ -97,7 +97,7 @@ async def desktop(p):
     # unsaved status
     ck('desk: status says saved', 'saved' in (await pg.inner_text('.rdst')).lower())
     await pg.keyboard.press('Control+k'); await pg.keyboard.type('page numbers'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(2500)
-    f = await native_frame(pg); await f.wait_for_selector('#go:not([disabled])', timeout=20000); await f.click('#go'); await pg.wait_for_timeout(2500)
+    f = await native_frame(pg); await f.wait_for_selector('#go:not([disabled])', state='attached', timeout=20000); await pg.click('#rGo'); await pg.wait_for_timeout(2500)
     await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
     ck('desk: status says not saved after a change', 'not saved' in (await pg.inner_text('.rdst')).lower(), await pg.inner_text('.rdst'))
     ck('focus: main button offers Preview & download', 'Preview' in await pg.inner_text('#rGo'))
@@ -110,7 +110,7 @@ async def desktop(p):
 async def phone(p):
     br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     ctx = await br.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True); pg = await ctx.new_page()
-    await ctx.add_init_script("try { localStorage.setItem('dilia-native', '%s'); } catch (e) {}" % ('1' if NATIVE else '0'))   # frame path, or with "native" the tools inside the workspace
+    await ctx.add_init_script("try { localStorage.setItem('dilia-native', '%s'); } catch (e) {}" % ('1' if NATIVE else '0'))   # tools inside the workspace, or with "frame" the frame fallback
     pg.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e)))
     await pg.goto(B); await pg.wait_for_timeout(500)
     ck('phone: no dock on start screen', not await pg.is_visible('.rdock'))

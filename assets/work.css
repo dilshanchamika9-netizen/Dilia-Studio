@@ -329,6 +329,7 @@ html[data-theme=dark] .go:not([disabled]){background:#f3f5fa;color:#0b1220}
 }
 /* Focus mode: the top bar of the workspace carries Apply, so the editor's own side panel goes and the page gets the room */
 .infocus .ed .side{display:none!important}
+.infocus .side #go{display:none!important}   /* the workspace's top button is the one Apply for every tool */
 .infocus .ed .ws{grid-template-columns:minmax(0,1fr)!important}
 /* inside the PDF workspace the tool stays hidden until the file is loaded: no empty "Drop a PDF here" flash */
 .inapp.wait body{visibility:hidden}

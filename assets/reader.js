@@ -873,7 +873,7 @@ const TOOLDEF = {}; (window.DILIA_TOOLS || []).forEach(([, list]) => list.forEac
 const tool = { box: null, frame: null, host: null, seq: 0, t: null, id: null, sent: false };
 /* Stage B: tools run inside the workspace (assets/host.js) instead of in a frame. Switched on per tool while each family is moved;
    ?native=0 (or localStorage dilia-native=0) keeps the frames, ?native=1 turns it on for testing before a family is switched on. */
-const NATIVE_ON = new Set(['edit', 'annotate', 'forms', 'sign', 'add', 'redact', 'makeform', 'reorder', 'delete', 'rotate', 'crop', 'extract', 'split', 'resize', 'flip', 'nup', 'watermark', 'number', 'headfoot', 'bates', 'bookmarks', 'flatten', 'cleaner', 'meta', 'grayscale', 'noannot', 'deskew', 'pdf2img', 'text', 'table', 'extractimg', 'pdf2word', 'pdf2ppt']), NATIVE_TEST = new Set([]);
+const NATIVE_ON = new Set(['compress', 'protect', 'unlock', 'ocr', 'linearize', 'repair', 'insert', 'overlay', 'mix', 'compare', 'merge', 'edit', 'annotate', 'forms', 'sign', 'add', 'redact', 'makeform', 'reorder', 'delete', 'rotate', 'crop', 'extract', 'split', 'resize', 'flip', 'nup', 'watermark', 'number', 'headfoot', 'bates', 'bookmarks', 'flatten', 'cleaner', 'meta', 'grayscale', 'noannot', 'deskew', 'pdf2img', 'text', 'table', 'extractimg', 'pdf2word', 'pdf2ppt']), NATIVE_TEST = new Set([]);
 const NATIVE = (() => { let v = null; try { v = new URLSearchParams(location.search).get('native'); if (v === null) v = localStorage.getItem('dilia-native'); } catch (e) { /* blocked */ } return v; })();
 const native = id => !!window.DiliaHost && NATIVE !== '0' && (NATIVE_ON.has(id) || (NATIVE === '1' && NATIVE_TEST.has(id)));
 const toolDoc = () => tool.host ? tool.host.html : (() => { try { return tool.frame && tool.frame.contentDocument; } catch (e) { return null; } })();
@@ -926,14 +926,14 @@ async function openTool(id, focus, extra) {
   if (native(id)) {
     tool.mounting = true; const t = T;
     DiliaHost.mount(body, { slug: d.slug, focus: app.classList.contains('focus'),
-      onReady: h => { tool.mounting = false; if (tool.seq !== seq || tool.t !== t) { h.close(); return; } tool.host = h; toolFile(h, t); },
+      onReady: h => { tool.mounting = false; if (tool.seq !== seq || tool.t !== t) { h.close(); return; } tool.host = h; toolFile(h, t); if (window.__dfx) window.__dfx.watchGo(); },
       onResult: data => toolResult(data) })
       .catch(() => { tool.mounting = false; if (tool.seq === seq && tool.t === t) frameTool(d, body); });   // anything wrong: the frame still works
   } else frameTool(d, body);
   toolBox().hidden = false; app.classList.add('tooling'); placeBack(); if (window.__dfx) window.__dfx.sync();
   if (innerHeight < 1000 && dk.open && !tool.folded) { tool.folded = true; setDeck(false, true); }    // short screen: the page gets the height; the button row comes back with the document
 }
-function frameTool(d, body) { const f = el('iframe', 'rtoolf'); f.title = d.name; f.addEventListener('load', () => { try { if (app.classList.contains('focus')) f.contentDocument.documentElement.classList.add('infocus'); } catch (e) { /* other origin */ } }); f.src = '../' + d.slug + '/app/?app=1'; tool.frame = f; body.append(f); }
+function frameTool(d, body) { const f = el('iframe', 'rtoolf'); f.title = d.name; f.addEventListener('load', () => { try { if (app.classList.contains('focus')) f.contentDocument.documentElement.classList.add('infocus'); } catch (e) { /* other origin */ } if (window.__dfx) window.__dfx.watchGo(); }); f.src = '../' + d.slug + '/app/?app=1'; tool.frame = f; body.append(f); }
 function closeFrame() { tool.seq++; tool.mounting = false; if (tool.host) { tool.host.close(); tool.host = null; } if (tool.frame) { tool.frame.src = 'about:blank'; tool.frame.remove(); tool.frame = null; } }
 function closeTool() { const had = !!(tool.host || tool.mounting); closeFrame(); if (had && T) { T.pages.forEach(p => { if (p.vis) want(T, p); }); pump(T); } if (tool.box) tool.box.hidden = true; tool.t = null; app.classList.remove('tooling'); if (tool.folded) { tool.folded = false; setDeck(true, true); } if (window.__dfx) window.__dfx.sync(); view.focus(); }
 async function toolFile(h, t) {          // the open tool gets the document (frame: by message; native: handed over directly)
@@ -1443,9 +1443,12 @@ if (!DESK) {
   const go = el('button', 'rfgo'); go.type = 'button'; go.id = 'rGo'; const files = el('div', 'rffile'); files.setAttribute('role', 'group'); files.setAttribute('aria-label', 'File');
   const EYE = 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z';
   const edOpen = () => toolOpen() && EDITORS.has(tool.id);
+  const toolGo = () => { try { const d = toolDoc(); return d && d.querySelector('#go'); } catch (e) { return null; } };
   go.addEventListener('click', () => {
-    if (edOpen()) { let b = null; try { b = toolDoc().querySelector('#go'); } catch (e) { /* not ready */ }
-      if (!b) { toast('One moment, the tool is still opening.'); return; } if (b.disabled) { toast('Make a change first, then Apply.'); return; } b.click(); return; }
+    if (toolOpen() && !ready.box) { const b = toolGo();          // one Apply for every tool: the top button presses the open tool's own button
+      if (!b) { toast('One moment, the tool is still opening.'); return; }
+      if (b.disabled) { let why = ''; try { const n = toolDoc().querySelector('#note'); why = n && n.textContent.trim(); } catch (e) { /* none */ } toast(EDITORS.has(tool.id) ? 'Make a change first, then Apply.' : why || 'Choose the settings first, then Apply.'); return; }
+      b.click(); return; }
     if (T) saveFlow(T);
   });
   const all = el('button', 'rdt rrtools'); all.type = 'button'; all.title = 'Every PDF tool (Ctrl K to search)'; const ai = el('span', 'rdi'); ai.append(svgI(DKI.grid)); all.append(ai, el('span', 'rdl', 'All tools'));
@@ -1456,9 +1459,11 @@ if (!DESK) {
     if (!app.classList.contains('focus')) return;
     const open = toolOpen() && !ready.box, ed = edOpen();
     rail.querySelectorAll('.rdt[data-tool]').forEach(b => { const on = open && b.dataset.tool === tool.id; b.classList.toggle('on', on); b.setAttribute('aria-current', on ? 'true' : 'false'); });
-    go.hidden = !T || !!ready.box || (open && !ed) || (!open && app.classList.contains('tooling'));
-    const label = ed ? 'Apply & preview' : T && T.dirty ? 'Preview & download' : saveWord(T);
-    go.textContent = ''; go.append(svgI(ed || (T && T.dirty) ? EYE : RI.dl), el('span', '', label)); go.title = label + (ed ? '' : ' (Ctrl+S)');
+    const tg = open && !ed ? toolGo() : null, tl = tg ? tg.textContent.replace(/\s+/g, ' ').trim() : '';
+    go.hidden = !T || !!ready.box || (open && !ed && !tl) || (!open && app.classList.contains('tooling'));
+    const label = ed ? 'Apply & preview' : tl ? tl : T && T.dirty ? 'Preview & download' : saveWord(T);
+    go.textContent = ''; go.append(svgI(ed || (!tl && T && T.dirty) ? EYE : tl ? RI.ok : RI.dl), el('span', '', label)); go.title = label + (ed || tl ? '' : ' (Ctrl+S)');
+    go.classList.toggle('off', !!(open && (ed ? (toolGo() || { disabled: true }).disabled : tg && tg.disabled))); go.setAttribute('aria-disabled', go.classList.contains('off') ? 'true' : 'false');
   }
   function setFocus(on) {
     if (app.classList.contains('focus') === on) return;
@@ -1468,7 +1473,9 @@ if (!DESK) {
     else { app.prepend(rtop); dk1.insertBefore(cmdWrap, seg); dk1.insertBefore(st, fold); fbar.remove(); rail.remove(); closeSheet(); drawDeck(); }
     placeBack(); drawRail(); if (T) relayout(T, true);
   }
-  window.__dfx = { sync, rail: drawRail };
+  let goWatch = null;                 // the top button follows the open tool's button: its words and whether it can be pressed yet
+  const watchGo = () => { if (goWatch) { goWatch.disconnect(); goWatch = null; } const b = toolGo(); if (b) { goWatch = new MutationObserver(sync); goWatch.observe(b, { attributes: true, attributeFilter: ['disabled'], childList: true, characterData: true, subtree: true }); } sync(); };
+  window.__dfx = { sync, rail: drawRail, watchGo };
   const want = () => app.dataset.state === 'doc' || tabs.length > 0;     // a new empty tab next to open documents stays in focus mode
   new MutationObserver(() => setFocus(want())).observe(app, { attributes: true, attributeFilter: ['data-state'] });
   setFocus(want());

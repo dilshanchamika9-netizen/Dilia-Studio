@@ -5,7 +5,7 @@ import asyncio, os, sys, tempfile, re
 from playwright.async_api import async_playwright
 import sys as _sys, pathlib as _pl
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent)); from nativeframe import native_frame
-NATIVE = 'native' in _sys.argv[1:]   # run the same steps with the tools inside the workspace (Stage B)
+NATIVE = 'frame' not in _sys.argv[1:]   # tools inside the workspace (the default since Stage B); "frame" runs the same steps on the frame fallback
 B = 'http://localhost:8766/pdf-reader/'
 EDGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures', 'edge.pdf')   # made by fixture() below (needs reportlab); committed so CI does not need it
 fails, errs = [], []
@@ -46,7 +46,7 @@ async def main():
     async with async_playwright() as p:
         br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         ctx = await br.new_context(viewport={'width': 1400, 'height': 900}, accept_downloads=True)
-        await ctx.add_init_script("try { localStorage.setItem('dilia-native', '%s'); } catch (e) {}" % ('1' if NATIVE else '0'))   # frame path, or with "native" the tools inside the workspace
+        await ctx.add_init_script("try { localStorage.setItem('dilia-native', '%s'); } catch (e) {}" % ('1' if NATIVE else '0'))   # tools inside the workspace, or with "frame" the frame fallback
         await ctx.grant_permissions(['clipboard-read', 'clipboard-write'], origin='http://localhost:8766')
         pg = await ctx.new_page()
         pg.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e)))

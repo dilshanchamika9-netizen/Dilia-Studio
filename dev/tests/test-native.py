@@ -57,7 +57,7 @@ async def outcome(br, tool, nat):     # open the tool, press its main button wit
         out['go'] = await g.count() > 0 and await g.is_enabled()
         if out['go']:
             try:
-                async with pg.expect_download(timeout=8000) as di: await g.click()
+                async with pg.expect_download(timeout=8000) as di: await pg.click('#rGo')
                 d = await di.value; out['download'] = d.suggested_filename
             except Exception:
                 await until(pg, "!document.querySelector('.dmod') && !document.querySelector('iframe.rtoolf')", 200)
@@ -70,7 +70,8 @@ async def main():
     async with async_playwright() as p:
         br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         ctx, pg = await start(br)
-        for t in TOOLS:
+        FAM = [t for t in ['rotate', 'edit', 'sign', 'compress', 'mix', 'merge', 'pdf2word'] if t in TOOLS] or TOOLS[:1]   # one tool per engine; every tool's result is compared below
+        for t in FAM:
             await pg.evaluate(f"__reader.openTool('{t}')")
             ok = await until(pg, READY)
             ck(f'{t}: opens inside the workspace with the document', ok and await pg.locator('iframe.rtoolf').count() == 0 and await pg.locator('.dmod').count() == 1)
@@ -86,7 +87,7 @@ async def main():
         if 'rotate' in TOOLS:                                    # a real change comes back to the document
             await pg.evaluate("__reader.openTool('rotate')"); await until(pg, READY)
             await pg.click('.dmod button:has-text("All right")'); await pg.wait_for_timeout(300)
-            await pg.click('.dmod #go'); await until(pg, "!document.querySelector('.dmod') && __reader.T && __reader.T.dirty")
+            await pg.click('#rGo'); await until(pg, "!document.querySelector('.dmod') && __reader.T && __reader.T.dirty")
             rot = await pg.evaluate("(async()=>{const d=await pdfjsLib.getDocument({data:new Uint8Array(await __reader.T.file.arrayBuffer())}).promise;const r=[];for(let i=1;i<=d.numPages;i++)r.push((await d.getPage(i)).rotate);return r})()")
             ck('rotate: Apply turns every page in the document', rot == [90, 90], rot)
             ck('rotate: the ready screen follows', await pg.evaluate("!!document.querySelector('#rGo') && __reader.T.lastTool === 'rotate'"))
@@ -96,9 +97,11 @@ async def main():
             ck('rotate: keys inside the tool stay in the tool', await pg.evaluate("(()=>{const f=document.querySelector('.rfind');return !f||f.hidden||getComputedStyle(f).display==='none'})()"))
             # a native tool, then a frame tool, then native again
             await pg.click('#rToolBack'); await pg.wait_for_timeout(150)
-            await pg.evaluate("__reader.openTool('compress')"); await pg.wait_for_timeout(1500)
-            ck('a frame tool still opens in a frame', await pg.locator('iframe.rtoolf').count() == 1 and await pg.locator('.dmod').count() == 0)
-            await pg.click('#rToolBack'); await pg.wait_for_timeout(150)
+            other = [i for i in re.findall(r"'([a-z0-9]+)'", JS.split('const APPTOOLS = [', 1)[1].split('];', 1)[0]) if i not in TOOLS]
+            if other:                                            # while some tools still use frames: they open in a frame
+                await pg.evaluate(f"__reader.openTool('{other[0]}')"); await pg.wait_for_timeout(1500)
+                ck('a frame tool still opens in a frame', await pg.locator('iframe.rtoolf').count() == 1 and await pg.locator('.dmod').count() == 0)
+                await pg.click('#rToolBack'); await pg.wait_for_timeout(150)
             await pg.evaluate("__reader.openTool('rotate')"); ok = await until(pg, READY)
             ck('then the native tool opens again', ok and await pg.locator('iframe.rtoolf').count() == 0)
         await ctx.close()
