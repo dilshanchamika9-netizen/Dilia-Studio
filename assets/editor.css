@@ -137,6 +137,7 @@ input.fld[type=checkbox],input.fld[type=radio]{appearance:auto;-webkit-appearanc
 .ptools{position:absolute;right:10px;top:10px;z-index:5;display:flex;align-items:center;gap:2px;padding:4px;border-radius:14px;background:#0b1220e6;box-shadow:0 10px 24px -10px #0b122099;opacity:0;transform:translateY(-4px);transition:opacity .15s,transform .15s}
 .pframe:hover .ptools,.ptools:focus-within{opacity:1;transform:none}
 @media(hover:none),(max-width:700px){.ptools{opacity:1;transform:none}}
+@media(max-width:700px){.ptag{top:auto;bottom:10px}}   /* phone: the page tools take the whole top edge, so the page number moves to the bottom corner */
 .ptools i{width:1px;height:18px;margin:0 3px;background:#ffffff33}
 .pgb{display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:10px;background:none;color:#fff;cursor:pointer}
 .pgb:hover{background:#ffffff1f}
