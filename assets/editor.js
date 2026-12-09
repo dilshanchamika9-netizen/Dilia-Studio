@@ -1116,7 +1116,7 @@ $('#sigAdd').addEventListener('click', async () => {
 });
 
 /* ---------- find text and mark it for redaction ---------- */
-const rq = $('#rq');
+const rq = $('#redq');
 if (rq) {
   const cx = document.createElement('canvas').getContext('2d');
   const run_ = async () => {

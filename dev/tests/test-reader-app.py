@@ -3,6 +3,9 @@
 # Needs the test server (dev/tests/serve.py) on :8766.
 import asyncio, os, sys, tempfile, re
 from playwright.async_api import async_playwright
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent)); from nativeframe import native_frame
+NATIVE = 'native' in _sys.argv[1:]   # run the same steps with the tools inside the workspace (Stage B)
 B = 'http://localhost:8766/pdf-reader/'
 EDGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures', 'edge.pdf')   # made by fixture() below (needs reportlab); committed so CI does not need it
 fails, errs = [], []
@@ -43,6 +46,7 @@ async def main():
     async with async_playwright() as p:
         br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         ctx = await br.new_context(viewport={'width': 1400, 'height': 900}, accept_downloads=True)
+        await ctx.add_init_script("try { localStorage.setItem('dilia-native', '%s'); } catch (e) {}" % ('1' if NATIVE else '0'))   # frame path, or with "native" the tools inside the workspace
         await ctx.grant_permissions(['clipboard-read', 'clipboard-write'], origin='http://localhost:8766')
         pg = await ctx.new_page()
         pg.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e)))
@@ -190,10 +194,10 @@ async def main():
         ck('APP-05 right-click on that page offers OCR', 'Recognise text (OCR)' in await pg.inner_text('.rcmenu'))
         await pg.keyboard.press('Escape')
         await pg.click('.rnotext button:has-text("Recognise text")'); await pg.wait_for_timeout(1500)
-        ck('APP-05 Recognise text opens the OCR tool on this document', any('ocr-pdf' in f.url for f in pg.frames))
+        ck('APP-05 Recognise text opens the OCR tool on this document', 'ocr-pdf' in (await pg.evaluate("__reader.toolSrc||''")))
         await pg.click('#rToolBack'); await pg.wait_for_timeout(300)
         await pg.click('.rrail .rdt[data-tool=edit]'); await pg.wait_for_timeout(1500)
-        ck('APP-08 Edit opens the edit tool', any('edit-pdf' in f.url for f in pg.frames))
+        ck('APP-08 Edit opens the edit tool', 'edit-pdf' in (await pg.evaluate("__reader.toolSrc||''")))
         await pg.click('#rToolBack')
         real = [e for e in errs if 'example.com' not in e]
         ck('no page errors or CSP errors', not real, real[:5])

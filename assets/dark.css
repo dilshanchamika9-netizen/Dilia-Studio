@@ -244,6 +244,7 @@
 :root[data-theme=dark] .rtoolh{background:#131b30}
 :root[data-theme=dark] .rtoolf{background:#0b1120}
 :root[data-theme=dark] .dmod-html{background:#0b1120}
+:root[data-theme=dark] .dmod-html.wait::after{color:var(--muted)}
 :root[data-theme=dark] .rtbtn{background:#131b30}
 :root[data-theme=dark] .rpset select,:root[data-theme=dark] .rpset input[type=number]{background:#131b30}
 :root[data-theme=dark] .rperr{color:#f37272}

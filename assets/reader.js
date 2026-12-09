@@ -317,6 +317,7 @@ function observe(t) {
 function refreshVisible(t) { t.pages.forEach(p => { if (p.vis && (p.state === 0 || p.rs !== t.scale)) want(t, p); }); pump(t); }
 function want(t, p) { if (t.zooming || (p.state === 2 && p.rs === t.scale)) return; queue.add(p); }
 function pump(t) {
+  if (tool.host || tool.mounting) return;        // a tool inside the workspace covers the pages: they are drawn when it closes, so the tool gets the time
   while (busy < 2 && queue.size) {
     const list = [...queue].filter(p => p.vis); queue.clear(); list.forEach(p => queue.add(p));
     if (!list.length) return;
@@ -872,7 +873,7 @@ const TOOLDEF = {}; (window.DILIA_TOOLS || []).forEach(([, list]) => list.forEac
 const tool = { box: null, frame: null, host: null, seq: 0, t: null, id: null, sent: false };
 /* Stage B: tools run inside the workspace (assets/host.js) instead of in a frame. Switched on per tool while each family is moved;
    ?native=0 (or localStorage dilia-native=0) keeps the frames, ?native=1 turns it on for testing before a family is switched on. */
-const NATIVE_ON = new Set([]), NATIVE_TEST = new Set(['rotate']);
+const NATIVE_ON = new Set(['edit', 'annotate', 'forms', 'sign', 'add', 'redact', 'makeform', 'reorder', 'delete', 'rotate', 'crop', 'extract', 'split', 'resize', 'flip', 'nup', 'watermark', 'number', 'headfoot', 'bates', 'bookmarks', 'flatten', 'cleaner', 'meta', 'grayscale', 'noannot', 'deskew', 'pdf2img', 'text', 'table', 'extractimg', 'pdf2word', 'pdf2ppt']), NATIVE_TEST = new Set([]);
 const NATIVE = (() => { let v = null; try { v = new URLSearchParams(location.search).get('native'); if (v === null) v = localStorage.getItem('dilia-native'); } catch (e) { /* blocked */ } return v; })();
 const native = id => !!window.DiliaHost && NATIVE !== '0' && (NATIVE_ON.has(id) || (NATIVE === '1' && NATIVE_TEST.has(id)));
 const toolDoc = () => tool.host ? tool.host.html : (() => { try { return tool.frame && tool.frame.contentDocument; } catch (e) { return null; } })();
@@ -934,7 +935,7 @@ async function openTool(id, focus, extra) {
 }
 function frameTool(d, body) { const f = el('iframe', 'rtoolf'); f.title = d.name; f.addEventListener('load', () => { try { if (app.classList.contains('focus')) f.contentDocument.documentElement.classList.add('infocus'); } catch (e) { /* other origin */ } }); f.src = '../' + d.slug + '/app/?app=1'; tool.frame = f; body.append(f); }
 function closeFrame() { tool.seq++; tool.mounting = false; if (tool.host) { tool.host.close(); tool.host = null; } if (tool.frame) { tool.frame.src = 'about:blank'; tool.frame.remove(); tool.frame = null; } }
-function closeTool() { closeFrame(); if (tool.box) tool.box.hidden = true; tool.t = null; app.classList.remove('tooling'); if (tool.folded) { tool.folded = false; setDeck(true, true); } if (window.__dfx) window.__dfx.sync(); view.focus(); }
+function closeTool() { const had = !!(tool.host || tool.mounting); closeFrame(); if (had && T) { T.pages.forEach(p => { if (p.vis) want(T, p); }); pump(T); } if (tool.box) tool.box.hidden = true; tool.t = null; app.classList.remove('tooling'); if (tool.folded) { tool.folded = false; setDeck(true, true); } if (window.__dfx) window.__dfx.sync(); view.focus(); }
 async function toolFile(h, t) {          // the open tool gets the document (frame: by message; native: handed over directly)
   if (!t || !tabs.includes(t) || tool.sent) return;
   tool.sent = true; const ses = EDITORS.has(tool.id) ? liveSession(t) : null;
@@ -1199,7 +1200,8 @@ addEventListener('drop', async e => {
   for (const it of items) { let h = null; try { if (it.getAsFileSystemHandle) { h = await it.getAsFileSystemHandle(); if (h && h.kind !== 'file') h = null; } } catch (x) { h = null; } const f = it.getAsFile(); if (f) list.push({ file: f, handle: h }); }
   openFiles(list);
 });
-if (!DESK && window.DiliaWarm && /^(edit|annotate|forms|sign|add|redact)$/.test(WS.tool || '')) DiliaWarm.run(true);   // the editor downloads while the document view draws
+if (!DESK && window.DiliaWarm && /^(edit|annotate|forms|sign|add|redact)$/.test(WS.tool || '')) DiliaWarm.run(true);
+if (WS.tool && !WS.done && TOOLDEF[WS.tool] && native(WS.tool)) DiliaHost.preload(TOOLDEF[WS.tool].slug);   // the tool of this address gets ready while the document opens   // the editor downloads while the document view draws
 if (!DESK && window.DiliaHandoff) (async () => {     // a PDF dropped or chosen on Home arrives here and opens (with the tool, on a tool address)
   const clear = () => { document.documentElement.classList.remove('opening'); try { sessionStorage.removeItem('dilia-opening'); } catch (e) { /* storage blocked */ } };
   setTimeout(clear, 8000);
@@ -1484,5 +1486,6 @@ if (window.DiliaMark) window.DiliaMark.init(API);
 
 /* ---------- start ---------- */
 night(prefs.night); toggleSide(prefs.side); showRecent(); updPage();
-window.__reader = { appTools: () => APPTOOLS.flatMap(([, ids]) => ids).filter(id => TOOLDEF[id] && TOOLDEF[id].ready), get tabs() { return tabs; }, get T() { return T; }, measure, goTo: n => T && goTo(T, n), saveDoc, openTool };
+window.__reader = { appTools: () => APPTOOLS.flatMap(([, ids]) => ids).filter(id => TOOLDEF[id] && TOOLDEF[id].ready), get tabs() { return tabs; }, get T() { return T; }, measure, goTo: n => T && goTo(T, n), saveDoc, openTool,
+  get toolSrc() { return tool.frame ? tool.frame.src : (tool.host || tool.mounting) && tool.id && TOOLDEF[tool.id] ? new URL('../' + TOOLDEF[tool.id].slug + '/app/?app=1', location.href).href : ''; } };   // the open tool's page, in a frame or inside the workspace
 }

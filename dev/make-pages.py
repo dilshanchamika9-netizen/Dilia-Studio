@@ -760,7 +760,7 @@ def editor_page(t):
     else: tools = ''.join([tb('select','Select'), tb('edit','Edit text'), tb('text','Text'), tb('image','Image'), tb('sign','Sign'),
                      '<i class="esep"></i>', tmenu('annot', 'Annotate', [('highlight', 'Highlight'), ('underline', 'Underline'), ('strike', 'Strikeout'), ('draw', 'Draw')]),
                      smenu(), tb('link', 'Links'), tmenu('forms', 'Forms', [('f-text', 'Text field'), ('f-area', 'Text box'), ('f-check', 'Checkbox'), ('f-drop', 'Dropdown')]), tb('note','Note'), tb('whiteout','White-out')])
-    find = ('<div class="rfind"><span class="name"><input id="rq" type="text" placeholder="Find a word or number to black out" spellcheck="false" autocomplete="off" aria-label="Find text"></span><button type="button" class="btn ghost sm" id="rgo">Mark all matches</button><span id="rres"></span></div><p class="rwarn">Pages you redact are saved as pictures and lose their text. Check every black box before downloading. A redaction cannot be undone once the file is saved.</p>') if t.get('find') else ''
+    find = ('<div class="rfind"><span class="name"><input id="redq" type="text" placeholder="Find a word or number to black out" spellcheck="false" autocomplete="off" aria-label="Find text"></span><button type="button" class="btn ghost sm" id="rgo">Mark all matches</button><span id="rres"></span></div><p class="rwarn">Pages you redact are saved as pictures and lose their text. Check every black box before downloading. A redaction cannot be undone once the file is saved.</p>') if t.get('find') else ''
     my_btn = '<button type="button" class="btn ghost sm" id="myBtn">My details</button>' if t['id'] == 'forms' else ''
     my_dlg = MYDLG if t['id'] == 'forms' else ''
     return f'''<!doctype html>

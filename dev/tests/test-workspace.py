@@ -2,6 +2,9 @@
 tabs and ribbon still in reach; several files go to merge; tool screens live at /<slug>/app/ (noindex)."""
 import asyncio, re, sys, pathlib
 from playwright.async_api import async_playwright
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent)); from nativeframe import native_frame
+NATIVE = 'native' in _sys.argv[1:]   # run the same steps with the tools inside the workspace (Stage B)
 B = 'http://localhost:8766/'; R = pathlib.Path(__file__).resolve().parents[2]
 FX = 'dev/tests/fixtures/invoice-table.pdf'; FX2 = 'dev/tests/fixtures/ten.pdf'
 fails, errs = [], []
@@ -12,6 +15,7 @@ JS = (R / 'assets' / 'reader.js').read_text()
 IDS = re.findall(r"'([a-z0-9]+)'", JS.split('const APPTOOLS = [', 1)[1].split('];', 1)[0])
 TJS = (R / 'assets' / 'tools.js').read_text(); SL = dict(re.findall(r"id: '([^']+)', slug: '([^']+)'", TJS))
 async def frame(pg):
+    if NATIVE: return await native_frame(pg)
     for _ in range(80):
         for f in reversed(pg.frames):
             if '?app=1' in f.url and not f.is_detached():
@@ -30,6 +34,7 @@ async def main():
     async with async_playwright() as p:
         br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         ctx = await br.new_context(viewport={'width': 1366, 'height': 860}); pg = await ctx.new_page()
+        await ctx.add_init_script("try { localStorage.setItem('dilia-native', '%s'); } catch (e) {}" % ('1' if NATIVE else '0'))   # frame path, or with "native" the tools inside the workspace
         pg.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
         for i in IDS:                       # every address loads, shows its tool highlighted, no errors
             await pg.goto(B + SL[i] + '/'); await pg.wait_for_timeout(250)
@@ -90,7 +95,9 @@ async def main():
         await pg.reload(); await pg.wait_for_timeout(1500)
         ck('refresh: a PDF closed on purpose stays closed', await pg.evaluate("document.querySelector('.rd').dataset.state") == 'start')
         # phone: the address shows its tool, dock present
-        ph = await (await br.new_context(viewport={'width': 390, 'height': 844})).new_page()
+        pctx = await br.new_context(viewport={'width': 390, 'height': 844})
+        await pctx.add_init_script("try { localStorage.setItem('dilia-native', '0'); } catch (e) {}")   # this suite tests the frame path; test-native.py covers tools inside the workspace
+        ph = await pctx.new_page()
         await ph.goto(B + 'sign-pdf/'); await ph.wait_for_timeout(300)
         ck('phone: heading and open button visible', await ph.is_visible('.rhero h1') and await ph.is_visible('#rStartOpen'))
         await ph.set_input_files('#rpick', FX); f = await frame(ph); ck('phone: file opens Sign', f is not None and '/sign-pdf/app/' in f.url)

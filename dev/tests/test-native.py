@@ -32,6 +32,39 @@ async def start(br, q='?native=1', vp=None, dark=False):
     await pg.set_input_files('#rpick', FX); await until(pg, "__reader.tabs.length === 1 && !!document.querySelector('.rp canvas')")
     return ctx, pg
 
+async def shut(pg):     # a tool's own dialog (Sign opens one) is closed first, as a person would
+    await pg.evaluate("document.querySelectorAll('.dmod dialog[open]').forEach(d => d.close())")
+
+async def outcome(br, tool, nat):     # open the tool, press its main button with the default settings, record what came out
+    ctx = await br.new_context(viewport={'width': 1366, 'height': 860}, accept_downloads=True); pg = await ctx.new_page()
+    pg.on('pageerror', lambda e: errs.append(f'PAGEERROR {tool}: ' + str(e)))
+    await pg.goto(B + ('?native=1' if nat else '?native=0')); await pg.wait_for_timeout(300)
+    await pg.set_input_files('#rpick', FX); await until(pg, "__reader.tabs.length === 1 && !!document.querySelector('.rp canvas')")
+    await pg.evaluate(f"__reader.openTool('{tool}')")
+    if nat: ok = await until(pg, READY); sc = pg.locator('.dmod')
+    else:
+        sc = None
+        for _ in range(300):
+            f = next((f for f in pg.frames if '?app=1' in f.url and not f.is_detached()), None)
+            try:
+                if f and await f.evaluate("!!document.querySelector('#ws:not([data-state=empty])')"): sc = f.locator('body'); break
+            except Exception: pass
+            await pg.wait_for_timeout(25)
+        ok = sc is not None
+    out = {'opened': ok}
+    if ok:
+        await pg.wait_for_timeout(600); g = sc.locator('#go')
+        out['go'] = await g.count() > 0 and await g.is_enabled()
+        if out['go']:
+            try:
+                async with pg.expect_download(timeout=8000) as di: await g.click()
+                d = await di.value; out['download'] = d.suggested_filename
+            except Exception:
+                await until(pg, "!document.querySelector('.dmod') && !document.querySelector('iframe.rtoolf')", 200)
+                out['tabs'] = await pg.evaluate("__reader.tabs.length")
+                out['pages'] = await pg.evaluate("(async()=>{const d=await pdfjsLib.getDocument({data:new Uint8Array(await __reader.T.file.arrayBuffer())}).promise;return d.numPages})()")
+    await ctx.close(); return out
+
 async def main():
     ck('there are tools to test', len(TOOLS) > 0, TOOLS)
     async with async_playwright() as p:
@@ -42,12 +75,12 @@ async def main():
             ok = await until(pg, READY)
             ck(f'{t}: opens inside the workspace with the document', ok and await pg.locator('iframe.rtoolf').count() == 0 and await pg.locator('.dmod').count() == 1)
             for k in range(3):                                   # close and open again: one tool area, no errors
-                await pg.click('#rToolBack'); await pg.wait_for_timeout(150)
+                await shut(pg); await pg.click('#rToolBack'); await pg.wait_for_timeout(150)
                 ck(f'{t}: closing leaves nothing behind ({k + 1})', await pg.locator('.dmod').count() == 0 and not await pg.evaluate("document.querySelector('.dmod-html')"))
                 await pg.evaluate(f"__reader.openTool('{t}')"); await until(pg, READY)
             ck(f'{t}: reopened three times, one tool area', await pg.locator('.dmod').count() == 1)
-            await pg.click('#rToolBack'); await pg.wait_for_timeout(150)
-            await pg.evaluate(f"__reader.openTool('{t}')"); await pg.wait_for_timeout(5); await pg.click('#rToolBack'); await pg.wait_for_timeout(1200)
+            await shut(pg); await pg.click('#rToolBack'); await pg.wait_for_timeout(150)
+            await pg.evaluate(f"__reader.openTool('{t}')"); await pg.wait_for_timeout(5); await pg.evaluate("document.getElementById('rToolBack').click()"); await pg.wait_for_timeout(1200)
             ck(f'{t}: Back while it is still opening leaves nothing behind', await pg.locator('.dmod').count() == 0 and await pg.locator('iframe.rtoolf').count() == 0)
 
         if 'rotate' in TOOLS:                                    # a real change comes back to the document
@@ -93,6 +126,9 @@ async def main():
         w = await pg.evaluate("document.querySelector('.dmod-html').scrollWidth <= document.querySelector('.dmod-html').clientWidth + 1")
         ck('phone: the tool opens and nothing runs off the side', ok and w)
         await ctx.close()
+        for t in TOOLS:                                          # every tool: the same result inside the workspace as in the frame
+            n = await outcome(br, t, True); f = await outcome(br, t, False)
+            ck(f'{t}: same result as the frame', n == f and n['opened'], f'native {n} frame {f}')
         await br.close()
     ck('no page errors', not errs, errs[:5])
     print('ALL PASS' if not fails else f'{len(fails)} FAILED')

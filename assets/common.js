@@ -16,7 +16,7 @@
 window.DiliaWarm = (() => {
   let done = false;
   const root = document.currentScript ? new URL('../', document.currentScript.src).href : location.origin + '/';
-  const FILES = ['assets/vendor/pdfjs/pdf.js', 'assets/vendor/pdfjs/pdf.worker.min.mjs', 'assets/vendor/pdf-lib.min.js', 'assets/guard.js', 'assets/tools.js', 'assets/palette.js', 'assets/menu.js', 'assets/common.js', 'assets/kit.js', 'assets/editor.js',
+  const FILES = ['assets/vendor/pdfjs/pdf.js', 'assets/vendor/pdfjs/pdf.worker.min.mjs', 'assets/vendor/pdf-lib.min.js', 'assets/guard.js', 'assets/tools.js', 'assets/palette.js', 'assets/menu.js', 'assets/common.js', 'assets/kit.js', 'assets/host.js', 'assets/mod/kit.js', 'assets/mod/editor.js', 'assets/mod/ptool.js',
     'assets/site.css', 'assets/palette.css', 'assets/work.css', 'assets/editor.css', 'assets/dark.css', 'edit-pdf/app/'];
   const ok = () => { const c = navigator.connection; return !(c && (c.saveData || /3g|2g/.test(c.effectiveType || ''))); };
   const run = force => {

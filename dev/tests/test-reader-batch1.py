@@ -2,6 +2,9 @@
 # Needs the test server (dev/tests/serve.py) on :8766.
 import asyncio, os, sys
 from playwright.async_api import async_playwright
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent)); from nativeframe import native_frame
+NATIVE = 'native' in _sys.argv[1:]   # run the same steps with the tools inside the workspace (Stage B)
 B = 'http://localhost:8766/pdf-reader/'
 FX = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures')
 fails, errs = [], []
@@ -21,6 +24,7 @@ async def main():
     async with async_playwright() as p:
         br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         ctx = await br.new_context(viewport={'width': 1400, 'height': 900}, accept_downloads=True)
+        await ctx.add_init_script("try { localStorage.setItem('dilia-native', '%s'); } catch (e) {}" % ('1' if NATIVE else '0'))   # frame path, or with "native" the tools inside the workspace
         pg = await ctx.new_page()
         pg.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e)))
         await pg.goto(B); await pg.wait_for_timeout(600)
@@ -34,7 +38,7 @@ async def main():
         ck('A tool without a document opens the file picker', fc is not None)
         await (await fc.value).set_files(os.path.join(FX, 'edge.pdf')); await until(pg, '__reader.tabs.length === 1 && document.querySelector(".rp[data-n=\\"1\\"] canvas")')
         await pg.wait_for_timeout(800)
-        ck('then the chosen tool opens with the file', await pg.is_visible('.rtool') and '/compress-pdf/app/' in (await pg.evaluate("(document.querySelector('.rtoolf')||{}).src||''")))
+        ck('then the chosen tool opens with the file', await pg.is_visible('.rtool') and '/compress-pdf/app/' in (await pg.evaluate("__reader.toolSrc||''")))
         await pg.click('#rToolBack'); await pg.wait_for_timeout(300)
 
         # Close cross on the left panels
@@ -84,11 +88,11 @@ async def main():
         ids = await pg.evaluate("[...document.querySelectorAll('.rsheet .rdt[data-tool]')].filter(b => b.offsetParent).map(b => b.dataset.tool)")
         ck('All tools drawer offers PDF to Word and PDF to PowerPoint', 'pdf2word' in ids and 'pdf2ppt' in ids, ids)
         await pg.locator('.rsheet .rdt[data-tool="pdf2word"]').first.click(); await pg.wait_for_timeout(600)
-        src = await pg.evaluate("document.querySelector('.rtoolf') && document.querySelector('.rtoolf').src")
+        src = await pg.evaluate("__reader.toolSrc")
         ck('PDF to Word opens inside the app', bool(src) and 'pdf-to-word' in src and 'app=1' in src, src)
         await pg.click('#rToolBack'); await pg.wait_for_timeout(200)
         await pg.keyboard.press('Control+k'); await pg.keyboard.type('pdf to word'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(500)
-        ck('Ctrl K > PDF to Word opens it too', bool(await pg.evaluate("document.querySelector('.rtoolf') && document.querySelector('.rtoolf').src.includes('pdf-to-word')")))
+        ck('Ctrl K > PDF to Word opens it too', bool(await pg.evaluate("__reader.toolSrc.includes('pdf-to-word')")))
         await pg.click('#rToolBack'); await pg.wait_for_timeout(200)
 
         # closing the last document with an empty tab open lands on that empty tab

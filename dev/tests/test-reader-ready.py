@@ -1,10 +1,12 @@
-"""Ready screen after Apply, and reopening applied edits as live items (Back to editing / Your changes)."""
+"""Ready screen after Apply, and reopening applied edits as live items (Back to editing / Your changes).
+Run with "native" to run the same steps with the tools inside the workspace instead of in a frame (Stage B)."""
 import asyncio, io, sys
 from playwright.async_api import async_playwright
 from pypdf import PdfReader
 B = 'http://localhost:8766/pdf-reader/'
 FX = 'dev/tests/fixtures/edit-cid-bold.pdf'
 fails, errs, csp = [], [], []
+NATIVE = 'native' in sys.argv[1:]
 def ck(n, c, i=''):
     print(('PASS ' if c else 'FAIL ') + n + ('' if c else f'  [{i}]'))
     if not c: fails.append(n)
@@ -12,6 +14,11 @@ async def tab_bytes(pg):
     return bytes(await pg.evaluate("__reader.T.file.arrayBuffer().then(b=>Array.from(new Uint8Array(b)))"))
 def text_of(b): return ''.join(p.extract_text() or '' for p in PdfReader(io.BytesIO(b)).pages)
 async def frame(pg):
+    if NATIVE:                                    # the tool is part of the page itself
+        for _ in range(240):
+            if await pg.evaluate("!!document.querySelector('.dmod-html:not(.wait)')"): return pg
+            await pg.wait_for_timeout(50)
+        return pg
     for _ in range(60):
         for f in reversed(pg.frames):
             if '?app=1' in f.url and not f.is_detached():
@@ -29,6 +36,7 @@ async def run(vp, name):
     async with async_playwright() as p:
         br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         ctx = await br.new_context(viewport=vp, accept_downloads=True)
+        await ctx.add_init_script("try { localStorage.setItem('dilia-native', '%s'); } catch (e) {}" % ('1' if NATIVE else '0'))   # frame path, or with "native" the tools inside the workspace
         pg = await ctx.new_page()
         pg.on('console', lambda m: (csp.append(m.text) if ('Content Security' in m.text or 'Refused' in m.text) else None, errs.append(m.text) if m.type == 'error' and 'qpdf' not in m.text else None))
         pg.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e)))

@@ -339,4 +339,14 @@ html[data-theme=dark] .go:not([disabled]){background:#f3f5fa;color:#0b1220}
 .inapp label[for=pick].btn{display:none!important}
 .inapp .guidelink{display:none!important}
 .inapp .ws.wrap{width:calc(100% - 32px);max-width:1500px}
-@media(max-width:760px){.inapp .ed .props:has(.hint:only-child){display:none}}
+@media(max-width:760px){.inapp .ed .props:has(>.ptip:only-child){display:none}}
+/* Focus mode (the PDF workspace): the editor gives the page the height. The tip line stays, slimmer. */
+.infocus .ed .ws-page{padding-top:0}
+.infocus .ed .ws.wrap{width:100%}
+.infocus .ed .board{border-radius:0;border-top:0}
+.infocus .ed .ebar{padding:5px 12px;border-radius:0}
+.infocus .ed .props:has(>.ptip:only-child){min-height:0;padding:5px 16px;font-size:12.5px}
+@media(min-width:961px){.infocus .ed .props{top:60px}}
+.infocus .ed .board{gap:0;row-gap:0}
+.infocus .ed .pages{padding-top:8px}
+.infocus .ed .pblk:first-child>.pgapw{margin-top:-6px;margin-bottom:-6px}

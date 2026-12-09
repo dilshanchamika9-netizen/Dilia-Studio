@@ -176,6 +176,8 @@ body.rapp:has(.rd.readmode) .rd{height:100dvh}
 .dmod{position:relative;height:100%}
 .dmod-html{height:100%;overflow:auto;overscroll-behavior:contain;background:#f4f5f8}
 .dmod-html:focus{outline:none}
+.dmod-html.wait .dbody{visibility:hidden}
+.dmod-html.wait::after{content:"Opening your PDF…";position:absolute;inset:0;display:grid;place-items:center;font:600 15px/1 var(--font);color:#5d6573}
 .dbody{min-height:100%}
 .rtoolb>.rtip{max-width:1100px;margin:16px auto 0;padding:0 16px}
 .rtgrid{max-width:1100px;margin:0 auto;padding:8px 16px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}

@@ -1,5 +1,8 @@
 import asyncio, io
 from playwright.async_api import async_playwright
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent)); from nativeframe import native_frame
+NATIVE = 'native' in _sys.argv[1:]   # run the same steps with the tools inside the workspace (Stage B)
 from pypdf import PdfReader
 B = 'http://localhost:8766/pdf-reader/'
 fails, errs, csp = [], [], []
@@ -9,6 +12,7 @@ def ck(n, c, i=''):
 async def tab_bytes(pg):
     b = await pg.evaluate("__reader.T.file.arrayBuffer().then(b=>Array.from(new Uint8Array(b)))"); return bytes(b)
 async def frame(pg):
+    if NATIVE: return await native_frame(pg)
     for _ in range(40):
         for f in reversed(pg.frames):
             if '?app=1' in f.url and not f.is_detached(): 
@@ -20,6 +24,7 @@ async def main():
     async with async_playwright() as p:
         br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         ctx = await br.new_context(viewport={'width': 1440, 'height': 1000}, accept_downloads=True)
+        await ctx.add_init_script("try { localStorage.setItem('dilia-native', '%s'); } catch (e) {}" % ('1' if NATIVE else '0'))   # frame path, or with "native" the tools inside the workspace
         pg = await ctx.new_page()
         pg.on('console', lambda m: (csp.append(m.text) if ('Content Security' in m.text or 'Refused' in m.text) else None, errs.append(m.text) if m.type == 'error' and 'qpdf' not in m.text else None))
         pg.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e)))
@@ -40,7 +45,7 @@ async def main():
             for _ in range(30):
                 await pg.wait_for_timeout(200)
                 try:
-                    st = await f.evaluate("(()=>{const w=document.querySelector('#ws'); const g=document.querySelector('#grid'); return [w&&w.dataset.state, g?g.children.length:-1, document.documentElement.classList.contains('inapp'), getComputedStyle(document.querySelector('.nav')).display]})()")
+                    st = await f.evaluate("(()=>{const w=document.querySelector('#ws'); const g=document.querySelector('#grid'); return [w&&w.dataset.state, g?g.children.length:-1, document.documentElement.classList.contains('inapp'), (n => n ? getComputedStyle(n).display : 'none')(document.querySelector('.nav'))]})()")
                 except Exception as e: st = ['err', str(e)[:60]]; continue
                 if st[0] not in (None, 'empty', 'err') or st[1] > 0: ok = st[2] and st[3] == 'none'; break
             if not ok: bad.append((tid, st))
