@@ -172,6 +172,11 @@ body.rapp:has(.rd.readmode) .rd{height:100dvh}
 .rtoolt{font:700 14px var(--font);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rtoolb{flex:1;min-height:0;overflow:auto}
 .rtoolf{display:block;width:100%;height:100%;border:0;background:#f4f5f8}
+/* Stage B: a tool running inside the workspace (assets/host.js). The tool area scrolls on its own, like the frame did. */
+.dmod{position:relative;height:100%}
+.dmod-html{height:100%;overflow:auto;overscroll-behavior:contain;background:#f4f5f8}
+.dmod-html:focus{outline:none}
+.dbody{min-height:100%}
 .rtoolb>.rtip{max-width:1100px;margin:16px auto 0;padding:0 16px}
 .rtgrid{max-width:1100px;margin:0 auto;padding:8px 16px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
 .rtg h3{font:700 13px var(--font);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:8px 0}

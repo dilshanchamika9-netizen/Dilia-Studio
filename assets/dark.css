@@ -86,8 +86,8 @@
 :root[data-theme=dark] .pxbox{background:#131b30}
 :root[data-theme=dark] .cmpbox{background:repeating-conic-gradient(#0b1120 0 25%,#131b30 0 50%) 0 0/16px 16px}
 :root[data-theme=dark] .memeprev canvas{box-shadow:0 12px 30px -14px #00000066}
-:root[data-theme=dark] .inapp body{background:#0b1120}
-:root[data-theme=dark] body.work{background:#0b1120}
+:root[data-theme=dark] .inapp body,:root[data-theme=dark] .inapp .dbody{background:#0b1120}
+:root[data-theme=dark] body.work,:root[data-theme=dark] .dbody.work{background:#0b1120}
 :root[data-theme=dark] .ws-head .lead{color:var(--muted)}
 :root[data-theme=dark] .steps li{color:var(--muted)}
 :root[data-theme=dark] .steps i{background:#131b30}
@@ -243,6 +243,7 @@
 :root[data-theme=dark] .rtool{background:#0b1120}
 :root[data-theme=dark] .rtoolh{background:#131b30}
 :root[data-theme=dark] .rtoolf{background:#0b1120}
+:root[data-theme=dark] .dmod-html{background:#0b1120}
 :root[data-theme=dark] .rtbtn{background:#131b30}
 :root[data-theme=dark] .rpset select,:root[data-theme=dark] .rpset input[type=number]{background:#131b30}
 :root[data-theme=dark] .rperr{color:#f37272}

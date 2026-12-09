@@ -196,7 +196,7 @@ input.fld[type=checkbox],input.fld[type=radio]{appearance:auto;-webkit-appearanc
 
 /* drag a page to a new place */
 .pgb[data-pa=drag]{cursor:grab;touch-action:none}
-body.pgdragging,body.pgdragging *{cursor:grabbing!important;user-select:none}
+body.pgdragging,body.pgdragging *,.dbody.pgdragging,.dbody.pgdragging *{cursor:grabbing!important;user-select:none}
 .pblk.dragging{opacity:.4}
 .pblk.dropb::before,.pblk.dropa::after{content:"";display:block;width:100%;height:5px;border-radius:3px;background:linear-gradient(90deg,#22d3ee,#8b5cff 55%,#ff4d8d);box-shadow:0 0 12px #8b5cff99}
 .pblk.dropb::before{order:-2;margin-bottom:-2px}

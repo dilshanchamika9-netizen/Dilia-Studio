@@ -17,11 +17,13 @@ window.Kit = (() => {
 
   /* ---- Dilia PDF app bridge. A tool page opened inside the app (same-origin iframe, ?app=1) gets its file from the app
      and hands PDF results back instead of downloading them. Messages are accepted only from the parent on this origin. ---- */
-  const APP = window.parent !== window && new URLSearchParams(location.search).get('app') === '1';
+  // Native mode: the workspace runs this page's code inside itself (assets/host.js) and passes a host object instead of messages.
+  const HOST = window.__diliaHost || null;
+  const APP = !!HOST || (window.parent !== window && new URLSearchParams(location.search).get('app') === '1');
   if (APP) {
     document.documentElement.classList.add('inapp');
-    addEventListener('message', e => {
-      if (e.origin !== location.origin || e.source !== window.parent || !e.data || e.data.type !== 'dilia-file') return;
+    const receive = data => {
+      const e = { data };
       const pick = document.getElementById('pick'); if (!pick || !(e.data.bytes instanceof ArrayBuffer)) return;
       api.appSession = e.data.session && typeof e.data.session === 'object' ? e.data.session : null;
       const f = new File([e.data.bytes], String(e.data.name || 'document.pdf'), { type: 'application/pdf', lastModified: e.data.mod || Date.now() });
@@ -32,8 +34,12 @@ window.Kit = (() => {
       const say = { replace: 'Apply to document', 'new': 'Open as new document' }[e.data.act];   // the result goes back to the app, not to Downloads
       const lab = document.querySelector('#go .go-l') || document.getElementById('go');
       if (say && lab) { const fix = () => { if (/download|^save /i.test(lab.textContent.trim())) lab.textContent = say; }; fix(); new MutationObserver(fix).observe(lab, { childList: true, characterData: true, subtree: true }); }
-    });
-    addEventListener('load', () => { window.parent.postMessage({ type: 'dilia-ready' }, location.origin); setTimeout(() => document.documentElement.classList.remove('wait'), 8000); });
+    };
+    if (HOST) HOST.kit({ receive });
+    else {
+      addEventListener('message', e => { if (e.origin !== location.origin || e.source !== window.parent || !e.data || e.data.type !== 'dilia-file') return; receive(e.data); });
+      addEventListener('load', () => { window.parent.postMessage({ type: 'dilia-ready' }, location.origin); setTimeout(() => document.documentElement.classList.remove('wait'), 8000); });
+    }
   }
   function download(url, name) {
     const a = document.createElement('a'); a.href = url; a.download = name;
@@ -41,7 +47,7 @@ window.Kit = (() => {
   }
   function save(url, name, session) {
     if (APP && /\.pdf$/i.test(name)) {
-      fetch(url).then(r => r.arrayBuffer()).then(b => window.parent.postMessage({ type: 'dilia-result', name, bytes: b, session: session || null }, location.origin, [b])).catch(() => download(url, name));
+      fetch(url).then(r => r.arrayBuffer()).then(b => HOST ? HOST.result({ name, bytes: b, session: session || null }) : window.parent.postMessage({ type: 'dilia-result', name, bytes: b, session: session || null }, location.origin, [b])).catch(() => download(url, name));
       return;
     }
     download(url, name);

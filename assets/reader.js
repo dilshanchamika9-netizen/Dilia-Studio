@@ -39,7 +39,7 @@ const p_ = t => el('p', '', t);
 
 /* ---------- open ---------- */
 async function openFiles(list) {
-  const auto = !list.back && WS.tool && !WS.done && !tool.frame, before = tabs.length;
+  const auto = !list.back && WS.tool && !WS.done && !tool.frame && !tool.host, before = tabs.length;
   for (const it of list) { const t = await openOne(it.file, it.handle, it.dirty ? { dirty: true } : {}); if (t && it.act) list.actT = t; }
   if (list.actT && !(auto && tabs.length > before && toolOk(WS.tool))) activate(list.actT);
   if (!auto || tabs.length <= before || !toolOk(WS.tool)) return;
@@ -869,7 +869,13 @@ const APPTOOLS = [
 ];
 const NEWDOC = new Set(['extract', 'merge', 'mix', 'nup', 'split', 'pdf2img', 'pdf2word', 'pdf2ppt', 'text', 'table', 'extractimg', 'compare']);   // results open as a new document
 const TOOLDEF = {}; (window.DILIA_TOOLS || []).forEach(([, list]) => list.forEach(x => { TOOLDEF[x.id] = x; }));
-const tool = { box: null, frame: null, t: null, id: null, sent: false };
+const tool = { box: null, frame: null, host: null, seq: 0, t: null, id: null, sent: false };
+/* Stage B: tools run inside the workspace (assets/host.js) instead of in a frame. Switched on per tool while each family is moved;
+   ?native=0 (or localStorage dilia-native=0) keeps the frames, ?native=1 turns it on for testing before a family is switched on. */
+const NATIVE_ON = new Set([]), NATIVE_TEST = new Set(['rotate']);
+const NATIVE = (() => { let v = null; try { v = new URLSearchParams(location.search).get('native'); if (v === null) v = localStorage.getItem('dilia-native'); } catch (e) { /* blocked */ } return v; })();
+const native = id => !!window.DiliaHost && NATIVE !== '0' && (NATIVE_ON.has(id) || (NATIVE === '1' && NATIVE_TEST.has(id)));
+const toolDoc = () => tool.host ? tool.host.html : (() => { try { return tool.frame && tool.frame.contentDocument; } catch (e) { return null; } })();
 function toolBox() {
   if (tool.box) return tool.box;
   const b = el('div', 'rtool'); b.hidden = true; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Tool');
@@ -899,10 +905,10 @@ function toolsMenu() {
 }
 const EDITORS = new Set(['edit', 'annotate', 'forms', 'sign', 'add', 'redact']);   // tool pages built on the editor: they can reopen applied edits
 const liveSession = t => t && t.session && t.session.file === t.file && t.session.base instanceof ArrayBuffer ? t.session : null;
-const toolOpen = () => !!(tool.frame && tool.box && !tool.box.hidden);
+const toolOpen = () => !!((tool.frame || tool.host || tool.mounting) && tool.box && !tool.box.hidden);
 async function leaveTool(next) {         // switching away from an open tool loses changes that were not applied yet
   if (!toolOpen() || tool.id === next) return true;
-  if (EDITORS.has(tool.id)) { let g = null; try { g = tool.frame.contentDocument.getElementById('go'); } catch (e) { /* not ready */ } if (!g || g.disabled) { closeTool(); return true; } }   // nothing changed yet: just switch
+  if (EDITORS.has(tool.id)) { let g = null; try { g = toolDoc().querySelector('#go'); } catch (e) { /* not ready */ } if (!g || g.disabled) { closeTool(); return true; } }   // nothing changed yet: just switch
   else if (!MULTI.has(tool.id)) { closeTool(); return true; }    // other tools hold settings, not changes: switch without asking (merge keeps asking: its added files would be lost)
   const d = TOOLDEF[tool.id] || { name: 'this tool' };
   const r = await ask('Leave ' + d.name + '?', [p_('Changes you have not applied yet will be lost. Press Apply in the tool first to keep them.')], [{ label: 'Stay', value: 'no' }, { label: 'Leave', value: 'ok', primary: true }]);
@@ -915,23 +921,39 @@ async function openTool(id, focus, extra) {
   closeReady(); toolBox(); tool.t = T; tool.id = id; tool.sent = false; tool.focus = focus || null; tool.extra = extra || [];
   $('#rToolTitle').textContent = d.name + ': ' + T.name;
   const body = $('#rToolBody'); body.textContent = '';
-  const f = el('iframe', 'rtoolf'); f.title = d.name; f.addEventListener('load', () => { try { if (app.classList.contains('focus')) f.contentDocument.documentElement.classList.add('infocus'); } catch (e) { /* other origin */ } }); f.src = '../' + d.slug + '/app/?app=1'; tool.frame = f; body.append(f);
+  const seq = ++tool.seq;
+  if (native(id)) {
+    tool.mounting = true; const t = T;
+    DiliaHost.mount(body, { slug: d.slug, focus: app.classList.contains('focus'),
+      onReady: h => { tool.mounting = false; if (tool.seq !== seq || tool.t !== t) { h.close(); return; } tool.host = h; toolFile(h, t); },
+      onResult: data => toolResult(data) })
+      .catch(() => { tool.mounting = false; if (tool.seq === seq && tool.t === t) frameTool(d, body); });   // anything wrong: the frame still works
+  } else frameTool(d, body);
   toolBox().hidden = false; app.classList.add('tooling'); placeBack(); if (window.__dfx) window.__dfx.sync();
   if (innerHeight < 1000 && dk.open && !tool.folded) { tool.folded = true; setDeck(false, true); }    // short screen: the page gets the height; the button row comes back with the document
 }
-function closeFrame() { if (tool.frame) { tool.frame.src = 'about:blank'; tool.frame.remove(); tool.frame = null; } }
+function frameTool(d, body) { const f = el('iframe', 'rtoolf'); f.title = d.name; f.addEventListener('load', () => { try { if (app.classList.contains('focus')) f.contentDocument.documentElement.classList.add('infocus'); } catch (e) { /* other origin */ } }); f.src = '../' + d.slug + '/app/?app=1'; tool.frame = f; body.append(f); }
+function closeFrame() { tool.seq++; tool.mounting = false; if (tool.host) { tool.host.close(); tool.host = null; } if (tool.frame) { tool.frame.src = 'about:blank'; tool.frame.remove(); tool.frame = null; } }
 function closeTool() { closeFrame(); if (tool.box) tool.box.hidden = true; tool.t = null; app.classList.remove('tooling'); if (tool.folded) { tool.folded = false; setDeck(true, true); } if (window.__dfx) window.__dfx.sync(); view.focus(); }
-addEventListener('message', async e => {
-  if (e.origin !== location.origin || !tool.frame || e.source !== tool.frame.contentWindow || !e.data) return;
-  const t = tool.t; if (!t || !tabs.includes(t)) return;
-  if (e.data.type === 'dilia-ready' && !tool.sent) {
-    tool.sent = true; const ses = EDITORS.has(tool.id) ? liveSession(t) : null;
+async function toolFile(h, t) {          // the open tool gets the document (frame: by message; native: handed over directly)
+  if (!t || !tabs.includes(t) || tool.sent) return;
+  tool.sent = true; const ses = EDITORS.has(tool.id) ? liveSession(t) : null;
     const bytes = ses ? ses.base.slice(0) : await t.file.arrayBuffer();     // reopened edits start again from the file before Apply
     const session = ses ? { state: ses.state, blanks: ses.blanks, used: ses.used, seq: ses.seq, imgs: ses.imgs, focus: tool.focus } : null;
     const extra = []; for (const f of tool.extra || []) { try { extra.push({ name: f.name, mod: f.lastModified, bytes: await f.arrayBuffer() }); } catch (x) { /* skip */ } }
-    if (!tool.frame || tool.t !== t) return;                  // the tool was closed while the file was being read
-    tool.frame.contentWindow.postMessage({ type: 'dilia-file', name: t.name, mod: t.mod, act: NEWDOC.has(tool.id) ? (['extract', 'merge', 'mix', 'nup'].includes(tool.id) ? 'new' : 'download') : 'replace', bytes, session, extra }, location.origin, [bytes, ...extra.map(x => x.bytes)]);
-  } else if (e.data.type === 'dilia-result' && e.data.bytes instanceof ArrayBuffer) {
+  if ((!tool.frame && tool.host !== h) || tool.t !== t) return;      // the tool was closed while the file was being read
+  const msg = { type: 'dilia-file', name: t.name, mod: t.mod, act: NEWDOC.has(tool.id) ? (['extract', 'merge', 'mix', 'nup'].includes(tool.id) ? 'new' : 'download') : 'replace', bytes, session, extra };
+  if (h) h.receive(msg); else tool.frame.contentWindow.postMessage(msg, location.origin, [bytes, ...extra.map(x => x.bytes)]);
+}
+addEventListener('message', async e => {
+  if (e.origin !== location.origin || !tool.frame || e.source !== tool.frame.contentWindow || !e.data) return;
+  if (e.data.type === 'dilia-ready') toolFile(null, tool.t);
+  else if (e.data.type === 'dilia-result') toolResult(e.data);
+});
+async function toolResult(data) {
+  const t = tool.t; if (!t || !tabs.includes(t) || !data || !(data.bytes instanceof ArrayBuffer)) return;
+  const e = { data };
+  {
     const id = tool.id, name = String(e.data.name || t.name).replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_');
     const file = new File([e.data.bytes], NEWDOC.has(id) ? name : t.name, { type: 'application/pdf', lastModified: Date.now() });
     const ses = e.data.session && typeof e.data.session === 'object' ? e.data.session : null;
@@ -941,7 +963,7 @@ addEventListener('message', async e => {
     if (!NEWDOC.has(id) && ses && ses.base instanceof ArrayBuffer) nt.session = { ...ses, file: nt.file, tool: id };
     nt.lastTool = id; showReady(nt, id, ses);
   }
-});
+}
 /* ---------- Ready screen: after a tool is applied, everything needed next is one click away ---------- */
 const RI = { dl: 'M12 4v11m0 0-4-4m4 4 4-4M5 20h14', save: 'M5 4h11l3 3v13H5zM8 4v5h7M8 20v-6h8v6', saveas: 'M5 4h11l3 3v13H5zM8 4v5h7M12 13v6M9 16h6',
   print: 'M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z', back: 'M15 18l-6-6 6-6', x: 'M6 6l12 12M18 6 6 18', ok: 'M5 12l5 5 9-10', find: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
@@ -1200,6 +1222,7 @@ if (!DESK && !WS.tool && 'serviceWorker' in navigator && location.protocol !== '
 
 /* ---------- keyboard (Acrobat-style) ---------- */
 addEventListener('keydown', e => {
+  if (tool.host && e.target && (e.target === document.body || (e.target.closest && e.target.closest('.dmod')))) return;   // keys inside a tool belong to the tool, as they did in its frame
   const k = e.key, c = e.ctrlKey || e.metaKey, typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || dlg.open;
   if (c && !e.shiftKey && k.toLowerCase() === 'o') { e.preventDefault(); openPicker(); return; }
   if (c && !e.shiftKey && k.toLowerCase() === 't') { e.preventDefault(); showBlank(); return; }
@@ -1419,7 +1442,7 @@ if (!DESK) {
   const EYE = 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z';
   const edOpen = () => toolOpen() && EDITORS.has(tool.id);
   go.addEventListener('click', () => {
-    if (edOpen()) { let b = null; try { b = tool.frame.contentDocument.getElementById('go'); } catch (e) { /* not ready */ }
+    if (edOpen()) { let b = null; try { b = toolDoc().querySelector('#go'); } catch (e) { /* not ready */ }
       if (!b) { toast('One moment, the tool is still opening.'); return; } if (b.disabled) { toast('Make a change first, then Apply.'); return; } b.click(); return; }
     if (T) saveFlow(T);
   });

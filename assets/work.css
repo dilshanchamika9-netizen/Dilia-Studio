@@ -1,5 +1,5 @@
 /* Workspace pages (one per tool) */
-body.work{background:var(--mist)}
+body.work,.dbody.work{background:var(--mist)}
 .ws-page{padding-bottom:80px}
 .ws-head{padding:36px 0 26px}
 .crumb{margin:0 0 10px;font-size:14px;font-weight:600;color:var(--muted)}
@@ -280,11 +280,11 @@ body.work{background:var(--mist)}
 .memeprev{display:grid;justify-items:center;gap:8px;margin:0 0 20px;padding:16px;border-radius:16px;background:var(--mist)}.memeprev[hidden]{display:none}.memeprev canvas{max-width:100%;max-height:340px;border-radius:10px;box-shadow:0 12px 30px -14px #0b122066}.memeprev p{margin:0;font-size:13px;color:var(--muted)}
 /* Tool page shown inside the Dilia PDF app (kit.js adds .inapp) */
 .inapp .nav,.inapp .ws-head,.inapp .dropveil{display:none!important}
-.inapp body{background:#f4f5f8}
+.inapp body,.inapp .dbody{background:#f4f5f8}
 .inapp .ws-page{padding-top:12px}
 
 /* ===== Concept C tool pages (owner pick 27 Nov 2026): centred title, 3-step progress, rounded stage cards ===== */
-body.work{background:#fbfbfc}
+body.work,.dbody.work{background:#fbfbfc}
 .ws-head{padding:44px 0 32px;text-align:center}
 .ws-head>div{display:flex;flex-direction:column;align-items:center}
 .ws-head .crumb{margin:0 0 12px;font-weight:550}
@@ -313,23 +313,23 @@ html[data-theme=dark] .go:not([disabled]){background:#f3f5fa;color:#0b1220}
 
 /* Inside the Dilia PDF workspace the tool owns the whole screen: no site footer, editor page uses the full width, side panel stays in view */
 .inapp .sfoot{display:none!important}
-.inapp body.ed .ws.wrap{width:calc(100% - 24px);max-width:none}
-.inapp body.ed .ws{grid-template-columns:minmax(0,1fr) 300px;gap:14px}
-.inapp body.ed .side{top:64px}
-.inapp body.ed .ws-page{padding-bottom:24px}
-@media(max-width:860px){.inapp body.ed .ws{grid-template-columns:minmax(0,1fr)}}
+.inapp .ed .ws.wrap{width:calc(100% - 24px);max-width:none}
+.inapp .ed .ws{grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+.inapp .ed .side{top:64px}
+.inapp .ed .ws-page{padding-bottom:24px}
+@media(max-width:860px){.inapp .ed .ws{grid-template-columns:minmax(0,1fr)}}
 /* in the workspace: scrolling past the end of the editor never drags the site (and its footer) along; zoomed pages scroll sideways inside the board */
 .inapp,.inapp body{overscroll-behavior:contain}
-.inapp body.ed .pages{overflow-x:auto;align-items:flex-start}
-.inapp body.ed .pblk{width:max-content;min-width:100%;align-items:center}
+.inapp .ed .pages{overflow-x:auto;align-items:flex-start}
+.inapp .ed .pblk{width:max-content;min-width:100%;align-items:center}
 @media(max-width:960px){
-  .inapp body.ed .sum,.inapp body.ed .field{display:none}                 /* phone: the page gets the height; Apply stays in one slim bar */
-  .inapp body.ed .side-in{grid-template-columns:minmax(0,1fr);padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom))}
-  .inapp body.ed .go{width:100%;min-height:46px}
+  .inapp .ed .sum,.inapp .ed .field{display:none}                 /* phone: the page gets the height; Apply stays in one slim bar */
+  .inapp .ed .side-in{grid-template-columns:minmax(0,1fr);padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom))}
+  .inapp .ed .go{width:100%;min-height:46px}
 }
 /* Focus mode: the top bar of the workspace carries Apply, so the editor's own side panel goes and the page gets the room */
-.infocus body.ed .side{display:none!important}
-.infocus body.ed .ws{grid-template-columns:minmax(0,1fr)!important}
+.infocus .ed .side{display:none!important}
+.infocus .ed .ws{grid-template-columns:minmax(0,1fr)!important}
 /* inside the PDF workspace the tool stays hidden until the file is loaded: no empty "Drop a PDF here" flash */
 .inapp.wait body{visibility:hidden}
 .opening:has(#rd) body{visibility:hidden}
@@ -339,4 +339,4 @@ html[data-theme=dark] .go:not([disabled]){background:#f3f5fa;color:#0b1220}
 .inapp label[for=pick].btn{display:none!important}
 .inapp .guidelink{display:none!important}
 .inapp .ws.wrap{width:calc(100% - 32px);max-width:1500px}
-@media(max-width:760px){.inapp body.ed .props:has(.hint:only-child){display:none}}
+@media(max-width:760px){.inapp .ed .props:has(.hint:only-child){display:none}}

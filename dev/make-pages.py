@@ -928,7 +928,7 @@ def reader_page():
     head = head.replace('<title>PDF reader - Free Online | Dilia PDF</title>', '<title>PDF Reader - Free Online | Dilia PDF</title>')
     head = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="Free PDF reader in your browser, installable as a Windows app. Tabs, bookmarks, search, layers, attachments, print, measure and read aloud. Nothing is uploaded.">', head)
     head = head.replace('<body class="work"', '<body class="work rapp"')
-    tail = tail.replace('<script src="assets/viewer.js"></script>', '<script src="assets/reader-print.js"></script>\n<script src="assets/reader-mark.js"></script>\n<script src="assets/reader.js"></script>')
+    tail = tail.replace('<script src="assets/viewer.js"></script>', '<script src="assets/reader-print.js"></script>\n<script src="assets/reader-mark.js"></script>\n<script src="assets/host.js"></script>\n<script src="assets/reader.js"></script>')
     assert 'assets/reader.js' in tail
     for v in ('pdf-lib.min.js', 'Sortable.min.js'): tail = tail.replace('<script src="assets/vendor/' + v + '"></script>\n', '')
     zoom = ''.join(f'<option value="{v}">{t}</option>' for v, t in (('width', 'Fit width'), ('page', 'Fit page'), ('1', 'Actual size'), ('0.5', '50%'), ('0.75', '75%'), ('1.25', '125%'), ('1.5', '150%'), ('2', '200%'), ('3', '300%'), ('4', '400%')))
@@ -1204,3 +1204,4 @@ import importlib.util as _nu
 _s = _nu.spec_from_file_location('navpass', str(ROOT / 'dev' / 'navpass.py')); _n = _nu.module_from_spec(_s); _s.loader.exec_module(_n)
 print('menu updated on', _n.run(), 'pages')
 _sd = _nu.spec_from_file_location('makedark', str(ROOT / 'dev' / 'make-dark.py')); _d = _nu.module_from_spec(_sd); _sd.loader.exec_module(_d); print('dark.css', _d.main(), 'bytes')
+_sm = _nu.spec_from_file_location('makemods', str(ROOT / 'dev' / 'make-mods.py')); _m = _nu.module_from_spec(_sm); _sm.loader.exec_module(_m); _m.main()   # tool engines wrapped for the workspace (assets/mod)
