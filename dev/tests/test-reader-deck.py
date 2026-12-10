@@ -101,11 +101,12 @@ async def desktop(p):
     await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
     ck('desk: status says not saved after a change', 'not saved' in (await pg.inner_text('.rdst')).lower(), await pg.inner_text('.rdst'))
     ck('focus: main button offers Preview & download', 'Preview' in await pg.inner_text('#rGo'))
-    # closing the last tab gives the site back
+    # closing the last tab keeps the workspace look (owner, 10 Dec: no old landing page after closing); a fresh visit with no PDF is the landing page
     await pg.click('.rtab[aria-selected=true] .rtx'); await pg.wait_for_timeout(300)
     if await pg.is_visible('#rdlg'): await pg.click('#rdlg button[value=drop]'); await pg.wait_for_timeout(300)
-    ck('focus off: site menu back, ribbon back', await pg.is_visible('header.nav') and await pg.is_visible('.rdeck') and not await pg.is_visible('.rfbar'))
-    ck('focus off: page scrolls again', await pg.evaluate("getComputedStyle(document.body).overflow") != 'hidden')
+    st = (await pg.is_visible('.rfbar'), await pg.is_visible('.rdeck'), await pg.evaluate("(document.querySelector('#rstart h1')||{}).textContent"))
+    ck('closed last tab: workspace stays with the empty start screen', st[0] and not st[1], st)
+    ck('closed last tab: no tool page left on top', await pg.evaluate("!document.querySelector('.tooling')"))
     await br.close()
 async def phone(p):
     br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
