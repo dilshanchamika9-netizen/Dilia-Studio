@@ -762,7 +762,7 @@ HOLPLAN = """<link rel="stylesheet" href="../assets/lifefx.css"><link rel="style
   <div class="lseg" role="group" aria-label="Weekend days"><span class="t">Weekend</span>""" + ''.join(wdb(d, t) for d, t in [(1,'Mon'),(2,'Tue'),(3,'Wed'),(4,'Thu'),(5,'Fri'),(6,'Sat'),(0,'Sun')]) + """<button type="button" class="p" data-wp="6.0">Sat + Sun</button><button type="button" class="p" data-wp="5.6">Fri + Sat</button><button type="button" class="p" data-wp="5">Fri only</button></div>
   <div class="lseg" role="group" aria-label="Plan style"><span class="t">Plan style</span><button type="button" data-hs="1" aria-pressed="false">One long break</button><button type="button" data-hs="2" aria-pressed="true">A few breaks</button><button type="button" data-hs="3" aria-pressed="false">Many short breaks</button></div>
 </div>
-<p class="lglass ldet" id="hpwarn" role="status" hidden style="border-color:#ffc93c;color:#ffe7a6"></p>
+<p class="lglass ldet lwarn" id="hpwarn" role="status" hidden></p>
 <div class="lhero" aria-live="polite"><div class="k" id="hxk">NEXT DAY OFF</div><div class="n" id="hxn">Loading holidays…</div><div class="d" id="hxd"></div><div class="lcd" id="hxcd"></div><div class="lstats" id="hpsum"></div></div>
 <h2 id="hptitle">Your year</h2><p class="lnote">Swipe sideways through the year. Tap a capsule to see the dates.</p>
 <div class="lkey"><span><i style="background:#ff2d95"></i>Public holiday</span><span><i style="background:#2fe08a"></i>Take leave</span><span><i style="background:#2b3560"></i>Weekend</span><span><i style="background:linear-gradient(90deg,#2fe08a,#29c6ff)"></i>Your break</span><span><i style="background:#ff7ac2"></i>Long weekend, no leave</span><span><i style="background:#ffc93c"></i>Home holiday</span></div>
@@ -788,7 +788,7 @@ PHOL = """<link rel="stylesheet" href="../assets/lifefx.css"><link rel="styleshe
 <p class="crumbp"><a href="../">Dilia</a> › <a href="../life/">Life</a> › <b>Public holidays</b></p>
 <h1>Public holidays</h1><p class="lsub">Every country, 2024 to 2035. See what is next, spot the long weekends, compare two countries.</p>
 <div class="lglass lxctl"><div class="lrow"><label class="f">Country<select id="phc"></select></label><label class="f">Year<select id="phy"></select></label><label class="f">Compare with (optional)<select id="phx"></select></label></div></div>
-<p class="lglass ldet" id="phwarn" role="status" hidden style="border-color:#ffc93c;color:#ffe7a6"></p>
+<p class="lglass ldet lwarn" id="phwarn" role="status" hidden></p>
 <div class="lhero" aria-live="polite"><div class="k" id="phk">NEXT PUBLIC HOLIDAY</div><div class="n" id="phn">Loading holidays…</div><div class="d" id="phd"></div><div class="lcd" id="phcd"></div><div class="lstats" id="phsum"></div></div>
 <h2 id="phtitle">The year</h2><p class="lnote">Swipe sideways. Pink capsules are holidays, light pink ones are long weekends that need no leave.</p>
 <div class="lkey"><span><i style="background:#ff2d95"></i>Public holiday</span><span><i style="background:#2b3560"></i>Weekend</span><span><i style="background:#ff7ac2"></i>Long weekend</span><span><i style="background:#ffc93c"></i>Holiday in the compared country</span></div>
@@ -1006,7 +1006,7 @@ DOCS = """<link rel="stylesheet" href="../assets/lifefx.css"><link rel="styleshe
 <section class="lx" data-lc="docs"><div class="wrap">
 <p class="crumbp"><a href="../">Dilia</a> › <a href="../life/">Life</a> › <b>Document expiry wallet</b></p>
 <h1>Document expiry wallet</h1><p class="lsub">Keep track of when passports, IDs, visas and insurance run out, before it ruins a trip.</p>
-<p class="lglass ldet" style="border-color:#ffc93c;color:#ffe7a6">Enter only a type, an owner name and the expiry date. Do not type passport or ID numbers. Everything stays in this browser.</p>
+<p class="lglass ldet lwarn">Enter only a type, an owner name and the expiry date. Do not type passport or ID numbers. It is saved in this browser only, and anyone who uses this browser can see it, so do not use it on a shared computer.</p>
 <div class="lglass lxctl"><div class="lrow"><label class="f">Document<select id="dckind"></select></label><label class="f">Owner<input id="dcowner" type="text" maxlength="40" placeholder="Name"></label><label class="f">Expiry date<input id="dcexp" type="date"></label><label class="f">Note (optional)<input id="dcnote" type="text" maxlength="60" placeholder="Renewal takes 4 weeks"></label></div>
 <div class="lact" style="margin:0"><button type="button" class="go" id="dcadd">Add document</button><span id="dcmsg" role="status"></span></div></div>
 <p class="lnote" id="dcsum" aria-live="polite"></p><div class="dclist" id="dclist"></div>

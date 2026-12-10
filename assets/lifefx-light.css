@@ -139,3 +139,4 @@
 :root:not([data-theme=dark]) #swgo.stop{color:#0b1220}
 :root:not([data-theme=dark]) .tlok{color:#0f9d57}
 :root:not([data-theme=dark]) .lstats .good{color:#0f9d57}
+:root:not([data-theme=dark]) .lx .lwarn{color:#7a5200}

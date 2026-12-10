@@ -90,8 +90,8 @@ function summary() {
   else if (MODE === 'protect') {
     S('s1', doc.count); S('s2', 'AES-256'); S('s3', kb(doc.size));
     const a = $('#pw1').value, b = $('#pw2').value;
-    ok = a.length >= 4 && a === b;
-    msg = a.length < 4 ? 'Choose a password of at least 4 characters.' : a !== b ? 'The two passwords do not match yet.' : 'Ready. The saved file needs this password to open.';
+    ok = a.length >= 8 && a === b;
+    msg = a.length < 8 ? 'Choose a password of at least 8 characters. Longer is safer: 12 or more is best.' : a !== b ? 'The two passwords do not match yet.' : 'Ready. The saved file needs this password to open.';
   } else if (MODE === 'unlock') {
     S('s1', kb(doc.size)); S('s2', doc.status); S('s3', doc.count || '?');
     ok = doc.code !== 2;

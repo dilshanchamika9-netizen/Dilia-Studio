@@ -1216,7 +1216,7 @@ async function burn(bytes, reds) {
     }
   } finally { js2.destroy(); }
   const cat = doc2.catalog;
-  cat.delete(PDFLib.PDFName.of('Metadata')); cat.delete(PDFLib.PDFName.of('OpenAction'));
+  cat.delete(PDFLib.PDFName.of('Metadata')); cat.delete(PDFLib.PDFName.of('OpenAction')); cat.delete(PDFLib.PDFName.of('Outlines'));   // bookmarks can repeat the hidden words
   const nm = cat.lookupMaybe(PDFLib.PDFName.of('Names'), PDFLib.PDFDict); if (nm) { nm.delete(PDFLib.PDFName.of('EmbeddedFiles')); nm.delete(PDFLib.PDFName.of('JavaScript')); }
   doc2.context.trailerInfo.Info = doc2.context.register(doc2.context.obj({}));
   doc2.setProducer('Dilia');

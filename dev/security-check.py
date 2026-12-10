@@ -48,7 +48,7 @@ for p in ALL_HTML:
     if 'vendor/qpdf.js' in s: bad.append(f'{p}: qpdf loaded on the main thread (use DiliaGuard.qpdf)')
 for p in glob.glob('assets/*.js'):
     if p != 'assets/guard-worker.js' and re.search(r'\bModule\s*\(\s*\{', open(p, encoding='utf8').read()): bad.append(f'{p}: qpdf Module() on the main thread (use DiliaGuard.qpdf)')
-lic = {'pdf-lib':'pdf-lib','pdfjs':'pdf.','sortable':'Sortable','qpdf':'qpdf','utif':'UTIF','pako':'pako','upng':'UPNG','svgo':'svgo','gifenc':'gifenc','gifuct':'gifuct','heic2any':'heic2any','jsquash':'jsquash','qrcode-generator':'qrcode-generator','jsqr':'jsqr'}
+lic = {'pdf-lib':'pdf-lib','pdfjs':'pdf.','sortable':'Sortable','qpdf':'qpdf','utif':'UTIF','pako':'pako','upng':'UPNG','svgo':'svgo','gifenc':'gifenc','gifuct':'gifuct','libheif-js':'libheif','jsquash':'jsquash','qrcode-generator':'qrcode-generator','jsqr':'jsqr'}
 for k in lic:
     if not glob.glob(f'assets/vendor/{k}-LICENSE.txt'): bad.append(f'missing licence file: {k}')
 print('\n'.join(bad) or 'security-check: OK', f'({len(cur)} vendor files pinned)')

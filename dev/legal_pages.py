@@ -9,7 +9,7 @@ MARK = 'DILIA-PRIVACY-TEST-938472'
 LIBS = [
  ('pdf-lib', 'Builds and changes PDF files', '1.17.1', 'MIT', 'https://github.com/Hopding/pdf-lib'),
  ('PDF.js', 'Shows PDF pages and reads their text', '6.5.438', 'Apache-2.0', 'https://github.com/mozilla/pdf.js'),
- ('qpdf (WebAssembly build)', 'Repairs, protects and unlocks PDFs', 'qpdf-wasm 0.3.1', 'Apache-2.0 (qpdf), ISC (wrapper)', 'https://github.com/qpdf/qpdf'),
+ ('qpdf (WebAssembly build)', 'Repairs, protects and unlocks PDFs', 'qpdf 12.2.0 in qpdf-wasm 0.3.1', 'Apache-2.0 (qpdf), ISC (wrapper)', 'https://github.com/qpdf/qpdf'),
  ('pako', 'Compression used inside PDF and PNG files', '2.1.0', 'MIT and Zlib', 'https://github.com/nodeca/pako'),
  ('Tesseract.js and Tesseract OCR', 'Reads text from scanned pages (OCR)', 'tesseract.js 7.0.0, core 6.1.2', 'Apache-2.0', 'https://github.com/naptha/tesseract.js'),
  ('Tesseract English language data (tessdata_best)', 'English text recognition model', 'eng.traineddata', 'Apache-2.0', 'https://github.com/tesseract-ocr/tessdata_best'),
@@ -22,7 +22,7 @@ LIBS = [
  ('gifuct-js', 'Reads GIF pictures', '2.1.2', 'MIT', 'https://github.com/matt-way/gifuct-js'),
  ('jSquash (AVIF and WebP)', 'Writes AVIF and WebP pictures', 'avif 2.1.1, webp 1.5.0', 'Apache-2.0; codecs libavif, libaom (BSD-2), libwebp (BSD-3)', 'https://github.com/jamsinclair/jSquash'),
  ('SVGO', 'Makes SVG files smaller', '4.1.0', 'MIT', 'https://github.com/svg/svgo'),
- ('heic2any', 'Opens HEIC (iPhone) pictures', '0.0.4', 'MIT; contains libheif under LGPL-3.0', 'https://github.com/alexcorvi/heic2any'),
+ ('libheif-js', 'Opens HEIC (iPhone) pictures, in a separate worker', '1.23.7 (libheif 1.23)', 'LGPL-3.0', 'https://github.com/strukturag/libheif'),
  ('Archivo (font)', 'Page headings and text', 'bundled', 'SIL Open Font License 1.1', 'https://github.com/Omnibus-Type/Archivo'),
  ('Dancing Script (font)', 'Signature style in Sign PDF', 'bundled', 'SIL Open Font License 1.1', 'https://github.com/impallari/DancingScript'),
 ]
@@ -143,7 +143,7 @@ def _lic_main():
 {items}</ul>
 <h2>Notes</h2>
 <ul>
-<li>The HEIC reader (heic2any) contains <b>libheif</b>, which is licensed under the GNU LGPL 3.0. Its source code is available from the libheif project at <a href="https://github.com/strukturag/libheif" rel="noopener noreferrer">github.com/strukturag/libheif</a>.</li>
+<li>The HEIC reader (libheif-js 1.23.7) contains <b>libheif</b> 1.23, which is licensed under the GNU LGPL 3.0. Its source code is available from the libheif project at <a href="https://github.com/strukturag/libheif" rel="noopener noreferrer">github.com/strukturag/libheif</a>.</li>
 <li>Public holiday data is generated with the open-source Python package <b>holidays</b> (MIT licence), and moon-based dates are marked as estimates. Country facts and city data on the Life pages show their sources on the page that uses them.</li>
 <li>Third-party names and trademarks belong to their owners. Dilia is not affiliated with any of them.</li>
 </ul>

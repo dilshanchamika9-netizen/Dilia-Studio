@@ -58,10 +58,20 @@ async function tiffToPngs(f) {
   if (!out.length) throw new Error('empty');
   return out;
 }
-async function heicToJpg(f) {
-  await loadJs('heic2any.min.js');
-  let r = await heic2any({ blob: f, toType: 'image/jpeg', quality: .92 }); if (Array.isArray(r)) r = r[0];
-  return new File([r], baseOf(f.name) + '.jpg', { type: 'image/jpeg' });
+async function heicToJpg(f) {                          // libheif 1.23 inside a worker: limits first, 30 s cap, worker closed after use
+  const buf = await f.arrayBuffer();
+  const r = await new Promise((ok, no) => {
+    const w = new Worker(DROOT + 'assets/heic-worker.js'); const done = fn => v => { clearTimeout(t); w.terminate(); fn(v); };
+    const t = setTimeout(() => { w.terminate(); no(new Error('This picture took too long to open.')); }, 30000);
+    w.onmessage = e => e.data.error ? done(no)(new Error(e.data.error)) : done(ok)(e.data);
+    w.onerror = () => done(no)(new Error('Could not read this HEIC picture.'));
+    w.postMessage({ buf }, [buf]);
+  });
+  const c = document.createElement('canvas'); c.width = r.w; c.height = r.h;
+  c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(r.rgba), r.w, r.h), 0, 0);
+  const b = await new Promise(res => c.toBlob(res, 'image/jpeg', .92)); c.width = c.height = 0;
+  if (!b) throw new Error('Could not save this picture.');
+  return new File([b], baseOf(f.name) + '.jpg', { type: 'image/jpeg' });
 }
 function exifOf(u8) {                                  // small reader: orientation, camera, date, GPS
   const out = {};

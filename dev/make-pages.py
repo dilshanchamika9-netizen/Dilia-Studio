@@ -743,7 +743,7 @@ EDITORS = [
  dict(id='add', name='Add text and images', lead='Type anywhere on the page, place photos and logos, draw boxes and lines.'),
  dict(id='forms', name='Fill forms', lead='Type into fields, tick boxes and pick options, then save the filled PDF.'),
  dict(id='sign', name='Sign', lead='Draw, type or upload your signature and place it on any page.'),
- dict(id='redact', name='Redact', lead='Black out names, numbers and areas for good. Redacted pages are turned into pictures, so the hidden content cannot be copied or recovered.', only=['select', 'redact'], find=1, go='Redact and download'),
+ dict(id='redact', name='Redact', lead='Black out names, numbers and areas for good. Redacted pages are turned into pictures, so the hidden content cannot be copied or recovered. The saved file also loses its document properties, bookmarks and attachments. Pages without a black box stay as they were, including any text and form answers on them.', only=['select', 'redact'], find=1, go='Redact and download'),
  dict(id='annotate', name='Highlight and notes', lead='Highlight lines, draw, box things in and leave notes that show in any PDF reader.'),
 ]
 MYFIELDS = [('first', 'First name', 'given-name'), ('last', 'Last name', 'family-name'), ('email', 'Email', 'email'), ('phone', 'Phone', 'tel'), ('company', 'Company', 'organization'),
