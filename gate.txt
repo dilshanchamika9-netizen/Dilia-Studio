@@ -1,0 +1,1698 @@
+commit 52cb5541907b14b44c7087e4f88da5efbf6f67c7  ref refs/heads/staging  run 48652181362  Thu Dec 10 22:24:08 UTC 2026
+
+=== Static security gate
+security-check: OK (233 vendor files pinned)
+--- PASS
+
+=== Bundled libraries are the newest release (or accepted with a reason)
+OK  pdf-lib                      have 1.17.1     newest 1.17.1
+OK  pdfjs-dist                   have 6.5.438    newest 6.5.438
+OLD sortablejs                   have 1.15.2     newest 1.15.7
+OLD pako                         have 2.1.0      newest 3.0.3
+OK  utif                         have 3.1.0      newest 3.1.0
+OK  upng-js                      have 2.1.0      newest 2.1.0
+OK  gifenc                       have 1.0.3      newest 1.0.3
+OK  gifuct-js                    have 2.1.2      newest 2.1.2
+OK  @jsquash/avif                have 2.1.1      newest 2.1.1
+OK  @jsquash/webp                have 1.5.0      newest 1.5.0
+OK  svgo                         have 4.1.0      newest 4.1.0
+OK  qrcode-generator             have 2.0.4      newest 2.0.4
+OK  jsqr                         have 1.4.0      newest 1.4.0
+OK  tesseract.js                 have 7.0.0      newest 7.0.0
+OK  @neslinesli93/qpdf-wasm      have 0.3.1      newest 0.3.1
+OK  libheif-js                   have 1.23.7     newest 1.23.7
+version-check: OK
+--- PASS
+
+=== Whole-site audit (links, anchors, ids, page basics, CSP meta)
+audit: 463 pages, 0 problems
+--- PASS
+
+=== Generated pages match their sources
+--- PASS
+
+=== Pulse story rules (quotes, sources, allegation wording, disclosure)
+33 stories checked
+PULSE RULES OK
+--- PASS
+
+=== Pulse rule checks catch bad stories
+ok   good story passes 
+ok   long quote caught 
+ok   quote per source caught 
+ok   short scare quotes allowed 
+ok   single news source caught 
+ok   single SEC source allowed 
+ok   duplicate source caught 
+ok   lawsuit without allegation caught 
+ok   lawsuit with allegation passes 
+ok   advice caught 
+ok   Best Buy not flagged 
+ok   maker note required 
+ok   maker note passes 
+ok   new story with Tier 1 + Tier 2 passes 
+ok   new story without rules_ack caught 
+ok   old rules_ack caught 
+ok   no Tier 1 caught 
+ok   banned domain caught 
+ok   unlisted domain caught 
+ok   Tier 3 extra source allowed beside Tier 1 
+ok   legacy story is not failed by new source rules 
+ok   picture numbers from text pass 
+ok   invented picture number caught 
+ok   short timeline caught 
+figures ['10', '5.0']
+ok   number found
+ok   wrong number caught ['5.0']
+ok   normalise
+FAILS []
+--- PASS
+
+=== Calculator maths
+unit OK
+--- PASS
+
+=== All pages: security policy, errors, no outside requests
+354 pages checked, 0 with problems
+--- PASS
+
+=== Calculator pages
+58 checks, 0 failed
+--- PASS
+
+=== Invoice maths
+59 checks, 0 failed
+--- PASS
+
+=== Invoice generator page
+59 checks, 0 failed
+--- PASS
+
+=== Resume builder page
+54 checks, 0 failed
+--- PASS
+
+=== What's new and Roadmap pages
+info pages: all checks passed
+--- PASS
+
+=== Dilia PDF landing pages and their claims
+ok   dilia-pdf/ heading
+ok   dilia-pdf/ title: Free PDF Editor Online - No Upload, No Account | Dilia PDF
+ok   dilia-pdf/ description length 137
+ok   dilia-pdf/ canonical
+ok   dilia-pdf/ link http://127.0.0.1:8766/compress-pdf/ -> 200
+ok   dilia-pdf/ link http://127.0.0.1:8766/contact/ -> 200
+ok   dilia-pdf/ link http://127.0.0.1:8766/edit-pdf-without-uploading/ -> 200
+ok   dilia-pdf/ link http://127.0.0.1:8766/edit-pdf/ -> 200
+ok   dilia-pdf/ link http://127.0.0.1:8766/fill-pdf-form/ -> 200
+ok   dilia-pdf/ link http://127.0.0.1:8766/free-pdf-editor-for-windows/ -> 200
+ok   dilia-pdf/ link http://127.0.0.1:8766/free-pdf-editor/ -> 200
+ok   dilia-pdf/ link http://127.0.0.1:8766/merge-pdf/ -> 200
+ok   dilia-pdf/ link http://127.0.0.1:8766/ocr-pdf/ -> 200
+ok   dilia-pdf/ link http://127.0.0.1:8766/offline-pdf-editor/ -> 200
+ok   dilia-pdf/ link http://127.0.0.1:8766/pdf-reader/ -> 200
+ok   dilia-pdf/ link http://127.0.0.1:8766/pdf-to-word/ -> 200
+ok   dilia-pdf/ link http://127.0.0.1:8766/pdf/ -> 200
+ok   dilia-pdf/ link http://127.0.0.1:8766/protect-pdf/ -> 200
+ok   dilia-pdf/ link http://127.0.0.1:8766/redact-pdf/ -> 200
+ok   dilia-pdf/ link http://127.0.0.1:8766/sign-pdf/ -> 200
+ok   dilia-pdf/ link http://127.0.0.1:8766/split-pdf/ -> 200
+ok   dilia-pdf/ footer links Dilia PDF
+ok   free-pdf-editor/ heading
+ok   free-pdf-editor/ title: Free PDF Editor - Make a PDF Editable Online | Dilia PDF
+ok   free-pdf-editor/ description length 126
+ok   free-pdf-editor/ canonical
+ok   free-pdf-editor/ link http://127.0.0.1:8766/create-fillable-pdf-form/ -> 200
+ok   free-pdf-editor/ link http://127.0.0.1:8766/dilia-pdf/ -> 200
+ok   free-pdf-editor/ link http://127.0.0.1:8766/edit-pdf-without-uploading/ -> 200
+ok   free-pdf-editor/ link http://127.0.0.1:8766/edit-pdf/ -> 200
+ok   free-pdf-editor/ link http://127.0.0.1:8766/fill-pdf-form/ -> 200
+ok   free-pdf-editor/ link http://127.0.0.1:8766/free-pdf-editor-for-windows/ -> 200
+ok   free-pdf-editor/ link http://127.0.0.1:8766/ocr-pdf/ -> 200
+ok   free-pdf-editor/ link http://127.0.0.1:8766/pdf-to-word/ -> 200
+ok   free-pdf-editor/ footer links Dilia PDF
+ok   edit-pdf-without-uploading/ heading
+ok   edit-pdf-without-uploading/ title: Edit a PDF Without Uploading It - Free and Private | Dilia
+ok   edit-pdf-without-uploading/ description length 118
+ok   edit-pdf-without-uploading/ canonical
+ok   edit-pdf-without-uploading/ link http://127.0.0.1:8766/dilia-pdf/ -> 200
+ok   edit-pdf-without-uploading/ link http://127.0.0.1:8766/edit-pdf/ -> 200
+ok   edit-pdf-without-uploading/ link http://127.0.0.1:8766/free-pdf-editor-for-windows/ -> 200
+ok   edit-pdf-without-uploading/ link http://127.0.0.1:8766/how-privacy-works/ -> 200
+ok   edit-pdf-without-uploading/ link http://127.0.0.1:8766/merge-pdf/ -> 200
+ok   edit-pdf-without-uploading/ footer links Dilia PDF
+ok   offline-pdf-editor/ heading
+ok   offline-pdf-editor/ title: Free Offline PDF Editor - Works Without Internet | Dilia PDF
+ok   offline-pdf-editor/ description length 123
+ok   offline-pdf-editor/ canonical
+ok   offline-pdf-editor/ link http://127.0.0.1:8766/dilia-pdf/ -> 200
+ok   offline-pdf-editor/ link http://127.0.0.1:8766/edit-pdf-without-uploading/ -> 200
+ok   offline-pdf-editor/ link http://127.0.0.1:8766/edit-pdf/ -> 200
+ok   offline-pdf-editor/ link http://127.0.0.1:8766/free-pdf-editor-for-windows/ -> 200
+ok   offline-pdf-editor/ link http://127.0.0.1:8766/pdf-reader/ -> 200
+ok   offline-pdf-editor/ footer links Dilia PDF
+ok   free-pdf-editor-for-windows/ heading
+ok   free-pdf-editor-for-windows/ title: Free PDF Editor for Windows - Offline, No Upload | Dilia PDF
+ok   free-pdf-editor-for-windows/ description length 139
+ok   free-pdf-editor-for-windows/ canonical
+ok   free-pdf-editor-for-windows/ link http://127.0.0.1:8766/changelog/ -> 200
+ok   free-pdf-editor-for-windows/ link http://127.0.0.1:8766/contact/ -> 200
+ok   free-pdf-editor-for-windows/ link http://127.0.0.1:8766/dilia-pdf/ -> 200
+ok   free-pdf-editor-for-windows/ link http://127.0.0.1:8766/edit-pdf-without-uploading/ -> 200
+ok   free-pdf-editor-for-windows/ link http://127.0.0.1:8766/how-privacy-works/ -> 200
+ok   free-pdf-editor-for-windows/ link http://127.0.0.1:8766/offline-pdf-editor/ -> 200
+ok   free-pdf-editor-for-windows/ link http://127.0.0.1:8766/pdf-reader/ -> 200
+ok   free-pdf-editor-for-windows/ link http://127.0.0.1:8766/pdf/ -> 200
+ok   free-pdf-editor-for-windows/ footer links Dilia PDF
+ok   old Windows address redirects
+ok   home page links Dilia PDF
+ok   make-a-pdf-editable has a heading and real content (2510 chars)
+ok   make-a-pdf-editable names no other company: []
+ok   make-a-pdf-editable links Dilia PDF
+ok   make-a-pdf-editable link http://127.0.0.1:8766/blog/ -> 200
+ok   make-a-pdf-editable link http://127.0.0.1:8766/blog/edit-pdf-text-free/ -> 200
+ok   make-a-pdf-editable link http://127.0.0.1:8766/blog/fill-pdf-form-online/ -> 200
+ok   make-a-pdf-editable link http://127.0.0.1:8766/blog/make-scanned-pdf-searchable/ -> 200
+ok   make-a-pdf-editable link http://127.0.0.1:8766/dilia-pdf/ -> 200
+ok   make-a-pdf-editable link http://127.0.0.1:8766/edit-pdf-without-uploading/ -> 200
+ok   make-a-pdf-editable link http://127.0.0.1:8766/edit-pdf/ -> 200
+ok   make-a-pdf-editable link http://127.0.0.1:8766/free-pdf-editor/ -> 200
+ok   make-a-pdf-editable link http://127.0.0.1:8766/pdf-to-word/ -> 200
+ok   make-a-pdf-editable link http://127.0.0.1:8766/redact-pdf/ -> 200
+ok   make-a-pdf-editable link http://127.0.0.1:8766/tools.html -> 200
+ok   free-pdf-editor-no-watermark has a heading and real content (1865 chars)
+ok   free-pdf-editor-no-watermark names no other company: []
+ok   free-pdf-editor-no-watermark links Dilia PDF
+ok   free-pdf-editor-no-watermark link http://127.0.0.1:8766/blog/ -> 200
+ok   free-pdf-editor-no-watermark link http://127.0.0.1:8766/blog/edit-pdf-privately/ -> 200
+ok   free-pdf-editor-no-watermark link http://127.0.0.1:8766/blog/make-a-pdf-editable/ -> 200
+ok   free-pdf-editor-no-watermark link http://127.0.0.1:8766/blog/safe-online-pdf-tools/ -> 200
+ok   free-pdf-editor-no-watermark link http://127.0.0.1:8766/dilia-pdf/ -> 200
+ok   free-pdf-editor-no-watermark link http://127.0.0.1:8766/edit-pdf-without-uploading/ -> 200
+ok   free-pdf-editor-no-watermark link http://127.0.0.1:8766/edit-pdf/ -> 200
+ok   free-pdf-editor-no-watermark link http://127.0.0.1:8766/free-pdf-editor/ -> 200
+ok   free-pdf-editor-no-watermark link http://127.0.0.1:8766/tools.html -> 200
+ok   edit-pdf-privately has a heading and real content (2067 chars)
+ok   edit-pdf-privately names no other company: []
+ok   edit-pdf-privately links Dilia PDF
+ok   edit-pdf-privately link http://127.0.0.1:8766/blog/ -> 200
+ok   edit-pdf-privately link http://127.0.0.1:8766/blog/do-online-pdf-tools-upload-your-files/ -> 200
+ok   edit-pdf-privately link http://127.0.0.1:8766/blog/protect-pdf-with-password/ -> 200
+ok   edit-pdf-privately link http://127.0.0.1:8766/blog/redact-pdf-properly/ -> 200
+ok   edit-pdf-privately link http://127.0.0.1:8766/dilia-pdf/ -> 200
+ok   edit-pdf-privately link http://127.0.0.1:8766/edit-pdf-without-uploading/ -> 200
+ok   edit-pdf-privately link http://127.0.0.1:8766/edit-pdf/ -> 200
+ok   edit-pdf-privately link http://127.0.0.1:8766/free-pdf-editor/ -> 200
+ok   edit-pdf-privately link http://127.0.0.1:8766/redact-pdf/ -> 200
+ok   edit-pdf-privately link http://127.0.0.1:8766/tools.html -> 200
+ok   edit-pdf-on-windows-free has a heading and real content (1951 chars)
+ok   edit-pdf-on-windows-free names no other company: []
+ok   edit-pdf-on-windows-free links Dilia PDF
+ok   edit-pdf-on-windows-free link http://127.0.0.1:8766/blog/ -> 200
+ok   edit-pdf-on-windows-free link http://127.0.0.1:8766/blog/free-pdf-editor-no-watermark/ -> 200
+ok   edit-pdf-on-windows-free link http://127.0.0.1:8766/blog/make-a-pdf-editable/ -> 200
+ok   edit-pdf-on-windows-free link http://127.0.0.1:8766/blog/merge-pdf-files/ -> 200
+ok   edit-pdf-on-windows-free link http://127.0.0.1:8766/dilia-pdf/ -> 200
+ok   edit-pdf-on-windows-free link http://127.0.0.1:8766/edit-pdf-without-uploading/ -> 200
+ok   edit-pdf-on-windows-free link http://127.0.0.1:8766/edit-pdf/ -> 200
+ok   edit-pdf-on-windows-free link http://127.0.0.1:8766/free-pdf-editor/ -> 200
+ok   edit-pdf-on-windows-free link http://127.0.0.1:8766/tools.html -> 200
+ok   edit-pdf-on-phone has a heading and real content (1725 chars)
+ok   edit-pdf-on-phone names no other company: []
+ok   edit-pdf-on-phone links Dilia PDF
+ok   edit-pdf-on-phone link http://127.0.0.1:8766/blog/ -> 200
+ok   edit-pdf-on-phone link http://127.0.0.1:8766/blog/compress-pdf-for-email/ -> 200
+ok   edit-pdf-on-phone link http://127.0.0.1:8766/blog/fill-pdf-form-online/ -> 200
+ok   edit-pdf-on-phone link http://127.0.0.1:8766/blog/sign-pdf-without-printing/ -> 200
+ok   edit-pdf-on-phone link http://127.0.0.1:8766/compress-pdf/ -> 200
+ok   edit-pdf-on-phone link http://127.0.0.1:8766/dilia-pdf/ -> 200
+ok   edit-pdf-on-phone link http://127.0.0.1:8766/edit-pdf-without-uploading/ -> 200
+ok   edit-pdf-on-phone link http://127.0.0.1:8766/edit-pdf/ -> 200
+ok   edit-pdf-on-phone link http://127.0.0.1:8766/free-pdf-editor/ -> 200
+ok   edit-pdf-on-phone link http://127.0.0.1:8766/tools.html -> 200
+ok   convert-pdf-to-word-and-edit has a heading and real content (1732 chars)
+ok   convert-pdf-to-word-and-edit names no other company: []
+ok   convert-pdf-to-word-and-edit links Dilia PDF
+ok   convert-pdf-to-word-and-edit link http://127.0.0.1:8766/blog/ -> 200
+ok   convert-pdf-to-word-and-edit link http://127.0.0.1:8766/blog/extract-tables-from-pdf-to-excel/ -> 200
+ok   convert-pdf-to-word-and-edit link http://127.0.0.1:8766/blog/make-a-pdf-editable/ -> 200
+ok   convert-pdf-to-word-and-edit link http://127.0.0.1:8766/blog/make-scanned-pdf-searchable/ -> 200
+ok   convert-pdf-to-word-and-edit link http://127.0.0.1:8766/dilia-pdf/ -> 200
+ok   convert-pdf-to-word-and-edit link http://127.0.0.1:8766/edit-pdf-without-uploading/ -> 200
+ok   convert-pdf-to-word-and-edit link http://127.0.0.1:8766/edit-pdf/ -> 200
+ok   convert-pdf-to-word-and-edit link http://127.0.0.1:8766/free-pdf-editor/ -> 200
+ok   convert-pdf-to-word-and-edit link http://127.0.0.1:8766/pdf-to-word/ -> 200
+ok   convert-pdf-to-word-and-edit link http://127.0.0.1:8766/tools.html -> 200
+ok   create-a-fillable-pdf-form has a heading and real content (1827 chars)
+ok   create-a-fillable-pdf-form names no other company: []
+ok   create-a-fillable-pdf-form links Dilia PDF
+ok   create-a-fillable-pdf-form link http://127.0.0.1:8766/blog/ -> 200
+ok   create-a-fillable-pdf-form link http://127.0.0.1:8766/blog/fill-pdf-form-online/ -> 200
+ok   create-a-fillable-pdf-form link http://127.0.0.1:8766/blog/make-a-pdf-editable/ -> 200
+ok   create-a-fillable-pdf-form link http://127.0.0.1:8766/blog/sign-pdf-without-printing/ -> 200
+ok   create-a-fillable-pdf-form link http://127.0.0.1:8766/create-fillable-pdf-form/ -> 200
+ok   create-a-fillable-pdf-form link http://127.0.0.1:8766/dilia-pdf/ -> 200
+ok   create-a-fillable-pdf-form link http://127.0.0.1:8766/edit-pdf-without-uploading/ -> 200
+ok   create-a-fillable-pdf-form link http://127.0.0.1:8766/fill-pdf-form/ -> 200
+ok   create-a-fillable-pdf-form link http://127.0.0.1:8766/free-pdf-editor/ -> 200
+ok   create-a-fillable-pdf-form link http://127.0.0.1:8766/tools.html -> 200
+ok   add-text-to-a-pdf has a heading and real content (1813 chars)
+ok   add-text-to-a-pdf names no other company: []
+ok   add-text-to-a-pdf links Dilia PDF
+ok   add-text-to-a-pdf link http://127.0.0.1:8766/add-text-to-pdf/ -> 200
+ok   add-text-to-a-pdf link http://127.0.0.1:8766/blog/ -> 200
+ok   add-text-to-a-pdf link http://127.0.0.1:8766/blog/edit-pdf-text-free/ -> 200
+ok   add-text-to-a-pdf link http://127.0.0.1:8766/blog/make-a-pdf-editable/ -> 200
+ok   add-text-to-a-pdf link http://127.0.0.1:8766/blog/sign-pdf-without-printing/ -> 200
+ok   add-text-to-a-pdf link http://127.0.0.1:8766/dilia-pdf/ -> 200
+ok   add-text-to-a-pdf link http://127.0.0.1:8766/edit-pdf-without-uploading/ -> 200
+ok   add-text-to-a-pdf link http://127.0.0.1:8766/free-pdf-editor/ -> 200
+ok   add-text-to-a-pdf link http://127.0.0.1:8766/tools.html -> 200
+ok   blog index lists the new guides
+ok   editing sent no POST/PUT: []
+ok   editing made no outside request: []
+ok   no request carries the file name, text or any body
+saved text: UNIQUEBODY9137 TYPEDTEXT4471
+ok   saved file has the original and typed text
+ok   saved file has no watermark text
+ok   no console errors: []
+seo pages: all checks passed
+--- PASS
+
+=== Hostile PDF guard
+PASS guard loaded
+PASS main thread has no qpdf
+PASS normal file loads (10 pages) ['ok', 10, 50.20000000001164]
+PASS locked file: same "encrypted" message ['err', 'Input document to `PDFDocument.load` is encrypted. You can use `PDFDocument.load(..., { ignoreEncryption: true })` if you wish to load the document anyways.', 2.6000000000058208]
+PASS looping page tree refused in worker, page alive ['err', 'Maximum call stack size exceeded', 4.2000000000116415]
+PASS page responsive after hostile file
+PASS time limit stops the job with the slow message ['err', 'This file took too long to read, so Dilia stopped it to keep your browser responsive. It may be damaged or built to freeze apps.', 4.399999999994179]
+PASS after a stop, a fresh worker reads normally ['ok', 10, 71.29999999998836]
+PASS qpdf runs in worker, caller bytes intact [0, 6440, 5597]
+PASS qpdf time limit stops the job This file took too long to read, so Dilia stopped it to keep your browser responsive. It may be damaged or built to freeze apps.
+PASS same bytes are not re-checked 1
+PASS no CSP or console errors
+FAILS []
+--- PASS
+
+=== No upload: file contents never leave the device (134 file tools, real operations, service worker)
+133 file-tool pages checked, 63 run with their main button, 9 of 9 full operations produced a download
+0 problems
+--- PASS
+
+=== Hostile files: names, metadata, SVG and text never become page markup; ZIP names and limits
+134 file-tool pages checked with hostile files, 70 runs with the main button, 0 problems
+--- PASS
+
+=== Compress PDF: target size and presets
+fixture KB 3439 5289 1853
+PASS target option and 5 presets exist
+PASS presets start dimmed (Light is default)
+PASS preset 1 MB selects target and fills 1
+PASS target no longer dimmed
+PASS 1 MB target: result is under 1 MB 936218
+PASS 1 MB target: result is smaller than the original (936218, 3521857)
+PASS 1 MB target: not squeezed far below the target 936218
+PASS typing a size selects target
+PASS unreachable target: message says it cannot reach This PDF cannot reach 307 KB. The smallest it gets is 1.8 MB. Text and drawings cannot be shrunk. Try a larger target.
+PASS unreachable target: nothing downloaded
+PASS already under target: says so, no download This PDF is already 3.4 MB, under your 10.0 MB target.
+PASS empty target disables the button
+PASS out-of-range target disables the button
+PASS Medium level still works (2041923, 3521857)
+PASS text-only file: honest message, no download This PDF has no photos to shrink, so it cannot reach 307 KB.
+PASS no page errors
+FAILS []
+--- PASS
+
+=== Fill forms: My details
+PASS My details button present on the fill-form page
+PASS 14 fields found 14
+PASS first name filled Alex
+PASS last name filled
+PASS email filled
+PASS phone filled
+PASS existing value NOT overwritten Existing Co
+PASS street address filled
+PASS city, postcode, country filled
+PASS full name filled from first+last Alex Example
+PASS bank account name NOT filled
+PASS father's name NOT filled
+PASS comments NOT filled
+PASS multiline address field filled
+PASS formVals recorded (will be saved into PDF) ['Mailing_Address_Lines', 'Full_Name', 'Country', 'Postcode', 'City', 'Street_Address', 'Mobile_Phone', 'Email_Address', 'Last_Name', 'First_Name']
+PASS stored on this device only (localStorage)
+PASS undo removes the autofill in one step
+PASS remembered after reload
+PASS forget empties the form
+PASS forget removes the stored copy
+PASS unticked: nothing stored
+PASS saved PDF contains the filled values (earlier typed Temp kept, not overwritten) {'First_Name': 'Temp', 'Last_Name': 'Example', 'Email_Address': 'd@example.com', 'Mobile_Phone': None}
+PASS no button on other editors
+PASS no console errors
+FAILS []
+--- PASS
+
+=== Reader: Comments panel
+PASS Comments tab exists
+['Page 1 · Note | Alex Ex · 2026-11-20 | Check the total here', 'Page 1 · Highlight | No text', 'Page 4 · Text box | <script>alert(1)</script> Signed copy needed', 'Page 6 · Note | Final page note']
+PASS 4 marks listed (popups excluded) 4
+PASS note shows page, type, author, date, text
+PASS highlight without text says No text
+PASS text box on page 4
+PASS hostile text shown as text, not run
+PASS summary line
+PASS click jumps to page 6 6
+PASS PDF without marks says so ['This PDF has no comments, notes or highlights.']
+PASS no console errors
+FAILS []
+--- PASS
+
+=== Reader: zoom, print dialog, copy, highlight, OCR prompt, Edit button (APP-01..08)
+PASS APP-08 Edit text is first on the tool rail
+PASS APP-01 five small pinch events zoom gently (1-8%, was 5 full steps = +75%)
+PASS APP-01 one mouse-wheel notch zooms about 20%
+PASS APP-01 point under the pointer stays put while zooming
+PASS APP-01 pages re-render sharp after zooming
+PASS APP-04 print dialog with live preview opens
+PASS APP-04 dialog has "Pages to print"
+PASS APP-04 dialog has "Current view"
+PASS APP-04 dialog has "Odd pages only"
+PASS APP-04 dialog has "Reverse pages"
+PASS APP-04 dialog has "Fit"
+PASS APP-04 dialog has "Actual size"
+PASS APP-04 dialog has "Shrink oversized pages"
+PASS APP-04 dialog has "Custom scale"
+PASS APP-04 dialog has "Poster"
+PASS APP-04 dialog has "Multiple"
+PASS APP-04 dialog has "Booklet"
+PASS APP-04 dialog has "Auto portrait/landscape"
+PASS APP-04 dialog has "Paper"
+PASS APP-04 dialog has "Document and markups"
+PASS APP-04 dialog has "Form fields only"
+PASS APP-04 dialog has "Summarise comments"
+PASS APP-04 dialog has "greyscale"
+PASS APP-04 dialog has "Save ink/toner"
+PASS APP-04 dialog has "High quality"
+PASS APP-04 dialog has "Scale:"
+PASS APP-04 Auto: the one landscape page is turned to fit portrait A4 (3 of 4 pages are portrait)
+PASS APP-02 Fit: a landscape page alone prints on landscape A4
+PASS APP-02/03 Fit keeps the whole page 6 mm inside every sheet edge
+PASS APP-03 red bottom-edge line is printed, clear of the 6 mm edge
+PASS APP-02 TOTAL row (dark text at the bottom) is printed above the safe edge
+PASS APP-04 Actual size prints at 100%
+PASS APP-04 Custom scale 50%
+PASS APP-04 Multiple: 4 pages on 1 sheet
+PASS APP-04 Booklet: 4 pages = 1 folded sheet, 2 sides
+PASS APP-04 Poster at 200% tiles one page over several sheets
+PASS APP-04 bad page range blocks Print with a message
+PASS APP-04 even pages, reversed
+PASS APP-04 Print sends one image per sheet to the printer
+PASS APP-04 paper size is set for the printer (A4 landscape)
+PASS print leaves no images behind
+PASS APP-04 printed output: 4 pages, no blank extra page
+PASS APP-04 printed output is A4 portrait (Auto, most pages portrait)
+PASS APP-07 selection bar appears (Copy, Highlight, Underline, Strike)
+PASS APP-06 Ctrl+C copies the selected text
+PASS APP-06 right-click menu has Copy, Underline, Strike through
+PASS APP-06 right-click > Copy copies
+PASS APP-07 highlight saved into the PDF as a Highlight annotation with an appearance
+PASS APP-07 tab marked unsaved (Ctrl+S writes it)
+PASS APP-07 highlight covers the selected line
+PASS APP-07 highlight shows on the page (yellow pixels)
+PASS APP-07 underline saved as Underline
+PASS APP-07 strike saved as StrikeOut
+PASS APP-07 Ctrl+Z removes the last mark
+PASS APP-05 page with no text explains why and offers Recognise text
+PASS APP-05 right-click on that page offers OCR
+PASS APP-05 Recognise text opens the OCR tool on this document
+PASS APP-08 Edit opens the edit tool
+PASS no page errors or CSP errors
+FAILS []
+--- PASS
+
+=== Reader: remove a page with X, Ctrl+Z undo
+10/10 remove-page checks passed
+--- PASS
+
+=== Reader batch 1: Menu, empty New tab, close cross on panels, Save as button, PDF to Word in the app
+PASS No Menu button (everything is on the deck)
+PASS Deck tabs visible on the start screen
+PASS Open is on the deck
+PASS A tool without a document opens the file picker
+PASS then the chosen tool opens with the file
+PASS Close cross is in the left pane
+PASS Cross hides the left pane
+PASS F4 brings it back
+PASS Save as button is visible with its label
+PASS Save as opens the save-to-another-file picker
+PASS Ctrl K > Save as does the same
+PASS + shows an empty "New tab" and does not open the file dialog
+PASS tab strip stays visible with both tabs
+PASS start screen shows in the new tab
+PASS + again does not add a second empty tab
+PASS the file fills the empty tab, in its place
+PASS new document is the active tab
+PASS Ctrl+T makes an empty tab
+PASS closing the empty tab returns to the last document
+PASS picking a document tab leaves the empty tab waiting
+PASS clicking the empty tab shows the start screen again
+PASS All tools drawer offers PDF to Word and PDF to PowerPoint
+PASS PDF to Word opens inside the app
+PASS Ctrl K > PDF to Word opens it too
+PASS last document closed: the empty tab is what you see
+PASS no page errors
+
+all passed
+--- PASS
+
+=== Reader batch 2: drag tabs, attach a file to a PDF, search highlight exact
+PASS three tabs open in the order they were opened
+PASS dragging a tab onto the right half of another puts it after
+PASS the document list follows the tab strip
+PASS the active document did not change
+PASS dragging onto the left half puts it before
+PASS Alt+Right moves the focused tab one place right
+PASS Alt+Left moves it back
+PASS the first tab cannot move further left
+PASS closing the middle tab closes that document
+PASS Attachments panel has an Attach button even with no attachments
+PASS the attached file is listed in the panel
+PASS the document shows as changed (to save)
+PASS the PDF really carries the file with its content
+PASS the PDF still has its pages
+PASS same name again is kept as a second file
+PASS Ctrl+Z takes the last attachment out again
+PASS a file over 50 MB is refused
+PASS search found the word on the page
+PASS every highlight starts and ends where the word does (within 1.5 px)
+PASS no page errors
+
+all passed
+--- PASS
+
+=== Reader: ready screen after Apply, edits stay editable (Back to editing, Your changes)
+PASS desktop: ready screen shows
+PASS desktop: heading
+PASS desktop: website button is Download
+PASS desktop: Save as and Print
+PASS desktop: Back to editing shown
+PASS desktop: change list names the edit
+PASS desktop: next tools shown
+PASS desktop: final view has a box per page
+PASS desktop: final view page fills the width (readable)
+PASS desktop: final view header visible at the top
+PASS desktop: zoom in shows a percent
+PASS desktop: zoomed page scrolls sideways inside the view
+PASS desktop: fit width resets
+PASS desktop: nothing cut off at the right
+PASS desktop: download has the edit
+PASS desktop: button confirms
+PASS desktop: ribbon says Download
+PASS desktop: changed file: Download opens the final view first
+PASS desktop: reopened final view keeps the change list
+PASS desktop: saved file: Download goes straight to the file
+PASS desktop: Ctrl S on a changed file opens the final view
+PASS desktop: Ctrl + zooms the final view
+PASS desktop: Ctrl S again downloads
+PASS desktop: ready screen closed
+PASS desktop: edit is live again
+PASS desktop: it is selected
+PASS desktop: changed text saved
+PASS desktop: old text gone
+PASS desktop: new item saved
+PASS desktop: original text kept
+PASS desktop: no duplicate
+PASS desktop: list now 2 changes
+PASS desktop: back to editing keeps both items
+PASS desktop: Esc closes ready screen
+PASS desktop: page numbers show ready screen
+PASS desktop: page numbers: no change list
+PASS desktop: stale session not reused
+PASS phone: ready screen shows
+PASS phone: heading
+PASS phone: website button is Download
+PASS phone: Save as and Print
+PASS phone: Back to editing shown
+PASS phone: change list names the edit
+PASS phone: next tools shown
+PASS phone: final view has a box per page
+PASS phone: final view page fills the width (readable)
+PASS phone: final view header visible at the top
+PASS phone: zoom in shows a percent
+PASS phone: zoomed page scrolls sideways inside the view
+PASS phone: fit width resets
+PASS phone: nothing cut off at the right
+PASS phone: download has the edit
+PASS phone: button confirms
+PASS phone: ribbon says Download
+PASS phone: dock says Download
+PASS phone: changed file: Download opens the final view first
+PASS phone: reopened final view keeps the change list
+PASS phone: saved file: Download goes straight to the file
+PASS phone: ready screen closed
+PASS phone: edit is live again
+PASS phone: it is selected
+PASS phone: changed text saved
+PASS phone: old text gone
+PASS phone: new item saved
+PASS phone: original text kept
+PASS phone: no duplicate
+PASS phone: list now 2 changes
+PASS phone: back to editing keeps both items
+PASS phone: Esc closes ready screen
+PASS phone: page numbers show ready screen
+PASS phone: page numbers: no change list
+PASS phone: stale session not reused
+PASS no page errors
+PASS no CSP errors
+ALL PASS
+--- PASS
+
+=== One PDF workspace: every PDF tool address opens it with the tool ready
+PASS edit-pdf: workspace page
+PASS edit-pdf: tool screen is noindex, no canonical
+PASS annotate-pdf: workspace page
+PASS annotate-pdf: tool screen is noindex, no canonical
+PASS fill-pdf-form: workspace page
+PASS fill-pdf-form: tool screen is noindex, no canonical
+PASS sign-pdf: workspace page
+PASS sign-pdf: tool screen is noindex, no canonical
+PASS add-text-to-pdf: workspace page
+PASS add-text-to-pdf: tool screen is noindex, no canonical
+PASS redact-pdf: workspace page
+PASS redact-pdf: tool screen is noindex, no canonical
+PASS create-fillable-pdf-form: workspace page
+PASS create-fillable-pdf-form: tool screen is noindex, no canonical
+PASS reorder-pdf-pages: workspace page
+PASS reorder-pdf-pages: tool screen is noindex, no canonical
+PASS delete-pdf-pages: workspace page
+PASS delete-pdf-pages: tool screen is noindex, no canonical
+PASS rotate-pdf: workspace page
+PASS rotate-pdf: tool screen is noindex, no canonical
+PASS crop-pdf: workspace page
+PASS crop-pdf: tool screen is noindex, no canonical
+PASS insert-pdf-pages: workspace page
+PASS insert-pdf-pages: tool screen is noindex, no canonical
+PASS extract-pdf-pages: workspace page
+PASS extract-pdf-pages: tool screen is noindex, no canonical
+PASS split-pdf: workspace page
+PASS split-pdf: tool screen is noindex, no canonical
+PASS resize-pdf-pages: workspace page
+PASS resize-pdf-pages: tool screen is noindex, no canonical
+PASS flip-pdf-pages: workspace page
+PASS flip-pdf-pages: tool screen is noindex, no canonical
+PASS combine-pdf-pages-per-sheet: workspace page
+PASS combine-pdf-pages-per-sheet: tool screen is noindex, no canonical
+PASS pdf-booklet-maker: workspace page
+PASS pdf-booklet-maker: tool screen is noindex, no canonical
+PASS pdf-poster-print: workspace page
+PASS pdf-poster-print: tool screen is noindex, no canonical
+PASS watermark-pdf: workspace page
+PASS watermark-pdf: tool screen is noindex, no canonical
+PASS add-page-numbers-to-pdf: workspace page
+PASS add-page-numbers-to-pdf: tool screen is noindex, no canonical
+PASS add-header-footer-to-pdf: workspace page
+PASS add-header-footer-to-pdf: tool screen is noindex, no canonical
+PASS bates-numbering-pdf: workspace page
+PASS bates-numbering-pdf: tool screen is noindex, no canonical
+PASS add-bookmarks-to-pdf: workspace page
+PASS add-bookmarks-to-pdf: tool screen is noindex, no canonical
+PASS overlay-pdf-letterhead: workspace page
+PASS overlay-pdf-letterhead: tool screen is noindex, no canonical
+PASS compress-pdf: workspace page
+PASS compress-pdf: tool screen is noindex, no canonical
+PASS protect-pdf: workspace page
+PASS protect-pdf: tool screen is noindex, no canonical
+PASS unlock-pdf: workspace page
+PASS unlock-pdf: tool screen is noindex, no canonical
+PASS flatten-pdf: workspace page
+PASS flatten-pdf: tool screen is noindex, no canonical
+PASS clean-pdf-hidden-data: workspace page
+PASS clean-pdf-hidden-data: tool screen is noindex, no canonical
+PASS edit-pdf-metadata: workspace page
+PASS edit-pdf-metadata: tool screen is noindex, no canonical
+PASS ocr-pdf: workspace page
+PASS ocr-pdf: tool screen is noindex, no canonical
+PASS fast-web-view-pdf: workspace page
+PASS fast-web-view-pdf: tool screen is noindex, no canonical
+PASS pdf-to-grayscale: workspace page
+PASS pdf-to-grayscale: tool screen is noindex, no canonical
+PASS repair-pdf: workspace page
+PASS repair-pdf: tool screen is noindex, no canonical
+PASS remove-pdf-annotations: workspace page
+PASS remove-pdf-annotations: tool screen is noindex, no canonical
+PASS straighten-scanned-pdf: workspace page
+PASS straighten-scanned-pdf: tool screen is noindex, no canonical
+PASS pdf-to-word: workspace page
+PASS pdf-to-word: tool screen is noindex, no canonical
+PASS pdf-to-powerpoint: workspace page
+PASS pdf-to-powerpoint: tool screen is noindex, no canonical
+PASS merge-pdf: workspace page
+PASS merge-pdf: tool screen is noindex, no canonical
+PASS alternate-mix-pdf-pages: workspace page
+PASS alternate-mix-pdf-pages: tool screen is noindex, no canonical
+PASS pdf-to-jpg: workspace page
+PASS pdf-to-jpg: tool screen is noindex, no canonical
+PASS pdf-to-png: workspace page
+PASS pdf-to-png: tool screen is noindex, no canonical
+PASS pdf-to-text: workspace page
+PASS pdf-to-text: tool screen is noindex, no canonical
+PASS pdf-to-excel: workspace page
+PASS pdf-to-excel: tool screen is noindex, no canonical
+PASS extract-images-from-pdf: workspace page
+PASS extract-images-from-pdf: tool screen is noindex, no canonical
+PASS compare-pdf: workspace page
+PASS compare-pdf: tool screen is noindex, no canonical
+PASS jpg-to-pdf: workspace page
+PASS jpg-to-pdf: tool screen is noindex, no canonical
+PASS scan-to-pdf: workspace page
+PASS scan-to-pdf: tool screen is noindex, no canonical
+PASS html-to-pdf: workspace page
+PASS html-to-pdf: tool screen is noindex, no canonical
+PASS ai-to-pdf: workspace page
+PASS ai-to-pdf: tool screen is noindex, no canonical
+PASS rename-pdf-files: workspace page
+PASS rename-pdf-files: tool screen is noindex, no canonical
+PASS batch-process-pdf: workspace page
+PASS batch-process-pdf: tool screen is noindex, no canonical
+PASS sitemap has no /app/ pages
+PASS edit-pdf: tool highlighted on the ribbon
+PASS annotate-pdf: tool highlighted on the ribbon
+PASS fill-pdf-form: tool highlighted on the ribbon
+PASS sign-pdf: tool highlighted on the ribbon
+PASS add-text-to-pdf: tool highlighted on the ribbon
+PASS redact-pdf: tool highlighted on the ribbon
+PASS create-fillable-pdf-form: tool highlighted on the ribbon
+PASS reorder-pdf-pages: tool highlighted on the ribbon
+PASS delete-pdf-pages: tool highlighted on the ribbon
+PASS rotate-pdf: tool highlighted on the ribbon
+PASS crop-pdf: tool highlighted on the ribbon
+PASS insert-pdf-pages: tool highlighted on the ribbon
+PASS extract-pdf-pages: tool highlighted on the ribbon
+PASS split-pdf: tool highlighted on the ribbon
+PASS resize-pdf-pages: tool highlighted on the ribbon
+PASS flip-pdf-pages: tool highlighted on the ribbon
+PASS combine-pdf-pages-per-sheet: tool highlighted on the ribbon
+PASS pdf-booklet-maker: tool highlighted on the ribbon
+PASS pdf-poster-print: tool highlighted on the ribbon
+PASS watermark-pdf: tool highlighted on the ribbon
+PASS add-page-numbers-to-pdf: tool highlighted on the ribbon
+PASS add-header-footer-to-pdf: tool highlighted on the ribbon
+PASS bates-numbering-pdf: tool highlighted on the ribbon
+PASS add-bookmarks-to-pdf: tool highlighted on the ribbon
+PASS overlay-pdf-letterhead: tool highlighted on the ribbon
+PASS compress-pdf: tool highlighted on the ribbon
+PASS protect-pdf: tool highlighted on the ribbon
+PASS unlock-pdf: tool highlighted on the ribbon
+PASS flatten-pdf: tool highlighted on the ribbon
+PASS clean-pdf-hidden-data: tool highlighted on the ribbon
+PASS edit-pdf-metadata: tool highlighted on the ribbon
+PASS ocr-pdf: tool highlighted on the ribbon
+PASS fast-web-view-pdf: tool highlighted on the ribbon
+PASS pdf-to-grayscale: tool highlighted on the ribbon
+PASS repair-pdf: tool highlighted on the ribbon
+PASS remove-pdf-annotations: tool highlighted on the ribbon
+PASS straighten-scanned-pdf: tool highlighted on the ribbon
+PASS pdf-to-word: tool highlighted on the ribbon
+PASS pdf-to-powerpoint: tool highlighted on the ribbon
+PASS merge-pdf: tool highlighted on the ribbon
+PASS alternate-mix-pdf-pages: tool highlighted on the ribbon
+PASS pdf-to-jpg: tool highlighted on the ribbon
+PASS pdf-to-png: tool highlighted on the ribbon
+PASS pdf-to-text: tool highlighted on the ribbon
+PASS pdf-to-excel: tool highlighted on the ribbon
+PASS extract-images-from-pdf: tool highlighted on the ribbon
+PASS compare-pdf: tool highlighted on the ribbon
+PASS jpg-to-pdf: tool highlighted on the ribbon
+PASS scan-to-pdf: tool highlighted on the ribbon
+PASS html-to-pdf: tool highlighted on the ribbon
+PASS ai-to-pdf: tool highlighted on the ribbon
+PASS rename-pdf-files: tool highlighted on the ribbon
+PASS batch-process-pdf: tool highlighted on the ribbon
+PASS edit-pdf: file opens the editor at once
+PASS edit-pdf: tool rail, tabs and Apply stay visible in the tool
+PASS edit-pdf: bottom bar hidden while a tool is open
+PASS no change made: switching tool does not ask
+PASS switching tool asks before leaving
+PASS Stay keeps the editor
+PASS Leave opens the other tool
+PASS merge-pdf: both files reach merge
+PASS reader: tool before a file opens the picker, then the tool
+PASS home hand-off: dropped PDF opens Compress
+PASS home: a chosen PDF opens in the PDF workspace at once
+PASS home: hand-off works when IndexedDB is blocked
+PASS refresh: the open PDF comes back
+PASS refresh: a new browser tab does not get the PDF
+PASS refresh: a PDF closed on purpose stays closed
+PASS phone: heading and open button visible
+PASS phone: file opens Sign
+PASS no page errors
+ALL PASS
+--- PASS
+
+=== Stage B: tools inside the workspace (no frame), apply, reopen, keys, theme, phone, frame fallback
+PASS there are tools to test
+PASS rotate: opens inside the workspace with the document
+PASS rotate: closing leaves nothing behind (1)
+PASS rotate: closing leaves nothing behind (2)
+PASS rotate: closing leaves nothing behind (3)
+PASS rotate: reopened three times, one tool area
+PASS rotate: Back while it is still opening leaves nothing behind
+PASS edit: opens inside the workspace with the document
+PASS edit: closing leaves nothing behind (1)
+PASS edit: closing leaves nothing behind (2)
+PASS edit: closing leaves nothing behind (3)
+PASS edit: reopened three times, one tool area
+PASS edit: Back while it is still opening leaves nothing behind
+PASS sign: opens inside the workspace with the document
+PASS sign: closing leaves nothing behind (1)
+PASS sign: closing leaves nothing behind (2)
+PASS sign: closing leaves nothing behind (3)
+PASS sign: reopened three times, one tool area
+PASS sign: Back while it is still opening leaves nothing behind
+PASS compress: opens inside the workspace with the document
+PASS compress: closing leaves nothing behind (1)
+PASS compress: closing leaves nothing behind (2)
+PASS compress: closing leaves nothing behind (3)
+PASS compress: reopened three times, one tool area
+PASS compress: Back while it is still opening leaves nothing behind
+PASS mix: opens inside the workspace with the document
+PASS mix: closing leaves nothing behind (1)
+PASS mix: closing leaves nothing behind (2)
+PASS mix: closing leaves nothing behind (3)
+PASS mix: reopened three times, one tool area
+PASS mix: Back while it is still opening leaves nothing behind
+PASS merge: opens inside the workspace with the document
+PASS merge: closing leaves nothing behind (1)
+PASS merge: closing leaves nothing behind (2)
+PASS merge: closing leaves nothing behind (3)
+PASS merge: reopened three times, one tool area
+PASS merge: Back while it is still opening leaves nothing behind
+PASS pdf2word: opens inside the workspace with the document
+PASS pdf2word: closing leaves nothing behind (1)
+PASS pdf2word: closing leaves nothing behind (2)
+PASS pdf2word: closing leaves nothing behind (3)
+PASS pdf2word: reopened three times, one tool area
+PASS pdf2word: Back while it is still opening leaves nothing behind
+PASS rotate: Apply turns every page in the document
+PASS rotate: the ready screen follows
+PASS rotate: keys inside the tool stay in the tool
+PASS then the native tool opens again
+PASS a tool that fails to start falls back to the frame
+PASS ?native=0 keeps the frame
+PASS dark theme: the tool area is dark
+PASS phone: the tool opens and nothing runs off the side
+PASS img2pdf: opens inside the workspace with its drop area, no PDF needed
+PASS scan: opens inside the workspace with its drop area, no PDF needed
+PASS html2pdf: opens inside the workspace with its drop area, no PDF needed
+PASS ai2pdf: opens inside the workspace with its drop area, no PDF needed
+PASS add: same result as the frame
+PASS annotate: same result as the frame
+PASS batch: same result as the frame
+PASS bates: same result as the frame
+PASS booklet: same result as the frame
+PASS bookmarks: same result as the frame
+PASS cleaner: same result as the frame
+PASS compare: same result as the frame
+PASS compress: same result as the frame
+PASS crop: same result as the frame
+PASS delete: same result as the frame
+PASS deskew: same result as the frame
+PASS edit: same result as the frame
+PASS extract: same result as the frame
+PASS extractimg: same result as the frame
+PASS flatten: same result as the frame
+PASS flip: same result as the frame
+PASS forms: same result as the frame
+PASS grayscale: same result as the frame
+PASS headfoot: same result as the frame
+PASS insert: same result as the frame
+PASS linearize: same result as the frame
+PASS makeform: same result as the frame
+PASS merge: same result as the frame
+PASS meta: same result as the frame
+PASS mix: same result as the frame
+PASS noannot: same result as the frame
+PASS number: same result as the frame
+PASS nup: same result as the frame
+PASS ocr: same result as the frame
+PASS overlay: same result as the frame
+PASS pdf2img: same result as the frame
+PASS pdf2png: same result as the frame
+PASS pdf2ppt: same result as the frame
+PASS pdf2word: same result as the frame
+PASS poster: same result as the frame
+PASS protect: same result as the frame
+PASS redact: same result as the frame
+PASS rename: same result as the frame
+PASS reorder: same result as the frame
+PASS repair: same result as the frame
+PASS resize: same result as the frame
+PASS rotate: same result as the frame
+PASS sign: same result as the frame
+PASS split: same result as the frame
+PASS table: same result as the frame
+PASS text: same result as the frame
+PASS unlock: same result as the frame
+PASS watermark: same result as the frame
+PASS no page errors
+ALL PASS
+--- PASS
+
+=== Stage B: frame fallback still edits, applies and reopens (ready screen suite on frames)
+PASS desktop: ready screen shows
+PASS desktop: heading
+PASS desktop: website button is Download
+PASS desktop: Save as and Print
+PASS desktop: Back to editing shown
+PASS desktop: change list names the edit
+PASS desktop: next tools shown
+PASS desktop: final view has a box per page
+PASS desktop: final view page fills the width (readable)
+PASS desktop: final view header visible at the top
+PASS desktop: zoom in shows a percent
+PASS desktop: zoomed page scrolls sideways inside the view
+PASS desktop: fit width resets
+PASS desktop: nothing cut off at the right
+PASS desktop: download has the edit
+PASS desktop: button confirms
+PASS desktop: ribbon says Download
+PASS desktop: changed file: Download opens the final view first
+PASS desktop: reopened final view keeps the change list
+PASS desktop: saved file: Download goes straight to the file
+PASS desktop: Ctrl S on a changed file opens the final view
+PASS desktop: Ctrl + zooms the final view
+PASS desktop: Ctrl S again downloads
+PASS desktop: ready screen closed
+PASS desktop: edit is live again
+PASS desktop: it is selected
+PASS desktop: changed text saved
+PASS desktop: old text gone
+PASS desktop: new item saved
+PASS desktop: original text kept
+PASS desktop: no duplicate
+PASS desktop: list now 2 changes
+PASS desktop: back to editing keeps both items
+PASS desktop: Esc closes ready screen
+PASS desktop: page numbers show ready screen
+PASS desktop: page numbers: no change list
+PASS desktop: stale session not reused
+PASS phone: ready screen shows
+PASS phone: heading
+PASS phone: website button is Download
+PASS phone: Save as and Print
+PASS phone: Back to editing shown
+PASS phone: change list names the edit
+PASS phone: next tools shown
+PASS phone: final view has a box per page
+PASS phone: final view page fills the width (readable)
+PASS phone: final view header visible at the top
+PASS phone: zoom in shows a percent
+PASS phone: zoomed page scrolls sideways inside the view
+PASS phone: fit width resets
+PASS phone: nothing cut off at the right
+PASS phone: download has the edit
+PASS phone: button confirms
+PASS phone: ribbon says Download
+PASS phone: dock says Download
+PASS phone: changed file: Download opens the final view first
+PASS phone: reopened final view keeps the change list
+PASS phone: saved file: Download goes straight to the file
+PASS phone: ready screen closed
+PASS phone: edit is live again
+PASS phone: it is selected
+PASS phone: changed text saved
+PASS phone: old text gone
+PASS phone: new item saved
+PASS phone: original text kept
+PASS phone: no duplicate
+PASS phone: list now 2 changes
+PASS phone: back to editing keeps both items
+PASS phone: Esc closes ready screen
+PASS phone: page numbers show ready screen
+PASS phone: page numbers: no change list
+PASS phone: stale session not reused
+PASS no page errors
+PASS no CSP errors
+ALL PASS
+--- PASS
+
+=== Reader: command deck (ribbon tabs, pins, Ctrl K search) and phone thumb dock
+PASS desk: deck shown on start screen
+PASS desk: bottom bar hidden on start screen
+PASS desk: tab Home selected
+PASS desk: tab Edit selected
+PASS desk: tab Pages selected
+PASS desk: tab Stamp selected
+PASS desk: tab Protect selected
+PASS desk: tab Convert selected
+PASS desk: tab View selected
+PASS desk: every app tool is on a tab
+PASS desk: right-click pins a tool
+PASS desk: pins kept after reload
+PASS focus: site menu and footer hidden
+PASS focus: ribbon replaced by top bar and rail
+PASS focus: logo goes to the site
+PASS focus: no page-wide sideways scroll
+PASS focus: the page area is tall (>= 780 of 860)
+PASS focus: rail starts with the pins, up to 8 tools
+PASS focus: top bar has Open
+PASS focus: top bar has Save as
+PASS focus: top bar has Print
+PASS focus: main button says Download
+PASS desk: bottom bar has page and zoom
+PASS desk: dock hidden on desktop
+PASS focus: All tools opens the drawer
+PASS focus: drawer lists every app tool
+PASS focus: drawer tool opens inside the app, drawer closes
+PASS focus: rail marks the open tool
+PASS focus: Back to document in the top bar
+PASS focus: rail tool opens
+PASS focus: rail marks the open tool
+PASS focus: clicking outside closes the drawer
+PASS desk: Night button works in the bottom bar
+PASS desk: Ctrl K focuses the search box
+PASS desk: site search overlay did not open
+PASS desk: typing comp lists Compress first
+PASS desk: Enter runs it
+PASS desk: no match says so
+PASS desk: Escape closes the list
+PASS desk: Ctrl K runs an action (Fit width)
+PASS focus: right-click in the rail unpins
+PASS desk: status says saved
+PASS desk: status says not saved after a change
+PASS focus: main button offers Preview & download
+PASS closed last tab: workspace stays with the empty start screen
+PASS closed last tab: no tool page left on top
+PASS phone: no dock on start screen
+PASS phone: deck hidden, dock shown
+PASS phone: slim top bar with the main button
+PASS phone: bottom bar is one row
+PASS phone: dock at the bottom of the app
+PASS phone: All tools opens the sheet
+PASS phone: sheet lists every app tool
+PASS phone: buttons big enough to tap
+PASS phone: sheet search filters
+PASS phone: tapping a tool opens it
+PASS phone: tapping outside closes the sheet
+PASS no page errors
+PASS no CSP errors
+ALL PASS
+--- PASS
+
+=== Reader: A4 paper default, page size in the bottom bar, print dialog layout
+PASS Windows app in Dubai with English (US): A4
+PASS paper choice is at the top, next to the printer
+PASS dialog buttons are one height
+PASS dialog buttons line up
+PASS website in Dubai: A4
+PASS page size shown in the bottom bar
+PASS New York, English (US): Letter
+PASS London: A4
+PASS an old Letter setting the person never chose moves to A4
+PASS a size the person picked is kept
+PASS no page errors
+ALL PASS
+--- PASS
+
+=== PDF to Excel: invoice table, every value in its own cell
+PASS workbook has styles
+PASS A4 page setup
+PASS one sheet per page
+PASS Page 1: every heading in its own cell
+PASS Page 2: every heading in its own cell
+PASS all 30 rows found
+PASS every row has each value in the right column
+PASS quantities add up to the invoice total
+PASS amounts add up to the invoice total
+PASS blocks above the table keep their own cells
+PASS SHIP TO and PAYMENT DETAILS in different columns
+PASS title keeps its larger font
+PASS bold kept
+PASS total value is a number
+PASS column widths set
+PASS no page errors
+ALL PASS
+--- PASS
+
+=== PDF to Excel: fills, lines, text colour and pictures kept
+PASS picture is carried over
+PASS red heading band
+PASS heading text is white
+PASS yellow group band
+PASS grey band
+PASS plain cells stay unfilled
+PASS data cells have table lines
+PASS outer frame kept (left edge)
+PASS prices are numbers
+PASS blank bordered row between heading and group
+PASS row heights set
+PASS no page errors
+ALL PASS
+--- PASS
+
+=== Theme follows the device setting, saved choice wins
+PASS device dark, nothing saved -> dark
+PASS live change to light follows
+PASS live change back to dark follows
+PASS toggle to light
+PASS after a manual choice the device no longer decides
+PASS saved light wins over device dark after reload
+PASS device light, nothing saved -> light
+PASS saved dark wins over device light
+ALL PASS
+--- PASS
+
+=== Home page and Life/Play hubs
+296 checks, 0 failed
+--- PASS
+
+=== Tools workspace (Image, QR, Calc, Text): rail, tabs keep work, Send to, drop anywhere, Back, refresh, phone, dark
+PASS compress-image: workspace added
+PASS compress-jpg: workspace added
+PASS compress-png: workspace added
+PASS compress-webp: workspace added
+PASS compress-gif: workspace added
+PASS optimize-svg: workspace added
+PASS compress-image-to-size: workspace added
+PASS smallest-image-format: workspace added
+PASS resize-image: workspace added
+PASS crop-image: workspace added
+PASS rotate-image: workspace added
+PASS convert-image: workspace added
+PASS heic-to-jpg: workspace added
+PASS png-to-jpg: workspace added
+PASS jpg-to-png: workspace added
+PASS webp-to-jpg: workspace added
+PASS webp-to-png: workspace added
+PASS jpg-to-webp: workspace added
+PASS heic-to-png: workspace added
+PASS convert-to-avif: workspace added
+PASS image-to-ico: workspace added
+PASS image-to-bmp: workspace added
+PASS image-to-tiff: workspace added
+PASS gif-to-png: workspace added
+PASS watermark-image: workspace added
+PASS meme-generator: workspace added
+PASS blur-image: workspace added
+PASS image-to-gif: workspace added
+PASS remove-image-metadata: workspace added
+PASS qr-code-generator: workspace added
+PASS wifi-qr-code-generator: workspace added
+PASS vcard-qr-code-generator: workspace added
+PASS url-to-qr-code: workspace added
+PASS text-to-qr-code: workspace added
+PASS email-qr-code-generator: workspace added
+PASS sms-qr-code-generator: workspace added
+PASS phone-number-qr-code: workspace added
+PASS whatsapp-qr-code-generator: workspace added
+PASS location-qr-code-generator: workspace added
+PASS calendar-event-qr-code: workspace added
+PASS bitcoin-qr-code-generator: workspace added
+PASS instagram-qr-code-generator: workspace added
+PASS youtube-qr-code-generator: workspace added
+PASS google-review-qr-code: workspace added
+PASS app-store-qr-code: workspace added
+PASS bulk-qr-code-generator: workspace added
+PASS qr-code-reader: workspace added
+PASS word-counter: workspace added
+PASS character-counter: workspace added
+PASS reading-time-calculator: workspace added
+PASS keyword-density-checker: workspace added
+PASS readability-checker: workspace added
+PASS case-converter: workspace added
+PASS uppercase-converter: workspace added
+PASS lowercase-converter: workspace added
+PASS title-case-converter: workspace added
+PASS sentence-case-converter: workspace added
+PASS camel-case-converter: workspace added
+PASS snake-case-converter: workspace added
+PASS text-cleaner: workspace added
+PASS text-list-tools: workspace added
+PASS remove-extra-spaces: workspace added
+PASS remove-line-breaks: workspace added
+PASS remove-empty-lines: workspace added
+PASS remove-accents: workspace added
+PASS slug-generator: workspace added
+PASS reverse-text: workspace added
+PASS sort-lines: workspace added
+PASS remove-duplicate-lines: workspace added
+PASS shuffle-lines: workspace added
+PASS add-line-numbers: workspace added
+PASS add-prefix-suffix: workspace added
+PASS find-and-replace-text: workspace added
+PASS compare-text: workspace added
+PASS lorem-ipsum-generator: workspace added
+PASS text-extractor: workspace added
+PASS extract-emails: workspace added
+PASS extract-urls: workspace added
+PASS extract-numbers: workspace added
+PASS extract-hashtags: workspace added
+PASS invoice-generator: workspace added
+PASS loan-calculator: workspace added
+PASS compound-interest-calculator: workspace added
+PASS vat-calculator: workspace added
+PASS resume-builder: workspace added
+PASS percentage-calculator: workspace added
+PASS date-difference-calculator: own look kept
+PASS time-zone-converter: own look kept
+PASS add-days-to-date: own look kept
+PASS age-calculator: own look kept
+PASS day-of-the-week-calculator: own look kept
+PASS working-days-calculator: own look kept
+PASS public-holidays: own look kept
+PASS uae-gratuity-calculator: own look kept
+PASS unit-converter: workspace added
+PASS length-converter: workspace added
+PASS weight-converter: workspace added
+PASS temperature-converter: workspace added
+PASS area-converter: workspace added
+PASS volume-converter: workspace added
+PASS speed-converter: workspace added
+PASS time-converter: workspace added
+PASS data-storage-converter: workspace added
+PASS energy-converter: workspace added
+PASS pressure-converter: workspace added
+PASS 105 tools in the four toolkits
+PASS /image/: toolkit page has the workspace
+PASS /qr/: toolkit page has the workspace
+PASS /text/: toolkit page has the workspace
+PASS /calc/: toolkit page has the workspace
+PASS deck: toolkits, groups and tools in reach; no rail, tabs or right panel
+PASS deck: the four toolkits and PDF
+PASS deck: this tool is lit
+PASS heading: first word in the toolkit colour
+PASS no step labels in the workspace
+PASS empty: the drop stage has the width, no empty numbers
+PASS file in: settings sit in the side panel, the button is on screen
+PASS after the result: a Next bar
+PASS Next: Resize image opens with the result in it
+PASS title and address follow
+PASS Back returns to the first tool, its work still there
+PASS a group shows its tools in the deck
+PASS a deck tool opens
+PASS All shows the toolkit home
+PASS filter by group
+PASS number key opens that tool
+PASS text tool counts
+PASS switching toolkits keeps the typed text
+PASS Send your text to: the next text tool gets it
+PASS at most five tools kept open
+PASS calculator works
+PASS refresh keeps the open tools
+PASS Life tools open as their own page
+PASS a PDF dropped on an image tool opens in the PDF workspace
+PASS toolkit page shows the toolkit home with one H1
+PASS toolkit page: a card opens the tool
+PASS phone: the deck, no dock, rail or right panel
+PASS phone: nothing runs off the side
+PASS phone: the answer comes first
+PASS dark theme: the deck is dark
+PASS no page errors
+PASS nothing requested from another site
+ALL PASS
+--- PASS
+
+=== Closing PDFs: the tool closes with its PDF, the empty screen keeps the workspace look
+PASS [1366] direct visit keeps the landing page
+PASS [1366] last PDF closed: start screen, tool closed, no Back button
+PASS [1366] empty screen is the workspace look
+PASS [1366] a new PDF opens again
+PASS [1366] two PDFs open
+PASS [1366] closing one keeps the other open
+PASS [390] direct visit keeps the landing page
+PASS [390] last PDF closed: start screen, tool closed, no Back button
+PASS [390] empty screen is the workspace look
+PASS [390] a new PDF opens again
+PASS [390] two PDFs open
+PASS [390] closing one keeps the other open
+PASS no page errors
+ALL PASS
+--- PASS
+
+=== Your data page and Pulse stale notice
+PASS privacy page links to Your data
+PASS lists saved settings
+PASS all dilia- keys erased, other keys untouched
+PASS status says done
+PASS Pulse shows the stale notice and no "LATEST" label
+PASS first Tab offers Skip to content
+PASS Enter moves focus into the page content
+PASS no page errors
+ALL PASS
+--- PASS
+
+=== Installed Dilia PDF app offline: all 44 tools open and run without internet
+PASS offline worker controls the page
+PASS 53 tools listed
+PASS every tool opens offline with no failed request
+PASS compress runs offline and gives the result
+PASS grayscale runs offline and gives the result
+ALL PASS
+--- PASS
+
+=== Home search: tapping a result opens it (Safari behaviour)
+27 checks, 0 failed
+--- PASS
+
+=== Country-year holiday pages
+
+438 checks, 0 failed
+--- PASS
+
+=== Visit counting only on allowed pages
+208 checks, 0 failed
+--- PASS
+
+=== PDF tools survive a lost connection
+PASS offline worker controls the page
+PASS 53 tools listed
+PASS every tool opens offline with no failed request
+PASS compress runs offline and gives the result
+PASS grayscale runs offline and gives the result
+ALL PASS
+--- PASS
+
+=== Convert: PDF to Word, PowerPoint, PNG, AI to PDF and the Convert page
+29 checks, 0 failed
+--- PASS
+
+=== Editor: Annotate and Shapes menus, page bar (delete, zoom, rotate, insert page)
+ok   page bar shown on every page
+ok   "+" add-page button before each page and after the last
+ok   annot menu opens and shows underline
+ok   annot menu opens and shows strike
+ok   shapes menu opens and shows ellipse
+ok   shapes menu opens and shows line
+ok   shapes menu opens and shows arrow
+ok   shapes menu opens and shows box
+ok   Shapes button shows as active while a shape tool is on
+ok   a plain click with a shape tool draws nothing
+ok   clicking again still draws nothing
+ok   after one drag the tool returns to Select
+ok   a click after drawing does not add a second shape
+ok   six marks created (['underline', 'strike', 'ellipse', 'line', 'arrow', 'box'])
+ok   ellipse fill colour and line colour set separately
+ok   page-bar zoom in works (100% -> 125%)
+ok   page-bar zoom out works
+ok   delete removes the page
+ok   undo brings the page back
+ok   blank page inserted as page 2
+ok   shapes menu opens and shows box
+ok   rotated page shows turned on screen
+ok   shapes menu opens and shows box
+ok   pointer mapped through the rotation (x=19, y=344)
+ok   saved file has 3 pages (3)
+ok   page order P1, blank, P2 (['P1 tex', '', 'P2 tex'])
+ok   page 1 turned 90 ([90, 0, 0])
+ok   blank page takes the size of the page it was inserted before (520)
+ok   page 1 marks saved as drawings (6 paths)
+ok   box on the blank page saved
+ok   deleted page is gone
+ok   form field survives the page changes (Kept)
+ok   nothing changed: Download disabled
+ok   a rotation alone enables Download
+ok   rotate left saved as 270 ([0, 270, 0])
+ok   the last page cannot be deleted
+ok   Shapes menu has 24 shapes (24)
+ok   19 shapes drawn (19)
+ok   next shape reuses the last fill and line colour (['shape', 'para', '#8ef0a8', '#7a5cff'])
+ok   shapes visible on the page
+ok   No fill clears the inside
+ok   19 shapes saved as paths (19)
+ok   fill colour in the file (['#000000', '#8ef0a8', '#8ef0a8', '#8ef0a8'])
+ok   line colour in the file (['#7a5cff', '#7a5cff', '#7a5cff', '#7a5cff'])
+ok   Shapes menu fits a phone screen
+ok   arrow picked on phone
+ok   no page errors []
+47/47 passed
+--- PASS
+
+=== Editor: drag a page to a new place, keys, auto-scroll, Undo, saved order
+ok   a drag handle on every page
+ok   handle has a clear name
+ok   drop line and dimmed page while dragging
+ok   Esc cancels: order unchanged, markers removed
+ok   dropping on its own place changes nothing
+ok   page 1 dragged to the end: [1, 2, 0]
+ok   page numbers follow the new order
+ok   dragged back to the top: [0, 1, 2]
+ok   dropped between pages: [1, 0, 2]
+ok   Undo puts the old order back
+ok   arrow down on the handle moves the page: [1, 0, 2]
+ok   focus stays on the moved page handle
+ok   arrow down stops at the last page: [1, 2, 0]
+ok   saved file has the new order and page sizes: [{'text': 'P2', 'w': 520}, {'text': 'P3', 'w': 540}, {'text': 'P1', 'w': 500}]
+ok   the form field moved with its page (field value Kept, on page index 0)
+ok   page scrolls by itself while dragging near the bottom (248 -> 1837)
+ok   dropped far down the document: page 1 now at place 4, no page lost
+ok   no script errors: []
+18 checks, 0 failed
+--- PASS
+
+=== Redact: form fields on redacted pages are removed, other pages keep theirs
+ok   one redaction drawn on page 1
+['keep', 'tick'] []
+ok   3 pages kept
+ok   redacted page has no text any more
+ok   other pages keep their text
+ok   form field on the redacted page is gone, the others stay: ['keep', 'tick']
+ok   values on the other pages are kept
+ok   secret text and field value are not left anywhere in the file: []
+ok   no page errors []
+0 failed
+--- PASS
+
+=== Editor stage 2: end handles, insert pages from a PDF, move pages, links, create form fields, phone toolbar
+ok   selected line shows two end handles
+ok   end point dragged, start kept ([[37.5, 125], [162.5, 175]], scale 1.6)
+ok   Insert page here offers Blank page and Pages from a PDF
+ok   two pages inserted (5)
+ok   link without address blocks saving
+ok   link with https address allows saving
+ok   new field name avoids the existing Text1
+ok   a name already in the PDF blocks saving
+ok   unique name allows saving
+ok   page order with inserted and moved pages (['A1', 'B1', 'B2', 'A3', 'A2'])
+ok   web link saved ([{'page': 1, 'url': 'https://getdilia.com/', 'dest': None}, {'page': 1, 'url': None, 'dest': 4}])
+ok   page link jumps to page 4
+ok   text field created (['Text1', 'Full name', 'TextBox1', 'Check1', 'Dropdown1'])
+ok   text box is multi-line
+ok   checkbox created
+ok   dropdown choices (['Dropdown1', 'PDFDropdown', ['Red', 'Green', 'Blue'], None])
+ok   phone toolbar wraps, nothing off screen ([0, 0])
+ok   no page errors []
+18/18 passed
+--- PASS
+
+=== Editor colours: eyedropper from the page, white, white-out colour, selection frame
+ok   1440px: shape tool offers line and fill eyedroppers and a white line colour before drawing
+ok   1440px: shape drawn
+ok   1440px: selection frame is grey dashes (['dashed', 'rgb(107, 118, 144)'])
+ok   1440px: line takes the exact page colour (#128c5c)
+ok   1440px: fill takes the exact page colour (#c93a1e)
+ok   1440px: white line
+ok   1440px: undo returns the picked line colour
+ok   1440px: picking never draws or adds anything
+ok   1440px: highlight uses the picked colour (highlight #c93a1e)
+ok   1440px: highlight already placed takes a new picked colour
+ok   1440px: underline uses the picked colour (underline #c93a1e)
+ok   1440px: underline already placed takes a new picked colour
+ok   1440px: strike uses the picked colour (strike #c93a1e)
+ok   1440px: strike already placed takes a new picked colour
+ok   1440px: draw uses the picked colour (draw #c93a1e)
+ok   1440px: draw already placed takes a new picked colour
+ok   1440px: whiteout uses the picked colour (whiteout #c93a1e)
+ok   1440px: whiteout already placed takes a new picked colour
+ok   1440px: white-out shows its colour on screen (rgb(18, 140, 92))
+ok   1440px: line uses the picked colour (line #c93a1e)
+ok   1440px: line already placed takes a new picked colour
+ok   1440px: typed text takes the picked colour {'id': 'o8', 'p': 0, 'type': 'text', 'text': 'Colour', 'size': 14, 'fam': 'helv', 'bold': False, 'color': '#c93a1e', 'x': 120, 'y': 141.6, 'w': 41.230000000000004, 'h': 16.8} 'Text\nSans\nSerif\nMono\npt\nB\nI\nDuplicate\nDelete'
+ok   1440px: magnifier shows the colour code on a turned, zoomed page
+ok   1440px: magnifier closes after letting go
+ok   1440px: picked colour is the current line colour
+ok   1440px: Escape cancels picking
+ok   1440px: no sideways scroll
+ok   1440px: saved PDF has the picked fill colour (#c93a1e)
+ok   1440px: no console errors []
+ok   820px: shape tool offers line and fill eyedroppers and a white line colour before drawing
+ok   820px: shape drawn
+ok   820px: selection frame is grey dashes (['dashed', 'rgb(107, 118, 144)'])
+ok   820px: line takes the exact page colour (#128c5c)
+ok   820px: fill takes the exact page colour (#c93a1e)
+ok   820px: white line
+ok   820px: undo returns the picked line colour
+ok   820px: picking never draws or adds anything
+ok   820px: highlight uses the picked colour (highlight #c93a1e)
+ok   820px: highlight already placed takes a new picked colour
+ok   820px: underline uses the picked colour (underline #c93a1e)
+ok   820px: underline already placed takes a new picked colour
+ok   820px: strike uses the picked colour (strike #c93a1e)
+ok   820px: strike already placed takes a new picked colour
+ok   820px: draw uses the picked colour (draw #c93a1e)
+ok   820px: draw already placed takes a new picked colour
+ok   820px: whiteout uses the picked colour (whiteout #c93a1e)
+ok   820px: whiteout already placed takes a new picked colour
+ok   820px: white-out shows its colour on screen (rgb(18, 140, 92))
+ok   820px: line uses the picked colour (line #c93a1e)
+ok   820px: line already placed takes a new picked colour
+ok   820px: typed text takes the picked colour {'id': 'o8', 'p': 0, 'type': 'text', 'text': 'Colour', 'size': 14, 'fam': 'helv', 'bold': False, 'color': '#c93a1e', 'x': 119.99999550008903, 'y': 141.60418082638657, 'w': 41.230000000000004, 'h': 16.8} 'Text\nSans\nSerif\nMono\npt\nB\nI\nDuplicate\nDelete'
+ok   820px: magnifier shows the colour code on a turned, zoomed page
+ok   820px: magnifier closes after letting go
+ok   820px: picked colour is the current line colour
+ok   820px: Escape cancels picking
+ok   820px: no sideways scroll
+ok   820px: finger press, slide and lift picks the colour
+ok   820px: no console errors []
+ok   390px: shape tool offers line and fill eyedroppers and a white line colour before drawing
+ok   390px: shape drawn
+ok   390px: selection frame is grey dashes (['dashed', 'rgb(107, 118, 144)'])
+ok   390px: line takes the exact page colour (#128c5c)
+ok   390px: fill takes the exact page colour (#c93a1e)
+ok   390px: white line
+ok   390px: undo returns the picked line colour
+ok   390px: picking never draws or adds anything
+ok   390px: highlight uses the picked colour (highlight #c93a1e)
+ok   390px: highlight already placed takes a new picked colour
+ok   390px: underline uses the picked colour (underline #c93a1e)
+ok   390px: underline already placed takes a new picked colour
+ok   390px: strike uses the picked colour (strike #c93a1e)
+ok   390px: strike already placed takes a new picked colour
+ok   390px: draw uses the picked colour (draw #c93a1e)
+ok   390px: draw already placed takes a new picked colour
+ok   390px: whiteout uses the picked colour (whiteout #c93a1e)
+ok   390px: whiteout already placed takes a new picked colour
+ok   390px: white-out shows its colour on screen (rgb(18, 140, 92))
+ok   390px: line uses the picked colour (line #c93a1e)
+ok   390px: line already placed takes a new picked colour
+ok   390px: typed text takes the picked colour {'id': 'o8', 'p': 0, 'type': 'text', 'text': 'Colour', 'size': 14, 'fam': 'helv', 'bold': False, 'color': '#c93a1e', 'x': 120, 'y': 141.6, 'w': 41.230000000000004, 'h': 16.8} 'Text\nSans\nSerif\nMono\npt\nB\nI\nDuplicate\nDelete'
+ok   390px: magnifier shows the colour code on a turned, zoomed page
+ok   390px: magnifier closes after letting go
+ok   390px: picked colour is the current line colour
+ok   390px: Escape cancels picking
+ok   390px: no sideways scroll
+ok   390px: finger press, slide and lift picks the colour
+ok   390px: no console errors []
+87/87 passed
+--- PASS
+
+=== Edit text keeps the PDF font and weight (regression: pdf.js 6 font names)
+27/27 edit-text font checks passed
+--- PASS
+
+=== Edit text on many Chrome font families: unchanged part looks identical
+29/29 edit-matrix checks passed
+--- PASS
+
+=== Director Review 02 defects D1-D18 stay fixed
+2190 checks, 0 failed
+--- PASS
+
+=== File-name rule: downloads keep the uploaded name
+26 checks, 0 failed
+--- PASS
+
+=== Light/dark switch on every page family
+494 checks, ok
+--- PASS
+
+=== Daily puzzles: one answer, 400 days
+400 days, 100 levels, mines and 120 solitaire deals checked, slowest board 337 ms, 0 problems
+--- PASS
+
+=== Merge rules
+merge rules: 0 problems
+--- PASS
+
+=== Play: hub and daily games played through
+332 checks, 0 failed
+--- PASS
+
+=== Arcade rules: snake, typing score, word lists
+arcade rules OK
+--- PASS
+
+=== Arcade: snake, reaction time, typing test
+235 checks, 0 failed
+--- PASS
+
+=== Party tools: fair random picks
+party rng: all checks ok
+--- PASS
+
+=== Party tools: wheel, picker, teams, dice, coin, numbers
+172 checks, 0 failed
+--- PASS
+
+=== Party tools 2: bingo, quiz, scoreboard, Secret Santa
+214 checks, 0 failed
+--- PASS
+
+=== Card games: rules and solvers
+cards: 2958 checks, 0 failed
+--- PASS
+
+=== Card games: FreeCell, Pyramid, TriPeaks
+220 checks, 0 failed
+--- PASS
+
+=== Chess: rules, perft, engine
+ok? rnbqkbnr/pppppppp/8/8/8/8 786 ms
+ok? r3k2r/p1ppqpb1/bn2pnp1/3P 583 ms
+ok? 8/2p5/3p4/KP5r/1R3p1k/8/4 159 ms
+ok? r3k2r/Pppp1ppp/1b3nbN/nP6 60 ms
+ok? rnbq1k1r/pp1Pbppp/2p5/8/2 308 ms
+ok? r4rk1/1pp1qppp/p1np1n2/2b 486 ms
+eval restored true 0 0 24 rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+ALL PERFT OK
+ENGINE OK
+--- PASS
+
+=== Chess: page
+FAILS [] ok 58
+--- PASS
+
+=== Checkers and reversi: rules and computer
+BOARD GAMES OK
+--- PASS
+
+=== Checkers and reversi: pages
+FAILS [] ok 62
+--- PASS
+
+=== Ludo: rules and computer
+win rate in 4 players vs three random: random 0.24 casual 0.46 expert 0.70
+LUDO OK
+--- PASS
+
+=== Ludo: page
+FAILS [] ok 26
+--- PASS
+
+=== Backgammon: rules and computer
+level3 vs random 16/16
+level4 vs random 10/10
+BACKGAMMON OK 1923
+--- PASS
+
+=== Word and crossword engines
+WORD OK 10
+CROSSWORD OK 362
+--- PASS
+
+=== Chess puzzles verified
+CHESS PUZZLES OK 440
+--- PASS
+
+=== Holiday planner: engine
+HOLIDAY PLANNER OK 223
+--- PASS
+
+=== Holiday planner: page
+FAILS [] ok 48
+--- PASS
+
+=== Festival dates
+FESTIVALS OK 291
+--- PASS
+
+=== Life pages
+FAILS [] ok 312
+--- PASS
+
+=== Puzzle rules
+PUZZLES OK
+--- PASS
+
+=== Arcade and puzzle pages
+FAILS [] ok 194
+--- PASS
+
+=== Win celebration
+FAILS [] ok 34
+--- PASS
+
+=== Life time pages
+FAILS [] ok 59
+--- PASS
+
+=== Team leave engine
+team engine ok 18
+--- PASS
+
+=== Team leave page
+FAILS [] ok 29
+--- PASS
+
+=== Year planner page
+FAILS [] ok 24
+--- PASS
+
+=== Pack engine
+pack engine ok 20
+--- PASS
+
+=== Booklet, packing, documents
+FAILS [] ok 58
+--- PASS
+
+=== News fetch script
+FAILS [] ok 22
+--- PASS
+
+=== News page
+FAILS [] ok 138
+--- PASS
+
+=== Accessibility: axe on the key templates, light and dark, 1440 and 390 (zero serious/critical)
+128 page checks, 0 serious/critical issues
+--- PASS
+
+=== Lighthouse: SEO 100 and accessibility 95+ on every template (performance reported)
+/                                         SEO 100  A11y 100  BP 100  Perf  90  LCP  3.2s  CLS 0.000
+/tools.html                               SEO 100  A11y 100  BP 100  Perf  86  LCP  2.3s  CLS 0.222
+/pdf/                                     SEO 100  A11y  98  BP 100  Perf  86  LCP  2.3s  CLS 0.230
+/merge-pdf/                               SEO 100  A11y 100  BP 100  Perf  57  LCP  5.2s  CLS 0.227
+/compress-pdf/                            SEO 100  A11y 100  BP 100  Perf  57  LCP  5.2s  CLS 0.225
+/edit-pdf/                                SEO 100  A11y 100  BP 100  Perf  58  LCP  5.1s  CLS 0.225
+/sign-pdf/                                SEO 100  A11y 100  BP 100  Perf  58  LCP  5.1s  CLS 0.225
+/compress-image/                          SEO 100  A11y 100  BP 100  Perf  89  LCP  3.5s  CLS 0.000
+/qr-code-generator/                       SEO 100  A11y 100  BP 100  Perf  69  LCP  5.1s  CLS 0.040
+/word-counter/                            SEO 100  A11y 100  BP 100  Perf  94  LCP  2.7s  CLS 0.000
+/percentage-calculator/                   SEO 100  A11y 100  BP 100  Perf  87  LCP  2.9s  CLS 0.145
+/invoice-generator/                       SEO 100  A11y  99  BP 100  Perf  71  LCP  2.9s  CLS 0.545
+/resume-builder/                          SEO 100  A11y  99  BP 100  Perf  91  LCP  3.0s  CLS 0.000
+/free-pdf-editor-for-windows/             SEO 100  A11y 100  BP 100  Perf  97  LCP  2.4s  CLS 0.000
+/dilia-pdf/                               SEO 100  A11y 100  BP 100  Perf  97  LCP  2.4s  CLS 0.000
+/free-pdf-editor/                         SEO 100  A11y 100  BP 100  Perf  97  LCP  2.3s  CLS 0.000
+/edit-pdf-without-uploading/              SEO 100  A11y 100  BP 100  Perf  97  LCP  2.3s  CLS 0.000
+/offline-pdf-editor/                      SEO 100  A11y 100  BP   0  Perf   0  LCP  0.0s  CLS 0.000
+/life/                                    SEO 100  A11y 100  BP 100  Perf  90  LCP  3.3s  CLS 0.073
+/public-holidays/                         SEO 100  A11y 100  BP 100  Perf  92  LCP  3.2s  CLS 0.057
+/public-holidays/germany/2027/            SEO 100  A11y 100  BP 100  Perf  91  LCP  3.2s  CLS 0.050
+/world-clock/                             SEO 100  A11y 100  BP 100  Perf  71  LCP  3.2s  CLS 0.501
+/trip-planner/                            SEO 100  A11y 100  BP 100  Perf  87  LCP  3.2s  CLS 0.137
+/play/                                    SEO 100  A11y 100  BP 100  Perf  88  LCP  3.3s  CLS 0.000
+/daily-sudoku/                            SEO 100  A11y 100  BP 100  Perf  79  LCP  2.9s  CLS 0.284
+/solitaire/                               SEO 100  A11y 100  BP 100  Perf  94  LCP  2.7s  CLS 0.050
+/news/                                    SEO 100  A11y 100  BP 100  Perf  82  LCP  3.8s  CLS 0.064
+/news/dell-ai-backlog-132-billion/        SEO 100  A11y 100  BP 100  Perf  94  LCP  2.7s  CLS 0.065
+/blog/                                    SEO 100  A11y 100  BP 100  Perf  96  LCP  2.4s  CLS 0.000
+/blog/merge-pdf-files/                    SEO 100  A11y 100  BP 100  Perf  97  LCP  2.3s  CLS 0.000
+/privacy/                                 SEO 100  A11y 100  BP 100  Perf  97  LCP  2.3s  CLS 0.000
+31 templates, 0 failed
+--- PASS
+
+GATE PASSED
+
+=== Known vulnerabilities in vendored libraries
+vendor-audit (npm advisories): 16 libraries checked, 0 with known vulnerabilities
+--- PASS
+
+=== Secret scan
+no secrets
+--- PASS
+
+OVERALL: PASSED, will go live
