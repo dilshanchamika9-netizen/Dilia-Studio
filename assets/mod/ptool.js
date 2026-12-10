@@ -478,10 +478,156 @@ if (OVERLAY) addEventListener('resize', () => doc && overlays());
 /* ---------- tables: rebuild rows and columns from where the text sits (best effort) ---------- */
 /* PDF to Excel: rebuild the page as a sheet. Columns come from the table rows only (lines with 3+ separate cells), so headings, addresses
    and footers that cross the table's gaps cannot merge the columns. Widths, row heights, font sizes, bold and number formats follow the PDF. */
+/* How the page looks (a picture of it): fills, rules, text colours and logos come from here. Every step is best effort; null means "leave the plain grid". */
+async function pageLook(page, vp, ops) {
+  try {
+    if (page.rotate) return null;
+    const SC = Math.min(3, 3200 / Math.max(vp.width, vp.height)), W = Math.ceil(vp.width * SC), H = Math.ceil(vp.height * SC);
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const cx = cv.getContext('2d', { willReadFrequently: true }); cx.fillStyle = '#fff'; cx.fillRect(0, 0, W, H);
+    await page.render({ canvasContext: cx, viewport: page.getViewport({ scale: SC }) }).promise;
+    const d = cx.getImageData(0, 0, W, H).data, imgs = [];
+    if (ops && ops.fnArray && pdfjsLib.OPS) {                 // where the page paints pictures (logos, stamps)
+      const O = pdfjsLib.OPS, T = pdfjsLib.Util.transform, stack = [], isImg = new Set([O.paintImageXObject, O.paintInlineImageXObject, O.paintImageMaskXObject, O.paintJpegXObject].filter(v => v !== undefined));
+      let m = [1, 0, 0, 1, 0, 0];
+      for (let i = 0; i < ops.fnArray.length; i++) {
+        const f = ops.fnArray[i], a = ops.argsArray[i];
+        if (f === O.save) stack.push(m); else if (f === O.restore) m = stack.pop() || m; else if (f === O.transform) m = T(m, a);
+        else if (isImg.has(f)) {
+          const ps = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([u, v]) => vp.convertToViewportPoint(m[0] * u + m[2] * v + m[4], m[1] * u + m[3] * v + m[5])), xs = ps.map(p => p[0]), ys = ps.map(p => p[1]);
+          const r = { x0: Math.max(0, Math.min(...xs)), x1: Math.min(vp.width, Math.max(...xs)), y0: Math.max(0, Math.min(...ys)), y1: Math.min(vp.height, Math.max(...ys)) };
+          if (r.x1 - r.x0 >= 6 && r.y1 - r.y0 >= 6 && (r.x1 - r.x0) * (r.y1 - r.y0) < vp.width * vp.height * .6 && !imgs.some(o => Math.abs(o.x0 - r.x0) < 1 && Math.abs(o.y0 - r.y0) < 1 && Math.abs(o.x1 - r.x1) < 1)) imgs.push(r);
+        }
+        if (imgs.length > 20) break;
+      }
+    }
+    const mk = new Uint8Array(W * H), ink = new Uint8Array(W * H);
+    for (const m of imgs) for (let y = Math.max(0, Math.floor(m.y0 * SC) - 1); y < Math.min(H, Math.ceil(m.y1 * SC) + 1); y++) mk.fill(1, y * W + Math.max(0, Math.floor(m.x0 * SC) - 1), y * W + Math.min(W, Math.ceil(m.x1 * SC) + 1));
+    let xl = W, xr = 0, yt = H, yb = 0;
+    for (let y = 0; y < H; y++) for (let x = 0, i = y * W * 4; x < W; x++, i += 4) {
+      const r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+      if (mn < 235) { if (x < xl) xl = x; if (x > xr) xr = x; if (y < yt) yt = y; if (y > yb) yb = y; }
+      if (!mk[y * W + x] && mx < 150 && mx - mn < 70) ink[y * W + x] = 1;
+    }
+    if (xr <= xl || yb <= yt) return null;
+    return { cv, d, W, H, SC, imgs, mk, ink, box: { x0: xl / SC, x1: (xr + 1) / SC, y0: yt / SC, y1: (yb + 1) / SC } };
+  } catch (e) { return null; }
+}
+/* long thin dark lines (rules) and the edges of coloured bands; positions in points, top down */
+function lookRules(L, pitch) {
+  const { d, W, H, SC, mk, ink, box } = L, minH = Math.max(30, (box.x1 - box.x0) * .2) * SC, minV = Math.max(10, pitch * 1.3) * SC;
+  const grp = (hits, key) => { const out = []; for (const h of hits) { const o = out[out.length - 1]; if (o && h[key] - o.last <= 1) { o.last = h[key]; o.n++; o.lo = Math.min(o.lo, h.lo); o.hi = Math.max(o.hi, h.hi); o.run = Math.max(o.run, h.run); } else out.push({ first: h[key], last: h[key], n: 1, lo: h.lo, hi: h.hi, run: h.run }); } return out; };
+  const hh = [], vv = [];
+  for (let y = 0; y < H; y++) { let run = 0, best = 0, bs = 0, st = 0; for (let x = 0; x < W; x++) { if (ink[y * W + x]) { if (!run) st = x; run++; if (run > best) { best = run; bs = st; } } else run = 0; } if (best >= minH) hh.push({ y, lo: bs, hi: bs + best, run: best }); }
+  for (let x = 0; x < W; x++) { let run = 0, best = 0, bs = 0, st = 0; for (let y = 0; y < H; y++) { if (ink[y * W + x]) { if (!run) st = y; run++; if (run > best) { best = run; bs = st; } } else run = 0; } if (best >= minV) vv.push({ x, lo: bs, hi: bs + best, run: best }); }
+  const h = grp(hh, 'y').map(o => ({ y: (o.first + o.last + 1) / 2 / SC, th: o.n / SC, x0: o.lo / SC, x1: o.hi / SC })).filter(o => o.th <= 3.5);
+  const v = grp(vv, 'x').map(o => ({ x: (o.first + o.last + 1) / 2 / SC, th: o.n / SC, y0: o.lo / SC, y1: o.hi / SC, len: o.run / SC })).filter(o => o.th <= 3.5);
+  const near = new Uint8Array(H); h.forEach(r => { for (let y = Math.max(0, Math.floor((r.y - r.th / 2) * SC) - 4); y < Math.min(H, Math.ceil((r.y + r.th / 2) * SC) + 4); y++) near[y] = 1; });
+  const x0 = Math.max(0, Math.floor(box.x0 * SC)), x1 = Math.min(W, Math.ceil(box.x1 * SC)), fe = [];     // where the colour of the whole width changes: edges of a coloured band
+  for (let y = 1; y < H; y++) { if (near[y] || near[y - 1]) continue; let c = 0, n = 0; for (let x = x0; x < x1; x += 2) { if (mk[y * W + x]) continue; n++; const i = (y * W + x) * 4, j = i - W * 4; if (Math.abs(d[i] - d[j]) + Math.abs(d[i + 1] - d[j + 1]) + Math.abs(d[i + 2] - d[j + 2]) > 60) c++; } if (n > 20 && c / n >= .5) fe.push(y); }
+  const fills = []; for (const y of fe) { const o = fills[fills.length - 1]; if (o && y - o.last <= 2) { o.last = y; o.s += y; o.n++; } else fills.push({ last: y, s: y, n: 1 }); }
+  const all = h.map(r => ({ y: r.y, rule: 1 })).concat(fills.map(o => ({ y: o.s / o.n / SC, rule: 0 }))).sort((p, q) => p.y - q.y), cuts = [];
+  for (const c of all) { const o = cuts[cuts.length - 1]; if (o && c.y - o.y < 2.5) { if (c.rule && !o.rule) { o.y = c.y; o.rule = 1; } } else cuts.push({ y: c.y, rule: c.rule }); }
+  return { h, v, cuts: cuts.map(c => c.y) };
+}
+/* thickness (points) of a dark rule along a horizontal edge (y, from xa to xb) or a vertical edge (x, from ya to yb); 0 when there is none */
+function lookEdge(L, horiz, at, a, b) {
+  const { W, H, SC, ink } = L, win = horiz ? 1.5 : 3; let th = 0;
+  const lo = Math.round(a * SC) + 1, hi = Math.round(b * SC) - 1; if (hi - lo < 3) return 0;
+  for (let k = Math.round((at - win) * SC); k <= Math.round((at + win) * SC); k++) {
+    if (k < 0 || k >= (horiz ? H : W)) continue; let c = 0, n = 0;
+    for (let t = Math.max(0, lo); t <= Math.min((horiz ? W : H) - 1, hi); t++) { n++; if (ink[horiz ? k * W + t : t * W + k]) c++; }
+    if (n && c / n >= .85) th++;
+  }
+  return th ? th / SC : 0;
+}
+const bStyle = t => !t ? 0 : t < 1.4 ? 1 : t < 2.8 ? 2 : 3;
+/* fill colour and text colour of one cell (pixel rectangle), as RRGGBB or null */
+function lookCell(L, x0, y0, x1, y1, text) {
+  const { d, W, H, mk } = L; x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(W, x1); y1 = Math.min(H, y1);
+  if (x1 - x0 < 3 || y1 - y0 < 3) return { f: null, c: null };
+  for (let y = y0; y < y1; y += 3) for (let x = x0; x < x1; x += 3) if (mk[y * W + x]) return { f: null, c: null };
+  const bins = new Map();
+  for (let y = y0; y < y1; y += 2) for (let x = x0; x < x1; x += 2) { const i = (y * W + x) * 4, k = (d[i] >> 4) << 8 | (d[i + 1] >> 4) << 4 | (d[i + 2] >> 4); let o = bins.get(k); if (!o) bins.set(k, o = [0, 0, 0, 0]); o[0]++; o[1] += d[i]; o[2] += d[i + 1]; o[3] += d[i + 2]; }
+  let top = null; bins.forEach(o => { if (!top || o[0] > top[0]) top = o; });
+  const f = [top[1] / top[0], top[2] / top[0], top[3] / top[0]].map(Math.round), white = Math.min(...f) >= 249;
+  const hex = c => c.map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+  let tc = null;
+  if (text) {
+    let mx = 0; const ds = [];
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = (y * W + x) * 4, dd = Math.abs(d[i] - f[0]) + Math.abs(d[i + 1] - f[1]) + Math.abs(d[i + 2] - f[2]); if (dd > mx) mx = dd; ds.push(dd, i); }
+    if (mx >= 150) { let s = [0, 0, 0], n = 0; for (let k = 0; k < ds.length; k += 2) if (ds[k] >= mx * .85) { const i = ds[k + 1]; s[0] += d[i]; s[1] += d[i + 1]; s[2] += d[i + 2]; n++; } const c = s.map(v => Math.round(v / n)); if (Math.max(...c) > 80) tc = hex(c); }
+  }
+  return { f: white ? null : hex(f), c: tc };
+}
+/* the sheet's rows as the page shows them: each line of text is a row, and the empty bands between two rules (blank table rows) are rows too */
+function lookLayout(L, R, lines0, rows0, edges, vp, ox, oy, pitch) {
+  const { SC } = L, maxGap = 12 * pitch;
+  const sp0 = lines0.map(l => { const b = vp.height - (l.y - oy); return { top: b - l.h * .85, bot: b + l.h * .3 }; });
+  const cuts = R.cuts.filter(c => !sp0.some(s => c > s.top - .5 && c < s.bot + .5));
+  // lines that sit in the same coloured band with nothing drawn between them (a two-line heading) become one row, with the lines inside one cell
+  const lineFill = i => { const l = lines0[i], a = Math.min(...l.cells.map(c => c.x0)) - ox, b = Math.max(...l.cells.map(c => c.x1)) - ox; return lookCell(L, Math.round((a - 1) * SC), Math.round(sp0[i].top * SC), Math.round((b + 1) * SC), Math.round(sp0[i].bot * SC), false).f; };
+  const groups = [];
+  for (let i = 0; i < lines0.length; i++) {
+    const g = groups[groups.length - 1];
+    if (g && g.length < 3 && sp0[i].top - sp0[i - 1].bot < pitch * .6 && !cuts.some(c => c > sp0[i - 1].bot && c < sp0[i].top) && lineFill(i) && lineFill(i) === lineFill(i - 1)) g.push(i); else groups.push([i]);
+  }
+  const lines = groups.map(g => ({ h: Math.max(...g.map(i => lines0[i].h)), y: lines0[g[0]].y })), n = lines.length;
+  const sp = groups.map(g => ({ top: Math.min(...g.map(i => sp0[i].top)), bot: Math.max(...g.map(i => sp0[i].bot)) }));
+  const rows = groups.map(g => { if (g.length === 1) return rows0[g[0]];
+    const its = []; g.forEach(i => rows0[i].forEach((c, k) => { if (c) its.push({ i, k, e: k + (c.span || 0), c }); }));
+    its.sort((p, q) => (q.e - q.k) - (p.e - p.k) || p.i - q.i);                        // the widest cell of a heading collects the lines that sit over it
+    const os = [];
+    for (const t of its) { const o = os.find(o => t.k <= o.e && t.e >= o.k); if (o) o.parts.push(t); else os.push({ k: t.k, e: t.e, c: t.c, parts: [t] }); }
+    const r = []; for (const o of os) { o.parts.sort((p, q) => p.i - q.i); r[o.k] = { ...o.c, v: o.parts.map(t => t.c.v).join('\n'), vc: 1 }; }
+    return Array.from(r, c => c || null); });
+  const inGap = (a, b) => cuts.filter(c => c > a + .5 && c < b - .5);
+  const B = [], out = [], ln = [];                           // B: row boundaries, out: the cells of each row, ln: the text line a row holds (-1 for a blank row)
+  const pre = []; let prev = sp[0].top; for (const c of inGap(-1, sp[0].top).reverse()) { if (prev - c > maxGap) break; pre.unshift(c); prev = c; }
+  if (pre.length) { B.push(pre[0]); for (let k = 1; k < pre.length; k++) { B.push(pre[k]); out.push([]); ln.push(-1); } } else B.push(sp[0].bot - lines[0].h * 1.4);
+  for (let i = 0; i < n; i++) {
+    let gp;
+    if (i < n - 1) gp = inGap(sp[i].bot, sp[i + 1].top);
+    else { gp = []; let p = sp[i].bot; for (const c of inGap(sp[i].bot, 1e9)) { if (c - p > maxGap) break; gp.push(c); p = c; } }
+    // a stretch of the gap that is as tall as a row is a blank row of its own (it may only show column lines); the last stretch stays with the next line
+    let end = sp[i].bot; const rest = gp.slice();
+    if (rest.length && rest[0] - end < .75 * pitch) end = rest.shift();
+    B.push(end); out.push(rows[i]); ln.push(i);
+    let from = end;
+    for (const c of rest) if (c - from >= .75 * pitch) { B.push(c); out.push([]); ln.push(-1); from = c; }
+  }
+  const heights = out.map((_, k) => Math.min(409, Math.max(B[k + 1] - B[k], ln[k] >= 0 ? lines[ln[k]].h * 1.2 : 3)));
+  const Rn = out.length, C = edges.length - 1, E = edges.map(e => e - ox), hm = [], vm = [];
+  for (let r = 0; r <= Rn; r++) { hm.push([]); for (let c = 0; c < C; c++) hm[r].push(lookEdge(L, true, B[r], E[c], E[c + 1])); }
+  for (let r = 0; r < Rn; r++) { vm.push([]); for (let c = 0; c <= C; c++) vm[r].push(lookEdge(L, false, E[c], B[r], B[r + 1])); }
+  const styles = out.map((r, y) => Array.from({ length: C }, (_, c) => {
+    const o = r[c], txt = !!(o && o.v), e1 = E[Math.min(C, c + 1 + ((o && o.span) || 0))];
+    const k = lookCell(L, Math.round((E[c] + 1.5) * SC), Math.round((B[y] + 1.5) * SC), Math.round((e1 - 1.5) * SC), Math.round((B[y + 1] - 1.5) * SC), txt);
+    const bd = [vm[y][c], hm[y][c], vm[y][c + 1], hm[y + 1][c]].map(bStyle);          // left, top, right, bottom
+    return { f: k.f, c: k.c, b: bd.some(Boolean) ? bd : null };
+  }));
+  const at = (v, arr, last) => { let k = 0; while (k < last - 1 && arr[k + 1] <= v) k++; return k; };
+  const anchor = (x, y) => { const c = at(x, E, C), r = at(y, B, Rn); return { c, cf: Math.max(0, Math.min(.999, (x - E[c]) / ((E[c + 1] - E[c]) || 1))), r, rf: Math.max(0, Math.min(.999, (y - B[r]) / ((B[r + 1] - B[r]) || 1))) }; };
+  const images = L.imgs.filter(m => m.x1 > E[0] && m.x0 < E[C] && m.y1 > B[0] && m.y0 < B[Rn]).map(m => ({ ...m, from: anchor(Math.max(E[0], m.x0), Math.max(B[0], m.y0)), to: anchor(Math.min(E[C], m.x1), Math.min(B[Rn], m.y1)) }));
+  return { rows: out, heights, styles, images };
+}
+async function lookImages(L, images) {
+  const keep = [];
+  for (const m of images) {
+    try {
+      const w = Math.max(1, Math.round((m.x1 - m.x0) * L.SC)), h = Math.max(1, Math.round((m.y1 - m.y0) * L.SC)), c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(L.cv, Math.round(m.x0 * L.SC), Math.round(m.y0 * L.SC), w, h, 0, 0, w, h);
+      const b = await new Promise(r => c.toBlob(r, 'image/png')); if (!b) continue;
+      m.png = new Uint8Array(await b.arrayBuffer()); keep.push(m);
+    } catch (e) { /* skip this picture */ }
+  }
+  return keep;
+}
 async function pageGrid(page) {
   const tc = await page.getTextContent(), vp = page.getViewport({ scale: 1 });
   let fonts = {};
-  try { await page.getOperatorList(); for (const it of tc.items) if (it.fontName && !(it.fontName in fonts)) { let n = ''; try { const f = page.commonObjs.get(it.fontName); n = (f && (f.name || f.loadedName)) || ''; } catch (e) { /* not loaded */ } fonts[it.fontName] = n; } } catch (e) { fonts = {}; }
+  let ops = null;
+  try { ops = await page.getOperatorList(); for (const it of tc.items) if (it.fontName && !(it.fontName in fonts)) { let n = ''; try { const f = page.commonObjs.get(it.fontName); n = (f && (f.name || f.loadedName)) || ''; } catch (e) { /* not loaded */ } fonts[it.fontName] = n; } } catch (e) { fonts = {}; }
   const bold = fn => /bold|black|heavy|semibold|demi/i.test(fonts[fn] || '') || /bold/i.test(((tc.styles || {})[fn] || {}).fontFamily || '');
   const its = tc.items.filter(i => i.str && i.str.trim() && Math.abs(i.transform[1]) < 1e-3 && Math.abs(i.transform[2]) < 1e-3)
     .map(i => { const h = Math.abs(i.transform[3]) || 8; return { s: i.str.replace(/\s+/g, ' '), x: i.transform[4], y: i.transform[5], w: i.width, h, b: bold(i.fontName) }; });
@@ -499,6 +645,9 @@ async function pageGrid(page) {
     }
     l.cells.forEach(c => { c.s = c.s.trim(); });
   }
+  const pitchs = lines.slice(1).map((l, i) => lines[i].y - l.y).filter(v => v > 0).sort((p, q) => p - q), pitch = pitchs.length ? pitchs[pitchs.length >> 1] : 12;
+  const look = await pageLook(page, vp, ops), ox = (page.view && page.view[0]) || 0, oy = (page.view && page.view[1]) || 0;
+  let rules = null; try { rules = look ? lookRules(look, pitch) : null; } catch (e) { rules = null; }
   // column separators: x positions that (almost) no table row covers
   const cnt = {}; lines.forEach(l => { if (l.cells.length >= 3) cnt[l.cells.length] = (cnt[l.cells.length] || 0) + 1; });
   const K = +Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || b - a)[0] || 0;            // the usual number of cells in a table row
@@ -513,7 +662,8 @@ async function pageGrid(page) {
     for (let x = lo; x <= hi; x++) { if (cover[x] > lim) continue; let e = x; while (e + 1 <= hi && cover[e + 1] <= lim) e++;
       if (e - x + 1 >= 2) {                                  // text outside the table that starts inside this gap sets the column start, as on the page
         let best = null; for (let k = x; k <= e + 1; k++) if (starts[k] && !cover[k] && !cover[Math.min(W - 1, k + 1)] && (best === null || starts[k] > starts[best])) best = k;
-        seps.push(best !== null ? best - .5 : (x + e) / 2); }
+        const vr = rules && rules.v.find(r => r.x + ox >= x - 1.5 && r.x + ox <= e + 2.5);      // a drawn column line inside the gap is where the column really ends
+        seps.push(vr ? (best !== null ? Math.min(vr.x + ox, best - .5) : vr.x + ox) : best !== null ? best - .5 : (x + e) / 2); }
       x = e; }
   }
   // table columns and how each one is aligned on the page (left, right or centred)
@@ -540,7 +690,9 @@ async function pageGrid(page) {
   const add = x => { if (!bounds.some(b => Math.abs(b - x) < 2.5)) bounds.push(x); };
   lines.forEach(l => { if (!denseSet.has(l)) l.cells.forEach(c => add(asNum(c.s) !== null ? c.x1 + .5 : c.x0 - .5)); });
   const left = Math.min(...lines.map(l => l.cells[0].x0)), right = Math.max(...lines.map(l => l.cells[l.cells.length - 1].x1));
-  const lo = Math.max(0, Math.min(left - 1, ...bounds)), hi = Math.max(right + 1, vp.width - 1);
+  let lo = Math.max(0, Math.min(left - 1, ...bounds)), hi = Math.max(right + 1, vp.width - 1);
+  if (rules) { const big = rules.v.filter(r => r.len >= pitch * 3).map(r => r.x + ox), bl = big.filter(x => x < left), br = big.filter(x => x > right);   // the table's outer lines
+    if (bl.length) lo = Math.min(lo, Math.max(...bl)); if (br.length) hi = Math.min(hi, Math.min(...br)); }
   bounds = bounds.filter(x => x > lo + 1 && x < hi - 1).sort((p, q) => p - q);
   const edges = [lo, ...bounds, hi];
   const colOf = x => { let k = 0; for (let j = 0; j < bounds.length; j++) if (x >= bounds[j]) k = j + 1; return k; };
@@ -557,10 +709,15 @@ async function pageGrid(page) {
     ks.forEach((k, i) => { const nx = i + 1 < ks.length ? ks[i + 1] - 1 : out[k].end; out[k].span = Math.max(0, Math.min(out[k].end, nx) - k); if (out[k].al === 'l' && !dn) out[k].span = 0; });
     return Array.from(out, v => v || null);
   });
-  const heights = lines.map((l, i) => Math.max(l.h * 1.25, i ? lines[i - 1].y - l.y : l.h * 1.4));
+  let heights = lines.map((l, i) => Math.max(l.h * 1.25, i ? lines[i - 1].y - l.y : l.h * 1.4));
   const cols = edges.slice(1).map((e, i) => e - edges[i]);
   const margin = lo;
-  return { rows, cols, heights, margin };
+  let outRows = rows, styles = null, images = [];
+  if (look && rules) { try {
+    const lay = lookLayout(look, rules, lines, rows, edges, vp, ox, oy, pitch);
+    images = await lookImages(look, lay.images); outRows = lay.rows; heights = lay.heights; styles = lay.styles;
+  } catch (e) { outRows = rows; styles = null; images = []; } }
+  return { rows: outRows, cols, heights, margin, styles, images };
 }
 const xmlEsc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
 const colName = n => { let s = ''; for (n++; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + (n - 1) % 26) + s; return s; };
@@ -569,30 +726,48 @@ function makeXlsx(sheets) {
   const enc = t => new TextEncoder().encode(t), files = [];
   const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
   // styles: one font per (size, bold), number formats that show numbers exactly as written in the PDF
-  const fonts = ['<font><sz val="11"/><name val="Calibri"/><family val="2"/></font>'], fkey = { '11|0': 0 }, fmts = [], fmtKey = {}, xfs = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'], xkey = { '0|0|': 0 };
-  const font = (sz, b) => { sz = Math.max(6, Math.min(36, Math.round(sz * 2) / 2)); const k = sz + '|' + (b ? 1 : 0); if (!(k in fkey)) { fkey[k] = fonts.length; fonts.push(`<font>${b ? '<b/>' : ''}<sz val="${sz}"/><name val="Calibri"/><family val="2"/></font>`); } return fkey[k]; };
+  const fonts = ['<font><sz val="11"/><name val="Calibri"/><family val="2"/></font>'], fkey = { '11|0|': 0 }, fmts = [], fmtKey = {}, xfs = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'], xkey = { '0|0||0|0': 0 }, fills = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>'], fik = {}, bords = ['<border><left/><right/><top/><bottom/><diagonal/></border>'], bok = {};
+  const font = (sz, b, col) => { sz = Math.max(6, Math.min(36, Math.round(sz * 2) / 2)); const k = sz + '|' + (b ? 1 : 0) + '|' + (col || ''); if (!(k in fkey)) { fkey[k] = fonts.length; fonts.push(`<font>${b ? '<b/>' : ''}<sz val="${sz}"/>${col ? `<color rgb="FF${col}"/>` : ''}<name val="Calibri"/><family val="2"/></font>`); } return fkey[k]; };
+  const fill = rgb => { if (!(rgb in fik)) { fik[rgb] = fills.length; fills.push(`<fill><patternFill patternType="solid"><fgColor rgb="FF${rgb}"/><bgColor indexed="64"/></patternFill></fill>`); } return fik[rgb]; };
+  const BN = ['', 'thin', 'medium', 'thick'], border = b => { const k = b.join(''); if (!(k in bok)) { bok[k] = bords.length; const sd = (nm, v) => v ? `<${nm} style="${BN[v]}"><color rgb="FF000000"/></${nm}>` : `<${nm}/>`; bords.push(`<border>${sd('left', b[0])}${sd('right', b[2])}${sd('top', b[1])}${sd('bottom', b[3])}<diagonal/></border>`); } return bok[k]; };
   const fmt = code => { if (!code) return 0; if (code === '0') return 1; if (code === '0.00') return 2; if (code === '#,##0') return 3; if (code === '#,##0.00') return 4; if (!(code in fmtKey)) { fmtKey[code] = 164 + fmts.length; fmts.push(`<numFmt numFmtId="${fmtKey[code]}" formatCode="${xmlEsc(code)}"/>`); } return fmtKey[code]; };
-  const xf = (f, n, al) => { const k = f + '|' + n + '|' + (al || ''); if (!(k in xkey)) { xkey[k] = xfs.length; xfs.push(`<xf numFmtId="${n}" fontId="${f}" fillId="0" borderId="0" xfId="0"${n ? ' applyNumberFormat="1"' : ''}${f ? ' applyFont="1"' : ''}${al ? ` applyAlignment="1"><alignment ${al}/></xf>` : '/>'}`); } return xkey[k]; };
+  const xf = (f, n, al, fi, bo) => { fi = fi || 0; bo = bo || 0; const k = f + '|' + n + '|' + (al || '') + '|' + fi + '|' + bo; if (!(k in xkey)) { xkey[k] = xfs.length; xfs.push(`<xf numFmtId="${n}" fontId="${f}" fillId="${fi}" borderId="${bo}" xfId="0"${n ? ' applyNumberFormat="1"' : ''}${f ? ' applyFont="1"' : ''}${fi ? ' applyFill="1"' : ''}${bo ? ' applyBorder="1"' : ''}${al ? ` applyAlignment="1"><alignment ${al}/></xf>` : '/>'}`); } return xkey[k]; };
   const numFmtOf = v => { const t = v.trim().replace(/^-/, ''), dec = (t.split('.')[1] || '').length; return (t.includes(',') ? '#,##0' : '0') + (dec ? '.' + '0'.repeat(dec) : ''); };
+  const dr = []; let nimg = 0;
   sheets.forEach((s, i) => {
     const g = s.grid, off = g && g.margin > 4 ? 1 : 0;
     const merges = [];
+    const nc = g && g.cols ? g.cols.length : 0;
     const rows = s.rows.map((r, y) => {
-      const ht = g && g.heights ? ` ht="${Math.round(g.heights[y] * 100) / 100}" customHeight="1"` : '';
-      return `<row r="${y + 1}"${ht}>` + r.map((c, x) => {
-        if (!c) return ''; const v = typeof c === 'string' ? c : c.v; if (!v) return '';
-        const ref = colName(x + off) + (y + 1), n = asNum(v), st = typeof c === 'string' ? 0 : xf(font(c.sz || 11, c.b), n !== null ? fmt(numFmtOf(v)) : 0, c.al === 'c' ? 'horizontal="center"' : c.al === 'r' && n === null ? 'horizontal="right"' : c.al === 'l' && n !== null ? 'horizontal="left"' : '');
+      const ht = g && g.heights ? ` ht="${Math.round(g.heights[y] * 100) / 100}" customHeight="1"` : '', sr = g && g.styles && g.styles[y];
+      let xml = '';
+      for (let x = 0, m = Math.max(r.length, nc); x < m; x++) {
+        const c = r[x], sy = sr && sr[x], c0 = c ? (typeof c === 'string' ? { v: c } : c) : null, v = c0 ? c0.v : '';
+        const fi = sy && sy.f ? fill(sy.f) : 0, bo = sy && sy.b ? border(sy.b) : 0, ref = colName(x + off) + (y + 1);
+        if (!v) { if (fi || bo) xml += `<c r="${ref}" s="${xf(0, 0, '', fi, bo)}"/>`; continue; }
+        const n = asNum(v), al = [c0.al === 'c' ? 'horizontal="center"' : c0.al === 'r' && n === null ? 'horizontal="right"' : c0.al === 'l' && n !== null ? 'horizontal="left"' : '', c0.vc ? 'vertical="center"' : '', v.includes('\n') ? 'wrapText="1"' : ''].filter(Boolean).join(' ');
+        const st = xf(font(c0.sz || 11, c0.b, sy && sy.c), n !== null ? fmt(numFmtOf(v)) : 0, al, fi, bo);
         const sa = st ? ` s="${st}"` : '';
-        if (typeof c !== 'string' && c.span > 0) merges.push(ref + ':' + colName(x + off + c.span) + (y + 1));
-        return n !== null ? `<c r="${ref}"${sa}><v>${n}</v></c>` : `<c r="${ref}"${sa} t="inlineStr"><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
-      }).join('') + '</row>';
+        if (c0.span > 0) merges.push(ref + ':' + colName(x + off + c0.span) + (y + 1));
+        xml += n !== null ? `<c r="${ref}"${sa}><v>${n}</v></c>` : `<c r="${ref}"${sa} t="inlineStr"><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
+      }
+      return `<row r="${y + 1}"${ht}>` + xml + '</row>';
     }).join('');
     const cols = g && g.cols && g.cols.length ? '<cols>' + (off ? `<col min="1" max="1" width="${Math.max(1, Math.round(g.margin / 5.25 * 100) / 100)}" customWidth="1"/>` : '') + g.cols.map((w, k) => `<col min="${k + 1 + off}" max="${k + 1 + off}" width="${Math.max(1.5, Math.round((w / 5.25 + .4) * 100) / 100)}" customWidth="1"/>`).join('') + '</cols>' : '';
-    const land = g && g.land;
-    files.push({ name: `xl/worksheets/sheet${i + 1}.xml`, data: enc(head + `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="${g ? 0 : 1}"/></sheetViews><sheetFormatPr defaultRowHeight="15"/>${cols}<sheetData>${rows}</sheetData>${merges.length ? `<mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : ''}<pageMargins left="0.25" right="0.25" top="0.3" bottom="0.3" header="0" footer="0"/><pageSetup paperSize="9" orientation="${land ? 'landscape' : 'portrait'}" fitToWidth="1" fitToHeight="0"/></worksheet>`) });
+    const land = g && g.land, imgs = g && g.images ? g.images.filter(m => m.png) : [];
+    files.push({ name: `xl/worksheets/sheet${i + 1}.xml`, data: enc(head + `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="${g ? 0 : 1}"/></sheetViews><sheetFormatPr defaultRowHeight="15"/>${cols}<sheetData>${rows}</sheetData>${merges.length ? `<mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : ''}<pageMargins left="0.25" right="0.25" top="0.3" bottom="0.3" header="0" footer="0"/><pageSetup paperSize="9" orientation="${land ? 'landscape' : 'portrait'}" fitToWidth="1" fitToHeight="0"/>${imgs.length ? '<drawing r:id="rId1"/>' : ''}</worksheet>`) });
+    if (imgs.length) {
+      const cw = k => Math.max(1.5, Math.round((g.cols[k] / 5.25 + .4) * 100) / 100) * 7;
+      const pt = a => `<xdr:col>${a.c + off}</xdr:col><xdr:colOff>${Math.round(a.cf * cw(a.c) * 9525)}</xdr:colOff><xdr:row>${a.r}</xdr:row><xdr:rowOff>${Math.round(a.rf * g.heights[a.r] * 12700)}</xdr:rowOff>`;
+      dr.push(i + 1);
+      files.push({ name: `xl/worksheets/_rels/sheet${i + 1}.xml.rels`, data: enc(head + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing${i + 1}.xml"/></Relationships>`) });
+      files.push({ name: `xl/drawings/drawing${i + 1}.xml`, data: enc(head + '<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' + imgs.map((m, k) => `<xdr:twoCellAnchor editAs="oneCell"><xdr:from>${pt(m.from)}</xdr:from><xdr:to>${pt(m.to)}</xdr:to><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${k + 2}" name="Picture ${k + 1}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId${k + 1}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:twoCellAnchor>`).join('') + '</xdr:wsDr>') });
+      files.push({ name: `xl/drawings/_rels/drawing${i + 1}.xml.rels`, data: enc(head + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + imgs.map((m, k) => `<Relationship Id="rId${k + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image${nimg + k + 1}.png"/>`).join('') + '</Relationships>') });
+      imgs.forEach((m, k) => files.push({ name: `xl/media/image${nimg + k + 1}.png`, data: m.png })); nimg += imgs.length;
+    }
   });
-  const styles = `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${fmts.length ? `<numFmts count="${fmts.length}">${fmts.join('')}</numFmts>` : ''}<fonts count="${fonts.length}">${fonts.join('')}</fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
-  files.push({ name: '[Content_Types].xml', data: enc(head + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') + '</Types>') });
+  const styles = `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${fmts.length ? `<numFmts count="${fmts.length}">${fmts.join('')}</numFmts>` : ''}<fonts count="${fonts.length}">${fonts.join('')}</fonts><fills count="${fills.length}">${fills.join('')}</fills><borders count="${bords.length}">${bords.join('')}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  files.push({ name: '[Content_Types].xml', data: enc(head + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') + '' + dr.map(k => `<Override PartName="/xl/drawings/drawing${k}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>`).join('') + '</Types>') });
   files.push({ name: '_rels/.rels', data: enc(head + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>') });
   files.push({ name: 'xl/workbook.xml', data: enc(head + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + sheets.map((s, i) => `<sheet name="${xmlEsc(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('') + '</sheets></workbook>') });
   files.push({ name: 'xl/_rels/workbook.xml.rels', data: enc(head + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('') + `<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`) });
@@ -608,11 +783,11 @@ async function toTable() {
     prog.style.width = Math.round(8 + 84 * (k + 1) / sel.length) + '%'; await tick();
   }
   if (!sheets.length) throw new Error('no text found. This looks like a scanned PDF. Run "Recognise text (OCR)" on it first');
-  const n = sheets.reduce((a, s) => a + s.rows.length, 0);
+  const n = sheets.reduce((a, s) => a + s.rows.filter(r => r.some(Boolean)).length, 0);
   let blob;
   if (csv) {
     const q = v => /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
-    blob = new Blob(['﻿' + sheets.map(s => s.rows.map(r => Array.from(r, c => q(c ? c.v : '')).join(',')).join('\r\n')).join('\r\n\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
+    blob = new Blob(['﻿' + sheets.map(s => s.rows.filter(r => r.some(Boolean)).map(r => Array.from(r, c => q(c ? c.v : '')).join(',')).join('\r\n')).join('\r\n\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
   } else blob = await makeXlsx(sheets);
   return { blob, name: cleanName(outName.value, CFG.fallback, csv ? 'csv' : 'xlsx'), info: `${plural(sheets.length, 'page')}, ${plural(n, 'row')}. Check the columns` };
 }

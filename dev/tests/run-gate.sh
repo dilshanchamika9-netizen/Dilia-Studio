@@ -38,6 +38,7 @@ step "Stage B: frame fallback still edits, applies and reopens (ready screen sui
 step "Reader: command deck (ribbon tabs, pins, Ctrl K search) and phone thumb dock" python3 dev/tests/test-reader-deck.py
 step "Reader: A4 paper default, page size in the bottom bar, print dialog layout" python3 dev/tests/test-reader-paper.py
 step "PDF to Excel: invoice table, every value in its own cell" python3 dev/tests/test-pdf-to-excel.py
+step "PDF to Excel: fills, lines, text colour and pictures kept" python3 dev/tests/test-pdf-to-excel-format.py
 step "Home page and Life/Play hubs" python3 dev/tests/test-home.py
 step "Tools workspace (Image, QR, Calc, Text): rail, tabs keep work, Send to, drop anywhere, Back, refresh, phone, dark" python3 dev/tests/test-tws.py
 step "Closing PDFs: the tool closes with its PDF, the empty screen keeps the workspace look" python3 dev/tests/test-start.py
