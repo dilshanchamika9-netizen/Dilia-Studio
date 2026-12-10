@@ -22,9 +22,14 @@ def area_of(t):
 # Tool pages (concept C): a 3-step progress line under the title. CSS lights the steps from the workspace state.
 STEPS = '<ol class="steps" aria-label="Steps"><li class="s1"><i>1</i><span>Add your file</span></li><li class="s2"><i>2</i><span>Set it up</span></li><li class="s3"><i>3</i><span>Download</span></li></ol>'
 WSHEAD = re.compile(r'(<div class="ws-head wrap">\s*<div>.*?<p class="lead">.*?</p>)(\s*)(?!<ol class="steps")', re.S)
+STEPS_NOFILE = '<ol class="steps" aria-label="Steps"><li class="s1"><i>1</i><span>Enter your details</span></li><li class="s2"><i>2</i><span>Check the result</span></li><li class="s3"><i>3</i><span>Use it</span></li></ol>'
 def steps(t):
-    if '<ol class="steps"' in t or '<div class="ws-head wrap">' not in t: return t
-    return WSHEAD.sub(lambda m: m.group(1) + '\n      ' + STEPS + m.group(2), t, count=1)
+    # pages with no file to add (calculators, converters, text and form tools) must not say "Add your file"
+    nofile = 'type="file"' not in t and 'dropzone' not in t and 'id="pick"' not in t
+    if '<ol class="steps"' in t:
+        return t.replace(STEPS, STEPS_NOFILE) if nofile else t
+    if '<div class="ws-head wrap">' not in t: return t
+    return WSHEAD.sub(lambda m: m.group(1) + '\n      ' + (STEPS_NOFILE if nofile else STEPS) + m.group(2), t, count=1)
 
 # One footer on every page (concept C). Only links to pages that exist.
 FCOLS = [('PDF', [('Merge PDF', 'merge-pdf/'), ('Compress PDF', 'compress-pdf/'), ('Split PDF', 'split-pdf/'), ('Sign PDF', 'sign-pdf/'), ('PDF to JPG', 'pdf-to-jpg/'), ('All PDF tools', 'pdf/')]),

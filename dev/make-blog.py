@@ -70,6 +70,7 @@ for p in POSTS:
     body = f'''<main class="ws-page bpage"><article class="wrap bwrap">
 <p class="crumb"><a href="../../tools.html">Tools</a><span>/</span><a href="../">Blog</a></p>
 <h1>{E(p['title'])}</h1>
+<p class="bupd"><time datetime="2026-12-10">Last updated 10 December 2026</time> · Written by the Dilia team</p>
 <p class="lead">{E(p['intro'])}</p>
 {cta}
 {('<h2>Steps</h2><ol class="bsteps">' + steps + '</ol>') if steps else ''}

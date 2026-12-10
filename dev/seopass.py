@@ -9,6 +9,7 @@ the site moves to Cloudflare in Phase 2, GitHub Pages ignores it).
 SITE_URL is https://getdilia.com/ (domain live since 28 Nov 2026; the old GitHub address only redirects to it)."""
 import html, json, pathlib, re
 
+GUIDES_UPDATED = '2026-12-10'   # change only when the guides' content is actually reviewed or edited
 SITE_URL = 'https://getdilia.com/'
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SKIP = {'dev', 'desktop', 'node_modules', '.git', '.github'}
@@ -159,7 +160,8 @@ def build(s, url):
             graph.append(art)
         elif line == 'Guides':
             graph.append({'@type': 'Article', 'headline': name[:110], 'description': desc, 'url': SITE_URL + pub(url), 'image': [image],
-                          'author': {'@type': 'Organization', 'name': 'Dilia'}, 'publisher': {'@type': 'Organization', 'name': 'Dilia'}})
+                          'author': {'@type': 'Organization', 'name': 'Dilia'}, 'publisher': {'@type': 'Organization', 'name': 'Dilia'},
+                          'dateModified': GUIDES_UPDATED})
         elif line in LINES:
             cat = {'Play': 'GameApplication', 'Life': 'LifestyleApplication', 'Calc': 'FinanceApplication'}.get(line, 'UtilitiesApplication')
             graph.append({'@type': 'WebApplication', 'name': name, 'url': SITE_URL + pub(url), 'description': desc, 'applicationCategory': cat,

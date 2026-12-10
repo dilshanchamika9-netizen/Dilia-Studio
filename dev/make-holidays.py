@@ -26,6 +26,7 @@ for cc in codes:
             data[str(y)] = rows
     except Exception as e:
         print('skip', cc, e, file=sys.stderr); continue
+    if cc == 'UK': continue                     # alias of GB: listing both showed "United Kingdom" twice
     if not any(data.values()): continue
     ys = [y for y, v in data.items() if v]; lo, hi = min(ys), max(ys)          # years outside the library's own data come back empty: treat them as "no data", not "no holidays"
     data = {y: v for y, v in data.items() if lo <= y <= hi}

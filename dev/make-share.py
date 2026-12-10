@@ -9,7 +9,7 @@ MARK = '<svg viewBox="0 0 48 48" width="{s}" height="{s}"><defs><linearGradient 
 AREAS = {
     'home': ('', 'Get it done. Your files stay with you.', 'PDF, image, text and QR tools, planners and daily puzzles. Free, in your browser.'),
     'tools': ('Tools', 'Free tools that never upload your files.', 'PDF, image, text, QR and calculators. Everything runs on your device.'),
-    'life': ('Life', 'Time, holidays and trips.', 'Public holidays for 249 countries, time zones, planners and date calculators.'),
+    'life': ('Life', 'Time, holidays and trips.', 'Public holidays for 246 countries and territories, time zones, planners and date calculators.'),
     'play': ('Play', 'New puzzles every day.', 'Daily path, sudoku, solitaire and 40+ games. No sign-up, no download.'),
     'pulse': ('Pulse', 'Tech and business news, from the source.', 'Every story written from filings and official releases, every source listed.'),
     'guides': ('Guides', 'Short, clear how-to guides.', 'Step-by-step help for PDF, image, QR and text tasks.'),

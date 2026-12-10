@@ -73,7 +73,7 @@ function build() {
     select(g, 'vmode', 'I want to', [['add', 'Add VAT to a price'], ['remove', 'Take VAT out of a price']], 'add');
     num(g, 'amt', 'Amount', '1000'); num(g, 'rate', 'VAT rate (%)', '5');
     select(g, 'cur', 'Currency label', CURR, 'AED');
-    g.append(Object.assign(el('p', 'tip wide', 'Rates differ by country and change. Check the rate that applies to you. 5% is the UAE standard rate.')));
+    g.append(Object.assign(el('p', 'tip wide', 'Rates differ by country and change. Check the rate that applies to you. 5% is the UAE standard rate. Results are shown to 2 decimals and are not rounded in between; an invoice or tax return may need rounding per line, so follow your tax authority\'s rule. The same formula applies to goods and services. This is a calculator, not tax advice.')));
   } else if (MODE === 'loan') {
     num(g, 'amt', 'Loan amount', '100000'); num(g, 'rate', 'Interest rate per year (%)', '6');
     num(g, 'term', 'Term', '30'); select(g, 'unit', 'Term in', [['y', 'Years'], ['m', 'Months']], 'y');

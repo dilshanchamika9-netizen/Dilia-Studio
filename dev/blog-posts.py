@@ -243,9 +243,9 @@ dict(slug='redact-pdf-properly', tool='redact-pdf', toolname='Redact PDF', title
  faq=[('Does Edit text remove the old text?', 'No. Edit text covers the old line. Use Redact for anything sensitive.'), ('Can redaction be undone?', 'Not from the saved file. Keep your original in a safe place if you may need it.'), ('Is it private?', 'Yes. Everything happens in your browser.')],
  related=['edit-pdf-text-free', 'protect-pdf-with-password', 'safe-online-pdf-tools']),
 
-dict(slug='compress-image-without-losing-quality', tool='compress-image', toolname='Compress image', title='How to Compress an Image Without Losing Quality (Free, No Upload)',
+dict(slug='compress-image-without-losing-quality', tool='compress-image', toolname='Compress image', title='How to Compress an Image and Keep It Looking Sharp (Free, No Upload)',
  desc='Make JPG, PNG, WebP and GIF files smaller in your browser. Set a quality or a target size. Your images are never uploaded.',
- intro='A photo straight from a phone can be 5 MB or more, which is too heavy for email, forms and web pages. Most of that weight can be removed without any change you can see. With Dilia the work happens in your browser, so your pictures never leave your device.',
+ intro='A photo straight from a phone can be 5 MB or more, which is too heavy for email, forms and web pages. Most of that weight can be removed with no change you can see at normal size. Compression is lossy: a lower quality always loses some detail, so check the result before you send it. With Dilia the work happens in your browser, so your pictures never leave your device.',
  steps=['Open Compress image and drop your pictures on the page. You can add many at once, or drop a whole folder.',
         'Leave "Save as" on "Same as the original" to keep the type, or choose "Smallest of JPG, WebP, PNG" to let the tool pick.',
         'For photos, keep the quality slider around 70 to 80. Or type a number in "Or aim under" to reach a size such as 200 KB.',
@@ -409,7 +409,7 @@ dict(slug='remove-metadata-from-photos', tool='remove-image-metadata', toolname=
 
 dict(slug='create-a-qr-code-free', tool='qr-code-generator', toolname='QR code generator', title='How to Create a QR Code (Free, No Tracking, No Expiry)',
  desc='Make a QR code for a link, text, email, phone and more. Choose colours, add a logo and a frame, and download PNG, SVG, JPG or PDF.',
- intro='A QR code lets people open a link or save a detail by pointing a camera at it. Dilia makes static codes: the information is written into the picture itself. There is no account, no tracking and nothing that can expire, and the code is made in your browser.',
+ intro='A QR code lets people open a link or save a detail by pointing a camera at it. Dilia makes static codes: the information is written into the picture itself. There is no account, no scan tracking by Dilia and nothing in the code that can expire (the page it points to still can change or go offline), and the code is made in your browser.',
  steps=['Open QR code generator and choose what the code should do, for example open a link.',
         'Type or paste the information. The code appears right away.',
         'Open "Colours and shape" to change colours or the dot style. Add a logo or a frame if you like.',

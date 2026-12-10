@@ -557,7 +557,7 @@ def qr_main(t):
         body = ('<div class="qr wrap"><section class="qcard" aria-label="Content">' + (qsel(sel=t['qr']) if not t.get('lock') else '') + '<div id="qfields"></div>' + QDESIGN + '</section>'
           '<aside class="qside"><div class="qbox"><div class="qprev" id="qprev" aria-live="polite"></div><p class="qstat" id="qstat" aria-live="polite"></p><div id="qwarn"></div>' + name_field +
           '<div class="qdl"><button class="btn go" type="button" data-dl="png" disabled>Download PNG</button><button class="btn ghost" type="button" data-dl="svg" disabled>SVG</button><button class="btn ghost" type="button" data-dl="pdf" disabled>PDF</button><button class="btn ghost" type="button" data-dl="jpg" disabled>JPG</button></div>'
-          '<p class="note">Static code: it works forever and never expires. SVG and PDF are print ready.</p>' + safe + '</div></aside></div>')
+          '<p class="note">Static code: the code itself never expires and Dilia does not track scans. The page it opens can still change, move or disappear. SVG and PDF are print ready: print at least 2 cm wide, keep a white border, and test-scan before printing many.</p>' + safe + '</div></aside></div>')
     elif mode == 'bulk':
         body = ('<div class="qr wrap one"><section class="qcard" aria-label="Bulk codes">' + qsel(QBULK, t['qr']) +
           '<div class="qf"><label class="lbl" for="bList">One entry per line</label><textarea id="bList" rows="10" placeholder="https://example.com/one&#10;https://example.com/two"></textarea></div>'
@@ -586,7 +586,7 @@ def qd(id, name, crumb, qr, lead, desc, mode='make', defname='qr-code', lock=0):
     return dict(id=id, name=name, crumb=crumb, kind='qr', qr=qr, mode=mode, lead=lead, desc=desc, defname=defname, lock=lock)
 QRS = [
  qd('qrmain', 'QR code generator', 'QR code generator', 'url', 'Make a QR code for a link, text, Wi-Fi, contact, email and more. Free, no sign-up, no limit.', 'Free QR code generator for links, Wi-Fi, contacts, email, SMS and more. Colours, logo, SVG and PDF. Made in your browser.'),
- qd('qrurl', 'URL to QR code', 'URL to QR code', 'url', 'Turn any web link into a QR code you can print or share.', 'Turn a web link into a QR code. Free, static, never expires.', lock=1),
+ qd('qrurl', 'URL to QR code', 'URL to QR code', 'url', 'Turn any web link into a QR code you can print or share.', 'Turn a web link into a QR code. Free and static: the code does not expire or track scans.', lock=1),
  qd('qrtext', 'Text to QR code', 'Text to QR code', 'text', 'Turn any text into a QR code.', 'Turn text into a QR code. Free and private.', lock=1),
  qd('qrwifi', 'Wi-Fi QR code generator', 'Wi-Fi QR code', 'wifi', 'Guests scan the code and join your Wi-Fi. The password stays in your browser.', 'Make a Wi-Fi QR code. Your password never leaves your device.', lock=1, defname='wifi-qr'),
  qd('qrvcard', 'vCard QR code generator', 'Contact card QR', 'vcard', 'Share your contact details. One scan saves them to the phone.', 'Make a contact card (vCard) QR code for business cards.', lock=1, defname='contact-qr'),

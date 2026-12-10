@@ -15,3 +15,5 @@
 .bcard span{font-size:14px;color:#5b6472;line-height:1.5}
 .bpage .wrap.bwrap{margin:0 auto;padding-top:36px}
 .bpage .crumb{font-size:14px;color:#5b6472}.bpage .crumb span{margin:0 8px}
+
+.bupd{margin:-4px 0 14px;font-size:14px;color:var(--muted)}

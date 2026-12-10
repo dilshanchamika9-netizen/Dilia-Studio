@@ -1,0 +1,21 @@
+# Firefox and Safari-engine (WebKit) smoke test. Not part of the release gate: it reports, and a failure here is a signal to look, not a blocker.
+name: browsers
+on:
+  push: { branches: [staging] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy: { fail-fast: false, matrix: { browser: [firefox, webkit] } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Tools
+        run: |
+          python3 -m pip install --user --break-system-packages --quiet "playwright>=1.49"
+          python3 -m playwright install --with-deps ${{ matrix.browser }}
+      - name: Smoke test
+        run: |
+          python3 dev/tests/serve.py & sleep 2
+          python3 dev/tests/test-browsers.py ${{ matrix.browser }}
