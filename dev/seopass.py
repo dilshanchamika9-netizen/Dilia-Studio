@@ -244,6 +244,7 @@ def run():
     files['robots.txt'] = 'User-agent: *\nAllow: /\nDisallow: /dev/\n\nSitemap: ' + SITE_URL + 'sitemap.xml\n'
     files['_redirects'] = ('# www goes to the bare domain; 301 plan for the old flat addresses (DR-02 D15). Cloudflare Pages reads this file.\n'
                            + 'https://www.getdilia.com/* https://getdilia.com/:splat 301\n'
+                           + '/tools /tools.html 301\n/tools/ /tools.html 301\n'
                            + ''.join(f'{a} {b} 301\n' for a, b in sorted(redirects)))
     files['404.html'] = not_found()
     for n, body in files.items():

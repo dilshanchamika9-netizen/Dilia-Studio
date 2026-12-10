@@ -541,3 +541,8 @@ html.rfocus body>.nav,html.rfocus body>footer,html.rfocus .rwsabout,html.rfocus 
   .rd.focus[data-state=start] .rfbar .rcmd{display:flex;flex:1 1 auto;width:auto}
 }
 :root[data-theme=dark] .rdeck .rbtn.rdt[aria-pressed=true] svg,:root[data-theme=dark] .rdt[aria-pressed=true] .rdi{color:#0b1220}
+/* a tool that starts from other files (Images to PDF, Scan, HTML or AI to PDF) opens with no document */
+.rd.tooling[data-state=start] .rbody{display:flex}
+.rd.tooling[data-state=start] .rstart{display:none}
+.rd.focus.tooling[data-state=start] .rbody>.rtool{display:flex}
+.rd.focus.tooling[data-state=start] .rstart{display:none}

@@ -2,7 +2,7 @@
 (() => {
   const root = document.documentElement;
   try { const at = +sessionStorage.getItem('dilia-opening'); if (at && Date.now() - at < 10000) root.classList.add('opening'); else sessionStorage.removeItem('dilia-opening'); } catch (e) { /* storage blocked */ }   // a PDF was just dropped on Home: the workspace shows "Opening your PDF" until it has the file, not its empty start page
-  try { if (window.parent !== window && new URLSearchParams(location.search).get('app') === '1') root.classList.add('inapp', 'wait'); } catch (e) { /* not framed */ }   // inside the PDF workspace: stay blank until the file is in, so no empty drop screen flashes
+  try { if (window.parent !== window && new URLSearchParams(location.search).get('app') === '1') root.classList.add('inapp'); if (!new URLSearchParams(location.search).get('nodoc')) root.classList.add('wait'); } catch (e) { /* not framed */ }   // inside the PDF workspace: stay blank until the file is in, so no empty drop screen flashes
   // A saved choice wins. With none, the page follows the device setting (light or dark) and changes with it.
   const mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null; let saved = null;
   try { saved = localStorage.getItem('dilia-theme'); } catch (e) { /* storage blocked: follow the device */ }

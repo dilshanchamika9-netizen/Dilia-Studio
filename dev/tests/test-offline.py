@@ -1,4 +1,4 @@
-"""Installed Dilia PDF app, no internet: all 44 tools open from the offline copy (no failed request), and a tool really runs (Grayscale, Compress)."""
+"""Installed Dilia PDF app, no internet: all 53 tools open from the offline copy (no failed request), and a tool really runs (Grayscale, Compress)."""
 import asyncio, pathlib
 from playwright.async_api import async_playwright
 B = 'http://localhost:8766/'; FX = pathlib.Path(__file__).resolve().parent / 'fixtures'
@@ -20,7 +20,7 @@ async def main():
         pg.on('response', lambda r: failed.append(f'{r.status} ' + r.url.replace(B, '')) if r.status >= 400 else None)
         await pg.reload(); await pg.wait_for_timeout(2000)
         await pg.set_input_files('input[type=file]', str(FX / 'ten.pdf')); await pg.wait_for_selector('[data-state=doc]', timeout=20000); await pg.wait_for_timeout(1500)
-        ids = await pg.evaluate('window.__reader.appTools()'); ck('44 tools listed', len(ids) == 44, len(ids))
+        ids = await pg.evaluate('window.__reader.appTools()'); ck('53 tools listed', len(ids) == 53, len(ids))
         bad = {}
         for i in ids:
             failed.clear()

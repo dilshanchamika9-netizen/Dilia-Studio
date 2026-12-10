@@ -54,7 +54,7 @@
   const shell = el('div', 'tws'); shell.id = 'tws';
   const bar = el('div', 'twbar');
   const q = el('button', 'twq'); q.type = 'button'; q.setAttribute('data-palette', ''); q.setAttribute('aria-keyshortcuts', 'Control+K');
-  q.append(icon(IC.search), el('span', '', 'Search ' + Object.values(G).reduce((n, g) => n + g.all.length, 0) + ' tools or type an action'), el('kbd', '', 'Ctrl K'));
+  q.append(icon(IC.search), el('span', '', 'Search ' + Object.values(G).reduce((n, g) => n + g.all.length, 0) + ' tools'), el('kbd', '', 'Ctrl K')); q.setAttribute('aria-label', 'Search tools or type an action');
   const tabsEl = el('div', 'twtabs'); tabsEl.setAttribute('role', 'group'); tabsEl.setAttribute('aria-label', 'Open tools');
   const add = el('button', 'twadd', '+'); add.type = 'button'; add.title = 'Open another tool'; add.setAttribute('aria-label', 'Open another tool');
   const priv = el('span', 'twpriv'); priv.append(el('b'), document.createTextNode('On this device · nothing uploaded'));
@@ -238,7 +238,7 @@
     kitTabs.textContent = '';
     Object.values(G).forEach(g => {
       const b = paint(el('button', 'tdtab'), g); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', cur === g ? 'true' : 'false');
-      const r = el('span', 'tdk'); r.append(icon(g.ic)); b.append(r, el('span', '', g.label));
+      const r = el('span', 'tdk'); r.append(icon(g.ic)); b.append(r, el('span', '', { qr: 'QR', calc: 'Calc' }[g.id] || g.label)); b.title = g.title;
       b.addEventListener('click', () => { if (cur === g) { showHome(g.id); return; } deckCat = null; const first = st.tabs.slice().reverse().find(x => kitOf(x) === g); if (first) activate(first); else showHome(g.id); });
       kitTabs.append(b);
     });
@@ -289,7 +289,9 @@
     flowIn.append(drop);
     if (id && targets(id).length) flowIn.append(el('h3', '', 'Send the result to'), sendButtons(id));
     const res = id && lastResult.get(id);
-    foot.classList.toggle('on', !!(res && res.blob));
+    const txt = id && kitOf(id).id === 'text' && (items.get(id) || []).some(x => x.kind === 'text' && x.words);
+    foot.classList.toggle('on', !!((res && res.blob) || txt));
+    if (txt && !(res && res.blob) && targets(id).length) foot.append(el('span', 'h', 'Send your text to'), sendButtons(id));
     if (res && res.blob) {
       const ok = el('span', 'tnok'); ok.append(el('b', '', 'Saved'), document.createTextNode(' ' + res.name + ' · ' + kb(res.blob.size)));
       foot.append(ok); if (targets(id).length) foot.append(el('span', 'h', 'Next'), sendButtons(id));

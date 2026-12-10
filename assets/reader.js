@@ -9,7 +9,7 @@ const icon = d => { const s = document.createElementNS('http://www.w3.org/2000/s
 const PX = 96 / 72;                                  // 100% = actual printed size on a 96 dpi screen
 const MAXF = 500 * 1048576, MAXPX = 16e6, KEEP = 14, GAP = 12;
 const WS = { tool: (document.getElementById('rd') || {}).dataset ? document.getElementById('rd').dataset.tool || null : null, done: false, title: document.title };   // a PDF tool address (/merge-pdf/) opens this workspace with that tool ready
-const MULTI = new Set(['merge', 'mix', 'compare']);   // tools that take several PDFs at once
+const MULTI = new Set(['merge', 'mix', 'compare', 'rename', 'batch']);   // tools that take several PDFs at once
 const app = $('#rd'), view = $('#rview'), tabsEl = $('#rtabs'), panel = $('#rspanel'), dlg = $('#rdlg'), pick = $('#rpick');
 const zoomSel = $('#rZoom'), laySel = $('#rLayout'), pgIn = $('#rPg'), pgsEl = $('#rPgs'), findBar = $('#rfind'), q = $('#rq');
 const tabs = []; let T = null, uid = 0;
@@ -865,12 +865,13 @@ function drawMeas(t, p) {
    this window and sends PDF results back. Messages are accepted only from that frame on this origin. */
 const APPTOOLS = [
   ['Edit and review', ['edit', 'annotate', 'forms', 'sign', 'add', 'redact', 'makeform']],
-  ['Pages', ['reorder', 'delete', 'rotate', 'crop', 'insert', 'extract', 'split', 'resize', 'flip', 'nup']],
+  ['Pages', ['reorder', 'delete', 'rotate', 'crop', 'insert', 'extract', 'split', 'resize', 'flip', 'nup', 'booklet', 'poster']],
   ['Stamp and number', ['watermark', 'number', 'headfoot', 'bates', 'bookmarks', 'overlay']],
   ['Protect and optimise', ['compress', 'protect', 'unlock', 'flatten', 'cleaner', 'meta', 'ocr', 'linearize', 'grayscale', 'repair', 'noannot', 'deskew']],
-  ['Combine and convert', ['pdf2word', 'pdf2ppt', 'merge', 'mix', 'pdf2img', 'text', 'table', 'extractimg', 'compare']]
+  ['Combine and convert', ['pdf2word', 'pdf2ppt', 'merge', 'mix', 'pdf2img', 'pdf2png', 'text', 'table', 'extractimg', 'compare', 'img2pdf', 'scan', 'html2pdf', 'ai2pdf', 'rename', 'batch']]
 ];
-const NEWDOC = new Set(['extract', 'merge', 'mix', 'nup', 'split', 'pdf2img', 'pdf2word', 'pdf2ppt', 'text', 'table', 'extractimg', 'compare']);   // results open as a new document
+const NEWDOC = new Set(['extract', 'merge', 'mix', 'nup', 'split', 'pdf2img', 'pdf2word', 'pdf2ppt', 'text', 'table', 'extractimg', 'compare', 'booklet', 'poster', 'pdf2png', 'rename', 'batch', 'img2pdf', 'scan', 'html2pdf', 'ai2pdf']);
+const NODOC = new Set(['img2pdf', 'scan', 'html2pdf', 'ai2pdf']);   // tools that make a new PDF from other files: they open with no document   // results open as a new document
 const TOOLDEF = {}; (window.DILIA_TOOLS || []).forEach(([, list]) => list.forEach(x => { TOOLDEF[x.id] = x; }));
 const tool = { box: null, frame: null, host: null, seq: 0, t: null, id: null, sent: false };
 /* Stage B: tools run inside the workspace (assets/host.js) instead of in a frame. Switched on per tool while each family is moved;
@@ -918,11 +919,12 @@ async function leaveTool(next) {         // switching away from an open tool los
   if (r === 'ok') { closeTool(); return true; } return false;
 }
 async function openTool(id, focus, extra) {
-  const d = TOOLDEF[id]; if (!d || !T) return;
+  const d = TOOLDEF[id]; if (!d || (!T && !NODOC.has(id))) return;
   if (tool.id === id && toolOpen() && !focus) return;
   if (!(await leaveTool(id))) return;
   closeReady(); toolBox(); tool.t = T; tool.id = id; tool.sent = false; tool.focus = focus || null; tool.extra = extra || [];
-  $('#rToolTitle').textContent = d.name + ': ' + T.name;
+  $('#rToolTitle').textContent = T && !NODOC.has(id) ? d.name + ': ' + T.name : d.name;
+  { const bb = $('#rToolBack'); if (bb) bb.textContent = T ? 'Back to document' : 'Close'; }
   const body = $('#rToolBody'); body.textContent = '';
   const seq = ++tool.seq;
   if (native(id)) {
@@ -935,17 +937,18 @@ async function openTool(id, focus, extra) {
   toolBox().hidden = false; app.classList.add('tooling'); placeBack(); if (window.__dfx) window.__dfx.sync();
   if (innerHeight < 1000 && dk.open && !tool.folded) { tool.folded = true; setDeck(false, true); }    // short screen: the page gets the height; the button row comes back with the document
 }
-function frameTool(d, body) { const f = el('iframe', 'rtoolf'); f.title = d.name; f.addEventListener('load', () => { try { if (app.classList.contains('focus')) f.contentDocument.documentElement.classList.add('infocus'); } catch (e) { /* other origin */ } if (window.__dfx) window.__dfx.watchGo(); }); f.src = '../' + d.slug + '/app/?app=1'; tool.frame = f; body.append(f); }
+function frameTool(d, body) { const f = el('iframe', 'rtoolf'); f.title = d.name; f.addEventListener('load', () => { try { if (app.classList.contains('focus')) f.contentDocument.documentElement.classList.add('infocus'); } catch (e) { /* other origin */ } if (window.__dfx) window.__dfx.watchGo(); }); f.src = '../' + d.slug + '/app/?app=1' + (NODOC.has(d.id) ? '&nodoc=1' : ''); tool.frame = f; body.append(f); }
 function closeFrame() { tool.seq++; tool.mounting = false; if (tool.host) { tool.host.close(); tool.host = null; } if (tool.frame) { tool.frame.src = 'about:blank'; tool.frame.remove(); tool.frame = null; } }
 function closeTool() { const had = !!(tool.host || tool.mounting); closeFrame(); if (had && T) { T.pages.forEach(p => { if (p.vis) want(T, p); }); pump(T); } if (tool.box) tool.box.hidden = true; tool.t = null; app.classList.remove('tooling'); if (tool.folded) { tool.folded = false; setDeck(true, true); } if (window.__dfx) window.__dfx.sync(); view.focus(); }
 async function toolFile(h, t) {          // the open tool gets the document (frame: by message; native: handed over directly)
+  if (NODOC.has(tool.id)) { tool.sent = true; return; }       // these tools start from images or other files, not from the open PDF
   if (!t || !tabs.includes(t) || tool.sent) return;
   tool.sent = true; const ses = EDITORS.has(tool.id) ? liveSession(t) : null;
     const bytes = ses ? ses.base.slice(0) : await t.file.arrayBuffer();     // reopened edits start again from the file before Apply
     const session = ses ? { state: ses.state, blanks: ses.blanks, used: ses.used, seq: ses.seq, imgs: ses.imgs, focus: tool.focus } : null;
     const extra = []; for (const f of tool.extra || []) { try { extra.push({ name: f.name, mod: f.lastModified, bytes: await f.arrayBuffer() }); } catch (x) { /* skip */ } }
   if ((!tool.frame && tool.host !== h) || tool.t !== t) return;      // the tool was closed while the file was being read
-  const msg = { type: 'dilia-file', name: t.name, mod: t.mod, act: NEWDOC.has(tool.id) ? (['extract', 'merge', 'mix', 'nup'].includes(tool.id) ? 'new' : 'download') : 'replace', bytes, session, extra };
+  const msg = { type: 'dilia-file', name: t.name, mod: t.mod, act: NEWDOC.has(tool.id) ? (['extract', 'merge', 'mix', 'nup', 'booklet', 'poster'].includes(tool.id) ? 'new' : 'download') : 'replace', bytes, session, extra };
   if (h) h.receive(msg); else tool.frame.contentWindow.postMessage(msg, location.origin, [bytes, ...extra.map(x => x.bytes)]);
 }
 addEventListener('message', async e => {
@@ -954,7 +957,9 @@ addEventListener('message', async e => {
   else if (e.data.type === 'dilia-result') toolResult(e.data);
 });
 async function toolResult(data) {
-  const t = tool.t; if (!t || !tabs.includes(t) || !data || !(data.bytes instanceof ArrayBuffer)) return;
+  const t = tool.t; if (!data || !(data.bytes instanceof ArrayBuffer)) return;
+  if (NODOC.has(tool.id)) { const id = tool.id, name = String(data.name || 'document.pdf').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_'); closeTool(); const nt = await openOne(new File([data.bytes], name, { type: 'application/pdf', lastModified: Date.now() }), null, { dirty: true }); if (nt) { nt.lastTool = id; showReady(nt, id, null); } return; }
+  if (!t || !tabs.includes(t)) return;
   const e = { data };
   {
     const id = tool.id, name = String(e.data.name || t.name).replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_');
@@ -1203,6 +1208,7 @@ addEventListener('drop', async e => {
   openFiles(list);
 });
 if (!DESK && window.DiliaWarm && /^(edit|annotate|forms|sign|add|redact)$/.test(WS.tool || '')) DiliaWarm.run(true);
+if (WS.tool && NODOC.has(WS.tool) && TOOLDEF[WS.tool]) setTimeout(() => { if (!T && !toolOpen()) { WS.done = true; openTool(WS.tool); } }, 0);   // Images to PDF and the like open their tool straight away
 if (WS.tool && !WS.done && TOOLDEF[WS.tool] && native(WS.tool)) DiliaHost.preload(TOOLDEF[WS.tool].slug);   // the tool of this address gets ready while the document opens   // the editor downloads while the document view draws
 if (!DESK && window.DiliaHandoff) (async () => {     // a PDF dropped or chosen on Home arrives here and opens (with the tool, on a tool address)
   const clear = () => { document.documentElement.classList.remove('opening'); try { sessionStorage.removeItem('dilia-opening'); } catch (e) { /* storage blocked */ } };
@@ -1326,7 +1332,7 @@ const VIEWP = [['rFind', 'Search'], ['rReadMode', 'Read mode'], ['rFull', 'Full 
 function toolBtn(id, c) {
   const d = TOOLDEF[id], b = el('button', 'rdt ' + (c || '')); b.type = 'button'; b.dataset.tool = id; b.title = d.desc ? d.name + ': ' + d.desc : d.name;
   const ic = el('span', 'rdi'); ic.innerHTML = window.diliaIcon ? diliaIcon(d.icon) : ''; b.append(ic, el('span', 'rdl', d.short || d.name));
-  b.addEventListener('click', () => { if (!T) { WS.tool = id; WS.done = false; markWs(); openPicker(); return; } openTool(id); });
+  b.addEventListener('click', () => { if (!T && !NODOC.has(id)) { WS.tool = id; WS.done = false; markWs(); openPicker(); return; } openTool(id); });
   b.addEventListener('contextmenu', e => { e.preventDefault(); togglePin(id); });
   let lp = 0; b.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') lp = setTimeout(() => { lp = -1; togglePin(id); }, 550); });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(k => b.addEventListener(k, () => { if (lp > 0) clearTimeout(lp); }));

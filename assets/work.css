@@ -351,3 +351,9 @@ html[data-theme=dark] .go:not([disabled]){background:#f3f5fa;color:#0b1220}
 .infocus .ed .board{gap:0;row-gap:0}
 .infocus .ed .pages{padding-top:8px}
 .infocus .ed .pblk:first-child>.pgapw{margin-top:-6px;margin-bottom:-6px}
+/* until a file is in, the drop stage gets the whole width: no empty numbers beside it (owner, 10 Dec 2026) */
+#ws[data-state=empty]{grid-template-columns:minmax(0,1fr)!important}
+#ws[data-state=empty]>.side{display:none}
+#ws[data-state=empty] .dropzone{min-height:clamp(300px,54vh,600px)}
+details.cnote{margin:4px 0 0;font-size:13px;color:var(--muted)}details.cnote summary{cursor:pointer;list-style:none}details.cnote summary::-webkit-details-marker{display:none}
+details.cnote summary:after{content:" More";color:var(--magenta-deep,#c2006a);font-weight:600}details.cnote[open] summary:after{content:" Less"}details.cnote p{margin:6px 0 0}

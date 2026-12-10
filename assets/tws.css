@@ -279,3 +279,9 @@ button.twfile{cursor:pointer}button.twfile:hover{border-color:var(--ink)}
 @media(max-width:760px){.twpane #ws:not([data-state=empty]) .side .go{position:fixed}}
 .twpane[data-tool^=px] .side .sum{grid-template-columns:1fr 1fr}.twpane[data-tool^=px] .side .sum>div:nth-child(2){display:none}
 :root[data-theme=dark] .tdt:not([aria-pressed=true]) .tdi,:root[data-theme=dark] .tdk{background:#1a2440}
+.tdt{width:auto;min-width:70px;max-width:96px;padding-left:5px;padding-right:5px}.tdl{max-width:90px}
+.tdk1 .twq{width:200px}
+.tdk1 .twq{width:228px}
+@media(max-width:1100px){.tdk1 .twq{width:44px;padding:0;justify-content:center}}
+@media(max-width:760px){.tdk1 .twq{width:38px;height:34px;flex:none}.tdkits{flex:1 1 0}}
+@media(max-width:760px){.tdk1 .twq{display:none!important}.tdkits{flex:1 1 100%}.tdkits .tdtab{padding:6px 8px;gap:5px}}
