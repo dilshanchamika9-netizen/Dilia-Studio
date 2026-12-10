@@ -143,3 +143,139 @@ button.twfile{cursor:pointer}button.twfile:hover{border-color:var(--ink)}
 :root[data-theme=dark] .twdrop{background:#131b30}
 :root[data-theme=dark] .twfil button.on,:root[data-theme=dark] .twchips button.on{background:#f4f6fb;color:#0b1220}
 :root[data-theme=dark] .twtab.on{box-shadow:0 0 0 1.5px #f4f6fb}
+/* ===== command deck (owner approved 10 Dec 2026): replaces the rail, the tool tabs and the right panel ===== */
+.twrail,.twflow,.twtabs,.twadd,.twchips,.twdock,.twsheet{display:none!important}
+.twbody{display:block}
+.twdeck{position:sticky;top:0;z-index:30;background:#ffffffeb;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.twdeck:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,var(--hue,var(--cyan)),var(--magenta) 55%,transparent);opacity:.55;pointer-events:none}
+.tdk1{display:flex;align-items:center;gap:10px;padding:8px clamp(12px,2vw,24px) 6px}
+.tdk1 .twq{width:250px;height:38px}
+.tdtabs{display:flex;gap:2px;padding:3px;border-radius:12px;background:#eef0f5;min-width:0;overflow-x:auto;scrollbar-width:none;flex:none}
+.tdcats{flex:0 1 auto}
+.tdtab{display:flex;align-items:center;gap:7px;border:0;background:none;font:600 13.5px var(--font);color:var(--muted);padding:6px 12px;border-radius:9px;white-space:nowrap;cursor:pointer;text-decoration:none}
+.tdtab:hover{color:var(--ink)}
+.tdtab[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0b122026}
+.tdk{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--tint,#fde8f2);color:var(--hue,var(--magenta-deep))}
+.tdpdf .tdk{background:#fde8f2;color:var(--magenta-deep,#c2006a)}
+.tdk svg,.tdi svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tdk svg{width:14px;height:14px}
+.tdk1 .twpriv{margin-left:auto}
+.tdk2{display:flex;align-items:stretch;gap:8px;padding:0 clamp(12px,2vw,24px) 8px;overflow-x:auto;scrollbar-width:thin}
+.tdisl{display:flex;flex-direction:column;flex:none;background:#fff;border:1px solid #eceef4;border-radius:14px;padding:4px 4px 2px}
+.tdrow{display:flex;gap:2px}
+.tdil{font-size:11.5px;color:var(--muted);text-align:center;padding:1px 0 2px;white-space:nowrap}
+.tdsep{width:1px;background:var(--line);margin:6px 0;flex:none}
+.tdt{display:flex;flex-direction:column;align-items:center;gap:4px;width:78px;padding:5px 2px 4px;border:0;background:none;border-radius:11px;font:500 12.5px/1.15 var(--font);color:var(--ink);cursor:pointer;position:relative;flex:none}
+.tdt:hover{background:#0b12200a}
+.tdt:focus-visible{outline:2px solid var(--magenta);outline-offset:-2px}
+.tdi{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--tint,#f2f4f8);color:var(--hue,var(--ink));transition:transform .15s,box-shadow .15s}
+.tdi svg{width:20px;height:20px}
+.tdt:hover .tdi{transform:translateY(-1px);box-shadow:0 8px 18px -10px var(--hue,#0b1220)}
+.tdt[aria-pressed=true] .tdi{background:linear-gradient(135deg,var(--hue,var(--cyan)),var(--magenta));color:#fff;box-shadow:0 10px 22px -10px var(--magenta)}
+.tdt[aria-pressed=true]{color:var(--ink);font-weight:600}
+.tdl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:center;max-width:74px}
+.tdall .tdi{background:#f2f4f8;color:var(--ink)}
+/* the stage: one tool, the whole width */
+.twmain{max-width:1600px;margin:0 auto;width:100%;box-sizing:border-box;padding:18px clamp(14px,2.6vw,40px) 36px;gap:12px}
+.twpane .ws-head{margin:0 0 12px}
+.twpane .ws-head h1,.twhd h1,.twhd .t1{font-size:28px}
+.twpane .ws-head .lead{font-size:15px;max-width:900px}
+/* image and file tools: one big drop stage until a file is in; then a large preview and a settings panel */
+.twpane #ws{gap:18px}
+.twpane #ws[data-state=empty]{grid-template-columns:minmax(0,1fr)}
+.twpane #ws[data-state=empty] .side{display:none}
+.twpane #ws[data-state=empty] .dropzone{min-height:clamp(300px,54vh,600px);border-radius:26px}
+.twpane #ws:not([data-state=empty]){grid-template-columns:minmax(0,1fr) 360px}
+.twpane #ws:not([data-state=empty]) .side{position:sticky;top:150px;align-self:start}
+.twpane .side .optbar.inside{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 14px;padding:14px 0 0;border:0;border-top:1px solid var(--line);background:none;box-shadow:none}
+.twpane .side .optbar.inside .optfield{min-width:0;width:auto}
+.twpane .side .optbar.inside .optfield:has(input[type=range]),.twpane .side .optbar.inside .tip{grid-column:1/-1}
+.twpane .side .optbar.inside .tip{margin:0;font-size:12.5px}
+.twpane .side .optbar.inside select,.twpane .side .optbar.inside .name{width:100%}
+.twpane .side .sum dd{font-size:20px}
+.twpane .board .grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+/* QR: the code and its download button stay in view while you type */
+.twpane .qr{grid-template-columns:minmax(0,1fr) minmax(320px,440px);gap:18px;max-width:none}
+.twpane .qr>.qside{position:sticky;top:150px;align-self:start}
+/* calculators and text: wide input, result beside it */
+.twpane .tx{max-width:none;gap:18px}
+.twpane .tx:not(.calc){grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.twpane .tx.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}
+.twpane .tx.calc>.tcard:last-child{position:sticky;top:150px}
+.twpane .tx textarea{min-height:clamp(240px,42vh,520px)}
+/* next step: only after a result */
+.twfoot{display:none!important}
+.twfoot.on{display:flex!important;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(120deg,var(--hue,var(--cyan)),var(--magenta)) border-box;border:1.5px solid transparent;box-shadow:0 18px 36px -24px var(--magenta)}
+.tnok{font-size:14px;color:var(--text)}.tnok b{color:#0f7a43;margin-right:4px}
+.twfoot .h{margin-left:auto}
+/* toolkit home under the deck */
+.twgal{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.twt small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.twt kbd{font-size:11px}
+@media(max-width:1100px){.tdk1 .twpriv{display:none}.tdk1 .twq{width:44px;padding:0;justify-content:center}.tdk1 .twq>span,.tdk1 .twq kbd{display:none}
+  .twpane #ws:not([data-state=empty]){grid-template-columns:minmax(0,1fr) 320px}}
+@media(max-width:760px){
+  .twdeck{position:sticky;top:0}
+  .tdk1{flex-wrap:wrap;padding:6px 10px 4px;gap:6px}.tdk1 .twq{display:flex!important;order:2;width:38px;height:34px}
+  .tdkits{order:1;flex:1 1 calc(100% - 50px)}.tdcats{order:3;flex:1 1 100%}
+  .tdtab{padding:6px 10px;font-size:13px}.tdk{width:20px;height:20px}
+  .tdk2{padding:0 10px 6px}.tdt{width:68px}.tdi{width:40px;height:40px}.tdall,.tdsep{display:none}
+  .twmain{padding:12px 12px 96px}
+  .twpane .ws-head h1,.twhd h1,.twhd .t1{font-size:22px}.twpane .ws-head .lead{font-size:13.5px}
+  .twpane #ws:not([data-state=empty]){grid-template-columns:minmax(0,1fr)}
+  .twpane #ws[data-state=empty] .dropzone{min-height:46vh}
+  .twpane #ws:not([data-state=empty]) .side{position:static}
+  .twpane #ws:not([data-state=empty]) .side .go{position:fixed;left:12px;right:12px;bottom:12px;width:auto;z-index:45;box-shadow:0 16px 34px -14px #0b1220aa}
+  .twpane .qr{grid-template-columns:minmax(0,1fr)}.twpane .qr>.qside{position:static}
+  .twpane .tx:not(.calc),.twpane .tx.calc{grid-template-columns:minmax(0,1fr)}.twpane .tx.calc>.tcard:last-child{position:static}
+  .twfoot.on{flex-wrap:wrap}.twfoot .h{margin-left:0}
+  .twgal{grid-template-columns:1fr 1fr}
+}
+:root[data-theme=dark] .twdeck{background:#0b1120eb}
+:root[data-theme=dark] .tdtabs{background:#131b30}
+:root[data-theme=dark] .tdtab[aria-selected=true]{background:#24304d;color:#f4f6fb}
+:root[data-theme=dark] .tdisl{background:#0f1628;border-color:#1e2944}
+:root[data-theme=dark] .tdall .tdi{background:#1a2440;color:#f4f6fb}
+:root[data-theme=dark] .tdt:hover{background:#ffffff0d}
+:root[data-theme=dark] .twfoot.on{background:linear-gradient(#131b30,#131b30) padding-box,linear-gradient(120deg,var(--hue,var(--cyan)),var(--magenta)) border-box}
+/* deck tuning after the first look: tabs never squash, a lower deck, big single preview, button always in reach */
+.tdtab{flex:none}
+.tdil{display:none}
+.tdisl{padding:4px}
+.tdk1{padding-top:7px;padding-bottom:5px}
+.tdk2{padding-bottom:7px}
+.tdt{width:74px;gap:3px;padding:4px 2px 3px}
+.tdi{width:34px;height:34px;border-radius:11px}.tdi svg{width:18px;height:18px}
+.tdall{width:58px}
+@media(max-width:1439px){.tdk1 .twpriv{display:none}}
+.twpane .ws-head{margin:0 0 10px}
+.twpane .ws-head h1,.twhd h1,.twhd .t1{font-size:26px}
+.twpane .ws-head .lead{margin-top:4px;font-size:14.5px}
+.twpane .board .grid:has(>:only-child){grid-template-columns:minmax(0,1fr)}
+.twpane .board .grid:has(>:only-child)>*{max-width:none}
+.twpane .board .grid:has(>:only-child) img,.twpane .board .grid:has(>:only-child) canvas{max-height:min(52vh,560px);width:auto;max-width:100%;margin:0 auto;display:block;object-fit:contain}
+.twpane #ws:not([data-state=empty]) .side{top:140px;max-height:calc(100vh - 156px);overflow:auto;scrollbar-width:thin}
+.twpane #ws:not([data-state=empty]) .side .go{position:sticky;bottom:0;z-index:2;box-shadow:0 -14px 18px -6px #fff}
+.twpane .side .sum{margin-bottom:6px}.twpane .side .sum>div{padding:8px 10px}
+.twpane .side h2{font-size:18px;margin:0 0 10px}
+.twpane .qr>.qside{top:140px;max-height:calc(100vh - 156px);overflow:auto;scrollbar-width:thin}
+.twpane .qr .qprev{max-height:min(46vh,420px)}
+.twpane .qr .qprev canvas,.twpane .qr .qprev img,.twpane .qr .qprev svg{max-height:min(40vh,380px);width:auto}
+:root[data-theme=dark] .twpane #ws:not([data-state=empty]) .side .go{box-shadow:0 -14px 18px -6px #131b30}
+@media(max-width:760px){
+  .tdkits,.tdcats{flex:1 1 100%}.tdk1 .twq{order:0}.tdkits{flex:1 1 calc(100% - 46px)}
+  .tdt{width:64px}.tdi{width:38px;height:38px}
+  .twpane #ws:not([data-state=empty]) .side{max-height:none;overflow:visible}
+  .twpane #ws:not([data-state=empty]) .side .go{position:fixed;bottom:12px;box-shadow:0 16px 34px -14px #0b1220aa}
+  .twpane .qr>.qside{max-height:none;overflow:visible}
+}
+.twpane .side h2{display:none}
+.twset{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font:700 11px var(--font);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.twpane .side .optbar.inside{border-top:0;padding-top:6px;margin-top:0}
+.twpane #ws:not([data-state=empty]) .side .go{position:static;box-shadow:none}
+.twpane .qr .qbox{display:flex;flex-direction:column;gap:10px}
+.twpane .qr .qbox>.qprev{order:0;padding:10px}.twpane .qr .qbox>.qdl{order:1}.twpane .qr .qbox>.field{order:2}.twpane .qr .qbox>*:not(.qprev):not(.qdl):not(.field){order:3}
+.twpane .qr .qprev canvas,.twpane .qr .qprev img,.twpane .qr .qprev svg{max-height:min(34vh,300px)}
+@media(max-width:760px){.twpane #ws:not([data-state=empty]) .side .go{position:fixed}}
+.twpane[data-tool^=px] .side .sum{grid-template-columns:1fr 1fr}.twpane[data-tool^=px] .side .sum>div:nth-child(2){display:none}
+:root[data-theme=dark] .tdt:not([aria-pressed=true]) .tdi,:root[data-theme=dark] .tdk{background:#1a2440}

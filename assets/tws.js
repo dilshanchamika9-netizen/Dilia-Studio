@@ -64,7 +64,12 @@
   const rail = el('nav', 'twrail'); rail.setAttribute('aria-label', 'Toolkits'); const railIn = el('div', 'in'); rail.append(railIn);
   const stage = el('div', 'twmain');
   const flow = el('aside', 'twflow'); flow.setAttribute('aria-label', 'Files and next steps'); const flowIn = el('div', 'in'); flow.append(flowIn);
-  bodyEl.append(rail, stage, flow); shell.append(bar, bodyEl);
+  /* command deck (owner approved 10 Dec 2026): toolkits and every tool of the open toolkit one tap away, like the PDF workspace ribbon */
+  const deck = el('div', 'twdeck'), dk1 = el('div', 'tdk1'), dk2 = el('div', 'tdk2');
+  const kitTabs = el('div', 'tdtabs tdkits'); kitTabs.setAttribute('role', 'tablist'); kitTabs.setAttribute('aria-label', 'Toolkits');
+  const catTabs = el('div', 'tdtabs tdcats'); catTabs.setAttribute('role', 'tablist'); catTabs.setAttribute('aria-label', 'Groups');
+  dk1.append(q, kitTabs, catTabs, priv); deck.append(dk1, dk2);
+  bodyEl.append(stage); shell.append(deck, bodyEl);
   const home = el('section', 'twhome'); home.hidden = true; home.setAttribute('aria-label', 'Toolkit');
   const foot = el('div', 'twfoot');                       // narrow screens: Send to sits under the tool
   const dock = el('nav', 'twdock'); dock.setAttribute('aria-label', 'Workspace');
@@ -127,7 +132,14 @@
     const g = kitOf(id); paint(box, g);
     const h1 = box.querySelector('.ws-head h1'); if (h1 && !h1.querySelector('.twgrad')) { const w = h1.textContent.trim().split(/\s+/); if (w.length > 1) { h1.textContent = ''; h1.append(el('span', 'twgrad', w[0]), document.createTextNode(' ' + w.slice(1).join(' '))); } }
     const head = box.querySelector('.ws-head > div') || box.querySelector('.ws-head'); const c = catOf(id);
-    if (head && c && !head.querySelector('.twrel')) {
+    const ob = box.querySelector('#ws .board > .optbar'), si = box.querySelector('#ws .side-in');
+    if (ob && si && !si.contains(ob)) {                // settings sit under the button, so name and button stay in view
+      ob.classList.add('inside'); const sum = si.querySelector('.sum'), lab = el('p', 'twset', 'Settings');
+      const after = si.querySelector('.done') || si.querySelector('.note') || si.querySelector('.go');
+      if (sum) [si.querySelector('.field'), si.querySelector('.go'), si.querySelector('.note'), si.querySelector('.done')].filter(Boolean).reverse().forEach(n => sum.after(n));
+      const last = si.querySelector('.done') || si.querySelector('.note') || si.querySelector('.go'); (last || after).after(lab); lab.after(ob);
+    }
+    if (false && head && c && !head.querySelector('.twrel')) {
       const rel = el('div', 'twrel'); c[1].filter(x => x !== id).slice(0, 4).forEach(x => { const a = el('a', '', TOOLS[x].name); a.href = urlOf(x); rel.append(a); });
       if (rel.children.length) head.append(rel);
     }
@@ -136,7 +148,12 @@
     if (!TOOLS[id] || !kitOf(id)) return;
     if (EXT.has(id)) { location.href = urlOf(id); return; }
     if (!st.tabs.includes(id)) st.tabs.push(id);
-    st.active = id; keep(); drawTabs(); closeSheet();
+    while (st.tabs.length > 5) {                                   // keep the last five tools in memory; older ones close quietly
+      const old = st.tabs.find(x => x !== id && x !== here); if (!old) break;
+      const op = panes.get(old); if (op && op.host) { op.host.close(); op.el.remove(); panes.delete(old); items.delete(old); lastResult.delete(old); }
+      st.tabs.splice(st.tabs.indexOf(old), 1);
+    }
+    st.active = id; deckCat = null; keep(); drawTabs(); closeSheet();
     home.hidden = true;
     panes.forEach((p, k) => { p.el.hidden = k !== id; });
     document.documentElement.classList.toggle('tws-off', !!here && id !== here);   // this page's own tool ignores page-wide drops and pastes while hidden
@@ -196,6 +213,7 @@
   /* ---------- rail and chips ---------- */
   const current = () => st.active ? kitOf(st.active) : G[homeKit] || G[hub] || kitOf(here);
   function drawRail() {
+    drawDeck();
     railIn.textContent = ''; railIn.append(el('p', 'twh', 'Toolkits'));
     const cur = current();
     Object.values(G).forEach(g => {
@@ -211,6 +229,31 @@
     });
     const pdf = el('a', 'twpdf'); pdf.href = ROOT + 'pdf-reader/'; const r = el('span', 'ring'); r.append(icon(IC.pdf)); const s = el('span'); s.append(document.createTextNode('PDF tools'), el('small', '', 'Open the PDF workspace →'));
     pdf.append(r, s); railIn.append(pdf);
+  }
+  let deckCat = null;
+  function drawDeck() {
+    const cur = current(); if (!cur) return;
+    const ac = st.active && kitOf(st.active) === cur ? (catOf(st.active) || [])[0] : null;
+    if (!deckCat || !cur.cats.some(c => c[0] === deckCat)) deckCat = ac || homeCat || cur.cats[0][0];
+    kitTabs.textContent = '';
+    Object.values(G).forEach(g => {
+      const b = paint(el('button', 'tdtab'), g); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', cur === g ? 'true' : 'false');
+      const r = el('span', 'tdk'); r.append(icon(g.ic)); b.append(r, el('span', '', g.label));
+      b.addEventListener('click', () => { if (cur === g) { showHome(g.id); return; } deckCat = null; const first = st.tabs.slice().reverse().find(x => kitOf(x) === g); if (first) activate(first); else showHome(g.id); });
+      kitTabs.append(b);
+    });
+    const pdf = el('a', 'tdtab tdpdf'); pdf.href = ROOT + 'pdf-reader/'; const pr = el('span', 'tdk'); pr.append(icon(IC.pdf)); pdf.append(pr, el('span', '', 'PDF'));
+    kitTabs.append(pdf);
+    catTabs.textContent = '';
+    cur.cats.forEach(c => { const b = el('button', 'tdtab', c[0]); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', c[0] === deckCat ? 'true' : 'false'); b.addEventListener('click', () => { deckCat = c[0]; drawDeck(); }); catTabs.append(b); });
+    dk2.textContent = ''; paint(deck, cur);
+    const all = el('button', 'tdt tdall'); all.type = 'button'; const ai = el('span', 'tdi'); ai.append(icon(IC.grid)); all.append(ai, el('span', 'tdl', 'All ' + cur.all.length)); all.setAttribute('aria-pressed', home.hidden ? 'false' : 'true');
+    all.addEventListener('click', () => showHome(cur.id)); dk2.append(all, el('span', 'tdsep'));
+    const c = cur.cats.find(x => x[0] === deckCat) || cur.cats[0];
+    const isl = el('div', 'tdisl'), row = el('div', 'tdrow');
+    c[1].forEach(id => { const t = TOOLS[id], b = el('button', 'tdt'); b.type = 'button'; b.dataset.tool = id; b.title = t.desc || t.name; b.setAttribute('aria-pressed', id === st.active ? 'true' : 'false'); const i = el('span', 'tdi'); i.append(icon(t.icon || cur.ic)); b.append(i, el('span', 'tdl', t.name)); b.addEventListener('click', () => activate(id)); row.append(b); });
+    isl.append(row, el('span', 'tdil', c[0])); dk2.append(isl);
+    const on = dk2.querySelector('[aria-pressed=true]:not(.tdall)'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
   function drawChips() {
     chips.textContent = ''; const cur = current();
@@ -244,9 +287,12 @@
     });
     const drop = el('div', 'twdrop'); drop.append(el('b', '', 'Drop files anywhere'), document.createTextNode('Images go to image tools, PDFs open in the PDF workspace, text to text tools.'));
     flowIn.append(drop);
-    if (id && targets(id).length) {
-      flowIn.append(el('h3', '', 'Send the result to'), sendButtons(id));
-      foot.append(el('span', 'h', 'Send to'), sendButtons(id));
+    if (id && targets(id).length) flowIn.append(el('h3', '', 'Send the result to'), sendButtons(id));
+    const res = id && lastResult.get(id);
+    foot.classList.toggle('on', !!(res && res.blob));
+    if (res && res.blob) {
+      const ok = el('span', 'tnok'); ok.append(el('b', '', 'Saved'), document.createTextNode(' ' + res.name + ' · ' + kb(res.blob.size)));
+      foot.append(ok); if (targets(id).length) foot.append(el('span', 'h', 'Next'), sendButtons(id));
     }
     const rec = recent(); if (rec.length) {
       flowIn.append(el('h3', '', 'Recent'));

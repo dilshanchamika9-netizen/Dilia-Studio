@@ -1,9 +1,19 @@
-// Light is the default. A saved choice ("dark") is applied before the page paints; the toggle is added to the header on every page.
+// Light is the default unless the device is set to dark. A saved choice ("dark") is applied before the page paints; the toggle is added to the header on every page.
 (() => {
   const root = document.documentElement;
   try { const at = +sessionStorage.getItem('dilia-opening'); if (at && Date.now() - at < 10000) root.classList.add('opening'); else sessionStorage.removeItem('dilia-opening'); } catch (e) { /* storage blocked */ }   // a PDF was just dropped on Home: the workspace shows "Opening your PDF" until it has the file, not its empty start page
   try { if (window.parent !== window && new URLSearchParams(location.search).get('app') === '1') root.classList.add('inapp', 'wait'); } catch (e) { /* not framed */ }   // inside the PDF workspace: stay blank until the file is in, so no empty drop screen flashes
-  try { if (localStorage.getItem('dilia-theme') === 'dark') root.dataset.theme = 'dark'; } catch (e) { /* storage blocked: stay light */ }
+  // A saved choice wins. With none, the page follows the device setting (light or dark) and changes with it.
+  const mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null; let saved = null;
+  try { saved = localStorage.getItem('dilia-theme'); } catch (e) { /* storage blocked: follow the device */ }
+  if (saved === 'dark' || (saved !== 'light' && mq && mq.matches)) root.dataset.theme = 'dark';
+  if (mq && mq.addEventListener) mq.addEventListener('change', () => {
+    let s = null; try { s = localStorage.getItem('dilia-theme'); } catch (e) { /* none */ }
+    if (s === 'dark' || s === 'light') return;
+    if (mq.matches) root.dataset.theme = 'dark'; else delete root.dataset.theme;
+    document.querySelectorAll('.themebtn').forEach(paint);
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', mq.matches ? '#060914' : '#ffffff');
+  });
   const paint = b => { const d = root.dataset.theme === 'dark'; b.setAttribute('aria-pressed', d ? 'true' : 'false'); b.setAttribute('aria-label', d ? 'Switch to light mode' : 'Switch to dark mode'); b.title = d ? 'Light mode' : 'Dark mode'; };
   const build = () => {
     const wrap = document.querySelector('header.nav .wrap'); if (!wrap || wrap.querySelector('.themebtn')) return;
