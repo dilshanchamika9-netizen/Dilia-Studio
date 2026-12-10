@@ -995,10 +995,24 @@ def reader_files(html):
             if f.is_file() and not f.name.startswith('LICENSE'): extra.append(f'../assets/vendor/pdfjs/{sub}/{f.name}')
     for f in ('fonts/archivo.woff2',):
         if (ROOT / 'assets' / f).exists(): extra.append('../assets/' + f)
-    files = ['./', 'manifest.webmanifest'] + sorted(set(refs + extra))
+    # the 44 PDF tools run inside the workspace: their page markup, what each page loads, the wrapped modules and the engines (qpdf, OCR) must be offline too
+    extra += ['../assets/mod/' + f.name for f in sorted((ROOT / 'assets/mod').glob('*.js'))]
+    extra += ['../assets/' + f.name for f in sorted((ROOT / 'assets').glob('*.css'))] + ['../assets/vendor/Sortable.min.js']   # editor and tool styles are added by the host when a tool opens
+    extra += ['../assets/vendor/qpdf.js', '../assets/vendor/qpdf.wasm', '../assets/vendor/pako_inflate.min.js']
+    for f in sorted((ROOT / 'assets/vendor/ocr').iterdir()):
+        if f.is_file() and not f.name.startswith('LICENSE'): extra.append('../assets/vendor/ocr/' + f.name)
+    apps = []
+    for ad in sorted(ROOT.glob('*/app/index.html')):
+        if ad.parent.parent.name == 'assets': continue
+        apps.append(f'../{ad.parent.parent.name}/app/')
+        extra += re.findall(r'(?:href|src)="(\.\./assets/[^"#?]+)"', ad.read_text())
+    refs = [r for r in refs + extra if (ROOT / 'assets' / r[len('../assets/'):]).is_file()]
+    files = ['./', 'manifest.webmanifest'] + sorted(set(refs)) + apps
     import hashlib
     h = hashlib.sha256(html.encode())
-    for f in files[2:]: h.update((ROOT / 'assets' / f[len('../assets/'):]).read_bytes())
+    for f in files[2:]:
+        fp = ROOT / f[3:] / 'index.html' if f.endswith('/app/') else ROOT / 'assets' / f[len('../assets/'):]
+        h.update(fp.read_bytes())
     return files, h.hexdigest()[:12]
 
 d = ROOT / SLUGS['viewer']; d.mkdir(exist_ok=True)
