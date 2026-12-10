@@ -105,7 +105,7 @@ def operations(fx):
     from playwright.sync_api import sync_playwright
     problems, done = [], 0
     CASES = [('merge-pdf/app/', ['pdf', 'pdf2']), ('split-pdf/app/', ['pdf']), ('compress-pdf/app/', ['pdf']), ('split-pdf/app/', ['big']), ('watermark-pdf/app/', ['pdf']),
-             ('pdf-to-text/app/', ['pdf']), ('jpg-to-pdf/', ['png']), ('compress-image/', ['png']), ('resize-image/', ['png'])]
+             ('pdf-to-text/app/', ['pdf']), ('jpg-to-pdf/app/', ['png']), ('compress-image/', ['png']), ('resize-image/', ['png'])]
     with sync_playwright() as p:
         br = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         for path, kinds in CASES:

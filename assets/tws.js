@@ -54,7 +54,7 @@
   const shell = el('div', 'tws'); shell.id = 'tws';
   const bar = el('div', 'twbar');
   const q = el('button', 'twq'); q.type = 'button'; q.setAttribute('data-palette', ''); q.setAttribute('aria-keyshortcuts', 'Control+K');
-  q.append(icon(IC.search), el('span', '', 'Search ' + Object.values(G).reduce((n, g) => n + g.all.length, 0) + ' tools'), el('kbd', '', 'Ctrl K')); q.setAttribute('aria-label', 'Search tools or type an action');
+  q.append(icon(IC.search), el('span', '', 'Search ' + Object.values(G).reduce((n, g) => n + g.all.length, 0) + ' tools'), el('kbd', '', 'Ctrl K'));
   const tabsEl = el('div', 'twtabs'); tabsEl.setAttribute('role', 'group'); tabsEl.setAttribute('aria-label', 'Open tools');
   const add = el('button', 'twadd', '+'); add.type = 'button'; add.title = 'Open another tool'; add.setAttribute('aria-label', 'Open another tool');
   const priv = el('span', 'twpriv'); priv.append(el('b'), document.createTextNode('On this device · nothing uploaded'));
@@ -66,7 +66,7 @@
   const flow = el('aside', 'twflow'); flow.setAttribute('aria-label', 'Files and next steps'); const flowIn = el('div', 'in'); flow.append(flowIn);
   /* command deck (owner approved 10 Dec 2026): toolkits and every tool of the open toolkit one tap away, like the PDF workspace ribbon */
   const deck = el('div', 'twdeck'), dk1 = el('div', 'tdk1'), dk2 = el('div', 'tdk2');
-  const kitTabs = el('div', 'tdtabs tdkits'); kitTabs.setAttribute('role', 'tablist'); kitTabs.setAttribute('aria-label', 'Toolkits');
+  const kitTabs = el('nav', 'tdtabs tdkits'); kitTabs.setAttribute('aria-label', 'Toolkits');
   const catTabs = el('div', 'tdtabs tdcats'); catTabs.setAttribute('role', 'tablist'); catTabs.setAttribute('aria-label', 'Groups');
   dk1.append(q, kitTabs, catTabs, priv); deck.append(dk1, dk2);
   bodyEl.append(stage); shell.append(deck, bodyEl);
@@ -237,7 +237,7 @@
     if (!deckCat || !cur.cats.some(c => c[0] === deckCat)) deckCat = ac || homeCat || cur.cats[0][0];
     kitTabs.textContent = '';
     Object.values(G).forEach(g => {
-      const b = paint(el('button', 'tdtab'), g); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', cur === g ? 'true' : 'false');
+      const b = paint(el('button', 'tdtab'), g); b.type = 'button'; if (cur === g) b.setAttribute('aria-current', 'true');
       const r = el('span', 'tdk'); r.append(icon(g.ic)); b.append(r, el('span', '', { qr: 'QR', calc: 'Calc' }[g.id] || g.label)); b.title = g.title;
       b.addEventListener('click', () => { if (cur === g) { showHome(g.id); return; } deckCat = null; const first = st.tabs.slice().reverse().find(x => kitOf(x) === g); if (first) activate(first); else showHome(g.id); });
       kitTabs.append(b);

@@ -10,7 +10,7 @@ import os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODS = ['kit', 'ptool', 'filetool', 'editor', 'mixer', 'merge', 'office',
-        'imgtool', 'qrtool', 'texttool', 'calctool', 'lifecalc', 'invoice', 'resume', 'holidays-ui']   # Tools workspace (Phase 2)
+        'imgtool', 'qrtool', 'texttool', 'calctool', 'lifecalc', 'invoice', 'resume', 'holidays-ui', 'img2pdf', 'html2pdf', 'ai2pdf']   # Tools workspace (Phase 2)
 SHADOW = ['window', 'document', 'addEventListener', 'removeEventListener', 'scrollTo', 'scrollBy', 'location', 'setInterval', 'clearInterval', 'pdfjsLib', 'Sortable', 'history']
 
 def exports(name):           # globals a module publishes for the next ones (window.Kit = ..., window.DiliaOffice = ...)

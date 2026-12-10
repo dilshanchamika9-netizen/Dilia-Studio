@@ -129,7 +129,13 @@ async def main():
         w = await pg.evaluate("document.querySelector('.dmod-html').scrollWidth <= document.querySelector('.dmod-html').clientWidth + 1")
         ck('phone: the tool opens and nothing runs off the side', ok and w)
         await ctx.close()
-        for t in TOOLS:                                          # every tool: the same result inside the workspace as in the frame
+        NODOC = {'img2pdf': 'jpg-to-pdf', 'scan': 'scan-to-pdf', 'html2pdf': 'html-to-pdf', 'ai2pdf': 'ai-to-pdf'}   # these start from other files, with no PDF open
+        for t, slug in NODOC.items():
+            c2 = await br.new_context(viewport={'width': 1366, 'height': 860}); q = await c2.new_page(); q.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e)))
+            await q.goto(B.replace('pdf-reader/', '') + slug + '/'); ok = await until(q, "!!document.querySelector('#rToolBody .dmod-html:not(.wait) #dropzone') && !document.querySelector('iframe.rtoolf')")
+            ck(f'{t}: opens inside the workspace with its drop area, no PDF needed', ok)
+            await c2.close()
+        for t in [x for x in TOOLS if x not in NODOC]:           # every tool: the same result inside the workspace as in the frame
             n = await outcome(br, t, True); f = await outcome(br, t, False)
             ck(f'{t}: same result as the frame', n == f and n['opened'], f'native {n} frame {f}')
         await br.close()

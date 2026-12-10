@@ -27,7 +27,7 @@ pdf2 = tmp / 'Appendix.pdf'; shutil.copy(ROOT / 'dev/tests/fixtures/edge.pdf', p
 png = tmp / 'Holiday Photo.png'
 pass   # written below with the browser (a real PNG)
 CASES = [('split-pdf/app/', [pdf], 'Quarterly Report 2026', None), ('merge-pdf/app/', [pdf, pdf2], 'Quarterly Report 2026', None),
-         ('jpg-to-pdf/', [png], 'Holiday Photo', None), ('compress-image/', [png], 'Holiday Photo', None),
+         ('jpg-to-pdf/app/', [png], 'Holiday Photo', None), ('compress-image/', [png], 'Holiday Photo', None),
          ('pdf-to-text/app/', [pdf], 'Quarterly Report 2026', None), ('watermark-pdf/app/', [pdf], 'Quarterly Report 2026', 'empty')]
 with sync_playwright() as p:
     br = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])

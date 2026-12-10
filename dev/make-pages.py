@@ -1005,7 +1005,7 @@ def reader_files(html):
     for ad in sorted(ROOT.glob('*/app/index.html')):
         if ad.parent.parent.name == 'assets': continue
         apps.append(f'../{ad.parent.parent.name}/app/')
-        extra += re.findall(r'(?:href|src)="(\.\./assets/[^"#?]+)"', ad.read_text())
+        extra += ['../assets/' + r for r in re.findall(r'(?:href|src)="(?:\.\./)+assets/([^"#?]+)"', ad.read_text())]   # app pages sit one folder deeper (../../assets/)
     refs = [r for r in refs + extra if (ROOT / 'assets' / r[len('../assets/'):]).is_file()]
     files = ['./', 'manifest.webmanifest'] + sorted(set(refs)) + apps
     import hashlib

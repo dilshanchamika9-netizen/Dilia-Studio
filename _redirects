@@ -1,7 +1,5 @@
 # www goes to the bare domain; 301 plan for the old flat addresses (DR-02 D15). Cloudflare Pages reads this file.
 https://www.getdilia.com/* https://getdilia.com/:splat 301
-/tools /tools.html 301
-/tools/ /tools.html 301
 /add.html /add-text-to-pdf/ 301
 /ai2pdf.html /ai-to-pdf/ 301
 /annotate.html /annotate-pdf/ 301

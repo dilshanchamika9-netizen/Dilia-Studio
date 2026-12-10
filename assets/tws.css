@@ -285,3 +285,6 @@ button.twfile{cursor:pointer}button.twfile:hover{border-color:var(--ink)}
 @media(max-width:1100px){.tdk1 .twq{width:44px;padding:0;justify-content:center}}
 @media(max-width:760px){.tdk1 .twq{width:38px;height:34px;flex:none}.tdkits{flex:1 1 0}}
 @media(max-width:760px){.tdk1 .twq{display:none!important}.tdkits{flex:1 1 100%}.tdkits .tdtab{padding:6px 8px;gap:5px}}
+@media print{.twdeck,.twfoot,.skiplink{display:none!important}.twmain{padding:0!important;max-width:none!important}}
+@media print{.twpane .tx,.twpane .tx.calc{display:block!important}.twpane .tx.calc>.tcard:last-child{position:static!important}}
+.tdtab[aria-current=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0b122026}:root[data-theme=dark] .tdtab[aria-current=true]{background:#24304d;color:#f4f6fb}

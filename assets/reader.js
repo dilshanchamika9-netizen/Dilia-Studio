@@ -876,7 +876,7 @@ const TOOLDEF = {}; (window.DILIA_TOOLS || []).forEach(([, list]) => list.forEac
 const tool = { box: null, frame: null, host: null, seq: 0, t: null, id: null, sent: false };
 /* Stage B: tools run inside the workspace (assets/host.js) instead of in a frame. Switched on per tool while each family is moved;
    ?native=0 (or localStorage dilia-native=0) keeps the frames, ?native=1 turns it on for testing before a family is switched on. */
-const NATIVE_ON = new Set(['compress', 'protect', 'unlock', 'ocr', 'linearize', 'repair', 'insert', 'overlay', 'mix', 'compare', 'merge', 'edit', 'annotate', 'forms', 'sign', 'add', 'redact', 'makeform', 'reorder', 'delete', 'rotate', 'crop', 'extract', 'split', 'resize', 'flip', 'nup', 'watermark', 'number', 'headfoot', 'bates', 'bookmarks', 'flatten', 'cleaner', 'meta', 'grayscale', 'noannot', 'deskew', 'pdf2img', 'text', 'table', 'extractimg', 'pdf2word', 'pdf2ppt']), NATIVE_TEST = new Set([]);
+const NATIVE_ON = new Set(['compress', 'protect', 'unlock', 'ocr', 'linearize', 'repair', 'insert', 'overlay', 'mix', 'compare', 'merge', 'edit', 'annotate', 'forms', 'sign', 'add', 'redact', 'makeform', 'reorder', 'delete', 'rotate', 'crop', 'extract', 'split', 'resize', 'flip', 'nup', 'watermark', 'number', 'headfoot', 'bates', 'bookmarks', 'flatten', 'cleaner', 'meta', 'grayscale', 'noannot', 'deskew', 'pdf2img', 'text', 'table', 'extractimg', 'pdf2word', 'pdf2ppt', 'pdf2png', 'booklet', 'poster', 'rename', 'batch', 'img2pdf', 'scan', 'html2pdf', 'ai2pdf']), NATIVE_TEST = new Set([]);
 const NATIVE = (() => { let v = null; try { v = new URLSearchParams(location.search).get('native'); if (v === null) v = localStorage.getItem('dilia-native'); } catch (e) { /* blocked */ } return v; })();
 const native = id => !!window.DiliaHost && NATIVE !== '0' && (NATIVE_ON.has(id) || (NATIVE === '1' && NATIVE_TEST.has(id)));
 const toolDoc = () => tool.host ? tool.host.html : (() => { try { return tool.frame && tool.frame.contentDocument; } catch (e) { return null; } })();
@@ -929,13 +929,13 @@ async function openTool(id, focus, extra) {
   const seq = ++tool.seq;
   if (native(id)) {
     tool.mounting = true; const t = T;
-    DiliaHost.mount(body, { slug: d.slug, focus: app.classList.contains('focus'),
+    DiliaHost.mount(body, { slug: d.slug, focus: app.classList.contains('focus'), wait: !NODOC.has(id),
       onReady: h => { tool.mounting = false; if (tool.seq !== seq || tool.t !== t) { h.close(); return; } tool.host = h; toolFile(h, t); if (window.__dfx) window.__dfx.watchGo(); },
       onResult: data => toolResult(data) })
       .catch(() => { tool.mounting = false; if (tool.seq === seq && tool.t === t) frameTool(d, body); });   // anything wrong: the frame still works
   } else frameTool(d, body);
   toolBox().hidden = false; app.classList.add('tooling'); placeBack(); if (window.__dfx) window.__dfx.sync();
-  if (innerHeight < 1000 && dk.open && !tool.folded) { tool.folded = true; setDeck(false, true); }    // short screen: the page gets the height; the button row comes back with the document
+  if (T && innerHeight < 1000 && dk.open && !tool.folded) { tool.folded = true; setDeck(false, true); }    // short screen: the page gets the height; the button row comes back with the document
 }
 function frameTool(d, body) { const f = el('iframe', 'rtoolf'); f.title = d.name; f.addEventListener('load', () => { try { if (app.classList.contains('focus')) f.contentDocument.documentElement.classList.add('infocus'); } catch (e) { /* other origin */ } if (window.__dfx) window.__dfx.watchGo(); }); f.src = '../' + d.slug + '/app/?app=1' + (NODOC.has(d.id) ? '&nodoc=1' : ''); tool.frame = f; body.append(f); }
 function closeFrame() { tool.seq++; tool.mounting = false; if (tool.host) { tool.host.close(); tool.host = null; } if (tool.frame) { tool.frame.src = 'about:blank'; tool.frame.remove(); tool.frame = null; } }
@@ -1208,7 +1208,7 @@ addEventListener('drop', async e => {
   openFiles(list);
 });
 if (!DESK && window.DiliaWarm && /^(edit|annotate|forms|sign|add|redact)$/.test(WS.tool || '')) DiliaWarm.run(true);
-if (WS.tool && NODOC.has(WS.tool) && TOOLDEF[WS.tool]) setTimeout(() => { if (!T && !toolOpen()) { WS.done = true; openTool(WS.tool); } }, 0);   // Images to PDF and the like open their tool straight away
+if (WS.tool && NODOC.has(WS.tool) && TOOLDEF[WS.tool]) setTimeout(() => { if (!T && !toolOpen()) openTool(WS.tool); }, 0);   // Images to PDF and the like open their tool straight away
 if (WS.tool && !WS.done && TOOLDEF[WS.tool] && native(WS.tool)) DiliaHost.preload(TOOLDEF[WS.tool].slug);   // the tool of this address gets ready while the document opens   // the editor downloads while the document view draws
 if (!DESK && window.DiliaHandoff) (async () => {     // a PDF dropped or chosen on Home arrives here and opens (with the tool, on a tool address)
   const clear = () => { document.documentElement.classList.remove('opening'); try { sessionStorage.removeItem('dilia-opening'); } catch (e) { /* storage blocked */ } };

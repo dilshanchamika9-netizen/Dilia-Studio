@@ -7,7 +7,7 @@
 window.DiliaHost = (() => {
   const ROOT = new URL('../', document.currentScript.src).href;           // the site root
   const SKIP = /\/assets\/(theme|tools|palette|menu|common|analytics)\.js$/;      // the workspace already has these, or they are page chrome
-  const MODS = new Set(['kit', 'ptool', 'filetool', 'editor', 'mixer', 'merge', 'office', 'imgtool', 'qrtool', 'texttool', 'calctool', 'lifecalc', 'invoice', 'resume', 'holidays-ui']);
+  const MODS = new Set(['kit', 'ptool', 'filetool', 'editor', 'mixer', 'merge', 'office', 'imgtool', 'qrtool', 'texttool', 'calctool', 'lifecalc', 'invoice', 'resume', 'holidays-ui', 'img2pdf', 'html2pdf', 'ai2pdf']);
   const pages = new Map(), scripts = new Map();
   let worker = null, current = null;
   // A tool closed while it was still opening can finish a step afterwards; in a frame that work stopped with the frame.
