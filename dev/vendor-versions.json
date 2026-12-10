@@ -1,50 +1,36 @@
 {
- "_note": "Libraries bundled in assets/vendor. dev/version-check.py compares each with the newest release on npm. critical = handles files from strangers: the gate FAILS if a critical library is behind (or, when we cannot update, it must be listed in accepted with a reason and date).",
- "libs": [
-  {
-   "name": "libheif-js",
-   "have": "1.23.7",
-   "critical": true
-  },
-  {
-   "name": "@neslinesli93/qpdf-wasm",
-   "have": "0.3.1",
-   "critical": true
-  },
-  {
-   "name": "pdf-lib",
-   "have": "1.17.1",
-   "critical": true,
-   "note": "bundled file differs byte-for-byte from npm 1.17.1 (likely repacked); 1.17.1 is also the newest release"
-  },
-  {
-   "name": "pdfjs-dist",
-   "have": "6.5.438",
-   "critical": true
-  },
-  {
-   "name": "svgo",
-   "have": "4.1.0",
-   "critical": true
-  },
-  {
-   "name": "tesseract.js",
-   "have": "unknown",
-   "critical": false
-  },
-  {
-   "name": "sortablejs",
-   "have": "1.15.2",
-   "critical": false
-  },
-  {
-   "name": "jsqr",
-   "have": "unknown",
-   "critical": false
-  }
+ "_note": "Every library in assets/vendor with its exact upstream package and version. dev/vendor-audit.py checks these against the OSV vulnerability database (free, Google). Update this file whenever a vendor file changes.",
+ "npm": {
+  "pdf-lib": "1.17.1",
+  "pdfjs-dist": "6.5.438",
+  "sortablejs": "1.15.2",
+  : "2.1.0",
+  "utif": "3.1.0",
+  "upng-js": "2.1.0",
+  "gifenc": "1.0.3",
+  "gifuct-js": "2.1.2",
+  "@jsquash/avif": "2.1.1",
+  "@jsquash/webp": "1.5.0",
+  "svgo": "4.1.0",
+  "qrcode-generator": "2.0.4",
+  "jsqr": "1.4.0",
+  "tesseract.js": "7.0.0",
+  "@neslinesli93/qpdf-wasm": "0.3.1",
+  "libheif-js": "1.23.7"
+ },
+ "critical": [
+  "libheif-js",
+  "@neslinesli93/qpdf-wasm",
+  "pdf-lib",
+  "pdfjs-dist",
+  "svgo",
+  
+  "utif",
+  "upng-js"
  ],
  "accepted": {
-  "pdf-lib": "No newer release of pdf-lib exists (last 2022). Inputs are checked first in a time-limited worker (assets/guard.js). Reviewed 10 Dec 2026.",
-  "@neslinesli93/qpdf-wasm": "0.3.1 is the newest wrapper; it bundles qpdf 12.2.0. A newer qpdf needs our own Emscripten build. Inputs run in a time-limited worker (assets/guard.js). Reviewed 10 Dec 2026."
- }
+  "pdf-lib": "1.17.1 is the newest release (last published 2022); no update exists. Inputs run in a time-limited worker (assets/guard.js). Reviewed 10 Dec 2026.",
+  "@neslinesli93/qpdf-wasm": "0.3.1 is the newest wrapper and bundles qpdf 12.2.0; a newer qpdf needs our own build. Inputs run in a time-limited worker (assets/guard.js). Reviewed 10 Dec 2026."
+ },
+ "_note2": "critical = libraries that read files from strangers; dev/version-check.py fails the gate if one is behind the newest npm release and is not listed in accepted with a reason."
 }

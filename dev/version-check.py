@@ -3,6 +3,7 @@ is behind and has no written reason in dev/vendor-versions.json -> accepted. Nee
 import json, subprocess, sys, pathlib
 R = pathlib.Path(__file__).resolve().parent
 cfg = json.loads((R / 'vendor-versions.json').read_text()); bad = []
+cfg['libs'] = [{'name': n, 'have': v, 'critical': n in cfg['critical']} for n, v in cfg['npm'].items()]
 def ver(t): return tuple(int(x) if x.isdigit() else 0 for x in t.replace('-', '.').split('.')[:3])
 for l in cfg['libs']:
     try: latest = subprocess.run(['npm', 'view', l['name'], 'version'], capture_output=True, text=True, timeout=60).stdout.strip()
