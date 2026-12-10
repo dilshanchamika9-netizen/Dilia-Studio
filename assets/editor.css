@@ -223,3 +223,4 @@ body.pgdragging,body.pgdragging *,.dbody.pgdragging,.dbody.pgdragging *{cursor:g
 .inapp .ebar{top:0}
 @media(min-width:961px){.inapp .props{top:69px}}
 .etools{gap:0}.etools>.etool,.etools>.emenu>.etool{min-width:50px;padding:7px 3px 6px}
+:root[data-theme=dark] .etool[aria-pressed=true]{color:#0b1220}

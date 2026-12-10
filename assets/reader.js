@@ -148,6 +148,7 @@ tabsEl.addEventListener('drop', e => {
   if (tab && tab !== t.tabEl) { const r = tab.getBoundingClientRect(); placeTab(t, tab, e.clientX > r.left + r.width / 2); }
   else if (!tab) { const last = [...tabsEl.querySelectorAll('.rtab')].pop(); if (last && last !== t.tabEl) placeTab(t, last, true); }   // dropped in the empty strip: to the end
 });
+let hadDoc = false;                      // a PDF has been open in this visit: the empty screen after closing keeps the focus workspace, not the old landing page
 let blankEl = null;                      // an empty "New tab": the start screen in its own tab, filled when a file is opened
 function blankActive() { return !!blankEl && blankEl.getAttribute('aria-selected') === 'true'; }
 function showBlank() {
@@ -173,7 +174,7 @@ function activate(t) { if (ready && ready.t && ready.t !== t) closeReady();
   if (T === t) return;
   if (blankEl) blankEl.setAttribute('aria-selected', 'false');
   if (T) { T.top = view.scrollTop; T.wrap.hidden = true; T.tabEl.setAttribute('aria-selected', 'false'); T.pages.forEach(release); stopSpeak(); }
-  T = t; app.dataset.state = 'doc'; setTimeout(deckStatus, 0);
+  T = t; hadDoc = true; app.dataset.state = 'doc'; setTimeout(deckStatus, 0);
   t.wrap.hidden = false; t.tabEl.setAttribute('aria-selected', 'true'); t.tabEl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   document.title = (t.dirty ? '• ' : '') + t.name + ' - Dilia PDF';
   laySel.value = t.layout; view.classList.toggle('measuring', !!measure.on);
@@ -187,6 +188,7 @@ async function closeTab(t, force) {
     if (r === 'save') { if (!(await saveDoc(t, false))) return; } else if (r !== 'drop') return;
   }
   const i = tabs.indexOf(t); if (i < 0) return;
+  if (tool.box && !tool.box.hidden && (tool.t === t || tabs.length === 1)) closeTool();   // the open tool belongs to this PDF: shut it first, or its old page stays on the empty start screen
   t.pages.forEach(release); t.doc.destroy(); t.wrap.remove(); t.tabEl.remove(); tabs.splice(i, 1);
   keepSoon();
   if (T === t) { T = null; if (tabs.length) activate(tabs[Math.min(i, tabs.length - 1)]); else if (blankEl) { showBlank(); stopSpeak(); } else { app.dataset.state = 'start'; document.title = WS.title; panel.textContent = ''; showRecent(); stopSpeak(); } }
@@ -1476,8 +1478,9 @@ if (!DESK) {
   let goWatch = null;                 // the top button follows the open tool's button: its words and whether it can be pressed yet
   const watchGo = () => { if (goWatch) { goWatch.disconnect(); goWatch = null; } const b = toolGo(); if (b) { goWatch = new MutationObserver(sync); goWatch.observe(b, { attributes: true, attributeFilter: ['disabled'], childList: true, characterData: true, subtree: true }); } sync(); };
   window.__dfx = { sync, rail: drawRail, watchGo };
-  const want = () => app.dataset.state === 'doc' || tabs.length > 0;     // a new empty tab next to open documents stays in focus mode
-  new MutationObserver(() => setFocus(want())).observe(app, { attributes: true, attributeFilter: ['data-state'] });
+  const want = () => app.dataset.state === 'doc' || tabs.length > 0 || hadDoc;     // a new empty tab next to open documents stays in focus mode
+  const emptyHero = () => { if (!hadDoc || tabs.length || app.dataset.state !== 'start') return; const h = $('#rstart h1'), p = $('#rstart .rhero p'); if (h) h.textContent = 'Open a PDF'; if (p) p.textContent = 'Open a PDF, or search for any of the 44 tools. Nothing is uploaded.'; };
+  new MutationObserver(() => { setFocus(want()); emptyHero(); }).observe(app, { attributes: true, attributeFilter: ['data-state'] });
   setFocus(want());
 }
 

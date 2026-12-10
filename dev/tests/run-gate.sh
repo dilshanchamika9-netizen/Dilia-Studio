@@ -39,6 +39,7 @@ step "Reader: A4 paper default, page size in the bottom bar, print dialog layout
 step "PDF to Excel: invoice table, every value in its own cell" python3 dev/tests/test-pdf-to-excel.py
 step "Home page and Life/Play hubs" python3 dev/tests/test-home.py
 step "Tools workspace (Image, QR, Calc, Text): rail, tabs keep work, Send to, drop anywhere, Back, refresh, phone, dark" python3 dev/tests/test-tws.py
+step "Closing PDFs: the tool closes with its PDF, the empty screen keeps the workspace look" python3 dev/tests/test-start.py
 step "Home search: tapping a result opens it (Safari behaviour)" python3 dev/tests/test-search-tap.py
 step "Country-year holiday pages" python3 dev/tests/test-holiday-pages.py
 step "Visit counting only on allowed pages" python3 dev/tests/test-analytics.py

@@ -127,6 +127,12 @@ button.twfile{cursor:pointer}button.twfile:hover{border-color:var(--ink)}
   .twpane .tx.calc,.twpane .qr{display:flex;flex-direction:column}
   .twpane #ws:not([data-state=empty]) .side{order:-1}
   .twfoot{margin-bottom:8px}
+  /* fewer stacked bars: the dock already has Search */
+  .twq{display:none}
+  /* calculator cards fill the width */
+  .twpane .tx.calc{width:100%;max-width:none;align-items:stretch}.twpane .tx.calc>.tcard{width:100%;box-sizing:border-box}
+  /* QR: while there is nothing to show, the form comes first and the empty preview shrinks */
+  .twpane .qr:has(.qempty)>.qside{order:0}.twpane .qr:has(.qempty) .qprev{min-height:96px}
 }
 /* dark theme */
 :root[data-theme=dark] .twbar{background:#0b1120e6}
