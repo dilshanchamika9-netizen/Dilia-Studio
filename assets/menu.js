@@ -1,11 +1,11 @@
 // Skip link: the first Tab on any page offers to jump past the menu to the page content.
 (() => {
   const m = document.querySelector('main'); if (!m || document.querySelector('.dskip')) return;
-  if (!m.id) m.id = 'main-content'; if (!m.hasAttribute('tabindex')) m.setAttribute('tabindex', '-1');
+  if (!m.id) m.id = 'main-content';   // main is made focusable only while the skip link moves focus into it (a permanent tabindex steals focus from clicks inside tools)
   const a = document.createElement('a'); a.className = 'dskip'; a.href = '#' + m.id; a.textContent = 'Skip to content';
   const off = 'position:fixed;left:8px;top:-60px;z-index:99999;padding:10px 16px;border-radius:8px;background:#111;color:#fff;font:600 15px/1.2 system-ui,sans-serif;text-decoration:none;outline:2px solid #fff;';
   a.setAttribute('style', off); a.addEventListener('focus', () => a.setAttribute('style', off.replace('top:-60px', 'top:8px'))); a.addEventListener('blur', () => a.setAttribute('style', off));
-  a.addEventListener('click', e => { e.preventDefault(); m.focus(); m.scrollIntoView(); });
+  a.addEventListener('click', e => { e.preventDefault(); const had = m.hasAttribute('tabindex'); if (!had) { m.setAttribute('tabindex', '-1'); m.addEventListener('blur', () => m.removeAttribute('tabindex'), { once: true }); } m.focus(); m.scrollIntoView(); });
   document.body.insertBefore(a, document.body.firstChild);
 })();
 // Launcher menu: search first, lines on the left, one category at a time on the right. Text via textContent only.
