@@ -13,11 +13,11 @@ LIBS = [
  ('pako', 'Compression used inside PDF and PNG files', '2.1.0', 'MIT and Zlib', 'https://github.com/nodeca/pako'),
  ('Tesseract.js and Tesseract OCR', 'Reads text from scanned pages (OCR)', 'tesseract.js 7.0.0, core 6.1.2', 'Apache-2.0', 'https://github.com/naptha/tesseract.js'),
  ('Tesseract English language data (tessdata_best)', 'English text recognition model', 'eng.traineddata', 'Apache-2.0', 'https://github.com/tesseract-ocr/tessdata_best'),
- ('jsQR', 'Reads QR codes from pictures and the camera', 'bundled', 'Apache-2.0', 'https://github.com/cozmo/jsQR'),
+ ('jsQR', 'Reads QR codes from pictures and the camera', '1.4.0', 'Apache-2.0', 'https://github.com/cozmo/jsQR'),
  ('qrcode-generator', 'Draws QR codes', '2.0.4', 'MIT', 'https://github.com/kazuhikoarase/qrcode-generator'),
  ('Sortable', 'Drag to reorder lists and pages', '1.15.2', 'MIT', 'https://github.com/SortableJS/Sortable'),
  ('UPNG.js', 'Reads and writes PNG pictures', '2.1.0', 'MIT', 'https://github.com/photopea/UPNG.js'),
- ('UTIF.js', 'Reads TIFF pictures', 'bundled', 'MIT', 'https://github.com/photopea/UTIF.js'),
+ ('UTIF.js', 'Reads TIFF pictures', '3.1.0', 'MIT', 'https://github.com/photopea/UTIF.js'),
  ('gifenc', 'Writes GIF pictures', '1.0.3', 'MIT', 'https://github.com/mattdesl/gifenc'),
  ('gifuct-js', 'Reads GIF pictures', '2.1.2', 'MIT', 'https://github.com/matt-way/gifuct-js'),
  ('jSquash (AVIF and WebP)', 'Writes AVIF and WebP pictures', 'avif 2.1.1, webp 1.5.0', 'Apache-2.0; codecs libavif, libaom (BSD-2), libwebp (BSD-3)', 'https://github.com/jamsinclair/jSquash'),
@@ -63,6 +63,52 @@ PAGES.append(dict(slug='terms', title='Terms of use | Dilia', kicker='Terms of u
 <p>Questions about these terms: <a href="../contact/">contact page</a>.</p>
 </main>"""))
 
+PAGES.append(dict(slug='your-data', title='Your data on this device | Dilia', kicker='Your data', h1='What Dilia keeps in your browser',
+  desc='Everything Dilia stores in your browser, how long it stays, and a button that erases all of it.',
+  sub='Dilia has no accounts and no server copy of your files. These are the only things kept, on this device only.',
+  main=f"""<main class="lib wrap legal-doc" id="lib">
+<h2>Erase everything now</h2>
+<p>Anyone who uses this browser can see what the tools below saved. On a shared or public computer, erase it before you leave.</p>
+<ul id="yd-list"></ul>
+<p><button type="button" id="yd-erase" class="btn">Erase all Dilia data in this browser</button></p>
+<p id="yd-status" role="status"></p>
+<h2>What is kept, and for how long</h2>
+<table>
+<thead><tr><th>Where</th><th>What</th><th>How long</th></tr></thead>
+<tbody>
+<tr><td>All pages</td><td>Light or dark theme, country, recent tools, clock cities, festival switch</td><td>Until you erase it</td></tr>
+<tr><td>PDF workspace</td><td>The PDFs you have open, so a refresh does not lose them. Edits you have not applied are not kept.</td><td>Removed when you close the PDF, at your next visit, or after one hour</td></tr>
+<tr><td>PDF workspace</td><td>Pinned tools, last tool results, print settings, a session number</td><td>Until you erase it</td></tr>
+<tr><td>Document wallet and expiry tracker</td><td>The document names and dates you type. Never the file itself.</td><td>Until you erase it. Do not use it on a shared computer.</td></tr>
+<tr><td>Life and planning tools</td><td>Trips, packing lists, team leave, timers and names you enter</td><td>Until you erase it</td></tr>
+<tr><td>Games</td><td>Saved games, best scores and streaks</td><td>Until you erase it</td></tr>
+<tr><td>Offline PDF app</td><td>A copy of the site files so the PDF tools open without internet. Never your files.</td><td>Until you erase it or Dilia updates it</td></tr>
+</tbody></table>
+<p>Signatures, passwords and file contents are not stored. Clearing your browser history for "all time" also removes all of the above. Cloudflare Web Analytics, used on a few reading pages, does not use cookies or local storage; <a href="../privacy/">the privacy policy</a> says what it counts.</p>
+<script src="../assets/yourdata.js"></script>
+</main>"""))
+
+PAGES.append(dict(slug='accessibility', title='Accessibility | Dilia', kicker='Accessibility', h1='Accessibility on Dilia',
+  desc='What Dilia does for keyboard, screen-reader and low-vision users, what is not finished, and how to report a problem.',
+  sub='We aim for WCAG 2.2 level AA. We have not been audited by an outside body.',
+  main=f"""<main class="lib wrap legal-doc" id="lib">
+<h2>What we do</h2>
+<ul>
+<li>Every page works with the keyboard. The first Tab offers "Skip to content".</li>
+<li>Text and buttons are checked for contrast in light and dark mode.</li>
+<li>Every release runs an automated accessibility scan (axe) on 128 pages. It must show no serious or critical problems before the release goes live.</li>
+<li>Search opens with Ctrl+K (Cmd+K on Mac).</li>
+</ul>
+<h2>What is not finished</h2>
+<ul>
+<li>We have not yet tested every tool with a screen reader such as NVDA or VoiceOver. Automated scans cannot find everything.</li>
+<li>Drag-and-drop tools (reordering pages) also have buttons, but not every one has been tested without a mouse.</li>
+<li>Games that need fast reactions or sight (such as chess puzzles on a board) are hard or impossible to play without sight or a mouse.</li>
+</ul>
+<h2>Tell us about a problem</h2>
+<p>Email <a href="mailto:{EMAIL}">{EMAIL}</a> with the page address, what you use (for example "NVDA with Firefox") and what went wrong. We read every message.</p>
+</main>"""))
+
 PAGES.append(dict(slug='contact', title='Contact | Dilia', kicker='Contact', h1='Contact Dilia',
   desc='How to reach Dilia: bug reports, privacy questions, security reports and suggestions.',
   sub='One address for everything. There is no phone line and no sign-up form.',
@@ -79,7 +125,13 @@ PAGES.append(dict(slug='contact', title='Contact | Dilia', kicker='Contact', h1=
 </ul>
 <p>Please do not attach private or confidential files. If a particular file causes the problem, describe it (size, number of pages, where it came from) and we will tell you if we need a sample.</p>
 <h2>Security problems</h2>
-<p>Send the details by email with the word <b>Security</b> in the subject, and do not post them in public. We aim to acknowledge a security report within 5 working days.</p>
+<p>Send the details by email with the word <b>Security</b> in the subject, and do not post them in public.</p>
+<ul>
+<li><b>Scope:</b> the website getdilia.com and the Dilia PDF app for Windows. Not in scope: other people's websites, social engineering, spam, and tests that need heavy traffic.</li>
+<li><b>Response:</b> we aim to acknowledge a report within 5 working days, and tell you when it is fixed.</li>
+<li><b>Safe harbour:</b> if you test in good faith, use only your own files, do not access anyone else's data and do not disrupt the service, we will not take action against you.</li>
+<li>Please do not send real private files as proof. A description or a made-up sample is enough.</li>
+</ul>
 <h2>Privacy questions</h2>
 <p>Read <a href="../how-privacy-works/">how privacy works</a> and the <a href="../privacy/">privacy policy</a> first. If your question is not answered there, email us with the word <b>Privacy</b> in the subject.</p>
 <h2>Suggestions</h2>
@@ -98,6 +150,7 @@ PAGES.append(dict(slug='how-privacy-works', title='How Dilia keeps your files on
 <li>You choose a file. Your browser gives the page access to that one file, on your device.</li>
 <li>The tool reads it into your browser's memory and works on it there. Heavy work (reading a PDF, for example) runs in a background worker, also inside your browser.</li>
 <li>The result is made in memory and handed to you as a download. Nothing is sent to a server at any step.</li>
+<li>Some tools also save small things in your browser so a refresh does not lose them: settings, saved games, and PDFs you have open (removed when you close them, or after one hour). That stays on this device. See <a href="../your-data/">what is kept, and erase it</a>.</li>
 </ol>
 <h2>What does leave your device</h2>
 <ul>

@@ -1221,7 +1221,7 @@ if (isStandalone()) { document.body.classList.add('standalone'); const rh = $('#
 if (!DESK && !WS.tool && 'serviceWorker' in navigator && location.protocol !== 'file:') {
   const had = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => { /* offline mode unavailable */ });
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) toast('Dilia PDF was updated. The new version is used next time you open it.'); });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) toast('Dilia PDF was updated. Reload this page to use the new version (this includes security fixes).'); });
 }
 
 /* ---------- keyboard (Acrobat-style) ---------- */

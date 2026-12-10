@@ -44,3 +44,14 @@
   }, true);
   box.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
 })();
+
+// Stale notice: when the newest story is more than 2 days old, say so on every Pulse page instead of calling it "latest".
+(() => {
+  const l = document.querySelector('.plive[data-d]'); if (!l) return;
+  const d = new Date(l.dataset.d + 'T12:00:00Z'), days = Math.floor((Date.now() - d) / 864e5);
+  if (!(days > 2)) return;
+  l.textContent = 'LAST UPDATE · ' + d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const b = document.createElement('p'); b.className = 'pstale'; b.setAttribute('role', 'note');
+  b.textContent = 'Pulse is not updated daily. The newest story is ' + days + ' days old, so the stories and market figures below are an archive: check the date on each one.';
+  const bar = l.closest('.ptick'); if (bar) bar.after(b);
+})();

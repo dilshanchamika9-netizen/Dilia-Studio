@@ -184,6 +184,7 @@
 :root[data-theme=dark] .psi{background:#131b301f}
 :root[data-theme=dark] .psi:focus{background:#131b3033}
 :root[data-theme=dark] .psgo:hover{background:#131b3033}
+:root[data-theme=dark] .pstale{background:#ffbb0026;color:#ffce66}
 :root[data-theme=dark] .lib-hero .veil{background:linear-gradient(180deg,#131b3000 0%,#131b30 92%),linear-gradient(90deg,#131b30f0 0%,#131b30b3 45%,#131b3026 100%)}
 :root[data-theme=dark] .search{background:#131b30}
 :root[data-theme=dark] .chips a:hover{background:#ff008626}

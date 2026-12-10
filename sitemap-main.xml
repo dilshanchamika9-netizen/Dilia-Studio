@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://getdilia.com/</loc></url>
+<url><loc>https://getdilia.com/accessibility/</loc></url>
 <url><loc>https://getdilia.com/changelog/</loc></url>
 <url><loc>https://getdilia.com/contact/</loc></url>
 <url><loc>https://getdilia.com/dilia-pdf/</loc></url>
@@ -14,4 +15,5 @@
 <url><loc>https://getdilia.com/roadmap/</loc></url>
 <url><loc>https://getdilia.com/terms/</loc></url>
 <url><loc>https://getdilia.com/tools</loc></url>
+<url><loc>https://getdilia.com/your-data/</loc></url>
 </urlset>

@@ -739,7 +739,7 @@ def smenu():
 def tb(k, label): return f'<button type="button" class="etool" data-t="{k}" aria-pressed="false" title="{label}">{ic(k)}<span>{label}</span></button>'
 
 EDITORS = [
- dict(id='edit', name='Edit text', lead='Click any line of text in your PDF and change it. You can also add text, images, shapes and your signature.'),
+ dict(id='edit', name='Edit text', lead='Click any line of text in your PDF and change it. You can also add text, images, shapes and your signature. For secret information use Redact: in some files the old words can stay hidden under the new text.'),
  dict(id='add', name='Add text and images', lead='Type anywhere on the page, place photos and logos, draw boxes and lines.'),
  dict(id='forms', name='Fill forms', lead='Type into fields, tick boxes and pick options, then save the filled PDF.'),
  dict(id='sign', name='Sign', lead='Draw, type or upload your signature and place it on any page.'),
@@ -1061,6 +1061,7 @@ PRIVACY_MAIN = """<main class="lib wrap legal-doc" id="lib">
 <li>Your files are opened and changed on your own device. Dilia does not receive them.</li>
 <li>There are no accounts, no ads and no analytics in the Dilia PDF app.</li>
 <li>Some website pages count visits with Cloudflare Web Analytics. The Home page, the file tools and the app do not.</li>
+<li>Some tools keep settings, saved games and open PDFs in your browser, on this device only. <a href="../your-data/">See what is kept and erase it</a>.</li>
 <li>The Dilia PDF app for Windows has no network access. It cannot send anything anywhere.</li>
 </ul>
 <h2>Dilia PDF for Windows</h2>

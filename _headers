@@ -19,3 +19,8 @@
   Cache-Control: public, max-age=86400
 /assets/fonts/*
   Cache-Control: public, max-age=86400
+# Service workers must never be served stale: a fix (or a kill switch) reaches every visitor on their next visit.
+/pdf-reader/sw.js
+  Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache

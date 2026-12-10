@@ -37,3 +37,5 @@
 .rrow{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:900px){.qr{grid-template-columns:1fr}.qside{position:static}}
 .qr [hidden]{display:none!important}
+
+.qshow{margin-top:6px;background:none;border:0;padding:4px 0;color:inherit;font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;min-height:32px}

@@ -41,6 +41,7 @@
 
   /* qpdf in its own worker, ended after every job so its memory is freed */
   async function qpdf(args, input) {
+    if (input.length > 300 * MB) throw new Error('This file is too large for the browser to process safely (limit 300 MB).');
     const w = spawn(), copy = input.slice();             // the caller keeps its bytes; the copy is moved to the worker
     try { return await w.run({ op: 'qpdf', args, bytes: copy }, limit(input, 60000, 2000, 600000), [copy.buffer]); }
     finally { w.end(); }

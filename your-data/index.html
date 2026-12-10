@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' data: blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Your data on this device | Dilia</title>
+<meta name="description" content="Everything Dilia stores in your browser, how long it stays, and a button that erases all of it.">
+<!-- seo -->
+<link rel="canonical" href="https://getdilia.com/your-data/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dilia">
+<meta property="og:title" content="Your data on this device | Dilia">
+<meta property="og:description" content="Everything Dilia stores in your browser, how long it stays, and a button that erases all of it.">
+<meta property="og:url" content="https://getdilia.com/your-data/">
+<meta property="og:image" content="https://getdilia.com/assets/share/home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Your data on this device | Dilia">
+<meta name="twitter:description" content="Everything Dilia stores in your browser, how long it stays, and a button that erases all of it.">
+<meta name="twitter:image" content="https://getdilia.com/assets/share/home.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Your data on this device | Dilia","url":"https://getdilia.com/your-data/","description":"Everything Dilia stores in your browser, how long it stays, and a button that erases all of it."},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://getdilia.com/"},{"@type":"ListItem","position":2,"name":"What Dilia keeps in your browser","item":"https://getdilia.com/your-data/"}]}]}</script>
+<!-- /seo -->
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/palette.css">
+<link rel="stylesheet" href="../assets/library.css">
+<link rel="stylesheet" href="../assets/dark.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true"><defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e5007d"/><stop offset=".55" stop-color="#7a5cff"/><stop offset="1" stop-color="#009fe3"/></linearGradient><symbol id="mark" viewBox="0 0 48 48"><path fill-rule="evenodd" d="M8 6h19l13 13v5A18 18 0 0 1 22 42H8zM16 14v20h6a10 10 0 0 0 10-10v-3l-7-7z" fill="url(#dg)"/><path d="M27 6v13h13z" fill="var(--fold,#0b1220)"/></symbol></defs></svg>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="../"><svg><use href="#mark"/></svg><span class="wm"><span class="w">Dilia</span></span></a>
+    <nav class="links" aria-label="Main">
+      <button type="button" class="mbtn" data-menu aria-expanded="false" aria-controls="mega"><i class="adot t"></i>Tools<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <a class="opt area-l" href="../life/"><i class="adot l"></i>Life</a>
+      <a class="opt area-p" href="../play/"><i class="adot p"></i>Play</a>
+      <a class="opt area-r" href="../news/"><i class="adot r"></i>Pulse</a>
+    </nav>
+    <button type="button" class="sbtn" data-palette aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="sl">Search tools</span><span class="k" data-mod aria-hidden="true">Ctrl</span><span class="k" aria-hidden="true">K</span></button>
+    <a class="btn sm" href="../merge-pdf/">Merge PDFs</a>
+  </div>
+</header>
+
+<section class="lib-hero">
+  <div class="flow" aria-hidden="true"><canvas id="ink"></canvas></div>
+  <div class="veil" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="kicker">Your data</p>
+    <h1>What Dilia keeps in your browser</h1>
+    <p class="sub">Dilia has no accounts and no server copy of your files. These are the only things kept, on this device only.</p>
+  </div>
+</section>
+
+
+<main class="lib wrap legal-doc" id="lib">
+<h2>Erase everything now</h2>
+<p>Anyone who uses this browser can see what the tools below saved. On a shared or public computer, erase it before you leave.</p>
+<ul id="yd-list"></ul>
+<p><button type="button" id="yd-erase" class="btn">Erase all Dilia data in this browser</button></p>
+<p id="yd-status" role="status"></p>
+<h2>What is kept, and for how long</h2>
+<table>
+<thead><tr><th>Where</th><th>What</th><th>How long</th></tr></thead>
+<tbody>
+<tr><td>All pages</td><td>Light or dark theme, country, recent tools, clock cities, festival switch</td><td>Until you erase it</td></tr>
+<tr><td>PDF workspace</td><td>The PDFs you have open, so a refresh does not lose them. Edits you have not applied are not kept.</td><td>Removed when you close the PDF, at your next visit, or after one hour</td></tr>
+<tr><td>PDF workspace</td><td>Pinned tools, last tool results, print settings, a session number</td><td>Until you erase it</td></tr>
+<tr><td>Document wallet and expiry tracker</td><td>The document names and dates you type. Never the file itself.</td><td>Until you erase it. Do not use it on a shared computer.</td></tr>
+<tr><td>Life and planning tools</td><td>Trips, packing lists, team leave, timers and names you enter</td><td>Until you erase it</td></tr>
+<tr><td>Games</td><td>Saved games, best scores and streaks</td><td>Until you erase it</td></tr>
+<tr><td>Offline PDF app</td><td>A copy of the site files so the PDF tools open without internet. Never your files.</td><td>Until you erase it or Dilia updates it</td></tr>
+</tbody></table>
+<p>Signatures, passwords and file contents are not stored. Clearing your browser history for "all time" also removes all of the above. Cloudflare Web Analytics, used on a few reading pages, does not use cookies or local storage; <a href="../privacy/">the privacy policy</a> says what it counts.</p>
+<script src="../assets/yourdata.js"></script>
+</main>
+
+<footer class="sfoot"><div class="wrap"><div class="cols"><div><a class="brand" href="../"><svg><use href="#mark"/></svg><span class="wm"><span class="w">Dilia</span></span></a><p>Everyday tools that work on your device. Free, no sign-up.</p></div><div><h2>PDF</h2><ul><li><a href="../merge-pdf/">Merge PDF</a></li><li><a href="../compress-pdf/">Compress PDF</a></li><li><a href="../split-pdf/">Split PDF</a></li><li><a href="../sign-pdf/">Sign PDF</a></li><li><a href="../pdf-to-jpg/">PDF to JPG</a></li><li><a href="../pdf/">All PDF tools</a></li></ul></div><div><h2>Image</h2><ul><li><a href="../compress-image/">Compress image</a></li><li><a href="../resize-image/">Resize image</a></li><li><a href="../heic-to-jpg/">HEIC to JPG</a></li><li><a href="../crop-image/">Crop image</a></li><li><a href="../image/">All image tools</a></li></ul></div><div><h2>Life</h2><ul><li><a href="../public-holidays/">Public holidays</a></li><li><a href="../world-clock/">World clock</a></li><li><a href="../holiday-planner/">Holiday planner</a></li><li><a href="../trip-planner/">Trip planner</a></li><li><a href="../life/">All of Life</a></li></ul></div><div><h2>Play</h2><ul><li><a href="../daily-path/">Daily path</a></li><li><a href="../daily-sudoku/">Daily sudoku</a></li><li><a href="../solitaire/">Solitaire</a></li><li><a href="../chess/">Chess</a></li><li><a href="../play/">All games</a></li></ul></div><div><h2>Dilia</h2><ul><li><a href="../tools.html">All tools</a></li><li><a href="../news/">Pulse</a></li><li><a href="../blog/">Guides</a></li><li><a href="../changelog/">What's new</a></li><li><a href="../dilia-pdf/">Dilia PDF</a></li><li><a href="../free-pdf-editor/">Free PDF editor</a></li><li><a href="../free-pdf-editor-for-windows/">Windows app</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../privacy/">Privacy</a></li><li><a href="../terms/">Terms</a></li><li><a href="../your-data/">Your data</a></li><li><a href="../accessibility/">Accessibility</a></li><li><a href="../contact/">Contact</a></li></ul></div></div><div class="bot"><span>&copy; <span data-year></span> Dilia</span><span>Your files are processed in your browser.</span></div></div></footer>
+
+<script src="../assets/tools.js"></script>
+<script src="../assets/wave.js"></script>
+<script src="../assets/palette.js"></script>
+<script src="../assets/menu.js"></script>
+<script src="../assets/common.js"></script>
+
+
+</body>
+</html>

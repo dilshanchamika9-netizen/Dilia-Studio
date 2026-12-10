@@ -1193,6 +1193,17 @@ function sweep(doc) {
   while (todo.length) visit(todo.pop());
   for (const [ref] of ctx.enumerateIndirectObjects()) if (!seen.has(ref.tag)) ctx.delete(ref);
 }
+/* After burning: reopen the saved bytes and confirm every redacted page has no text layer at all (each is now one picture). */
+async function burnClean(bytes, reds) {
+  const js = await pdfjsLib.getDocument({ isEvalSupported: false, data: bytes.slice() }).promise;
+  try {
+    for (const i of new Set(reds.map(o => o.p))) {
+      const tc = await (await js.getPage(i + 1)).getTextContent();
+      if (tc.items.some(t => t.str && t.str.trim())) return false;
+    }
+    return true;
+  } finally { js.destroy(); }
+}
 async function burn(bytes, reds) {
   const js2 = await pdfjsLib.getDocument({ isEvalSupported: false, data: bytes.slice() }).promise;
   const doc2 = await PDFLib.PDFDocument.load(bytes, { updateMetadata: false });
@@ -1432,7 +1443,11 @@ async function build_() {
   out.setProducer('Dilia');
   let bytes = await out.save();
   const reds = objs.filter(o => o.type === 'redact');
-  if (reds.length) bytes = await burn(bytes, reds);
+  if (reds.length) {
+    bytes = await burn(bytes, reds);
+    if (!(await burnClean(bytes, reds))) throw new Error('Redaction check failed: a marked page still has readable text, so the file was not saved. Please tell us which file did this.');
+    toast('Checked: the redacted pages hold only pictures, with no readable text left.');
+  }
   bytes = await arrange(bytes);
   return { bytes, problems };
 }
