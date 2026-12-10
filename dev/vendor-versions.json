@@ -4,7 +4,7 @@
   "pdf-lib": "1.17.1",
   "pdfjs-dist": "6.5.438",
   "sortablejs": "1.15.2",
-  : "2.1.0",
+  "pako": "2.1.0",
   "utif": "3.1.0",
   "upng-js": "2.1.0",
   "gifenc": "1.0.3",
@@ -24,7 +24,6 @@
   "pdf-lib",
   "pdfjs-dist",
   "svgo",
-  
   "utif",
   "upng-js"
  ],
