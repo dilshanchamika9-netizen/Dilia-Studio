@@ -1215,7 +1215,7 @@ if (!DESK && window.DiliaHandoff) (async () => {     // a PDF dropped or chosen 
   setTimeout(clear, 8000);
   let fs = null; try { fs = await DiliaHandoff.take(); } catch (e) { fs = null; }
   const pdfs = (fs || []).filter(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf');
-  try { if (pdfs.length) await openFiles(pdfs.map(file => ({ file }))); else { const back = await keptTabs(); if (back.length && !tabs.length) { back.back = true; await openFiles(back); } } } finally { clear(); }
+  try { if (pdfs.length) await openFiles(pdfs.map(file => ({ file }))); else if (!WS.tool || /^reload$/.test((performance.getEntriesByType('navigation')[0] || {}).type || '')) { const back = await keptTabs(); if (back.length && !tabs.length) { back.back = true; await openFiles(back); if (WS.tool && !WS.done && toolOk(WS.tool) && !NODOC.has(WS.tool) && T && !toolOpen()) { WS.done = true; openTool(WS.tool); } } } } finally { clear(); }   // a tool address opened with documents kept from earlier: that tool opens on the open document
 })();
 if (DESK) DESK.onOpen(f => { if (f.bytes) openOne(new File([f.bytes], f.name, { type: 'application/pdf', lastModified: f.mod }), deskHandle(f.id, f.name)).catch(() => toast('That file could not be opened.', true)); });
 if ('launchQueue' in window) launchQueue.setConsumer(async p => { for (const h of p.files || []) { try { await openOne(await h.getFile(), h); } catch (e) { toast('That file could not be opened.', true); } } });
@@ -1475,7 +1475,7 @@ if (!DESK) {
     const open = toolOpen() && !ready.box, ed = edOpen();
     rail.querySelectorAll('.rdt[data-tool]').forEach(b => { const on = open && b.dataset.tool === tool.id; b.classList.toggle('on', on); b.setAttribute('aria-current', on ? 'true' : 'false'); });
     const tg = open && !ed ? toolGo() : null, tl = tg ? tg.textContent.replace(/\s+/g, ' ').trim() : '';
-    go.hidden = !T || !!ready.box || (open && !ed && !tl) || (!open && app.classList.contains('tooling'));
+    go.hidden = (!T && !(open && NODOC.has(tool.id))) || !!ready.box || (open && !ed && !tl) || (!open && app.classList.contains('tooling'));
     const label = ed ? 'Apply & preview' : tl ? tl : T && T.dirty ? 'Preview & download' : saveWord(T);
     go.textContent = ''; go.append(svgI(ed || (!tl && T && T.dirty) ? EYE : tl ? RI.ok : RI.dl), el('span', '', label)); go.title = label + (ed || tl ? '' : ' (Ctrl+S)');
     go.classList.toggle('off', !!(open && (ed ? (toolGo() || { disabled: true }).disabled : tg && tg.disabled))); go.setAttribute('aria-disabled', go.classList.contains('off') ? 'true' : 'false');

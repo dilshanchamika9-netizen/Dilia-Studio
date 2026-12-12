@@ -10,12 +10,13 @@
     pdf2word: 'docx doc office convert editable', pdf2ppt: 'pptx slides presentation convert', pdf2png: 'picture image convert', ai2pdf: 'adobe illustrator artwork vector convert'
   };
   const isDeep = location.pathname.split('/').filter(Boolean).length > 1;
-  const all = () => (window.DILIA_TOOLS || []).flatMap(([g, list]) => list.map(t => ({ ...t, group: g, line: g === 'Play' ? 'Dilia Play' : g === 'Image' ? 'Dilia Image' : g === 'QR' ? 'Dilia QR' : g === 'Text' ? 'Dilia Text' : g === 'Calc' ? (/^d/.test(t.id) ? 'Dilia Life' : 'Dilia Calc') : t.id === 'ai2pdf' ? 'Dilia Convert' : 'Dilia PDF', hay: (t.name + ' ' + t.desc + ' ' + g + ' ' + (KEYS[t.id] || '')).toLowerCase() })));
+  const all = () => (window.DILIA_TOOLS || []).flatMap(([g, list]) => list.map(t => ({ ...t, group: g, line: g === 'Play' ? 'Dilia Play' : g === 'Image' ? 'Dilia Image' : g === 'QR' ? 'Dilia QR' : g === 'Text' ? 'Dilia Text' : g === 'Calc' ? (/^d/.test(t.id) ? 'Dilia Life' : 'Dilia Calc') : t.id === 'ai2pdf' ? 'Dilia Convert' : 'Dilia PDF', hay: (t.name + ' ' + t.desc + ' ' + g + ' ' + (KEYS[t.id] || '') + ' ' + (t.slug || '').replace(/-/g, ' ')).toLowerCase(), sl: ' ' + (t.slug || '').replace(/-/g, ' ') + ' ' })));
   const score = (t, q) => {
     const w = q.toLowerCase().split(/\s+/).filter(Boolean); if (!w.length) return 1;
     let s = 0; const n = t.name.toLowerCase();
     for (const x of w) { if (!t.hay.includes(x)) return 0; s += n.startsWith(x) ? 6 : n.includes(x) ? 4 : 1; }
-    return s + (t.ready ? 0.5 : 0) - n.length * 0.001;
+    const ph = w.join(' '); if (w.length > 1 && (n.includes(ph) || t.sl.includes(' ' + ph + ' '))) s += 10;   // "jpg to pdf" finds JPG to PDF before PDF to JPG
+    return s + (t.ready ? 0.5 : 0) + (POP.includes(t.id) ? 0.6 : 0) - n.length * 0.001;
   };
   const POP = ['merge', 'pxcompress', 'qrmain', 'dhol', 'dtz', 'txcount', 'pxresize', 'compress'];
   const search = q => {

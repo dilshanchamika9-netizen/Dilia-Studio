@@ -187,11 +187,11 @@ button.twfile{cursor:pointer}button.twfile:hover{border-color:var(--ink)}
 .twpane #ws[data-state=empty] .dropzone{min-height:clamp(300px,54vh,600px);border-radius:26px}
 .twpane #ws:not([data-state=empty]){grid-template-columns:minmax(0,1fr) 360px}
 .twpane #ws:not([data-state=empty]) .side{position:sticky;top:150px;align-self:start}
-.twpane .side .optbar.inside{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 14px;padding:14px 0 0;border:0;border-top:1px solid var(--line);background:none;box-shadow:none}
+.twpane .side .optbar.inside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:4px 0 14px;padding:14px 0 0;border:0;border-top:1px solid var(--line);background:none;box-shadow:none}
 .twpane .side .optbar.inside .optfield{min-width:0;width:auto}
 .twpane .side .optbar.inside .optfield:has(input[type=range]),.twpane .side .optbar.inside .tip{grid-column:1/-1}
 .twpane .side .optbar.inside .tip{margin:0;font-size:12.5px}
-.twpane .side .optbar.inside select,.twpane .side .optbar.inside .name{width:100%}
+.twpane .side .optbar.inside select,.twpane .side .optbar.inside .name{width:100%;min-width:0;max-width:100%}
 .twpane .side .sum dd{font-size:20px}
 .twpane .board .grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 /* QR: the code and its download button stay in view while you type */

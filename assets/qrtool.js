@@ -2,6 +2,7 @@
 {
 const { $, kb, plural, esc, toast, save, cleanName } = Kit;
 const MODE = document.body.dataset.mode || 'make', PRESET = document.body.dataset.qr || 'url';
+{ const qd = document.getElementById('qdesign'); if (qd && matchMedia('(max-width: 760px)').matches) qd.open = false; }   // phone: the code and its fields come first, colours fold away
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const loadJs = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = DROOT + 'assets/vendor/qr/' + f; s.onload = ok; s.onerror = no; document.head.append(s); });
 const libs = {}; const lib = f => libs[f] || (libs[f] = loadJs(f).catch(e => { delete libs[f]; throw e; }));
