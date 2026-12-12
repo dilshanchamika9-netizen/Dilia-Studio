@@ -96,7 +96,7 @@ with sync_playwright() as p:
     ok('Compress' in pg.inner_text('#plist'), 'D18: 404 search does not find tools')
     # 390: D17 stacked lockup, D1 no clutter
     m = br.new_page(viewport={'width': 390, 'height': 844}); m.goto(B + 'merge-pdf/', wait_until='load')
-    ok(m.evaluate("(()=>{const w=document.querySelector('header .wm .w').getBoundingClientRect(),l=document.querySelector('header .wm .l').getBoundingClientRect();return l.top>=w.bottom-2&&l.width>0})()"), 'D17: line name not stacked under the wordmark at 390 px')
+    ok(m.evaluate("(()=>{const v=s=>[...document.querySelectorAll(s)].find(e=>e.getBoundingClientRect().width>0),w=v('header .wm .w, .rflogo .wm .w').getBoundingClientRect(),l=v('header .wm .l, .rflogo .wm .l').getBoundingClientRect();return l.top>=w.bottom-2&&l.width>0})()"), 'D17: line name not stacked under the wordmark at 390 px')
     m.goto(B, wait_until='load')
     ok(m.evaluate("document.documentElement.scrollWidth") <= 390, 'Home 390: sideways scroll')
     # Domain move (28 Nov 2026): canonical on the new domain, sitemap split by area, no old GitHub address in site files

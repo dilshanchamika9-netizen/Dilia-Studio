@@ -1415,7 +1415,8 @@ const dock = el('nav', 'rdock'); dock.setAttribute('aria-label', 'Quick tools');
 const sheet = el('div', 'rsheet'); sheet.hidden = true; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', 'All tools');
 function dockBtn(label, icon, fn, cls) { const b = el('button', 'rdk ' + (cls || '')); b.type = 'button'; const k = el('span', 'rdkk'); if (icon.startsWith('M')) k.append(svgI(icon)); else k.innerHTML = icon; b.append(k, el('span', '', label)); b.addEventListener('click', fn); return b; }
 const tIcon = id => window.diliaIcon && TOOLDEF[id] ? diliaIcon(TOOLDEF[id].icon) : DKI.edit;
-dock.append(dockBtn('Edit', tIcon('edit'), () => T ? openTool('edit') : toast('Open a PDF first.')), dockBtn('Sign', tIcon('sign'), () => T ? openTool('sign') : toast('Open a PDF first.')),
+const dockTool = id => () => { if (T) { openTool(id); return; } WS.tool = id; WS.done = false; markWs(); openPicker(); };     // no PDF yet: pick the file, then the tool opens
+dock.append(dockBtn('Edit', tIcon('edit'), dockTool('edit')), dockBtn('Sign', tIcon('sign'), dockTool('sign')),
   dockBtn('All tools', DKI.grid, () => openSheet(false), 'main'), dockBtn(DESK ? 'Save' : 'Download', DESK ? DKI.save : RI.dl, () => saveFlow(T), 'save'), dockBtn('Search', DKI.find, () => openSheet(true)));
 function drawSheet() {
   sheet.textContent = ''; const grab = el('button', 'rshgrab'); grab.type = 'button'; grab.setAttribute('aria-label', 'Close'); grab.addEventListener('click', closeSheet);
@@ -1444,7 +1445,11 @@ setDeck(dk.open); drawDeck(); deckStatus();
    a tool rail on the left, every tool in a drawer. No site menu, ribbon or footer while a PDF is open. ---------- */
 if (!DESK) {
   const fbar = el('div', 'rfbar'), rail = el('nav', 'rrail'); rail.setAttribute('aria-label', 'Tools');
-  const logo = el('a', 'rflogo'); logo.href = '../'; logo.title = 'Dilia home'; logo.setAttribute('aria-label', 'Dilia home'); logo.innerHTML = '<svg aria-hidden="true"><use href="#mark"/></svg><span>Dilia</span>';
+  const kits = el('nav', 'rfkits'); kits.setAttribute('aria-label', 'Toolkits');      // same kit switch as the Image, QR, Calc and Text pages
+  [['image/', 'Image', '#0079b0', '#e6f5fc', 'M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4M15 8.5h.01'], ['qr/', 'QR', '#a86f00', '#fff3cc', 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2'],
+   ['calc/', 'Calc', '#0f7a43', '#e3f6ec', 'M6 3h12v18H6zM9 7h6M9 11h1M12 11h1M9 15h1M12 15h1M9 18h6'], ['text/', 'Text', '#6b3fd6', '#efeafd', 'M5 5h14M12 5v14M9 19h6'], ['pdf-reader/', 'PDF', '#b0005f', '#fde8f2', 'M6 3h8l4 4v14H6zM14 3v4h4']]
+    .forEach(([h, l, hue, tint, d]) => { const a = el('a', 'rfk'); a.href = '../' + h; a.title = l; a.setAttribute('aria-label', l === 'PDF' ? 'PDF tools' : l + ' tools'); if (l === 'PDF') a.setAttribute('aria-current', 'true'); const i = el('span', 'rfki'); i.style.color = hue; i.style.background = tint; i.append(svgI(d)); a.append(i, el('span', 'rfkl', l)); kits.append(a); });
+  const logo = el('a', 'rflogo'); logo.href = '../'; logo.title = 'Dilia home'; logo.setAttribute('aria-label', 'Dilia PDF home'); logo.innerHTML = '<svg aria-hidden="true"><use href="#mark"/></svg><span class="wm"><span class="w">Dilia</span> <span class="l">PDF</span></span>';
   const theme = el('button', 'rbtn rftheme'); theme.type = 'button'; theme.setAttribute('aria-label', 'Light or dark'); theme.title = 'Light or dark';
   theme.append(svgI('M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'));
   theme.addEventListener('click', () => { const b = document.querySelector('.nav .themebtn'); if (b) b.click(); });
@@ -1462,7 +1467,9 @@ if (!DESK) {
   const all = el('button', 'rdt rrtools'); all.type = 'button'; all.title = 'Every PDF tool (Ctrl K to search)'; const ai = el('span', 'rdi'); ai.append(svgI(DKI.grid)); all.append(ai, el('span', 'rdl', 'All tools'));
   all.addEventListener('click', () => { if (sheet.hidden) openSheet(false); else closeSheet(); });
   const RAIL_MORE = ['reorder', 'rotate', 'pdf2word', 'protect', 'delete', 'split'];
-  function drawRail() { rail.textContent = ''; [...new Set(dk.pins.concat(RAIL_MORE))].filter(toolOk).slice(0, 8).forEach(id => rail.append(toolBtn(id, TOOLC[groupOf(id)]))); rail.append(el('span', 'rrsep'), all); sync(); }
+  function drawRail() { rail.textContent = ''; let ids = [...new Set(dk.pins.concat(RAIL_MORE))].filter(toolOk).slice(0, 8);
+    if (WS.tool && toolOk(WS.tool) && !ids.includes(WS.tool)) ids = ids.slice(0, 7).concat(WS.tool);     // a tool page always shows its own tool in the rail
+    ids.forEach(id => rail.append(toolBtn(id, TOOLC[groupOf(id)]))); rail.append(el('span', 'rrsep'), all); sync(); }
   function sync() {
     if (!app.classList.contains('focus')) return;
     const open = toolOpen() && !ready.box, ed = edOpen();
@@ -1477,15 +1484,15 @@ if (!DESK) {
     if (app.classList.contains('focus') === on) return;
     app.classList.toggle('focus', on); document.documentElement.classList.toggle('rfocus', on);
     const rtop = $('.rtop');
-    if (on) { files.append(mv('rOpen', 'Open'), mv('rSaveAs', 'Save as'), mv('rPrint', 'Print')); fbar.append(logo, rtop, cmdWrap, st, files, theme, go); app.prepend(fbar); $('.rbody').prepend(rail); scrollTo(0, 0); }
+    if (on) { files.append(mv('rOpen', 'Open'), mv('rSaveAs', 'Save as'), mv('rPrint', 'Print')); fbar.append(logo, kits, rtop, cmdWrap, st, files, theme, go); app.prepend(fbar); $('.rbody').prepend(rail); scrollTo(0, 0); }
     else { app.prepend(rtop); dk1.insertBefore(cmdWrap, seg); dk1.insertBefore(st, fold); fbar.remove(); rail.remove(); closeSheet(); drawDeck(); }
     placeBack(); drawRail(); if (T) relayout(T, true);
   }
   let goWatch = null;                 // the top button follows the open tool's button: its words and whether it can be pressed yet
   const watchGo = () => { if (goWatch) { goWatch.disconnect(); goWatch = null; } const b = toolGo(); if (b) { goWatch = new MutationObserver(sync); goWatch.observe(b, { attributes: true, attributeFilter: ['disabled'], childList: true, characterData: true, subtree: true }); } sync(); };
   window.__dfx = { sync, rail: drawRail, watchGo };
-  const want = () => app.dataset.state === 'doc' || tabs.length > 0 || hadDoc;     // a new empty tab next to open documents stays in focus mode
-  const emptyHero = () => { if (!hadDoc || tabs.length || app.dataset.state !== 'start') return; const h = $('#rstart h1'), p = $('#rstart .rhero p'); if (h) h.textContent = 'Open a PDF'; if (p) p.textContent = 'Open a PDF, or search for any of the 44 tools. Nothing is uploaded.'; };
+  const want = () => true;     // owner 11 Dec 2026: the editor layout (rail + slim top bar) is the PDF workspace's only layout, with or without a document     // a new empty tab next to open documents stays in focus mode
+  const emptyHero = () => { if (!hadDoc || tabs.length || app.dataset.state !== 'start') return; const h = $('#rstart h1'), p = $('#rstart .rhero p'); if (h) h.textContent = 'Open a PDF'; if (p) p.textContent = 'Open a PDF, or search for any of the ' + APPTOOLS.flatMap(([, ids]) => ids).filter(toolOk).length + ' tools. Nothing is uploaded.'; };
   new MutationObserver(() => { setFocus(want()); emptyHero(); }).observe(app, { attributes: true, attributeFilter: ['data-state'] });
   setFocus(want());
 }

@@ -128,7 +128,7 @@
 :root[data-theme=dark] .iv-sw input[type=color]{background:#131b30}
 :root[data-theme=dark] .iv-sg.iv-tpl[aria-pressed=true]{background:#131b30}
 :root[data-theme=dark] .qcard,:root[data-theme=dark] .qbox{background:#131b30;box-shadow:0 0 0 1px var(--line),0 10px 30px -18px #00000040}
-:root[data-theme=dark] .qf input[type=text],:root[data-theme=dark] .qf input[type=url],:root[data-theme=dark] .qf input[type=email],:root[data-theme=dark] .qf input[type=tel],:root[data-theme=dark] .qf input[type=number],:root[data-theme=dark] .qf input[type=datetime-local],:root[data-theme=dark] .qf textarea,:root[data-theme=dark] #bList{background:#131b30}
+:root[data-theme=dark] .qf input[type=text],:root[data-theme=dark] .qf input[type=password],:root[data-theme=dark] .qf input[type=url],:root[data-theme=dark] .qf input[type=email],:root[data-theme=dark] .qf input[type=tel],:root[data-theme=dark] .qf input[type=number],:root[data-theme=dark] .qf input[type=datetime-local],:root[data-theme=dark] .qf textarea,:root[data-theme=dark] #bList{background:#131b30}
 :root[data-theme=dark] .qc input[type=color]{background:#131b30}
 :root[data-theme=dark] .qprev{background:repeating-conic-gradient(#0b1120 0 25%,#131b30 0 50%) 0 0/20px 20px}
 :root[data-theme=dark] .qstat.bad{color:#f57a70}
@@ -299,6 +299,10 @@
 :root[data-theme=dark] .rfbar .rcmd{background:#0b1120}
 :root[data-theme=dark] .rfbar .rcmd:focus-within{background:#131b30}
 :root[data-theme=dark] .rrail{background:#131b30}
+:root[data-theme=dark] .rd .rstart .rhero{background:radial-gradient(ellipse at 50% 38%,#ff008b26 0,#131b30f2 62%);box-shadow:0 0 0 1px var(--line),0 24px 60px -36px #00000055}
+:root[data-theme=dark] .rd .rstart .rhero::before{border:2px dashed #ffffff1f}
+:root[data-theme=dark] .rfk:hover{background:#0b1120}
+:root[data-theme=dark] .rfk[aria-current=true]{box-shadow:0 0 0 1px var(--line),0 4px 12px -6px #00000033;background:#131b30}
 :root[data-theme=dark] .ahero{background:linear-gradient(180deg,color-mix(in srgb,var(--acol) 14%,#131b30),#131b30)}
 :root[data-theme=dark] .acard{background:#131b30;box-shadow:0 1px 2px #0000000d,0 6px 18px -8px #00000026}
 :root[data-theme=dark] .acard:hover{box-shadow:0 1px 2px #0000000d,0 18px 40px -16px #00000040}

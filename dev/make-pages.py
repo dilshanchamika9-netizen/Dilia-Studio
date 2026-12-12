@@ -995,7 +995,7 @@ def reader_files(html):
             if f.is_file() and not f.name.startswith('LICENSE'): extra.append(f'../assets/vendor/pdfjs/{sub}/{f.name}')
     for f in ('fonts/archivo.woff2',):
         if (ROOT / 'assets' / f).exists(): extra.append('../assets/' + f)
-    # the 44 PDF tools run inside the workspace: their page markup, what each page loads, the wrapped modules and the engines (qpdf, OCR) must be offline too
+    # the PDF tools run inside the workspace: their page markup, what each page loads, the wrapped modules and the engines (qpdf, OCR) must be offline too
     extra += ['../assets/mod/' + f.name for f in sorted((ROOT / 'assets/mod').glob('*.js'))]
     extra += ['../assets/' + f.name for f in sorted((ROOT / 'assets').glob('*.css'))] + ['../assets/vendor/Sortable.min.js']   # editor and tool styles are added by the host when a tool opens
     extra += ['../assets/vendor/qpdf.js', '../assets/vendor/qpdf.wasm', '../assets/vendor/pako_inflate.min.js']

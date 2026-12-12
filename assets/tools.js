@@ -232,14 +232,12 @@ window.diliaIcon = (d, cls) => `<svg class="${cls || 'ico'}" viewBox="0 0 24 24"
 /* Product lines. Each line has groups of tool ids ('c'), and 'more' ids (keyword pages shown as small links). soon:1 = not built yet. */
 window.DILIA_LINES = [
   { id: 'pdf', name: 'PDF', title: 'Dilia PDF', kind: 'PDF tools', href: 'pdf/', blurb: 'Everything for PDF files: organise, edit, sign, convert and protect.', cats: [
-    ['Organise pages', ['merge', 'split', 'reorder', 'crop'], ['delete', 'extract', 'rotate', 'insert', 'mix']],
-    ['Edit and sign', ['edit', 'add', 'annotate', 'sign', 'forms', 'makeform', 'redact']],
-    ['Stamp and number', ['number', 'watermark', 'bookmarks', 'overlay'], ['bates', 'headfoot']],
-    ['Convert', ['img2pdf', 'pdf2img', 'pdf2word', 'table', 'pdf2ppt', 'text', 'html2pdf', 'scan', 'extractimg'], ['pdf2png']],
-    ['Compress and secure', ['compress', 'protect', 'unlock', 'ocr']],
-    ['Clean up and fix', ['cleaner', 'repair'], ['flatten', 'noannot', 'meta', 'grayscale', 'linearize', 'deskew']],
-    ['Print layout', ['nup'], ['booklet', 'poster', 'resize', 'flip']],
-    ['More', ['compare', 'rename', 'batch', 'viewer']]
+    ['Edit and sign', ['edit', 'annotate', 'forms', 'sign', 'add', 'redact', 'makeform']],
+    ['Pages', ['reorder', 'delete', 'rotate', 'crop', 'insert', 'extract', 'split', 'resize', 'flip', 'nup', 'booklet', 'poster']],
+    ['Stamp and number', ['watermark', 'number', 'headfoot', 'bates', 'bookmarks', 'overlay']],
+    ['Protect and optimise', ['compress', 'protect', 'unlock', 'flatten', 'cleaner', 'meta', 'ocr', 'linearize', 'grayscale', 'repair', 'noannot', 'deskew']],
+    ['Combine and convert', ['pdf2word', 'pdf2ppt', 'merge', 'mix', 'pdf2img', 'pdf2png', 'text', 'table', 'extractimg', 'compare', 'img2pdf', 'scan', 'html2pdf', 'ai2pdf', 'rename', 'batch']],
+    ['Read', ['viewer']]
   ] },
   { id: 'image', name: 'Image', title: 'Dilia Image', kind: 'Image tools', href: 'image/', blurb: 'Make images smaller, resize and crop them, change formats, add watermarks.', cats: [
     ['Compress', ['pxcompress'], ['pxjpg', 'pxpng', 'pxwebp', 'pxgif', 'pxsvg', 'pxtarget', 'pxsmall']],

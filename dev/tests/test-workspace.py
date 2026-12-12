@@ -38,8 +38,8 @@ async def main():
         pg.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
         for i in IDS:                       # every address loads, shows its tool highlighted, no errors
             await pg.goto(B + SL[i] + '/'); await pg.wait_for_timeout(250)
-            ok = await pg.evaluate(f"(()=>{{const b=[...document.querySelectorAll('.rdeck .rdt.wsf')].filter(x=>x.offsetParent);return b.length>0&&b.every(x=>x.dataset.tool==='{i}')}})()")
-            ck(f'{SL[i]}: tool highlighted on the ribbon', ok)
+            ok = await pg.evaluate(f"(()=>{{const b=[...document.querySelectorAll('.rdeck .rdt.wsf, .rrail .rdt.wsf')].filter(x=>x.offsetParent);return b.length>0&&b.every(x=>x.dataset.tool==='{i}')}})()")
+            ck(f'{SL[i]}: tool highlighted in the rail', ok)
         # edit: open a file -> editor opens inside the workspace with tabs and ribbon visible
         await pg.goto(B + 'edit-pdf/'); await pg.wait_for_timeout(400)
         await pg.set_input_files('#rpick', FX); f = await frame(pg); await pg.wait_for_timeout(1500)
@@ -66,7 +66,7 @@ async def main():
         # a tool with no file open: clicking it opens the picker and then that tool
         await pg.evaluate("sessionStorage.clear()")
         await pg.goto(B + 'pdf-reader/'); await pg.wait_for_timeout(300); await pg.evaluate('window.showOpenFilePicker = undefined')
-        async with pg.expect_file_chooser() as fc: await pg.click('.rdtab[data-tab=Protect]'); await pg.click('.rdeck .rdt[data-tool=protect]')
+        async with pg.expect_file_chooser() as fc: await pg.click('.rrail .rdt[data-tool=protect]')
         await (await fc.value).set_files(FX); f = await frame(pg); await pg.wait_for_timeout(800)
         ck('reader: tool before a file opens the picker, then the tool', f is not None and '/protect-pdf/app/' in f.url)
         # a PDF dropped on Home: the hand-off opens it in the workspace with the tool ready

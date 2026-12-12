@@ -20,9 +20,9 @@ async def run(br, vp):
     pg = await ctx.new_page()
     pg.on('pageerror', lambda e: errs.append(str(e)))
     tag = f'[{vp[0]}] '
-    # direct visit, no PDF: the landing page stays as it is
+    # direct visit, no PDF: the tool page opens in the editor layout (rail and slim top bar), start screen keeps the tool's words
     await pg.goto(B + 'edit-pdf/'); await pg.wait_for_timeout(1200)
-    s = await pg.evaluate(STATE); ck(tag + 'direct visit keeps the landing page', s['state'] == 'start' and not s['focus'] and s['h1'] != 'Open a PDF', s)
+    s = await pg.evaluate(STATE); ck(tag + 'direct visit opens the editor layout with the tool start screen', s['state'] == 'start' and s['focus'] and s['h1'] == 'Edit text', s)
     # open, tool open (Edit), close the only PDF
     await pg.set_input_files('input[type=file]', str(FX / 'ten.pdf')); await pg.wait_for_selector("[data-state=doc]", timeout=20000); await pg.wait_for_timeout(2500)
     await pg.click("button[aria-label^='Close ten']", force=True); await pg.wait_for_timeout(1200)

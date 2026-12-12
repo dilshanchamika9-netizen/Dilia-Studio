@@ -54,7 +54,7 @@
   const shell = el('div', 'tws'); shell.id = 'tws';
   const bar = el('div', 'twbar');
   const q = el('button', 'twq'); q.type = 'button'; q.setAttribute('data-palette', ''); q.setAttribute('aria-keyshortcuts', 'Control+K');
-  q.append(icon(IC.search), el('span', '', 'Search ' + Object.values(G).reduce((n, g) => n + g.all.length, 0) + ' tools'), el('kbd', '', 'Ctrl K'));
+  q.append(icon(IC.search), el('span', '', 'Search tools'), el('kbd', '', 'Ctrl K'));
   const tabsEl = el('div', 'twtabs'); tabsEl.setAttribute('role', 'group'); tabsEl.setAttribute('aria-label', 'Open tools');
   const add = el('button', 'twadd', '+'); add.type = 'button'; add.title = 'Open another tool'; add.setAttribute('aria-label', 'Open another tool');
   const priv = el('span', 'twpriv'); priv.append(el('b'), document.createTextNode('On this device · nothing uploaded'));
@@ -372,7 +372,7 @@
   function drawDock() {
     dock.textContent = '';
     const b = (label, ic, fn, cls) => { const x = el('button', cls || ''); x.type = 'button'; if (cls === 'main') { const i = el('i'); i.append(icon(ic)); x.append(i); } else x.append(icon(ic)); x.append(el('span', '', label)); x.addEventListener('click', fn); dock.append(x); return x; };
-    b('Toolkits', IC.grid, () => showHome((current() || G.image).id));
+    b('All tools', IC.grid, () => { if (fsheet.hidden) openFSheet(); else closeFSheet(); });
     const s = b('Search', IC.search, () => {}); s.setAttribute('data-palette', '');
     b('Add file', IC.plus, () => { const r = st.active && paneRoot(st.active); const k = r && (r.querySelector('#pick') || r.querySelector('#tFile')); if (k) k.click(); else showHome((current() || G.image).id); }, 'main');
     b('Tabs ' + st.tabs.length, IC.tabs, () => { if (!sheet.hidden) { closeSheet(); return; } sheet.textContent = ''; st.tabs.forEach(id => { const x = el('button', 'twfile'); x.type = 'button'; const s2 = el('span'); s2.append(el('b', '', TOOLS[id].name), el('small', '', kitOf(id).label + (id === st.active ? ' · open' : ''))); x.append(paint(el('span', 'th'), kitOf(id)), s2); x.addEventListener('click', () => activate(id)); sheet.append(x); }); if (!st.tabs.length) sheet.append(el('p', 'twempty', 'No tools open yet.')); sheet.hidden = false; });
@@ -381,6 +381,64 @@
   const closeSheet = () => { sheet.hidden = true; };
   document.addEventListener('click', e => { if (!sheet.hidden && !sheet.contains(e.target) && !dock.contains(e.target)) closeSheet(); });
   add.addEventListener('click', () => showHome((current() || G.image).id));
+
+  /* ---------- PDF-workspace layout (owner 11 Dec 2026): slim top bar, tool rail on the left, All tools drawer — same DNA as the PDF editor ---------- */
+  document.documentElement.classList.add('twfx');
+  const hdr = $('header.nav'), hwrap = hdr && $('.wrap', hdr);
+  const kitNav = el('nav', 'twfkits'); kitNav.setAttribute('aria-label', 'Toolkits');
+  if (hwrap) { const sb = $('.sbtn', hwrap); if (sb) sb.before(kitNav); else hwrap.append(kitNav); }
+  const frail = el('nav', 'twfrail'); frail.setAttribute('aria-label', 'Tools');
+  const fsheet = el('div', 'twfsheet'); fsheet.hidden = true; fsheet.setAttribute('role', 'dialog'); fsheet.setAttribute('aria-label', 'All tools');
+  document.body.append(frail, fsheet);
+  const MAIN = id => { const L = window.DILIA_LINES.find(x => x.id === id); return L ? L.cats.flatMap(c => c[1]).filter(x => TOOLS[x]) : []; };
+  const tbtn = (id, g) => {
+    const t = TOOLS[id], b = paint(el('a', 'twft'), g); b.href = urlOf(id); b.dataset.tool = id; b.title = t.desc ? t.name + ': ' + t.desc : t.name;
+    const i = el('span', 'twfi'); i.append(icon(t.icon || g.ic)); b.append(i, el('span', 'twfl', t.name));
+    if (id === st.active) { b.classList.add('on'); b.setAttribute('aria-current', 'page'); }
+    b.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); closeFSheet(); activate(id); });
+    return b;
+  };
+  function drawFx() {
+    const cur = current(); if (!cur) return;
+    kitNav.textContent = '';
+    Object.values(G).forEach(g => {
+      const b = paint(el('button', 'twfk'), g); b.type = 'button'; if (cur === g) b.setAttribute('aria-current', 'true');
+      const r = el('span', 'tdk'); r.append(icon(g.ic)); b.append(r, el('span', '', { qr: 'QR', calc: 'Calc' }[g.id] || g.label)); b.setAttribute('aria-label', ({ qr: 'QR', calc: 'Calc' }[g.id] || g.label) + ' tools');
+      b.addEventListener('click', () => { if (cur === g) { showHome(g.id); return; } const first = st.tabs.slice().reverse().find(x => kitOf(x) === g); if (first) activate(first); else showHome(g.id); });
+      kitNav.append(b);
+    });
+    const pdf = el('a', 'twfk'); pdf.href = ROOT + 'pdf-reader/'; const pr = el('span', 'tdk'); pr.append(icon(IC.pdf)); pdf.append(pr, el('span', '', 'PDF')); pdf.setAttribute('aria-label', 'PDF tools'); kitNav.append(pdf);
+    frail.textContent = ''; paint(frail, cur);
+    let ids = MAIN(cur.id).slice(0, 8);
+    if (st.active && kitOf(st.active) === cur && !ids.includes(st.active)) ids = ids.slice(0, 7).concat(st.active);
+    ids.forEach(id => frail.append(tbtn(id, cur)));
+    frail.append(el('span', 'twfsep'));
+    const all = el('button', 'twft twfall' + (home.hidden ? '' : ' on')); all.type = 'button'; all.title = 'Every tool (Ctrl K to search)';
+    const ai = el('span', 'twfi'); ai.append(icon(IC.grid)); all.append(ai, el('span', 'twfl', 'All tools'));
+    all.addEventListener('click', () => { if (fsheet.hidden) openFSheet(); else closeFSheet(); });
+    frail.append(all);
+  }
+  function openFSheet() {
+    const cur = current() || G.image; fsheet.textContent = '';
+    const sq = el('input', 'twfq'); sq.type = 'search'; sq.placeholder = 'Search tools'; sq.setAttribute('aria-label', 'Search tools');
+    const body2 = el('div', 'twfsb'); fsheet.append(sq, body2);
+    const kits = [cur].concat(Object.values(G).filter(g => g !== cur));
+    const draw = () => {
+      body2.textContent = ''; const v = sq.value.trim().toLowerCase();
+      kits.forEach(g => g.cats.forEach(c => {
+        const ids = c[1].filter(id => !v || (TOOLS[id].name + ' ' + (TOOLS[id].desc || '')).toLowerCase().includes(v)); if (!ids.length) return;
+        body2.append(el('h3', '', (g === cur ? '' : g.label + ' · ') + c[0])); const gr = el('div', 'twfsg'); ids.forEach(id => gr.append(tbtn(id, g))); body2.append(gr);
+      }));
+      const pd = el('a', 'twfpdf'); pd.href = ROOT + 'pdf-reader/'; pd.textContent = 'PDF tools: open the PDF workspace →'; body2.append(pd);
+      if (v && !body2.querySelector('.twft')) body2.prepend(el('p', 'twfnone', 'No tool matches. Try another word.'));
+    };
+    sq.addEventListener('input', draw); draw();
+    fsheet.hidden = false; document.documentElement.classList.add('twfsheeton'); sq.focus();
+  }
+  function closeFSheet() { fsheet.hidden = true; document.documentElement.classList.remove('twfsheeton'); }
+  fsheet.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); closeFSheet(); } });
+  document.addEventListener('pointerdown', e => { if (!fsheet.hidden && !fsheet.contains(e.target) && !e.target.closest('.twfrail,.twdock')) closeFSheet(); });
+  const _drawRail = drawRail; drawRail = function () { _drawRail(); drawFx(); };
 
   /* ---------- start ---------- */
   drawChips(); drawRail(); drawFlow();

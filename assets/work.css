@@ -357,3 +357,6 @@ html[data-theme=dark] .go:not([disabled]){background:#f3f5fa;color:#0b1220}
 #ws[data-state=empty] .dropzone{min-height:clamp(300px,54vh,600px)}
 details.cnote{margin:4px 0 0;font-size:13px;color:var(--muted)}details.cnote summary{cursor:pointer;list-style:none}details.cnote summary::-webkit-details-marker{display:none}
 details.cnote summary:after{content:" More";color:var(--magenta-deep,#c2006a);font-weight:600}details.cnote[open] summary:after{content:" Less"}details.cnote p{margin:6px 0 0}
+/* inside the PDF workspace: no empty file bar on top, the side card lines up with the main card */
+.inapp .bar-tools:has(#fname:empty):not(:has(.acts > :not([hidden]):not(label[for=pick]))){display:none}
+@media(min-width:901px){.inapp .ws .side{top:12px}}

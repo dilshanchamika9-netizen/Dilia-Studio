@@ -5,7 +5,7 @@
   const only = document.body.dataset.line || '';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const byId = {}; DILIA_TOOLS.forEach(([g, l]) => l.forEach(t => { byId[t.id] = t; }));
-  const tile = t => `<a class="tile ready" href="${diliaUrl(t)}" data-s="${esc((t.name + ' ' + t.desc + ' ' + (t.gname || '') + ' ' + (t.gdesc || '')).toLowerCase())}"><span class="ic">${diliaIcon(t.icon)}</span><b>${esc(t.gname || t.name)}</b><span>${esc(t.gdesc || t.desc)}</span></a>`;
+  const tile = t => `<a class="tile ready" href="${diliaUrl(t)}" data-s="${esc((t.name + ' ' + t.desc + ' ' + (t.gname || '') + ' ' + (t.gdesc || '')).toLowerCase())}"><span class="ic">${diliaIcon(t.icon)}</span><b>${esc(t.name)}</b><span>${esc(t.desc)}</span></a>`;
   // "I want to..." goals: each chip opens the tool that does it. Only on the main library page.
   if (!only) {
     const GOALS = [

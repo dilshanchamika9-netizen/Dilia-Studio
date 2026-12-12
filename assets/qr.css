@@ -6,7 +6,7 @@
 .qf,.qc{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
 .qc.wide{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;gap:6px 18px}
 .qf .lbl,.qc .lbl{font:600 13px var(--font);color:var(--ink)}
-.qf input[type=text],.qf input[type=url],.qf input[type=email],.qf input[type=tel],.qf input[type=number],.qf input[type=datetime-local],.qf textarea,#bList{width:100%;font:500 15px var(--font);color:var(--ink);padding:11px 13px;border:0;border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--line2);background:#fff}
+.qf input[type=text],.qf input[type=password],.qf input[type=url],.qf input[type=email],.qf input[type=tel],.qf input[type=number],.qf input[type=datetime-local],.qf textarea,#bList{width:100%;font:500 15px var(--font);color:var(--ink);padding:11px 13px;border:0;border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--line2);background:#fff}
 #bList{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;resize:vertical}
 .qf input:focus-visible,.qf textarea:focus-visible,.qc input:focus-visible{outline:2px solid var(--magenta);outline-offset:2px}
 .qf.c{flex-direction:row}
