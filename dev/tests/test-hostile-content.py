@@ -53,7 +53,8 @@ def worker(part, nparts, fx_dir):
             pg = ctx.new_page(); pg.on('dialog', lambda d: d.dismiss()); pg.on('pageerror', lambda e: None)
             try:
                 pg.goto(B + path, wait_until='load', timeout=30000)
-                inp = pg.locator('input[type=file]').first
+                pg.wait_for_timeout(600)                     # let a tool that opens by itself (Images to PDF, HTML to PDF) mount first
+                inp = pg.locator('input[type=file]').first.element_handle()   # one element for the checks and the upload, even if the page adds inputs
                 acc = inp.get_attribute('accept')
                 kind = nu.pick_kind(acc, path)
                 kinds = [kind] + (['svg'] if kind == 'png' and (not acc or 'svg' in acc or 'image' in acc) else [])
