@@ -353,3 +353,5 @@ button.twfile{cursor:pointer}button.twfile:hover{border-color:var(--ink)}
 @media(max-width:760px){.twfx header.nav .sbtn .sl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}.twfx header.nav .sbtn{flex:none}}
 @media print{.twfx header.nav,.twfrail,.twfsheet,.twdock,.twfkits{display:none!important}.twfx body{padding-top:0!important}.twfx #tws{margin-left:0!important}}
 @media(max-width:760px){.twfx .twdock{display:flex!important}.twfx body{padding-bottom:64px}}
+.twft{width:76px}
+.twfrail .twfl{font-size:10.5px;line-height:1.15;max-width:74px;-webkit-line-clamp:3;line-clamp:3;overflow-wrap:break-word;hyphens:manual}

@@ -580,3 +580,6 @@ html.rfocus body>.nav,html.rfocus body>footer,html.rfocus .rwsabout,html.rfocus 
 .rd:not([data-state=start]) .rfkits{display:none}
 
 .rflogo .wm{display:flex;align-items:baseline;gap:5px}.rflogo .l{font:600 9px var(--font);color:var(--muted);letter-spacing:.03em;text-transform:none}
+/* rail names never cut off (owner 12 Dec 2026): up to 3 lines, slightly smaller, full width of the rail */
+.rrail .rdt{width:76px}
+.rrail .rdl{font-size:10.5px;line-height:1.15;max-width:74px;-webkit-line-clamp:3;line-clamp:3;overflow-wrap:break-word;hyphens:manual}
