@@ -14,6 +14,12 @@
 /pdf-reader/*
   Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' data: blob:; manifest-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'; object-src 'none'
 
+# Our own scripts and styles are re-checked on every visit (a fast 304 when unchanged), so nobody keeps running the previous release after an update.
+/assets/*.js
+  Cache-Control: no-cache
+/assets/*.css
+  Cache-Control: no-cache
+
 # The PDF engine and other third-party files never change under the same name: browsers keep them for a day, so a return visit opens at once.
 /assets/vendor/*
   Cache-Control: public, max-age=86400

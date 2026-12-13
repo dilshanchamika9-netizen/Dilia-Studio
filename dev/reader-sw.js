@@ -6,8 +6,15 @@ self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
   .then(keys => Promise.all(keys.filter(k => k.startsWith('dilia-pdf-') && k !== CACHE).map(k => caches.delete(k))))
   .then(() => self.clients.claim())));
+/* Network first, saved copy as the fallback: a returning visitor always gets the newest site (the old cache-first rule served the
+   previous release once after every update), and offline still works from the saved copy. */
 self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== self.location.origin) return;
-  e.respondWith(caches.open(CACHE).then(c => c.match(r, { ignoreSearch: true }).then(hit => hit || fetch(r))));
+  e.respondWith(caches.open(CACHE).then(c => c.match(r, { ignoreSearch: true }).then(hit => {
+    if (!hit) return fetch(r);                                   // not in the saved list: plain network
+    const net = fetch(r).then(res => { if (res && res.ok && res.type === 'basic') c.put(r, res.clone()).catch(() => {}); return res; });
+    const slow = new Promise((_, no) => setTimeout(no, 4000));    // a very slow line falls back to the saved copy
+    return Promise.race([net, slow]).catch(() => hit);
+  })));
 });
