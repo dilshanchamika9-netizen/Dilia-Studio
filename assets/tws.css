@@ -124,7 +124,7 @@ button.twfile{cursor:pointer}button.twfile:hover{border-color:var(--ink)}
   .twdock{display:flex}.twpane .ws{grid-template-columns:minmax(0,1fr)}
   /* result first on phone */
   .twpane .tx.calc>.tcard:last-child,.twpane .qr>.qside{order:-1}
-  .twpane .tx.calc,.twpane .qr{display:flex;flex-direction:column}
+  .twpane .tx.calc,.twpane .qr{display:flex;flex-direction:column;align-items:stretch}.twpane .qr>.qside{max-width:none;width:100%}
   .twpane #ws:not([data-state=empty]) .side{order:-1}
   .twfoot{margin-bottom:8px}
   /* fewer stacked bars: the dock already has Search */

@@ -1348,7 +1348,7 @@ function goPage(id) { const u = pageUrl(id); if (!PAGETOOL) return false; if (!u
 function followTool(id) { const u = pageUrl(id); if (u && u.pathname !== location.pathname) { try { history.replaceState(history.state, '', u.pathname + location.search); } catch (e) {} }
   if (WS.tool !== id && toolOk(id)) { WS.tool = id; WS.done = true; markWs(); redrawRail(); } }
 let redrawRail = () => {};
-function markWs() { document.querySelectorAll('.rdt[data-tool]').forEach(b => b.classList.toggle('wsf', b.dataset.tool === WS.tool)); }
+function markWs() { document.querySelectorAll('.rdt[data-tool]').forEach(b => b.classList.toggle('wsf', b.dataset.tool === WS.tool)); document.querySelectorAll('.rdk[data-dk]').forEach(b => b.classList.toggle('cur', b.dataset.dk === WS.tool)); }
 function togglePin(id) {
   const i = dk.pins.indexOf(id);
   if (i >= 0) dk.pins.splice(i, 1); else { if (dk.pins.length >= 8) { toast('You can pin up to 8 tools. Unpin one first.', true); return; } dk.pins.push(id); }
@@ -1423,7 +1423,8 @@ const sheet = el('div', 'rsheet'); sheet.hidden = true; sheet.setAttribute('role
 function dockBtn(label, icon, fn, cls) { const b = el('button', 'rdk ' + (cls || '')); b.type = 'button'; const k = el('span', 'rdkk'); if (icon.startsWith('M')) k.append(svgI(icon)); else k.innerHTML = icon; b.append(k, el('span', '', label)); b.addEventListener('click', fn); return b; }
 const tIcon = id => window.diliaIcon && TOOLDEF[id] ? diliaIcon(TOOLDEF[id].icon) : DKI.edit;
 const dockTool = id => () => { if (T) { openTool(id); return; } WS.tool = id; WS.done = false; markWs(); openPicker(); };     // no PDF yet: pick the file, then the tool opens
-dock.append(dockBtn('Edit', tIcon('edit'), dockTool('edit')), dockBtn('Sign', tIcon('sign'), dockTool('sign')),
+const dkEdit = dockBtn('Edit', tIcon('edit'), dockTool('edit')), dkSign = dockBtn('Sign', tIcon('sign'), dockTool('sign')); dkEdit.dataset.dk = 'edit'; dkSign.dataset.dk = 'sign';   // the one in use is lit
+dock.append(dkEdit, dkSign,
   dockBtn('All tools', DKI.grid, () => openSheet(false), 'main'), dockBtn(DESK ? 'Save' : 'Download', DESK ? DKI.save : RI.dl, () => saveFlow(T), 'save'), dockBtn('Search', DKI.find, () => openSheet(true)));
 function drawSheet() {
   sheet.textContent = ''; const grab = el('button', 'rshgrab'); grab.type = 'button'; grab.setAttribute('aria-label', 'Close'); grab.addEventListener('click', closeSheet);
@@ -1444,7 +1445,7 @@ function closeSheet() { sheet.hidden = true; app.classList.remove('sheeton'); }
 sheet.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeSheet(); } });
 document.addEventListener('pointerdown', e => { if (!sheet.hidden && !sheet.contains(e.target) && !e.target.closest('.rdock,.rrail')) closeSheet(); });
 /* mount: deck under the document tabs, the old view controls become a slim bar at the bottom (page, zoom, layout, rotate) */
-const rbarEl = $('.rbar'); $('#rNext').after(pszEl); rbarEl.before(deck); $('.rbody').after(rbarEl); rbarEl.classList.add('rstat'); app.append(dock, sheet);
+const rbarEl = $('.rbar'); $('#rNext').after(pszEl); rbarEl.before(deck); $('.rbody').after(rbarEl); rbarEl.classList.add('rstat'); app.append(dock, sheet); markWs();
 mbtn.hidden = true;
 setDeck(dk.open); drawDeck(); deckStatus();
 
