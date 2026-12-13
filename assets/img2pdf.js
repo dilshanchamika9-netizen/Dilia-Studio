@@ -71,7 +71,7 @@ function summary() {
   $('#s2').textContent = items.length;
   $('#s3').textContent = kb(items.reduce((a, i) => a + i.size, 0));
   go.disabled = busy || !items.length;
-  note.textContent = items.length ? `${plural(items.length, 'image')} become ${plural(items.length, 'page')}, in the order shown.` : 'Add at least one image to start.';
+  note.textContent = items.length ? `${plural(items.length, 'image')} ${items.length === 1 ? 'becomes' : 'become'} ${plural(items.length, 'page')}, in the order shown.` : 'Add at least one image to start.';
   $('#orient').disabled = $('input[name=ps]:checked').value === 'fit';
 }
 

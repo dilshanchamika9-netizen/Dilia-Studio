@@ -328,6 +328,7 @@
 :root[data-theme=dark] .fit-grid a:hover{background:#ff008926}
 :root[data-theme=dark] .dropveil{background:#131b30d9}
 @media(max-width:760px){:root[data-theme=dark] .nav{background:#131b30}:root[data-theme=dark] .rdk.cur .rdkk{background:#131b301f}:root[data-theme=dark] .rd .rsheet:not([hidden]){background:#131b30;box-shadow:0 -12px 40px -10px #00000055}:root[data-theme=dark] .rshgrab{background:#0b1120}}
+@media (max-width:760px){:root[data-theme=dark] .mega{background:#131b30 !important}}
 @media (max-width:960px){:root[data-theme=dark] .side-in{box-shadow:0 -10px 30px -12px #00000033}}
 @media print{:root[data-theme=dark] html,:root[data-theme=dark] body{background:#131b30 !important}}
 @media(max-width:700px){:root[data-theme=dark] .rside{box-shadow:10px 0 30px -18px #00000060}}

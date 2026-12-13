@@ -239,7 +239,7 @@ TOOLS = [
  dict(id='scan', name='Scan documents to PDF', crumb='Scan to PDF', kind='img', engine='img2pdf', camera=1,
       lead='Photograph pages with your phone camera, or pick photos, and turn them into one clean PDF.',
       drop='Drop photos of your pages here', acts=[], opt=OPT_SCAN, ext='pdf', defname='scan', field='File name',
-      s1='Pages', l2='Pages', l3='Size in', go='Create PDF', extra=['assets/vendor/pako_inflate.min.js', 'assets/vendor/UTIF.js']),
+      s1='Photos', l2='Pages', l3='Size in', go='Create PDF', extra=['assets/vendor/pako_inflate.min.js', 'assets/vendor/UTIF.js']),
  dict(id='cleaner', name='PDF cleaner', crumb='Cleaner', kind='pdf', engine='ptool',
       lead='Strip scripts, attachments, hidden data and thumbnails from a PDF before you share it.',
       drop='Drop a PDF here', acts=[], opt=OPT_CLEAN, ext='pdf', defname='cleaned', field='File name', go='Clean and download'),
@@ -294,7 +294,7 @@ TOOLS = [
 
  dict(id='html2pdf', name='HTML to PDF', crumb='HTML to PDF', kind='file', engine='html2pdf', accept='text/html,.html,.htm,.xhtml',
       lead='Turn a saved web page into a PDF. Low fidelity: you get the text, headings, lists and tables, but not the pictures, colours or page design.',
-      drop='Drop an HTML file here', acts=[], opt=OPT_HTML, ext='pdf', defname='html', field='File name', s1='File size', l2='Page size', l3='-', go='Create PDF'),
+      drop='Drop an HTML file here', acts=[], opt=OPT_HTML, ext='pdf', defname='html', field='File name', s1='File size', l2='Page size', l3='Output', go='Create PDF'),
 
  dict(id='protect', name='Password protect', crumb='Password protect', kind='file', engine='filetool', qpdf=1,
       lead='Lock a PDF with a password. It is encrypted on this device with AES-256.',

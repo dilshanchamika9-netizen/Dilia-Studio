@@ -28,8 +28,8 @@ function render() {
     $('#fmeta').textContent = kb(doc.size);
     $('#fstate').textContent = doc.imgs ? `${plural(doc.imgs, 'picture')} will be left out. Only the text and structure are kept.` : 'Only the text and structure are kept.';
     $('#fthumb').innerHTML = '<span>HTML</span>';
-    $('#s1').textContent = kb(doc.size); $('#s2').textContent = $('#pgSize').value; $('#s3').textContent = '-';
-  } else { $('#s1').textContent = 0; $('#s2').textContent = '-'; $('#s3').textContent = 0; }
+    $('#s1').textContent = kb(doc.size); { const o = $('#pgSize').selectedOptions[0]; $('#s2').textContent = o ? o.textContent : $('#pgSize').value; } $('#s3').textContent = 'PDF';
+  } else { $('#s1').textContent = 0; $('#s2').textContent = '-'; $('#s3').textContent = '-'; }
   go.disabled = busy || !doc;
   note.textContent = doc ? 'Low fidelity: text, headings, lists and tables only. Check the result.' : 'Add an HTML file to start.';
 }
