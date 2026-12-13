@@ -1045,12 +1045,22 @@ function place(type, id, width) {
   const o = { id: 'o' + (++seq), p, type, img: id, x: (P.w - w) / 2, y: cy - h / 2, w, h };
   objs.push(o); sel = o.id; setTool('select'); drawObjs(); props(); summary();
 }
-$('#imgPick').addEventListener('change', async () => {
-  const f = $('#imgPick').files[0]; $('#imgPick').value = '';
+async function addImageFile(f, pasted) {
   if (!f || !doc) return;
   if (!/^image\//.test(f.type) || /hei[cf]/i.test(f.type)) { toast('Choose a JPG, PNG, WebP or GIF image.', true); return; }
-  try { const id = await toImg(f, /png|webp|gif|avif/i.test(f.type)); const im = imgs.get(id); place('image', id, Math.min(im.w * .75, 260)); }
-  catch (e) { toast(`${f.name} could not be read.`, true); }
+  try { const id = await toImg(f, /png|webp|gif|avif/i.test(f.type)); const im = imgs.get(id); place('image', id, pasted ? Math.min(im.w * .75, pv[curPage()].w * .6) : Math.min(im.w * .75, 260)); }
+  catch (e) { toast(`${f.name || 'The picture'} could not be read.`, true); }
+}
+$('#imgPick').addEventListener('change', async () => { const f = $('#imgPick').files[0]; $('#imgPick').value = ''; await addImageFile(f, false); });
+/* Ctrl+V (or Cmd+V) with a screenshot or copied picture: it lands on the page you are looking at, selected, ready to move and resize.
+   Typing fields keep their normal paste. */
+document.addEventListener('paste', e => {
+  if (!doc || e.defaultPrevented) return;
+  const t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+  if (document.querySelector('dialog[open]')) return;
+  const it = [...((e.clipboardData && e.clipboardData.items) || [])].find(i => i.kind === 'file' && /^image\//.test(i.type)); if (!it) return;
+  const f = it.getAsFile(); if (!f) return;
+  e.preventDefault(); addImageFile(f, true);
 });
 
 /* ---------- signature ---------- */

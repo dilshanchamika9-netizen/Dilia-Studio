@@ -43,6 +43,7 @@ step "Theme follows the device setting, saved choice wins" python3 dev/tests/tes
 step "Home page and Life/Play hubs" python3 dev/tests/test-home.py
 step "Tools workspace (Image, QR, Calc, Text): rail, tabs keep work, Send to, drop anywhere, Back, refresh, phone, dark" python3 dev/tests/test-tws.py
 step "Closing PDFs: the tool closes with its PDF, the empty screen keeps the workspace look" python3 dev/tests/test-start.py
+step "Paste a screenshot (Ctrl+V) in the editor: it lands on the page, selected, undo removes it" python3 dev/tests/test-paste-image.py
 step "Your data page and Pulse stale notice" python3 dev/tests/test-yourdata.py
 step "Installed Dilia PDF app offline: all 44 tools open and run without internet" python3 dev/tests/test-offline.py
 step "Home search: tapping a result opens it (Safari behaviour)" python3 dev/tests/test-search-tap.py
