@@ -1345,7 +1345,7 @@ function toolBtn(id, c) {
 function pageUrl(id) { const d = TOOLDEF[id]; return d && d.slug && !DESK && /^https?:$/.test(location.protocol) ? new URL('../' + d.slug + '/', location.href) : null; }
 const PAGETOOL = WS.tool;   // the tool this address is for (none on /pdf-reader/)
 function goPage(id) { const u = pageUrl(id); if (!PAGETOOL) return false; if (!u || u.pathname === location.pathname) return false; location.assign(u.href); return true; }   // no PDF open: another tool = that tool's own start screen
-function followTool(id) { const u = pageUrl(id); if (u && u.pathname !== location.pathname) { try { history.replaceState(history.state, '', u.pathname); } catch (e) {} }
+function followTool(id) { const u = pageUrl(id); if (u && u.pathname !== location.pathname) { try { history.replaceState(history.state, '', u.pathname + location.search); } catch (e) {} }
   if (WS.tool !== id && toolOk(id)) { WS.tool = id; WS.done = true; markWs(); redrawRail(); } }
 let redrawRail = () => {};
 function markWs() { document.querySelectorAll('.rdt[data-tool]').forEach(b => b.classList.toggle('wsf', b.dataset.tool === WS.tool)); }
