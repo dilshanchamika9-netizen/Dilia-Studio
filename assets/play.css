@@ -1,6 +1,6 @@
 /* Dilia Play — dark stage (design system v1, template 6). */
 .stage{--pv:#7a5cff;--pm:#e5007d;--pc:#009fe3;--pt:#cdd3e1;--pmut:#8e97ad;--pl:#ffffff14;--pc1:#ffffff0b;color-scheme:dark;background:radial-gradient(900px 520px at 15% -8%,#7a5cff4d,transparent 60%),radial-gradient(800px 520px at 100% 0,#e5007d2e,transparent 60%),#0b1220;background-repeat:no-repeat;background-color:#0b1220;color:var(--pt)}
-.stage .nav.solid{background:#0b1220e0;box-shadow:0 1px 0 #ffffff14}
+.stage .nav.solid{background:#0b1220;box-shadow:0 1px 0 #ffffff14}
 .stage .wm .w,.stage .links a,.stage .mbtn{color:#fff}
 .stage .wm .l{color:var(--pmut)}
 .stage .sbtn{background:#ffffff0d;border-color:#ffffff1f;color:var(--pmut)}

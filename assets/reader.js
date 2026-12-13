@@ -922,7 +922,7 @@ async function openTool(id, focus, extra) {
   const d = TOOLDEF[id]; if (!d || (!T && !NODOC.has(id))) return;
   if (tool.id === id && toolOpen() && !focus) return;
   if (!(await leaveTool(id))) return;
-  closeReady(); toolBox(); tool.t = T; tool.id = id; tool.sent = false; tool.focus = focus || null; tool.extra = extra || [];
+  closeReady(); toolBox(); followTool(id); tool.t = T; tool.id = id; tool.sent = false; tool.focus = focus || null; tool.extra = extra || [];
   $('#rToolTitle').textContent = T && !NODOC.has(id) ? d.name + ': ' + T.name : d.name;
   { const bb = $('#rToolBack'); if (bb) bb.textContent = T ? 'Back to document' : 'Close'; }
   const body = $('#rToolBody'); body.textContent = '';
@@ -1332,7 +1332,7 @@ const VIEWP = [['rFind', 'Search'], ['rReadMode', 'Read mode'], ['rFull', 'Full 
 function toolBtn(id, c) {
   const d = TOOLDEF[id], b = el('button', 'rdt ' + (c || '')); b.type = 'button'; b.dataset.tool = id; b.title = d.desc ? d.name + ': ' + d.desc : d.name;
   const ic = el('span', 'rdi'); ic.innerHTML = window.diliaIcon ? diliaIcon(d.icon) : ''; b.append(ic, el('span', 'rdl', d.short || d.name));
-  b.addEventListener('click', () => { if (!T && !NODOC.has(id)) { WS.tool = id; WS.done = false; markWs(); openPicker(); return; } openTool(id); });
+  b.addEventListener('click', () => { if (!T && goPage(id)) return; if (!T && !NODOC.has(id)) { WS.tool = id; WS.done = false; markWs(); openPicker(); return; } openTool(id); });
   b.addEventListener('contextmenu', e => { e.preventDefault(); togglePin(id); });
   let lp = 0; b.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') lp = setTimeout(() => { lp = -1; togglePin(id); }, 550); });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(k => b.addEventListener(k, () => { if (lp > 0) clearTimeout(lp); }));
@@ -1341,6 +1341,13 @@ function toolBtn(id, c) {
   if (id === WS.tool) b.classList.add('wsf');
   return b;
 }
+// owner 13 Dec 2026: the address and the lit rail tool always follow the tool in use
+function pageUrl(id) { const d = TOOLDEF[id]; return d && d.slug && !DESK && /^https?:$/.test(location.protocol) ? new URL('../' + d.slug + '/', location.href) : null; }
+const PAGETOOL = WS.tool;   // the tool this address is for (none on /pdf-reader/)
+function goPage(id) { const u = pageUrl(id); if (!PAGETOOL) return false; if (!u || u.pathname === location.pathname) return false; location.assign(u.href); return true; }   // no PDF open: another tool = that tool's own start screen
+function followTool(id) { const u = pageUrl(id); if (u && u.pathname !== location.pathname) { try { history.replaceState(history.state, '', u.pathname); } catch (e) {} }
+  if (WS.tool !== id && toolOk(id)) { WS.tool = id; WS.done = true; markWs(); redrawRail(); } }
+let redrawRail = () => {};
 function markWs() { document.querySelectorAll('.rdt[data-tool]').forEach(b => b.classList.toggle('wsf', b.dataset.tool === WS.tool)); }
 function togglePin(id) {
   const i = dk.pins.indexOf(id);
@@ -1467,6 +1474,7 @@ if (!DESK) {
   const all = el('button', 'rdt rrtools'); all.type = 'button'; all.title = 'Every PDF tool (Ctrl K to search)'; const ai = el('span', 'rdi'); ai.append(svgI(DKI.grid)); all.append(ai, el('span', 'rdl', 'All tools'));
   all.addEventListener('click', () => { if (sheet.hidden) openSheet(false); else closeSheet(); });
   const RAIL_MORE = ['reorder', 'rotate', 'pdf2word', 'protect', 'delete', 'split'];
+  redrawRail = () => drawRail();
   function drawRail() { rail.textContent = ''; let ids = [...new Set(dk.pins.concat(RAIL_MORE))].filter(toolOk).slice(0, 8);
     if (WS.tool && toolOk(WS.tool) && !ids.includes(WS.tool)) ids = ids.slice(0, 7).concat(WS.tool);     // a tool page always shows its own tool in the rail
     ids.forEach(id => rail.append(toolBtn(id, TOOLC[groupOf(id)]))); rail.append(el('span', 'rrsep'), all); sync(); }

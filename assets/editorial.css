@@ -2,7 +2,7 @@
    Bold type, a live product demo, colour toolkit tiles, one dark privacy band, a Today grid. Light default; dark via html[data-theme=dark]. */
 .ed-home{--ed-bg:#fbfbfc;--ed-card:#fff;--ed-ink:#0b1220;--ed-mut:#4b5563;--ed-line:#e7e9ee;--ed-grad:linear-gradient(110deg,#e5007d,#7a5cff 55%,#009fe3);--ed-sh:0 24px 64px -16px #0b122040;background:var(--ed-bg)}
 html[data-theme=dark] .ed-home{--ed-bg:#0a0e1a;--ed-card:#121829;--ed-ink:#f3f5fa;--ed-mut:#aab2c3;--ed-line:#ffffff1a;--ed-sh:0 24px 64px -16px #000000b3}
-.ed-home .nav.solid{background:color-mix(in srgb,var(--ed-bg) 90%,transparent)}
+.ed-home .nav.solid{background:var(--ed-bg)}
 
 /* hero */
 .ed-hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:64px;align-items:center;padding:56px 0 96px}

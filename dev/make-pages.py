@@ -290,7 +290,7 @@ TOOLS = [
       opt=OPT_IMGOUT, ext='zip', defname='images', field='File name', s1='Pages in', l2='Selected', l3='Images out', go='Save as images'),
  dict(id='ai2pdf', name='AI to PDF', crumb='AI to PDF', kind='ai', engine='ai2pdf', line='Convert', accept='.ai,application/illustrator,application/postscript,application/pdf',
       lead='Turn Adobe Illustrator (.ai) files into PDF. Vectors stay sharp and each artboard becomes a page. It works for files saved with "Create PDF Compatible File" (on by default in Illustrator).',
-      drop='Drop Illustrator (.ai) files here', acts=[], opt='', ext='pdf', defname='artwork', field='File name', s1='Files', l2='Pages', l3='Size in', go='Convert to PDF', side='Your PDF'),
+      drop='Drop Illustrator (.ai) files here', acts=[], opt='', ext='pdf', defname='artwork', field='File name', s1='Files', l2='Pages', l3='Size in', go='Create PDF', side='Your PDF'),
 
  dict(id='html2pdf', name='HTML to PDF', crumb='HTML to PDF', kind='file', engine='html2pdf', accept='text/html,.html,.htm,.xhtml',
       lead='Turn a saved web page into a PDF. Low fidelity: you get the text, headings, lists and tables, but not the pictures, colours or page design.',
