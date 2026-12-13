@@ -1218,6 +1218,17 @@ _hp.write_text(_hs)
 import importlib.util as _nu
 _s = _nu.spec_from_file_location('navpass', str(ROOT / 'dev' / 'navpass.py')); _n = _nu.module_from_spec(_s); _s.loader.exec_module(_n)
 print('menu updated on', _n.run(), 'pages')
+# Search titles and descriptions for pages people look for by task (dev/seo-meta.json: slug -> [title, description]); the page's own words replace the generic "<Name> - Free Online" ones everywhere they appear
+import json as _js, html as _hh
+for _slug, (_nt, _nd) in _js.loads((ROOT / 'dev' / 'seo-meta.json').read_text()).items():
+    _p = ROOT / _slug / 'index.html'
+    if not _p.exists(): continue
+    _h = _p.read_text(); _o = _h
+    _t0 = re.search(r'<title>(.*?)</title>', _h, re.S).group(1); _d0 = re.search(r'<meta name="description" content="(.*?)"', _h, re.S).group(1)
+    _nt, _nd = _hh.escape(_nt, quote=True), _hh.escape(_nd, quote=True)
+    if _t0 != _nt: _h = _h.replace(_t0, _nt)
+    if _d0 != _nd: _h = _h.replace(_d0, _nd)
+    if _h != _o: _p.write_text(_h)
 _sd = _nu.spec_from_file_location('makedark', str(ROOT / 'dev' / 'make-dark.py')); _d = _nu.module_from_spec(_sd); _sd.loader.exec_module(_d); print('dark.css', _d.main(), 'bytes')
 _sm = _nu.spec_from_file_location('makemods', str(ROOT / 'dev' / 'make-mods.py')); _m = _nu.module_from_spec(_sm); _sm.loader.exec_module(_m); _m.main()   # tool engines wrapped for the workspace (assets/mod)
 
