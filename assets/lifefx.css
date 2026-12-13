@@ -1,6 +1,6 @@
 /* Dilia Life "future" look: a deep-space band that stays dark in both themes. Not processed by make-dark.py on purpose. */
 .lx{--lt:#fff;--lcell:#ffffff14;--lb:#05070f;--li:#eaf0ff;--lm:#93a0c4;--lh:#ff2d95;--ll:#2fe08a;--lc:#29c6ff;--lg:#ffc93c;--lw:#2b3560;--lk:#141b38;
-  position:relative;color:var(--li);background:radial-gradient(1100px 620px at 85% -10%,#1b1050 0,transparent 60%),radial-gradient(900px 600px at 0 0,#003a5c 0,transparent 55%),radial-gradient(700px 500px at 50% 110%,#3a0a3a 0,transparent 60%),var(--lb);padding:22px 0 46px;overflow:hidden}
+  position:relative;color:var(--li);background:radial-gradient(1100px 620px at 85% -10%,#1b1050ff 0,#1b105000 60%),radial-gradient(900px 600px at 0 0,#003a5cff 0,#003a5c00 55%),radial-gradient(700px 500px at 50% 110%,#3a0a3aff 0,#3a0a3a00 60%),var(--lb);padding:22px 0 46px;overflow:hidden}
 .lx .wrap{position:relative}
 .lx h1,.lx h2,.lx h3,.lx h4{color:#fff!important;background:none;-webkit-text-fill-color:currentColor}.lx .crumbp,.lx .crumbp a{color:var(--lm)!important}.lx .crumbp b{color:var(--li)!important}.lx a{color:#9fdcff!important}.lx .crumbp{color:var(--lm)}.lx .crumbp b{color:var(--li)}
 .lx h1{font-size:clamp(30px,6vw,52px);line-height:1.05;margin:6px 0 4px;letter-spacing:-.02em;color:#fff}.lx .lsub{color:var(--lm);margin:0 0 18px;font-size:16px}
@@ -15,7 +15,7 @@
 .lseg button{min-height:38px;padding:0 13px;border-radius:999px;border:1px solid #ffffff2a;background:transparent;color:var(--li);font:inherit;font-size:14px;cursor:pointer}
 .lseg button[aria-pressed=true]{background:#fff;color:#05070f;border-color:#fff}.lseg button.p{border-style:dashed}
 .lhero{position:relative;overflow:hidden;margin-top:18px;padding:22px;border-radius:24px;background:linear-gradient(135deg,#ff2d9536,#6d4cff30 50%,#29c6ff26);border:1px solid #ffffff26}
-.lhero:after{content:"";position:absolute;right:-70px;top:-70px;width:240px;height:240px;border-radius:50%;background:radial-gradient(#ff2d95aa,transparent 70%);filter:blur(12px);animation:lpulse 3.2s ease-in-out infinite;pointer-events:none}
+.lhero:after{content:"";position:absolute;right:-70px;top:-70px;width:240px;height:240px;border-radius:50%;background:radial-gradient(#ff2d95aa,#ff2d9500 70%);filter:blur(12px);animation:lpulse 3.2s ease-in-out infinite;pointer-events:none}
 @keyframes lpulse{50%{transform:scale(1.18);opacity:.55}}
 .lhero .k{background:none;padding:0;border:0;font-size:12px;font-weight:800;letter-spacing:.18em;color:#ffd1ea}.lhero .n{font-size:clamp(26px,6vw,44px);font-weight:800;line-height:1.1;margin:4px 0;color:#fff}.lhero .d{color:#ffd1ea}
 .lcd{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.lcd div{background:#05070fa8;border-radius:14px;padding:8px 12px;text-align:center;min-width:66px}.lcd b{display:block;font-size:28px;font-variant-numeric:tabular-nums;color:#fff}.lcd small{color:var(--lm);font-size:11px}
@@ -26,7 +26,7 @@
 .lrv .bar{position:absolute;bottom:38px;width:3px;border-radius:2px}.lrv .ml{position:absolute;bottom:10px;font-size:12px;font-weight:700;color:var(--lm);letter-spacing:.1em}.lrv .ms{position:absolute;bottom:30px;width:1px;height:130px;background:#ffffff12}
 .lrv .cap{position:absolute;bottom:150px;height:52px;border:0;border-radius:26px;background:linear-gradient(90deg,var(--ll),var(--lc));box-shadow:0 0 22px #29c6ff88;color:#04121c;font-family:inherit;font-size:12.5px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;white-space:nowrap;padding:0 10px;cursor:pointer;animation:lfloat 4s ease-in-out infinite}
 .lrv .cap.f{background:linear-gradient(90deg,var(--lh),#ff7ac2);box-shadow:0 0 20px #ff2d9588;color:#fff;bottom:96px;height:42px}.lrv .cap.sel{outline:3px solid #fff;outline-offset:2px}
-.lrv .beam{position:absolute;bottom:38px;width:1px;background:linear-gradient(#29c6ff,transparent);pointer-events:none}.lrv .now{position:absolute;bottom:30px;width:2px;height:150px;background:#fff;box-shadow:0 0 10px #fff}.lrv .now:after{content:"Today";position:absolute;top:-18px;left:-16px;font-size:11px;font-weight:800}
+.lrv .beam{position:absolute;bottom:38px;width:1px;background:linear-gradient(#29c6ffff,#29c6ff00);pointer-events:none}.lrv .now{position:absolute;bottom:30px;width:2px;height:150px;background:#fff;box-shadow:0 0 10px #fff}.lrv .now:after{content:"Today";position:absolute;top:-18px;left:-16px;font-size:11px;font-weight:800}
 @keyframes lfloat{50%{transform:translateY(-6px)}}
 .ldet{margin-top:8px;padding:14px 16px;min-height:20px}.ldet h3{margin:0 0 4px;font-size:18px;color:#fff}.ldet p{margin:4px 0;color:#d6ddf5}
 .lpill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;margin:0 6px 4px 0}
@@ -190,7 +190,7 @@
 .tlgrid{display:grid;gap:3px;overflow-x:auto}.tlrow{display:grid;grid-template-columns:34px repeat(31,minmax(8px,1fr));gap:2px;align-items:center;min-width:420px}
 .tlm{font-size:11px;color:var(--lm)}.tlrow i,.tlkey i{display:block;aspect-ratio:1;border-radius:3px;min-height:8px;background:var(--lcell);border:1px solid var(--lb)}
 .tlrow i.n1,.tlkey i.n1{background:#29c6ff66}.tlrow i.n2,.tlkey i.n2{background:#29c6ffaa}.tlrow i.n3{background:#2d8cffcc}.tlrow i.n4,.tlkey i.n4{background:#4d5dff}
-.tlrow i.s,.tlkey i.s{background:#ff3b5c;border-color:#ff3b5c}.tlrow i.w,.tlkey i.w{background:repeating-linear-gradient(45deg,#8a93a833,#8a93a833 3px,transparent 3px,transparent 6px)}.tlrow i.h,.tlkey i.h{background:#ffd84a88}
+.tlrow i.s,.tlkey i.s{background:#ff3b5c;border-color:#ff3b5c}.tlrow i.w,.tlkey i.w{background:repeating-linear-gradient(45deg,#8a93a833,#8a93a833 3px,#8a93a800 3px,transparent 6px)}.tlrow i.h,.tlkey i.h{background:#ffd84a88}
 .tlkey{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:12.5px;color:var(--lm)}.tlkey span{display:flex;gap:6px;align-items:center}.tlkey i{width:14px;min-height:14px}
 .tlcl{list-style:none;margin:0;padding:0;display:grid;gap:10px}.tlcl li{display:grid;gap:2px;border-left:3px solid #ff3b5c;padding-left:10px}.tlcl span{font-size:14px;color:var(--lm)}.tlok{color:#2fe08a;margin:0;font-weight:600}
 .lstats .bad{color:#ff5c7a}.lstats .good{color:#2fe08a}

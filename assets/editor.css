@@ -145,7 +145,7 @@ input.fld[type=checkbox],input.fld[type=radio]{appearance:auto;-webkit-appearanc
 .pgb svg{width:18px;height:18px}
 .pgapw{display:flex;align-items:center;gap:10px;width:min(100%,520px);opacity:.55;transition:opacity .15s}
 .pgapw:hover,.pgapw:focus-within{opacity:1}
-.pgl{flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#8b5cff66,transparent)}
+.pgl{flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#8b5cff66,#8b5cff00)}
 .ed .pins{display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#8b5cff 55%,#ff4d8d);color:#fff;cursor:pointer;box-shadow:0 6px 16px -8px #8b5cff}
 .ed .pins svg{width:18px;height:18px}
 .pframe{position:relative;flex:none}
@@ -166,7 +166,7 @@ input.fld[type=checkbox],input.fld[type=radio]{appearance:auto;-webkit-appearanc
 .pcl{font:600 12px/1 var(--font);color:var(--muted);margin:0 4px 0 6px}
 .pfill{width:22px;height:22px;border-radius:6px;border:1px solid var(--line);background:var(--k);cursor:pointer;padding:0}
 .pfill.on{box-shadow:0 0 0 2px var(--paper,#fff),0 0 0 4px var(--ink)}
-.pfill.pnone{background:linear-gradient(135deg,transparent 45%,#e5007d 45% 55%,transparent 55%),#fff}
+.pfill.pnone{background:linear-gradient(135deg,transparent 45%,#e5007dff 45% 55%,#e5007d00 55%),#fff}
 .ws[data-tool^=sh-] .layer{touch-action:none}
 
 .eh{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;border:2px solid var(--ink);cursor:crosshair;touch-action:none}

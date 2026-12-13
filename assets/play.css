@@ -1,5 +1,5 @@
 /* Dilia Play — dark stage (design system v1, template 6). */
-.stage{--pv:#7a5cff;--pm:#e5007d;--pc:#009fe3;--pt:#cdd3e1;--pmut:#8e97ad;--pl:#ffffff14;--pc1:#ffffff0b;color-scheme:dark;background:radial-gradient(900px 520px at 15% -8%,#7a5cff4d,transparent 60%),radial-gradient(800px 520px at 100% 0,#e5007d2e,transparent 60%),#0b1220;background-repeat:no-repeat;background-color:#0b1220;color:var(--pt)}
+.stage{--pv:#7a5cff;--pm:#e5007d;--pc:#009fe3;--pt:#cdd3e1;--pmut:#8e97ad;--pl:#ffffff14;--pc1:#ffffff0b;color-scheme:dark;background:radial-gradient(900px 520px at 15% -8%,#7a5cff4d,#7a5cff00 60%),radial-gradient(800px 520px at 100% 0,#e5007d2e,#e5007d00 60%),#0b1220;background-repeat:no-repeat;background-color:#0b1220;color:var(--pt)}
 .stage .nav.solid{background:#0b1220;box-shadow:0 1px 0 #ffffff14}
 @media(max-width:760px){.stage .nav{background:#0b1220}}
 .stage .wm .w,.stage .links a,.stage .mbtn{color:#fff}
@@ -219,7 +219,7 @@ a.daily:hover{transform:translateY(-4px);border-color:#a08bff88;box-shadow:0 30p
 .kc .kr{position:absolute;left:7%;top:5%;font:850 calc(var(--cw) * .26)/1 var(--font);letter-spacing:-.04em;white-space:nowrap}
 .kc .ku{position:absolute;right:8%;bottom:6%;font:400 calc(var(--cw) * .5)/1 system-ui,sans-serif}
 .kc.back{background:linear-gradient(135deg,#e5007d,#7a5cff 55%,#009fe3);color:transparent;cursor:default;box-shadow:inset 0 0 0 3px #ffffff40,0 1px 0 #0b122066}
-.kc.back::after{content:"";position:absolute;inset:14%;border-radius:calc(var(--cw) * .06);border:2px solid #ffffff55;background:repeating-linear-gradient(45deg,#ffffff14 0 4px,transparent 4px 9px)}
+.kc.back::after{content:"";position:absolute;inset:14%;border-radius:calc(var(--cw) * .06);border:2px solid #ffffff55;background:repeating-linear-gradient(45deg,#ffffff14 0 4px,#ffffff00 4px 9px)}
 .kc.back .kr,.kc.back .ku{visibility:hidden}
 .kc.drag{transition:none;box-shadow:0 22px 40px -12px #000;cursor:grabbing}
 .kc.no{animation:no .3s}

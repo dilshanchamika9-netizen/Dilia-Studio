@@ -1124,7 +1124,7 @@ const SID = (() => { try { let v = sessionStorage.getItem('dilia-sid'); if (!v) 
 function kdb() { return new Promise((ok, no) => { if (!window.indexedDB || !SID) return no(new Error('no idb')); const r = indexedDB.open('dilia-tabs', 1); r.onupgradeneeded = () => r.result.createObjectStore('d', { keyPath: 'k' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); }
 async function kall(fn) { const d = await kdb(); return new Promise((ok, no) => { const tx = d.transaction('d', 'readwrite'), st = tx.objectStore('d'); let out; const r = st.getAll(); r.onsuccess = () => { out = fn(st, r.result || []); }; tx.oncomplete = () => { d.close(); ok(out); }; tx.onerror = tx.onabort = () => { d.close(); no(tx.error); }; }); }
 let keepTimer = 0;
-function keepSoon() { if (DESK || !SID) return; clearTimeout(keepTimer); keepTimer = setTimeout(keepNow, 400); }
+function keepSoon() { if (DESK || !SID) return; clearTimeout(keepTimer); keepTimer = setTimeout(keepNow, 60); }   // saved at once: a refresh right after opening still brings the PDF back
 async function keepNow() {
   try {
     await kall((st, all) => {

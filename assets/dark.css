@@ -26,7 +26,7 @@
 :root[data-theme=dark] .pr.on{background:#ff008926}
 :root[data-theme=dark] .mega{background:linear-gradient(180deg,#131b30eb,#131b30f2)}
 :root[data-theme=dark] .nav.menu-open{background:#131b30}
-:root[data-theme=dark] .mglow{background:radial-gradient(560px 300px at 8% 0,#ffb7d680,transparent 70%),radial-gradient(520px 300px at 50% -10%,#131b3080,transparent 70%),radial-gradient(560px 320px at 92% 8%,#131b3080,transparent 70%),radial-gradient(520px 300px at 70% 105%,#cdb8f580,transparent 70%)}
+:root[data-theme=dark] .mglow{background:radial-gradient(560px 300px at 8% 0,#ffb7d680,#ffb7d600 70%),radial-gradient(520px 300px at 50% -10%,#131b3080,#131b3000 70%),radial-gradient(560px 320px at 92% 8%,#131b3080,#131b3000 70%),radial-gradient(520px 300px at 70% 105%,#cdb8f580,#cdb8f500 70%)}
 :root[data-theme=dark] .mfind{background:#131b30d9}
 :root[data-theme=dark] .mfind input::placeholder{color:var(--muted)}
 :root[data-theme=dark] .mfind kbd{background:#0b1120;color:var(--text)}
@@ -53,7 +53,7 @@
 :root[data-theme=dark] .mnone{color:var(--text)}
 :root[data-theme=dark] .pcard,:root[data-theme=dark] a.lcard,:root[data-theme=dark] .tile.ready{background:#131b30d9}
 :root[data-theme=dark] .pcard:hover,:root[data-theme=dark] a.lcard:hover,:root[data-theme=dark] .tile.ready:hover{background:#131b30}
-:root[data-theme=dark] section.lines,:root[data-theme=dark] .lines.lines{background:radial-gradient(520px 300px at 6% 0,#ffb7d64d,transparent 70%),radial-gradient(520px 300px at 94% 100%,#131b3066,transparent 70%),radial-gradient(480px 280px at 60% 0,#cdb8f54d,transparent 70%),var(--mist)}
+:root[data-theme=dark] section.lines,:root[data-theme=dark] .lines.lines{background:radial-gradient(520px 300px at 6% 0,#ffb7d64d,#ffb7d600 70%),radial-gradient(520px 300px at 94% 100%,#131b3066,#131b3000 70%),radial-gradient(480px 280px at 60% 0,#cdb8f54d,#cdb8f500 70%),var(--mist)}
 :root[data-theme=dark] .chips a{background:#131b30b3}
 :root[data-theme=dark] .chips a:hover{background:#131b30}
 :root[data-theme=dark] .board{background:#131b30;box-shadow:0 1px 2px #0000000d,0 0 0 1px #0b12200d}
@@ -209,7 +209,7 @@
 :root[data-theme=dark] .ptools{box-shadow:0 10px 24px -10px #00000099}
 :root[data-theme=dark] .ptools i{background:#131b3033}
 :root[data-theme=dark] .pgb:hover{background:#131b301f}
-:root[data-theme=dark] .pfill.pnone{background:linear-gradient(135deg,transparent 45%,#e5007d 45% 55%,transparent 55%),#131b30}
+:root[data-theme=dark] .pfill.pnone{background:linear-gradient(135deg,transparent 45%,#e5007dff 45% 55%,#e5007d00 55%),#131b30}
 :root[data-theme=dark] .eh{background:#131b30}
 :root[data-theme=dark] .ofld{background:#131b30d9;color:var(--muted)}
 :root[data-theme=dark] .ed .pinsm{background:var(--paper,#131b30);box-shadow:0 14px 30px -14px #00000059}
@@ -308,7 +308,7 @@
 :root[data-theme=dark] .acard:hover{box-shadow:0 1px 2px #0000000d,0 18px 40px -16px #00000040}
 :root[data-theme=dark] .scard{background:color-mix(in srgb,var(--acol) 4%,#131b30)}
 :root[data-theme=dark] .stag{background:color-mix(in srgb,var(--acol) 14%,#131b30)}
-:root[data-theme=dark] .area-play .ahero{background:radial-gradient(900px 500px at 15% 0,#7a5cff40,transparent 60%),radial-gradient(800px 500px at 100% 0,#e5007d26,transparent 60%),linear-gradient(180deg,#3300ff26,#131b30)}
+:root[data-theme=dark] .area-play .ahero{background:radial-gradient(900px 500px at 15% 0,#7a5cff40,#7a5cff00 60%),radial-gradient(800px 500px at 100% 0,#e5007d26,#e5007d00 60%),linear-gradient(180deg,#3300ff26,#131b30)}
 :root[data-theme=dark] .hub .veil{background:linear-gradient(90deg,#131b30e6 0%,#131b30b3 45%,#131b3040 100%),linear-gradient(#131b3000 70%,#131b30)}
 :root[data-theme=dark] .finder{background:#131b30ee;box-shadow:0 1px 2px #0000000d,0 30px 70px -28px #00000055,0 0 0 1px #0b12201a}
 :root[data-theme=dark] .finder:focus-within{box-shadow:0 1px 2px #0000000d,0 30px 70px -28px #00000055,0 0 0 2px var(--magenta)}

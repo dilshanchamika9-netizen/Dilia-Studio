@@ -45,8 +45,8 @@ a{color:inherit}
 
 /* navigation */
 .nav{position:sticky;top:0;z-index:40;transition:background .3s,box-shadow .3s}
-.nav.solid{background:#ffffff;backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);box-shadow:0 1px 0 var(--line)}
-@media(max-width:760px){.nav{background:#ffffff}}   /* phone: always solid, never see-through */
+.nav.solid{background:#ffffff;box-shadow:0 1px 0 var(--line)}
+@media(max-width:760px){.nav{background:#ffffff}*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}   /* phone: no live blur (it paints solid black or pink blobs on some phones); the layers behind are near-opaque already */   /* phone: always solid, never see-through */
 .nav .wrap{display:flex;align-items:center;gap:28px;height:72px}
 .links{display:flex;gap:28px;margin-left:auto;font-size:15px;font-weight:600}
 .links a{text-decoration:none;color:var(--ink);opacity:.78;transition:opacity .2s}
