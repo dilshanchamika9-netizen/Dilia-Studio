@@ -4,6 +4,8 @@
    All text from a PDF reaches the page through textContent, value or the pdf.js text layer (which uses textContent). */
 {
 const { $, kb, plural, toast, save } = Kit;
+// Closing or switching a PDF that is still loading makes pdf.js cancel its own load: that is normal, not an error.
+addEventListener('unhandledrejection', e => { const r = e.reason; if (r && /Transport destroyed|Worker was destroyed/.test(String(r.message || r))) e.preventDefault(); });
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const icon = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS(s.namespaceURI, 'path'); p.setAttribute('d', d); s.append(p); return s; };
 const PX = 96 / 72;                                  // 100% = actual printed size on a 96 dpi screen
