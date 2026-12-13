@@ -1424,7 +1424,7 @@ const dock = el('nav', 'rdock'); dock.setAttribute('aria-label', 'Quick tools');
 const sheet = el('div', 'rsheet'); sheet.hidden = true; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', 'All tools');
 function dockBtn(label, icon, fn, cls) { const b = el('button', 'rdk ' + (cls || '')); b.type = 'button'; const k = el('span', 'rdkk'); if (icon.startsWith('M')) k.append(svgI(icon)); else k.innerHTML = icon; b.append(k, el('span', '', label)); b.addEventListener('click', fn); return b; }
 const tIcon = id => window.diliaIcon && TOOLDEF[id] ? diliaIcon(TOOLDEF[id].icon) : DKI.edit;
-const dockTool = id => () => { if (T) { openTool(id); return; } WS.tool = id; WS.done = false; markWs(); openPicker(); };     // no PDF yet: pick the file, then the tool opens
+const dockTool = id => () => { if (T) { openTool(id); return; } if (goPage(id)) return; WS.tool = id; WS.done = false; markWs(); openPicker(); };     // no PDF yet: pick the file, then the tool opens
 const dkEdit = dockBtn('Edit', tIcon('edit'), dockTool('edit')), dkSign = dockBtn('Sign', tIcon('sign'), dockTool('sign')); dkEdit.dataset.dk = 'edit'; dkSign.dataset.dk = 'sign';   // the one in use is lit
 dock.append(dkEdit, dkSign,
   dockBtn('All tools', DKI.grid, () => openSheet(false), 'main'), dockBtn(DESK ? 'Save' : 'Download', DESK ? DKI.save : RI.dl, () => saveFlow(T), 'save'), dockBtn('Search', DKI.find, () => openSheet(true)));
