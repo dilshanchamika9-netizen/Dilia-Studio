@@ -111,6 +111,34 @@
     new MutationObserver(() => all()).observe(card, { childList: true, subtree: true });
     all();
   })();
+
+  /* ---------- Print screen: the page row under the preview (click a page to add or skip it) and "Print N pages" on the button ---------- */
+  (() => {
+    let busy = false;
+    const parse = (s2, n) => { const out = new Set(); String(s2 || '').split(',').forEach(p => { const m = /^\s*(\d+)\s*(?:-\s*(\d+)\s*)?$/.exec(p); if (!m) return; let a = +m[1], b = m[2] ? +m[2] : a; if (a > b) [a, b] = [b, a]; for (let i = Math.max(1, a); i <= Math.min(n, b); i++) out.add(i); }); return out; };
+    const fire = el => { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
+    function run() {
+      const d = document.getElementById('rdlg'); if (!d || !d.open || !d.classList.contains('rpd') || busy) return;
+      const r = window.__reader, t = r && r.T, pv = d.querySelector('.rppv'), range = d.querySelector('.rrange'); if (!t || !pv || !range) return;
+      const radio = v => d.querySelector('input[name=pages][value=' + v + ']'), picked = () => { const c = d.querySelector('input[name=pages]:checked'); return c ? c.value : 'all'; };
+      const set = () => { const k = picked(); if (k === 'all') return new Set(Array.from({ length: t.n }, (_, i) => i + 1)); if (k === 'some') return parse(range.value, t.n); return new Set([t.cur]); };
+      let row = pv.querySelector('.upg');
+      if (!row) { busy = true; row = document.createElement('div'); row.className = 'upg'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Pages to print');
+        const lim = Math.min(t.n, 60);
+        for (let i = 1; i <= lim; i++) { const b = document.createElement('button'); b.type = 'button'; b.dataset.n = i; b.setAttribute('aria-label', 'Page ' + i); b.innerHTML = '<i></i><b>' + i + '</b>';
+          b.addEventListener('click', () => { const cur = set(); cur.has(i) ? cur.delete(i) : cur.add(i); const arr = [...cur].sort((a, c) => a - c); radio('some').checked = true; range.value = arr.join(','); fire(radio('some')); fire(range); sync(); }); row.append(b); }
+        const note = document.createElement('p'); note.className = 'upgl'; note.textContent = t.n > 60 ? 'Pages 1 to 60 shown. Use the Pages box for the rest.' : 'Click a page to add it or skip it'; pv.append(row, note); busy = false;
+        // small pictures from the page strip where they are ready
+        row.querySelectorAll('button').forEach(b => { const src = document.querySelector('#rd .rth .rthb canvas, #rd .rth .rthb img'); void src; }); }
+      sync();
+      function sync() { const s3 = set(); row.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', s3.has(+b.dataset.n) ? 'true' : 'false'));
+        const ok = d.querySelector('button[value=ok]'), n = s3.size; if (ok && n && ok.dataset.upn !== String(n)) { ok.dataset.upn = String(n); ok.textContent = 'Print ' + n + (n === 1 ? ' page' : ' pages'); }
+        row.querySelectorAll('button i').forEach(i => { if (i.firstChild) return; const th = document.querySelector('#rd .rth[data-n="' + i.parentNode.dataset.n + '"] canvas, #rd .rthw:nth-child(' + i.parentNode.dataset.n + ') canvas'); if (th && th.width) { const c = document.createElement('canvas'); c.width = 54; c.height = 76; try { c.getContext('2d').drawImage(th, 0, 0, 54, 76); i.append(c); } catch (e) { /* tainted or empty */ } } }); }
+    }
+    new MutationObserver(() => requestAnimationFrame(run)).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['open'] });
+    document.addEventListener('change', e => { if (e.target && e.target.closest && e.target.closest('#rdlg')) requestAnimationFrame(run); }, true);
+    document.addEventListener('input', e => { if (e.target && e.target.closest && e.target.closest('#rdlg')) requestAnimationFrame(run); }, true);
+  })();
   const app = document.getElementById('rd'); if (!app) return;
   const R = () => window.__reader, $ = s => app.querySelector(s);
   const svg = d => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';

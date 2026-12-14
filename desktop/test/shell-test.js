@@ -89,6 +89,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await top.click('#search'); await sleep(500);
     ck('title bar search opens the workspace search', await r.evaluate(() => document.activeElement && document.activeElement.id) === 'rCmd');
     await r.keyboard.press('Escape'); await sleep(300);
+    // print screen (v2 mockup): preview on the left, settings on the right, page row under the preview, "Print N pages"
+    await r.evaluate(() => document.getElementById('rPrint').click()); await r.waitForSelector('#rdlg[open] canvas', { timeout: 20000 }).catch(() => {}); await sleep(1500);
+    const pr = await r.evaluate(() => { const d = document.getElementById('rdlg'), p = d.querySelector('.rppv').getBoundingClientRect(), st = d.querySelector('.rpset').getBoundingClientRect(), c = d.querySelector('.rpbox canvas'), ok = d.querySelector('button[value=ok]'); return { open: d.open, prevLeft: p.left < st.left && p.width > 500, setW: Math.round(st.width), canvas: !!c && c.width > 50, row: d.querySelectorAll('.upg button').length, lit: d.querySelectorAll('.upg button[aria-pressed=true]').length, label: ok && ok.textContent, mag: ok && getComputedStyle(ok).backgroundColor }; });
+    ck('print screen: big preview left, settings right, page row, Print N pages', pr.open && pr.prevLeft && pr.setW >= 380 && pr.canvas && pr.row === 10 && pr.lit === 10 && pr.label === 'Print 10 pages', pr);
+    await r.evaluate(() => { document.querySelector('.upg button[data-n="3"]').click(); document.querySelector('.upg button[data-n="5"]').click(); }); await sleep(1200);
+    const pr2 = await r.evaluate(() => ({ range: document.querySelector('#rdlg .rrange').value, label: document.querySelector('#rdlg button[value=ok]').textContent, sheets: window.__readerPrint && window.__readerPrint.sheets, lit: document.querySelectorAll('.upg button[aria-pressed=true]').length }));
+    ck('clicking pages skips them: range, button text and sheets follow', pr2.range === '1,2,4,6,7,8,9,10' && pr2.label === 'Print 8 pages' && pr2.sheets === 8 && pr2.lit === 8, pr2);
+    await r.evaluate(() => document.querySelector('#rdlg button[value=no]').click()); await sleep(600);
+    ck('print screen closes with Cancel', await r.evaluate(() => !document.getElementById('rdlg').open));
     // a settings-only tool opens on the right with the page still visible; a page tool takes the centre
     await r.evaluate(() => __reader.openTool('compress')); await r.waitForSelector('#rToolBody #go', { timeout: 30000 }).catch(() => {}); await sleep(1500);
     const cp = await r.evaluate(() => { const v = document.getElementById('rview').getBoundingClientRect(), t = document.querySelector('.rtool').getBoundingClientRect(), g = document.querySelector('#rToolBody #go'); return { insp: document.getElementById('rd').classList.contains('uinsp'), view: v.width, viewR: Math.round(v.right), toolX: t.x, toolW: t.width, go: !!g && getComputedStyle(g).display !== 'none', card: !!document.querySelector('.ucard'), seg: document.querySelectorAll('.radios .radio:not([data-for])').length, save: getComputedStyle(document.querySelector('.usave')).display !== 'none' }; });
