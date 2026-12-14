@@ -12,7 +12,7 @@
     "start": "node copy-site.js && electron .",
     "dist:win": "node copy-site.js && electron-builder --win nsis --x64",
     "dist:linux": "node copy-site.js && electron-builder --linux dir",
-    "test": "node copy-site.js && node test/app-test.js"
+    "test": "node copy-site.js && node test/app-test.js && node test/shell-test.js"
   },
   "devDependencies": {
     "electron": "45.4.1",
@@ -31,6 +31,7 @@
     "files": [
       "main.js",
       "preload.js",
+      "shell-preload.js",
       "package.json",
       "site/**/*",
       "build/icon.png"

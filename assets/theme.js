@@ -29,5 +29,5 @@
     paint(b); wrap.append(b);
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
-  addEventListener('storage', e => { if (e.key === 'dilia-theme') { if (e.newValue === 'dark') root.dataset.theme = 'dark'; else delete root.dataset.theme; document.querySelectorAll('.themebtn').forEach(paint); } });
+  addEventListener('storage', e => { if (e.key === 'dilia-theme') { if (e.newValue === 'dark' || (e.newValue !== 'light' && mq && mq.matches)) root.dataset.theme = 'dark'; else delete root.dataset.theme; document.querySelectorAll('.themebtn').forEach(paint); } });
 })();

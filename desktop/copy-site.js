@@ -28,6 +28,8 @@ for (const k of ['Content-Security-Policy', 'X-Content-Type-Options', 'Referrer-
 // The app has no analytics: drop the website's analytics hosts from its policy and empty the loader
 H['Content-Security-Policy'] = H['Content-Security-Policy'].replace(/ https:\/\/(static\.)?cloudflareinsights\.com/g, '');
 if (/https?:\/\//.test(H['Content-Security-Policy'])) throw new Error('app policy allows an outside host');
+// app-only pages (side bar, home, settings) live in desktop/shell and are served at /app/
+fs.cpSync(path.join(__dirname, 'shell'), path.join(DST, 'app'), { recursive: true });
 fs.writeFileSync(path.join(DST, 'assets', 'analytics.js'), '/* no analytics in the app */\n');
 fs.writeFileSync(path.join(DST, 'headers.json'), JSON.stringify(H, null, 1));
 console.log('site copied:', n, 'files');

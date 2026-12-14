@@ -39,6 +39,10 @@ jobs:
           node test/app-test.js 2>&1 | Tee-Object -Variable out | Out-Host
           $code = $LASTEXITCODE
           $out | Where-Object { "$_" -match '^(PASS|FAIL|CRASH|FAILS|ERRS)' } | Add-Content $env:REPORT
+          if ($code) { $out | Select-Object -Last 40 | Add-Content $env:REPORT; exit $code }
+          node test/shell-test.js 2>&1 | Tee-Object -Variable out | Out-Host
+          $code = $LASTEXITCODE
+          $out | Where-Object { "$_" -match '^(PASS|FAIL|CRASH|FAILS|ERRS)' } | Add-Content $env:REPORT
           if ($code) { $out | Select-Object -Last 40 | Add-Content $env:REPORT }
           exit $code
       - name: Build installer

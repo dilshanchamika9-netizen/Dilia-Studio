@@ -16,7 +16,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     try { ea = await _electron.launch({ executablePath: require('electron'), args: [...(LINUX ? ['--no-sandbox'] : []), '--log-net-log=' + NET, APP, F], timeout: 90000 }); }
     catch (e) { console.log('launch attempt ' + i + ' failed: ' + e.message.split('\n')[0]); if (i === 3) throw e; }
   }
-  const w = await ea.firstWindow(); w.on('pageerror', e => errs.push(String(e))); w.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  let w = null; for (let i = 0; i < 120 && !w; i++) { w = ea.windows().find(x => x.url().startsWith('dilia://app/pdf-reader/')) || null; if (!w) await sleep(250); }   // the app has a side bar page too; the content page is the one under test
+  if (!w) throw new Error('content window not found'); w.on('pageerror', e => errs.push(String(e))); w.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await w.waitForFunction(() => window.__reader && __reader.tabs.length > 0, null, { timeout: 30000 });
   ck('opens at dilia://app/pdf-reader/', w.url() === 'dilia://app/pdf-reader/', w.url());
   ck('file from File Explorer opens as a tab', await w.evaluate(() => __reader.tabs[0].name) === 'work.pdf');
@@ -26,7 +27,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // 1.0.3: owner issues APP-04 (print through Windows), APP-06 (Ctrl+C), APP-08 (Edit button)
   ck('Edit button on the top bar', await w.evaluate(() => { const b = document.querySelector('#rEdit'); return !!b && b.offsetWidth > 0 && /Edit/.test(b.textContent); }));
   ck('printer list comes from Windows (array)', Array.isArray(await w.evaluate(() => diliaDesktop.printers())));
-  await ea.evaluate(async ({ BrowserWindow }) => { const wc = BrowserWindow.getAllWindows()[0].webContents; globalThis.__po = null; globalThis.__pn = -1;
+  await ea.evaluate(async ({ webContents }) => { const wc = webContents.getAllWebContents().find(x => x.getURL().startsWith('dilia://app/pdf-reader/')); globalThis.__po = null; globalThis.__pn = -1;
     wc.print = (o, cb) => { globalThis.__po = o; wc.executeJavaScript("document.querySelectorAll('#rprint img').length").then(n => { globalThis.__pn = n; cb(true, ''); }); }; });
   await w.evaluate(() => document.querySelector('#rPrint').click());
   await w.waitForFunction(() => window.__readerPrint && window.__readerPrint.sheets === 10, null, { timeout: 20000 });
@@ -63,8 +64,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   ck('original untouched so far', h(F) === before);
   // guard worker + qpdf worker run under dilia://
   await w.evaluate(() => __reader.openTool('protect')); await sleep(2500);
-  let fr = w.frames().find(f => /protect/.test(f.url()));
-  ck('tool page (protect) loads inside the app', !!fr, w.frames().map(f => f.url()));
+  let fr = null; for (let i = 0; i < 40 && !fr; i++) { if (await w.evaluate(() => !!document.querySelector('#rToolBody #fn2'))) fr = w; else await sleep(250); }   // tools run inside the workspace page (not in a frame)
+  ck('tool (protect) loads inside the app', !!fr);
   if (fr) {
     await fr.waitForFunction(() => document.querySelector('#fn2') && document.querySelector('#fn2').textContent.length > 0, null, { timeout: 20000 });
     ck('tool page received the open document', await fr.textContent('#fn2') === 'work.pdf', await fr.textContent('#fn2'));
@@ -100,11 +101,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   ck('unsaved changes: asks, Cancel keeps the window', await ea.evaluate(() => globalThis.__asked) >= 1 && await ea.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length) === 1);
   const real = errs.filter(e => !/example\.com|status of 404/.test(e)); ck('no console or CSP errors (except the deliberate blocked tests)', !real.length, real.slice(0, 5));
   // 1.0.4: crash recovery. The window is crashed on purpose; the app must say so and reload instead of staying blank.
-  await ea.evaluate(({ dialog, BrowserWindow }) => { globalThis.__crash = 0; dialog.showMessageBox = async () => { globalThis.__crash++; return { response: 0 }; }; BrowserWindow.getAllWindows()[0].webContents.forcefullyCrashRenderer(); });
+  await ea.evaluate(({ dialog, webContents, BrowserWindow }) => { globalThis.__crash = 0; dialog.showMessageBox = async () => { globalThis.__crash++; return { response: 0 }; }; const c = webContents.getAllWebContents().find(x => x.getURL().startsWith('dilia://app/pdf-reader/')); globalThis.__cid = c.id; c.forcefullyCrashRenderer(); });
   let back = false;
-  for (let i = 0; i < 60 && !back; i++) { await sleep(500); back = await ea.evaluate(({ BrowserWindow }) => { const wc = BrowserWindow.getAllWindows()[0].webContents; return globalThis.__crash >= 1 && !wc.isCrashed() && !wc.isLoading() && wc.getURL().startsWith('dilia://app/pdf-reader/'); }).catch(() => false); }
+  for (let i = 0; i < 60 && !back; i++) { await sleep(500); back = await ea.evaluate(({ webContents }) => { const wc = webContents.fromId(globalThis.__cid); return globalThis.__crash >= 1 && !wc.isCrashed() && !wc.isLoading() && wc.getURL().startsWith('dilia://app/pdf-reader/'); }).catch(() => false); }
   ck('crash: the app says so and reloads the window', back);
-  await ea.evaluate(({ BrowserWindow }) => { globalThis.__unr = 0; const wc = BrowserWindow.getAllWindows()[0].webContents; wc.emit('unresponsive'); });
+  await ea.evaluate(({ webContents }) => { globalThis.__unr = 0; const wc = webContents.getAllWebContents().find(x => x.getURL().startsWith('dilia://app/pdf-reader/')); wc.emit('unresponsive'); });
   await sleep(500); ck('freeze: asks Wait or Reload (stays open on Wait)', await ea.evaluate(({ BrowserWindow }) => globalThis.__crash >= 2 && BrowserWindow.getAllWindows().length === 1));
   await ea.evaluate(({ dialog }) => { dialog.showMessageBoxSync = () => 0; });
   await Promise.race([ea.close().catch(() => {}), sleep(5000)]);
