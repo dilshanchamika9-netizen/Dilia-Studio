@@ -1,0 +1,209 @@
+/* Dilia app look for website pages (v2 mockup). Injected by the app only (main.js), so the live website keeps its own look.
+   Every rule is under html.dapp (set by skin.js). Tokens: --ui-* below mirror /app/ui.css. */
+@font-face{font-family:"Dilia Mono";src:url(/app/fonts/jbmono-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Dilia Mono";src:url(/app/fonts/jbmono-600.woff2) format("woff2");font-weight:600;font-display:swap}
+html.dapp{--ui-bg:#f4f6fa;--ui-panel:rgba(255,255,255,.8);--ui-float:rgba(255,255,255,.94);--ui-surface:#eef1f6;--ui-line:rgba(11,18,32,.08);--ui-line2:rgba(11,18,32,.14);
+  --ui-ink:#0b1220;--ui-text:#1f2937;--ui-muted:#5b6475;--ui-mag:#e5007d;--ui-mag2:#c4006b;--ui-cyan:#0077b6;--ui-grid:rgba(11,18,32,.035);--ui-hover:rgba(11,18,32,.05);
+  --ui-shadow:0 20px 50px rgba(11,18,32,.14);--ui-glow:rgba(122,92,255,.25);--ui-grad:linear-gradient(90deg,#e5007d,#7a5cff 55%,#009fe3);--ui-mono:"Dilia Mono",ui-monospace,Consolas,monospace}
+html.dapp[data-theme=dark]{--ui-bg:#060a13;--ui-panel:rgba(13,20,34,.85);--ui-float:rgba(13,20,34,.94);--ui-surface:#121b2d;--ui-line:rgba(255,255,255,.08);--ui-line2:rgba(255,255,255,.14);
+  --ui-ink:#e8ecf3;--ui-text:#c9d1de;--ui-muted:#8a93a6;--ui-cyan:#3cc4ff;--ui-grid:rgba(255,255,255,.035);--ui-hover:rgba(255,255,255,.06);--ui-shadow:0 20px 50px rgba(0,0,0,.55);--ui-glow:rgba(122,92,255,.4)}
+html.dapp .nav,html.dapp body>footer,html.dapp .guidelink,html.dapp .dskip{display:none!important}
+html.dapp body{background:var(--ui-bg)}
+
+/* ================= PDF workspace ================= */
+html.dapp .rd.focus{background:var(--ui-bg)}
+/* doc bar (56px): file icon + name + meta, undo, tabs; Open / Print icons, Save as, Save */
+html.dapp .rfbar{height:56px;gap:10px;padding:0 20px 0 20px;background:transparent;border-bottom:1px solid var(--ui-line)}
+html.dapp .rfbar .rflogo,html.dapp .rfbar .rfkits,html.dapp .rfbar .rftheme{display:none!important}
+html.dapp .udoc{display:flex;align-items:center;gap:14px;min-width:0;flex:0 1 auto}
+html.dapp .udoc .ufi{width:32px;height:32px;flex:none;border-radius:9px;background:var(--ui-surface);display:flex;align-items:center;justify-content:center;color:var(--ui-ink)}
+html.dapp .udoc .ufi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html.dapp .udoc .ufn{min-width:0}
+html.dapp .udoc .ufn b{display:block;font:600 14px/1.25 var(--font);color:var(--ui-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:340px}
+html.dapp .udoc .ufn span{display:block;margin-top:3px;font-family:var(--ui-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ui-muted);white-space:nowrap}
+html.dapp .udoc .ufn span.dirty{color:var(--ui-mag)}
+html.dapp .rd.focus[data-state=start] .udoc{display:none}
+html.dapp .uundo{all:unset;box-sizing:border-box;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--ui-text);cursor:pointer;margin-left:10px;flex:none}
+html.dapp .uundo svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html.dapp .uundo:hover{background:var(--ui-hover)}
+html.dapp .uundo[aria-disabled=true]{color:var(--ui-muted);opacity:.5;cursor:default;background:none}
+html.dapp .uundo:focus-visible{outline:2px solid var(--ui-cyan);outline-offset:2px}
+html.dapp .rd.focus[data-state=start] .uundo{display:none}
+/* tabs: only shown when more than one PDF is open; + stays */
+html.dapp .rfbar .rtop{flex:0 1 auto;margin-left:6px}
+html.dapp .rfbar .rtabs{gap:4px}
+html.dapp .rfbar .rtab{height:30px;border-radius:15px;padding:0 6px 0 12px;font:500 12.5px/30px var(--font);color:var(--ui-muted);background:transparent;border:1px solid var(--ui-line)}
+html.dapp .rfbar .rtab[aria-selected=true]{background:var(--ui-surface);color:var(--ui-ink);border-color:transparent;font-weight:600}
+html.dapp .rfbar .rtab:hover{background:var(--ui-hover)}
+html.dapp .rd.u1tab .rfbar .rtab{display:none}
+html.dapp .rfbar .rnew{width:30px;height:30px;border-radius:15px;color:var(--ui-muted);background:transparent;font-size:18px}
+html.dapp .rfbar .rnew:hover{background:var(--ui-hover);color:var(--ui-ink)}
+/* search: invisible until Ctrl K (title bar search) opens it as a drop-down */
+html.dapp .rfbar .rcmd{position:absolute;left:50%;top:6px;transform:translateX(-50%);width:min(560px,70%);height:44px;opacity:0;pointer-events:none;z-index:90;background:var(--ui-float);border:1.5px solid transparent;border-radius:22px;box-shadow:var(--ui-shadow)}
+html.dapp .rfbar .rcmd:focus-within{opacity:1;pointer-events:auto;border-color:var(--ui-cyan)}
+html.dapp .rfbar .rcmd input{color:var(--ui-ink)}
+html.dapp .rfbar .rdst{display:none}
+html.dapp .rfbar .rtback{margin-left:6px}
+html.dapp .rfbar .rtback .btn{height:34px;border-radius:17px;font-size:13px}
+html.dapp .rfbar .rtback .rtoolt{display:none}
+/* right side */
+html.dapp .rfbar .rffile{margin-left:auto;display:flex;gap:6px;align-items:center}
+html.dapp .rfbar .rffile .rdt{all:unset;box-sizing:border-box;height:38px;border-radius:19px;display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--ui-text);padding:0 10px}
+html.dapp .rfbar .rffile .rdt:hover{background:var(--ui-hover)}
+html.dapp .rfbar .rffile .rdt:focus-visible{outline:2px solid var(--ui-cyan);outline-offset:2px}
+html.dapp .rfbar .rffile .rdt .rdi{width:auto;height:auto;background:none!important;box-shadow:none!important;color:inherit}
+html.dapp .rfbar .rffile .rdt .rdi svg{width:18px;height:18px}
+html.dapp .rfbar .rffile .rdt .rdl{display:none}
+html.dapp .rfbar .rffile #rSaveAs{order:3;padding:0 20px;border:1px solid var(--ui-line2);font:600 14px/1 var(--font);margin-left:4px}
+html.dapp .rfbar .rffile #rSaveAs .rdl{display:inline!important;font:600 14px/1 var(--font);color:var(--ui-text);max-width:none}
+html.dapp .rfbar .rffile #rOpen{order:1}html.dapp .rfbar .rffile #rPrint{order:2}
+html.dapp .rd.focus[data-state=start] .rfbar .rffile #rOpen{padding:0 20px;border:1px solid var(--ui-line2)}
+html.dapp .rd.focus[data-state=start] .rfbar .rffile #rOpen .rdl{display:inline!important;font:600 14px/1 var(--font);color:var(--ui-text)}
+html.dapp .rfbar .rfgo,html.dapp .usave{all:unset;box-sizing:border-box;height:38px;padding:0 24px;border-radius:19px;background:var(--ui-mag);color:#fff;font:700 15px/1 var(--font);display:flex;align-items:center;gap:8px;cursor:pointer;box-shadow:0 8px 24px rgba(229,0,125,.35);flex:none;white-space:nowrap}
+html.dapp .rfbar .rfgo::after{display:none}
+html.dapp .rfbar .rfgo svg{display:none}
+html.dapp .rfbar .rfgo:hover,html.dapp .usave:hover{background:var(--ui-mag2)}
+html.dapp .rfbar .rfgo:focus-visible,html.dapp .usave:focus-visible{outline:2px solid var(--ui-cyan);outline-offset:3px}
+html.dapp .rfbar .rfgo.off{opacity:.45}
+html.dapp .usave{display:none}
+html.dapp .rd.uinsp .usave{display:flex}
+html.dapp .rd.uinsp .rfbar .rfgo{display:none!important}
+
+/* body: grid canvas with a soft glow */
+html.dapp .rbody{background-color:var(--ui-bg);background-image:linear-gradient(var(--ui-grid) 1px,transparent 1px),linear-gradient(90deg,var(--ui-grid) 1px,transparent 1px),radial-gradient(700px 420px at 0% 105%,rgba(229,0,125,.07),transparent 60%),radial-gradient(900px 500px at 70% -10%,rgba(122,92,255,.12),transparent 60%);background-size:32px 32px,32px 32px,auto,auto}
+html.dapp .rd.focus .rdoc{padding:36px 0 190px}
+html.dapp .rp{box-shadow:0 0 0 1px var(--ui-line),0 30px 80px rgba(11,18,32,.16),0 0 120px var(--ui-glow)!important;border-radius:4px}
+html.dapp[data-theme=dark] .rp{box-shadow:0 0 0 1px rgba(255,255,255,.08),0 30px 80px rgba(0,0,0,.6),0 0 120px var(--ui-glow)!important}
+
+/* floating tool palette (the rail), vertically centred on the left of the canvas */
+html.dapp .rrail{position:absolute;left:20px;top:50%;transform:translateY(-50%);width:auto;max-height:calc(100% - 40px);height:auto;padding:12px 8px;gap:8px;background:var(--ui-float);border:1px solid var(--ui-line);border-radius:22px;box-shadow:var(--ui-shadow);z-index:47;backdrop-filter:blur(10px)}
+html.dapp .rrail .rdt{width:60px;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;background:none}
+html.dapp .rrail .rdt .rdi{width:44px;height:44px;border-radius:14px;background:transparent!important;color:var(--ui-text)!important;box-shadow:none!important}
+html.dapp .rrail .rdt .rdi svg{width:20px;height:20px}
+html.dapp .rrail .rdt:hover .rdi{background:var(--ui-hover)!important}
+html.dapp .rrail .rdt .rdl{font:400 10px/1.15 var(--font);color:var(--ui-muted);max-width:60px}
+html.dapp .rrail .rdt.on .rdi{background:var(--ui-mag)!important;color:#fff!important;box-shadow:0 6px 18px rgba(229,0,125,.4)!important}
+html.dapp .rrail .rdt.on .rdl{color:var(--ui-ink);font-weight:700}
+html.dapp .rrail .rrsep{width:30px;background:var(--ui-line)}
+html.dapp .rrail .rrtools .rdi{background:var(--ui-surface)!important}
+html.dapp .rd.focus .rbody>.rtool,html.dapp .rd.focus .rbody>.rready{left:0}
+html.dapp .rd.focus .rsheet:not([hidden]){left:96px;top:56px;border-radius:0 22px 22px 0;background:var(--ui-float);color:var(--ui-text)}
+html.dapp .rd.focus.sheeton::after{inset:56px 0 0 0}
+
+/* page strip (the Pages panel) along the bottom of the canvas; other panels open on the right */
+html.dapp .rd.focus .rside{position:absolute;z-index:46;background:var(--ui-float);border:1px solid var(--ui-line);box-shadow:var(--ui-shadow);backdrop-filter:blur(10px)}
+html.dapp .rd.focus[data-upanel=pages] .rside{left:50%;transform:translateX(-50%);bottom:16px;top:auto;width:min(720px,calc(100% - 260px));height:88px;border-radius:16px;display:flex;flex-direction:row;overflow:hidden}
+html.dapp .rd.focus[data-upanel=pages] .rside .rsh,html.dapp .rd.focus[data-upanel=pages] .rside .rsnav{display:none}
+html.dapp .rd.focus[data-upanel=pages] .rspanel{flex:1;overflow-x:auto;overflow-y:hidden;padding:0;scrollbar-width:thin}
+html.dapp .rd.focus[data-upanel=pages] .rths{display:flex;flex-direction:row;gap:10px;padding:12px 14px;width:max-content;height:100%;box-sizing:border-box;align-items:center}
+html.dapp .rd.focus[data-upanel=pages] .rthw{flex:none;margin:0;width:auto}
+html.dapp .rd.focus[data-upanel=pages] .rth{width:auto;padding:0;background:none;border:0;display:block;position:relative}
+html.dapp .rd.focus[data-upanel=pages] .rthb{height:60px;width:auto;border-radius:4px;background:#fff;box-shadow:0 0 0 1px var(--ui-line);opacity:.6;display:block}
+html.dapp .rd.focus[data-upanel=pages] .rthb canvas,html.dapp .rd.focus[data-upanel=pages] .rthb img{height:100%;width:auto;display:block;border-radius:4px}
+html.dapp .rd.focus[data-upanel=pages] .rth[aria-current] .rthb{opacity:1;outline:2px solid var(--ui-mag);outline-offset:3px}
+html.dapp .rd.focus[data-upanel=pages] .rthn{position:absolute;left:0;right:0;bottom:3px;text-align:center;font:400 8px/1 var(--ui-mono);color:#6b7280;margin:0}
+html.dapp .rd.focus[data-upanel=pages] .rthx{top:-6px;right:-6px}
+html.dapp .rd.focus:not([data-upanel=pages]) .rside{right:16px;top:16px;bottom:16px;left:auto;width:320px;border-radius:20px}
+html.dapp .rd.focus.noside .rside{display:none}
+html.dapp .rd.focus .rview{margin:0 0 172px!important;left:0!important;background:none}
+html.dapp .rd.focus.noside .rview,html.dapp .rd.focus:not([data-upanel=pages]) .rview{margin-bottom:76px!important}
+html.dapp .rd.focus:not([data-upanel=pages]):not(.noside) .rview{margin-right:352px!important}
+html.dapp .rd.focus .rdoc{padding-bottom:24px}
+html.dapp .rd.uinsp[data-upanel=pages] .rside{left:calc(50% - 180px);width:min(720px,calc(100% - 640px))}
+html.dapp .rd.uinsp .rview{margin-bottom:112px!important;margin-right:360px!important}
+/* viewer bar: slim, floating just above the page strip */
+html.dapp .rd.focus .rbar.rstat{bottom:116px;left:50%!important;background:var(--ui-float);border:1px solid var(--ui-line);box-shadow:var(--ui-shadow);border-radius:14px;backdrop-filter:blur(10px)}
+html.dapp .rd.focus .rstat .rpsz,html.dapp .rd.focus .rstat #rMeasure,html.dapp .rd.focus .rstat #rSpeak,html.dapp .rd.focus .rstat #rNight,html.dapp .rd.focus .rstat #rInfo,html.dapp .rd.focus .rstat #rReadMode{display:none!important}
+html.dapp .rd.focus .rstat{color:var(--ui-text)}
+html.dapp .rd.focus .rstat select,html.dapp .rd.focus .rstat input{background:var(--ui-surface);color:var(--ui-ink);border-color:var(--ui-line)}
+html.dapp .rd.focus.noside .rbar.rstat,html.dapp .rd.focus:not([data-upanel=pages]) .rbar.rstat{bottom:16px}
+
+/* tool panel on the right for settings-only tools (page tools keep the big centre area) */
+html.dapp .rd.uinsp .rbody>.rtool{left:auto!important;right:0;width:360px;border-left:1px solid var(--ui-line);background:var(--ui-panel);backdrop-filter:blur(12px);z-index:48}
+html.dapp .rd.uinsp .rview{display:block!important;visibility:visible!important;right:360px!important}
+html.dapp .rd.uinsp .rside{display:none}
+html.dapp .rd.uinsp .rbar.rstat{display:none!important}
+html.dapp .rd.uinsp .dmod,html.dapp .rd.uinsp .dmod-html,html.dapp .rd.uinsp .dbody{background:transparent!important}
+html.dapp .rd.uinsp .ws-page{padding:0!important;min-height:0}
+html.dapp .rd.uinsp .ws.wrap{display:flex!important;flex-direction:column;gap:18px;width:auto!important;max-width:none!important;margin:0!important;padding:24px 24px 120px!important;box-sizing:border-box}
+html.dapp .rd.uinsp .ws .board,html.dapp .rd.uinsp .ws .side,html.dapp .rd.uinsp .ws .side-in{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;position:static!important;width:auto!important;min-width:0!important}
+html.dapp .rd.uinsp .ws .filebox{display:none!important}
+html.dapp .rd.uinsp .utitle{display:block}
+html.dapp .utitle{display:none;margin:0 0 4px}
+html.dapp .utitle .ui-mono{font-family:var(--ui-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ui-muted)}
+html.dapp .utitle b{display:block;margin-top:6px;font:750 24px/1.15 var(--font);font-stretch:115%;color:var(--ui-ink)}
+html.dapp .utitle p{margin:6px 0 0;font-size:13px;line-height:1.45;color:var(--ui-muted)}
+html.dapp .rd.uinsp .optbar,html.dapp .rd.uinsp .optfield{display:block!important;width:auto!important;margin:0!important}
+html.dapp .rd.uinsp .optbar>*+*{margin-top:16px!important}
+html.dapp .rd.uinsp .radios{display:flex!important;flex-direction:column;gap:8px}
+html.dapp .rd.uinsp .radios .radio{width:auto!important}
+html.dapp .rd.uinsp .side h2{display:none}
+html.dapp .rd.uinsp .side .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html.dapp .rd.uinsp .side .sum>div{background:var(--ui-surface);border-radius:14px}
+html.dapp .rd.uinsp .rtool,html.dapp .rd.uinsp #rToolBody{overflow:auto}
+html.dapp .rd.uinsp .ws.wrap{min-height:100%;padding-bottom:24px!important}
+html.dapp .rd.uinsp .ws .utitle{order:0}html.dapp .rd.uinsp .ws .board{order:1}html.dapp .rd.uinsp .ws .side{order:2;flex:1;display:flex!important;flex-direction:column}
+html.dapp .rd.uinsp .ws .side-in{flex:1;display:flex!important;flex-direction:column;gap:14px}
+html.dapp .rd.uinsp .side #go{display:flex!important;position:sticky;bottom:0;margin-top:auto;width:100%;min-height:46px;height:46px;border-radius:23px;background:var(--ui-mag);color:#fff;font:700 15px/1 var(--font);justify-content:center;align-items:center;box-shadow:0 8px 24px rgba(229,0,125,.35);border:0;z-index:2}
+html.dapp .rd.uinsp .side #go:disabled{background:var(--ui-surface);color:var(--ui-muted);box-shadow:none;opacity:1}
+html.dapp .rd.uinsp .side #go:not(:disabled):hover{background:var(--ui-mag2)}
+html.dapp .rd.uinsp .hint,html.dapp .rd.uinsp .side .note,html.dapp .rd.uinsp .side .safe{font-size:12.5px}
+
+/* start screen (no PDF open) */
+html.dapp .rstart{background:transparent}
+html.dapp .rd.focus[data-state=start] .rbody{background:transparent}
+
+/* size card (Compress and every tool with a before/after summary) */
+html.dapp .rd.uinsp .side .sum.uhas{display:block!important;background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:18px;padding:18px!important;margin:0}
+html.dapp .rd.uinsp .side .sum.uhas>div:not(.ucard){display:none}
+html.dapp .rd.uinsp .side .sum:not(.uhas){background:none;border:0;padding:0!important;border-radius:0}
+html.dapp .rd.uinsp .side .sum:not(.uhas)>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px solid var(--ui-line);background:none;border-radius:0}
+html.dapp .rd.uinsp .side .sum:not(.uhas) dt{font-size:13px;color:var(--ui-muted);margin:0}
+html.dapp .rd.uinsp .side .sum:not(.uhas) dd{margin:0;font:400 12px/1 var(--ui-mono);letter-spacing:.06em;color:var(--ui-text)}
+html.dapp .rd.uinsp .side .sum .ucard{display:block}
+html.dapp .ucard .ur{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+html.dapp .ucard .ua{font:400 15px/1 var(--ui-mono);color:var(--ui-muted)}
+html.dapp .ucard.out .ua{text-decoration:line-through}
+html.dapp .ucard .ub{font:600 30px/1.1 var(--ui-mono);color:var(--ui-ink)}
+html.dapp .ucard .ubar{height:8px;border-radius:4px;background:var(--ui-line);margin-top:14px;overflow:hidden}
+html.dapp .ucard .ubar i{display:block;height:8px;border-radius:4px;background:var(--ui-grad);width:100%}
+html.dapp .ucard .ul{display:flex;justify-content:space-between;margin-top:8px;font:400 10px/1 var(--ui-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ui-muted)}
+html.dapp .ucard .ul em{font-style:normal;color:var(--ui-cyan)}
+html.dapp .urows{margin:0;padding:0;list-style:none}
+html.dapp .urows li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--ui-line);font-size:13px;color:var(--ui-muted)}
+html.dapp .urows li b{font:400 12px/1 var(--ui-mono);letter-spacing:.08em;color:var(--ui-text);text-align:right}
+html.dapp .rd.uinsp .side .field .name,html.dapp .rd.uinsp .side .field input{background:var(--ui-float)}
+/* Compress: Light / Medium / Strong as one segmented control, Target size below */
+html.dapp .rd[data-utool=compress].uinsp .lbl{display:none}
+html.dapp .rd[data-utool=compress].uinsp .radios{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:4px;border-radius:14px;background:var(--ui-hover);border:1px solid var(--ui-line)}
+html.dapp .rd[data-utool=compress].uinsp .radios .radio:not([data-for]){all:unset;box-sizing:border-box;cursor:pointer;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font:400 13px/1 var(--font);color:var(--ui-muted);position:relative}
+html.dapp .rd[data-utool=compress].uinsp .radios .radio:not([data-for]) input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+html.dapp .rd[data-utool=compress].uinsp .radios .radio:not([data-for]) b{font:inherit;color:inherit}
+html.dapp .rd[data-utool=compress].uinsp .radios .radio:not([data-for]) small{display:none}
+html.dapp .rd[data-utool=compress].uinsp .radios .radio:not([data-for]):has(input:checked){background:var(--ui-surface);color:var(--ui-ink);font-weight:700;box-shadow:0 0 0 1px var(--ui-line2)}
+html.dapp .rd[data-utool=compress].uinsp .radios .radio:not([data-for]):has(input:focus-visible){outline:2px solid var(--ui-cyan);outline-offset:1px}
+html.dapp .rd[data-utool=compress].uinsp .utarget{margin-top:12px}
+html.dapp .rd[data-utool=compress].uinsp .utarget .radio{width:auto!important}
+html.dapp .rd[data-utool=compress].uinsp .hint{display:none}
+html.dapp .rd.uinsp .ws .board,html.dapp .rd.uinsp .ws .side,html.dapp .rd.uinsp .ws .side-in{min-height:0!important;height:auto!important;max-height:none!important}
+html.dapp .rd.uinsp .ws .board{display:block!important}
+html.dapp .rd.uinsp .side .field{order:5}html.dapp .rd.uinsp .side .note{order:6}html.dapp .rd.uinsp .side .safe{order:7}html.dapp .rd.uinsp .side #go{order:9}
+html.dapp .rd.uinsp .side .sum .ucard,html.dapp .rd.uinsp .side .sum .ucard div{background:none!important;border:0!important;padding:0!important;box-shadow:none!important;border-radius:0!important;margin:0}
+html.dapp .rd.uinsp .side .sum .ucard .ubar{height:8px;border-radius:4px!important;background:var(--ui-line)!important;margin-top:14px}
+html.dapp .rd.uinsp .side .sum .ucard .ul{margin-top:8px}
+html.dapp .rd.uinsp .side .safe{display:none}
+/* page tools (Edit, Sign, Merge, Pages...): full centre area to the right of the palette; no page strip over them */
+html.dapp .rd.focus .rbody>.rtool,html.dapp .rd.focus .rbody>.rready{left:104px}
+html.dapp .rd.focus.tooling:not(.uinsp) .rside{display:none!important}
+html.dapp .rd.focus.tooling:not(.uinsp) .rview{margin-bottom:0!important}
+html.dapp .rd.uinsp .side .sum:not(.uhas){display:block!important}
+html.dapp .rd.focus .rtool .dmod,html.dapp .rd.focus .rtool .dbody{background:transparent}
+/* start screen (no PDF open) */
+html.dapp .rd.focus[data-state=start] .rstart{background:transparent}
+html.dapp .rstart .rhero{background:var(--ui-float);border:1.5px dashed var(--ui-line2);border-radius:22px;box-shadow:none}
+html.dapp .rstart .rhero h2,html.dapp .rstart .rhero h1{color:var(--ui-ink);font-stretch:115%}
+html.dapp .rstart .rhero p{color:var(--ui-muted)}
+html.dapp .rstart .btn.go{background:var(--ui-mag);color:#fff;border-color:transparent;box-shadow:0 8px 24px rgba(229,0,125,.35)}
+html.dapp .rstart .btn.go:hover{background:var(--ui-mag2)}
+html.dapp .rstart .rrecent h3{font-family:var(--ui-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ui-muted);font-weight:400}
+html.dapp .rstart .rrl li{background:var(--ui-float);border-color:var(--ui-line)}

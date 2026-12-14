@@ -11,7 +11,8 @@ const path = require('path'), fsp = require('fs/promises'), fs = require('fs'), 
 const SCHEME = 'dilia', HOST = 'app', ORIGIN = `${SCHEME}://${HOST}`;
 const START = ORIGIN + '/pdf-reader/', HOME = ORIGIN + '/app/home.html';
 const NAV = { home: '/app/home.html', studio: '/pdf-reader/', pixel: '/image/', convert: '/convert/', qr: '/qr/', calc: '/calc/', text: '/text/', settings: '/app/settings.html' };   // side bar targets
-const DOCKW = 76;
+const DOCKW = 88, TOPH = 52;
+const WINBTN = { light: { color: '#f4f6fa', symbolColor: '#5b6475' }, dark: { color: '#060a13', symbolColor: '#8a93a6' } };   // Windows draws the window buttons on the title bar
 const SITE = path.join(__dirname, 'site');
 const MAXF = 500 * 1048576;
 const HEADERS = JSON.parse(fs.readFileSync(path.join(SITE, 'headers.json'), 'utf8'));
@@ -39,44 +40,67 @@ function remember(p) { const id = idOf(p); known.set(id, { path: path.resolve(p)
 const isPdfPath = p => typeof p === 'string' && /\.pdf$/i.test(p) && path.isAbsolute(p);
 const isPdfBytes = b => b && b.byteLength > 5 && Buffer.from(b, 0, Math.min(1024, b.byteLength)).includes('%PDF-');
 
+/* ---------- app look and settings ---------- */
+const SHELL = path.join(SITE, 'app');
+const SKIN_CSS = (() => { let c = null; return () => c || (c = fs.readFileSync(path.join(SHELL, 'skin.css'), 'utf8')); })();   // the app look for website pages
+const SKIN_JS = (() => { let c = null; return () => c || (c = fs.readFileSync(path.join(SHELL, 'skin.js'), 'utf8')); })();
+const CALM = '*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}';
+const PREFS = () => path.join(app.getPath('userData'), 'app-settings.json');
+const ZOOMS = [1, 1.1, 1.25], MOTIONS = ['system', 'reduce'];
+let P = { zoom: 1, motion: 'system' };
+function loadPrefs() { try { const j = JSON.parse(fs.readFileSync(PREFS(), 'utf8')); if (ZOOMS.includes(j.zoom)) P.zoom = j.zoom; if (MOTIONS.includes(j.motion)) P.motion = j.motion; } catch (e) { /* defaults */ } }
+
 /* ---------- window ---------- */
-let win = null, content = null, dockView = null, ready = false, full = false;
+let win = null, content = null, dockView = null, topView = null, ready = false, full = false;
 const pending = [];
 const prefs = extra => Object.assign({ contextIsolation: true, sandbox: true, nodeIntegration: false, nodeIntegrationInSubFrames: false,
   nodeIntegrationInWorker: false, webSecurity: true, allowRunningInsecureContent: false, spellcheck: false, devTools: !app.isPackaged, webviewTag: false, safeDialogs: true }, extra);
 function layout() {
   if (!win || win.isDestroyed()) return;
-  const [w, h] = win.getContentSize(), d = full ? 0 : DOCKW;
-  dockView.setBounds({ x: 0, y: 0, width: d, height: h });
-  content.setBounds({ x: d, y: 0, width: Math.max(0, w - d), height: h });
+  const [w, h] = win.getContentSize(), d = full ? 0 : DOCKW, t = full ? 0 : TOPH;
+  topView.setBounds({ x: 0, y: 0, width: w, height: t });
+  dockView.setBounds({ x: 0, y: t, width: d, height: Math.max(0, h - t) });
+  content.setBounds({ x: d, y: t, width: Math.max(0, w - d), height: Math.max(0, h - t) });
 }
+const AREA = new Map();                                     // which side bar item a page belongs to (tool pages of the PDF workspace are PDF)
+const areaOf = u => { try { const p = new URL(u).pathname; if (AREA.has(p)) return AREA.get(p);
+  let a = null; const m = /^\/(image|convert|qr|calc|text)(\/|$)/.exec(p); if (m) a = { image: 'pixel' }[m[1]] || m[1];
+  else { try { const f = path.join(SITE, path.normalize(p).replace(/^([\\/])+/, ''), p.endsWith('/') ? 'index.html' : ''); if (f.startsWith(SITE) && /class="[^"]*\brapp\b/.test(fs.readFileSync(f, 'utf8').slice(0, 20000))) a = 'studio'; } catch (e) { a = null; } }
+  AREA.set(p, a); return a; } catch (e) { return null; } };
 const activeOf = u => { try { const p = new URL(u).pathname; return Object.keys(NAV).find(k => NAV[k] === p) || null; } catch (e) { return null; } };
 function createWindow(startUrl) {
   win = new BrowserWindow({
-    width: 1280, height: 860, minWidth: 640, minHeight: 480, show: false, backgroundColor: '#ffffff', title: 'Dilia PDF',
+    width: 1440, height: 900, minWidth: 720, minHeight: 520, show: false, backgroundColor: '#f4f6fa', title: 'Dilia PDF',
+    titleBarStyle: 'hidden', titleBarOverlay: Object.assign({ height: TOPH }, WINBTN.light),
     icon: path.join(__dirname, 'build', 'icon.png'), webPreferences: prefs({ devTools: false })
   });
   content = new WebContentsView({ webPreferences: prefs({ preload: path.join(__dirname, 'preload.js') }) });
   dockView = new WebContentsView({ webPreferences: prefs({ preload: path.join(__dirname, 'shell-preload.js') }) });
-  win.contentView.addChildView(content); win.contentView.addChildView(dockView);
+  topView = new WebContentsView({ webPreferences: prefs({ preload: path.join(__dirname, 'shell-preload.js') }) });
+  win.contentView.addChildView(content); win.contentView.addChildView(dockView); win.contentView.addChildView(topView);
   win.loadURL('about:blank');
   layout(); win.on('resize', layout);
   let shown = false; const show = () => { if (!shown && win) { shown = true; layout(); win.show(); } };
   content.webContents.once('did-finish-load', show); content.webContents.once('did-fail-load', show); setTimeout(show, 4000);
-  win.on('closed', () => { win = null; content = null; dockView = null; ready = false; });
+  win.on('closed', () => { win = null; content = null; dockView = null; topView = null; ready = false; });
   // Closing the window asks the content page first (a child view is not asked by the window itself), so unsaved changes still get the question.
   let closing = false;
   win.on('close', e => { if (closing || !content || content.webContents.isDestroyed()) return; e.preventDefault(); closing = true; content.webContents.close({ waitForBeforeUnload: true }); });
   content.webContents.once('destroyed', () => { if (win && !win.isDestroyed()) win.destroy(); });
-  const wc = content.webContents, dc = dockView.webContents;
+  const wc = content.webContents, dc = dockView.webContents, tc = topView.webContents;
   const hide = f => { full = f; layout(); };
   wc.on('enter-html-full-screen', () => hide(true)); wc.on('leave-html-full-screen', () => hide(false));
-  dc.on('will-navigate', e => e.preventDefault()); dc.setWindowOpenHandler(() => ({ action: 'deny' }));
-  const mark = () => { const id = activeOf(wc.getURL()); if (id && !dc.isDestroyed()) dc.send('dilia-active', id); };
-  wc.on('did-navigate', mark); dc.on('did-finish-load', mark);
+  for (const v of [dc, tc]) { v.on('will-navigate', e => e.preventDefault()); v.setWindowOpenHandler(() => ({ action: 'deny' })); }
+  const mark = () => { const id = activeOf(wc.getURL()) || areaOf(wc.getURL()); if (!id) return; for (const v of [dc, tc]) if (!v.isDestroyed()) v.send('dilia-active', id); };
+  wc.on('did-navigate', mark); dc.on('did-finish-load', mark); tc.on('did-finish-load', mark);
   wc.on('page-title-updated', (_e, t) => { if (win && !win.isDestroyed() && t) win.setTitle(t); });   // the window title follows the open page (file name in the PDF workspace)
   wc.on('did-navigate', () => { ready = false; });   // a new page was loaded: it says when it is ready for files
-  wc.on('dom-ready', () => { if (!/^\/app\//.test(new URL(wc.getURL()).pathname)) wc.insertCSS('.nav,body>footer{display:none!important}.twfx body{padding-top:0!important}.twfrail,.twfsheet{top:0!important}.twfsheeton body::after{inset:0 0 0 80px!important}').catch(() => {}); });   // the website header and footer are not part of the app
+  wc.on('dom-ready', () => {                                // the app look on website pages (app only: the live site keeps its own), text size and motion
+    const site = !/^\/app\//.test(new URL(wc.getURL()).pathname);
+    if (site) { wc.insertCSS(SKIN_CSS()).catch(() => {}); wc.executeJavaScript(SKIN_JS(), true).catch(() => {}); }
+    if (P.motion === 'reduce') wc.insertCSS(CALM).catch(() => {});
+    wc.setZoomFactor(P.zoom);
+  });
   wc.setWindowOpenHandler(({ url }) => { openOutside(url); return { action: 'deny' }; });
   wc.on('will-navigate', (e, url) => { if (!url.startsWith(ORIGIN + '/')) { e.preventDefault(); openOutside(url); } });
   wc.on('will-frame-navigate', e => { if (!(e.url.startsWith(ORIGIN + '/') || e.url === 'about:blank')) e.preventDefault(); });
@@ -104,7 +128,7 @@ function createWindow(startUrl) {
       message: 'Dilia PDF is not responding.', detail: 'Wait if a big file is still loading. Reload loses changes you had not saved.' });
     asking = false; if (win && r.response === 1) { ready = false; wc.reload(); }
   });
-  dc.loadURL(ORIGIN + '/app/dock.html'); wc.loadURL(startUrl);
+  dc.loadURL(ORIGIN + '/app/dock.html'); tc.loadURL(ORIGIN + '/app/top.html'); wc.loadURL(startUrl);
 }
 function openOutside(url) {
   try { const u = new URL(url); if (u.protocol === 'https:') shell.openExternal(u.href); } catch (e) { /* ignore anything else */ }
@@ -136,6 +160,25 @@ ipcMain.on('dilia-go', (e, id) => {                          // side bar: only f
   if (!win || !dockView || e.sender !== dockView.webContents || !e.senderFrame.url.startsWith(ORIGIN + '/app/dock.html') || typeof id !== 'string' || !Object.prototype.hasOwnProperty.call(NAV, id)) return;
   if (content.webContents.getURL() === ORIGIN + NAV[id]) return;
   content.webContents.loadURL(ORIGIN + NAV[id]);
+});
+ipcMain.on('dilia-search', e => {                           // title bar search: the open page's own search (Ctrl K); Settings has none, so Home opens
+  if (!win || !topView || e.sender !== topView.webContents || !content) return;
+  const wc = content.webContents, key = () => { wc.focus(); wc.sendInputEvent({ type: 'keyDown', keyCode: 'K', modifiers: ['control'] }); wc.sendInputEvent({ type: 'keyUp', keyCode: 'K', modifiers: ['control'] }); };
+  if (wc.getURL() === ORIGIN + NAV.settings) { wc.once('did-finish-load', () => setTimeout(key, 50)); wc.loadURL(ORIGIN + NAV.home); } else key();
+});
+ipcMain.on('dilia-theme', (e, dark) => {                     // the window buttons follow the light or dark theme
+  if (!win || win.isDestroyed() || !topView || e.sender !== topView.webContents) return;
+  try { win.setTitleBarOverlay(Object.assign({ height: TOPH }, dark ? WINBTN.dark : WINBTN.light)); } catch (x) { /* not on this system */ }
+  win.setBackgroundColor(dark ? WINBTN.dark.color : WINBTN.light.color);
+});
+const fromSettings = e => content && e.sender === content.webContents && e.senderFrame === content.webContents.mainFrame && e.senderFrame.url === ORIGIN + NAV.settings;
+ipcMain.handle('dilia-prefs-get', () => ({ zoom: P.zoom, motion: P.motion, version: app.getVersion() }));
+ipcMain.handle('dilia-prefs-set', (e, k, v) => {
+  if (!fromSettings(e)) return false;
+  if (k === 'zoom' && ZOOMS.includes(v)) P.zoom = v; else if (k === 'motion' && MOTIONS.includes(v)) P.motion = v; else return false;
+  try { fs.writeFileSync(PREFS(), JSON.stringify(P)); } catch (x) { /* not critical */ }
+  if (k === 'zoom') content.webContents.setZoomFactor(P.zoom); else content.webContents.reload();
+  return true;
 });
 ipcMain.handle('dilia-open-dialog', async e => {
   if (!fromApp(e)) return false;
@@ -215,7 +258,7 @@ async function serve(req) {
 }
 
 app.whenReady().then(() => {
-  loadKnown();
+  loadKnown(); loadPrefs();
   Menu.setApplicationMenu(null);
   protocol.handle(SCHEME, serve);
   const ses = session.defaultSession;

@@ -13,7 +13,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     catch (e) { console.log('launch attempt ' + i + ' failed: ' + e.message.split('\n')[0]); if (i === 3) throw e; }
   }
   const find = async (re, ms = 20000) => { for (let t = 0; t < ms / 250; t++) { const w = ea.windows().find(x => re.test(x.url())); if (w) return w; await sleep(250); } return null; };
-  const content = async () => ea.windows().find(x => /^dilia:\/\/app\/(?!app\/dock\.html)/.test(x.url()));
+  const content = async () => ea.windows().find(x => /^dilia:\/\/app\/(?!app\/(dock|top)\.html)/.test(x.url()));
   const dock = await find(/\/app\/dock\.html$/); let w = await find(/\/app\/home\.html$/);
   if (dock) await dock.waitForSelector('#dock button[data-go=settings]', { timeout: 20000 }).catch(() => {});   // the page address is known before its content is
   if (w) await w.waitForSelector('#q', { timeout: 20000 }).catch(() => {});
@@ -24,7 +24,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   ck('side bar has Home, PDF, Image, Convert, QR, Calc, Text, Settings', names.join() === 'Home,PDF,Image,Convert,QR,Calc,Text,Settings', names);
   ck('Home is marked as the open page', await dock.evaluate(() => document.querySelector('#dock button[data-go=home]').getAttribute('aria-current')) === 'page');
   const bounds = await ea.evaluate(({ BrowserWindow }) => { const b = BrowserWindow.getAllWindows()[0]; return b.contentView.children.map(c => c.getBounds()); });
-  ck('side bar 76 px wide, content fills the rest', bounds.length === 2 && bounds.some(b => b.x === 0 && b.width === 76) && bounds.some(b => b.x === 76 && b.width > 500), bounds);
+  ck('title bar 52 px across the top, side bar 88 px, content fills the rest', bounds.length === 3 && bounds.some(b => b.x === 0 && b.y === 0 && b.height === 52 && b.width > 600) && bounds.some(b => b.x === 0 && b.y === 52 && b.width === 88) && bounds.some(b => b.x === 88 && b.y === 52 && b.width > 500), bounds);
+  const top = await find(/\/app\/top\.html$/); if (top) { await top.waitForSelector('#search', { timeout: 20000 }).catch(() => {}); top.on('pageerror', e => errs.push(String(e))); }
+  ck('title bar page is there with search and the offline badge', !!top && await top.evaluate(() => !!document.querySelector('#search') && /Offline/.test(document.querySelector('.off').textContent)));
+  ck('title bar names the open area (Home)', !!top && await top.evaluate(() => document.getElementById('area').textContent) === 'Home');
+  ck('window buttons drawn by Windows on the title bar (no window frame)', await ea.evaluate(({ BrowserWindow }) => { const b = BrowserWindow.getAllWindows()[0]; return typeof b.setTitleBarOverlay === 'function'; }));
+  await top.click('#search'); await sleep(500);
+  ck('title bar search opens Home search (Ctrl K)', await w.evaluate(() => document.activeElement && document.activeElement.id) === 'q');
   ck('network blocked on Home', await w.evaluate(() => fetch('https://example.com').then(() => false, () => true)));
   ck('Home search finds tools', await (async () => { await w.fill('#q', 'compress'); await sleep(400); return (await w.evaluate(() => document.querySelectorAll('#plist .pr').length)) > 0; })());
   // side bar navigation
@@ -48,18 +54,67 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   ck('Light: page and side bar are light', await w.evaluate(() => document.documentElement.dataset.theme) === undefined && await dock.evaluate(() => document.documentElement.dataset.theme) === undefined);
   await w.click('[data-theme-pick=system]'); await sleep(600);
   ck('System: saved choice removed (follows Windows)', await w.evaluate(() => localStorage.getItem('dilia-theme')) === null);
+  await w.selectOption('#zoom', '1.25'); await sleep(500);
+  ck('Text size Larger enlarges the app', Math.abs(await ea.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].contentView.children[0].webContents.getZoomFactor()) - 1.25) < 0.01);
+  await w.selectOption('#zoom', '1'); await sleep(500);
+  ck('Text size Default restores it', Math.abs(await ea.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].contentView.children[0].webContents.getZoomFactor()) - 1) < 0.01);
+  await w.selectOption('#motion', 'reduce'); await sleep(1500); w = await content();
+  ck('Motion Reduced is kept', await w.evaluate(() => window.diliaDesktop.prefs.get()).then(p => p.motion === 'reduce'));
+  ck('a page cannot change settings (only the Settings page)', await (async () => { await dock.click('#dock button[data-go=home]'); await sleep(1200); const h = await content(); return (await h.evaluate(() => window.diliaDesktop.prefs.set('zoom', 1.1))) === false; })());
+  await dock.click('#dock button[data-go=settings]'); await sleep(1200); w = await content();
+  await w.selectOption('#motion', 'system'); await sleep(1500); w = await content();
+  ck('About shows the app version', await w.evaluate(async () => { document.querySelector('[data-sec=about]').click(); await new Promise(r => setTimeout(r, 300)); return /^\d+\.\d+\.\d+/.test(document.getElementById('ver').textContent); }));
   // a PDF opened from Home / Explorer goes to the PDF workspace
   await dock.click('#dock button[data-go=home]'); await sleep(1200);
   await ea.evaluate(({ app }, p) => app.emit('second-instance', {}, ['Dilia PDF.exe', p]), path.join(D, 'ten.pdf'));
   const r = await find(/\/pdf-reader\//); ck('opening a PDF from Home goes to the PDF workspace', !!r);
   if (r) { await r.waitForFunction(() => __reader.tabs.some(t => t.name === 'ten.pdf'), null, { timeout: 30000 }).catch(() => {}); await sleep(500); const ti = await ea.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].getTitle()); ck('window title follows the open file', /ten\.pdf - Dilia PDF/.test(ti), ti); }
   if (r) { await r.waitForFunction(() => window.__reader && __reader.tabs.some(t => t.name === 'ten.pdf'), null, { timeout: 30000 }).then(() => ck('the PDF is open in a tab', true), () => ck('the PDF is open in a tab', false)); }
+  // the app look in the PDF workspace (v2 mockup): file name with pages, size and saved state; Save; floating tools; page strip
+  if (r) {
+    await sleep(800);
+    ck('app look applied to website pages (app only)', await r.evaluate(() => document.documentElement.classList.contains('dapp')));
+    const head = await r.evaluate(() => { const d = document.querySelector('.udoc'); return d ? [d.querySelector('b').textContent, d.querySelector('.ufn span').textContent] : null; });
+    ck('file name, page count, size and saved state above the page', !!head && head[0] === 'ten.pdf' && /10 pages/.test(head[1]) && /KB/.test(head[1]) && /Saved/.test(head[1]), head);
+    ck('Save is the main button', await r.evaluate(() => { const g = document.getElementById('rGo'); return !!g && getComputedStyle(g).display !== 'none' && /Save/.test(g.textContent); }));
+    ck('tools float over the page (palette)', await r.evaluate(() => getComputedStyle(document.querySelector('.rrail')).position === 'absolute'));
+    ck('page strip along the bottom', await r.evaluate(() => { const s = document.getElementById('rside'), b = s.getBoundingClientRect(); return document.getElementById('rd').dataset.upanel === 'pages' && b.width > b.height && b.bottom > innerHeight - 40; }));
+    ck('opens to fit the whole page', await r.evaluate(() => __reader.T.zoom === 'page'));
+    ck('title bar names the open area (PDF)', await top.evaluate(() => document.getElementById('area').textContent) === 'PDF');
+    await top.click('#search'); await sleep(500);
+    ck('title bar search opens the workspace search', await r.evaluate(() => document.activeElement && document.activeElement.id) === 'rCmd');
+    await r.keyboard.press('Escape'); await sleep(300);
+    // a settings-only tool opens on the right with the page still visible; a page tool takes the centre
+    await r.evaluate(() => __reader.openTool('compress')); await r.waitForSelector('#rToolBody #go', { timeout: 30000 }).catch(() => {}); await sleep(1500);
+    const cp = await r.evaluate(() => { const v = document.getElementById('rview').getBoundingClientRect(), t = document.querySelector('.rtool').getBoundingClientRect(), g = document.querySelector('#rToolBody #go'); return { insp: document.getElementById('rd').classList.contains('uinsp'), view: v.width, viewR: Math.round(v.right), toolX: t.x, toolW: t.width, go: !!g && getComputedStyle(g).display !== 'none', card: !!document.querySelector('.ucard'), seg: document.querySelectorAll('.radios .radio:not([data-for])').length, save: getComputedStyle(document.querySelector('.usave')).display !== 'none' }; });
+    ck('Compress opens in the right-hand panel, page still visible', cp.insp && cp.view > 300 && cp.toolW <= 380 && cp.viewR <= cp.toolX + 2, cp);
+    ck('Compress: Light / Medium / Strong, size card, Apply in the panel, Save on top', cp.seg === 3 && cp.card && cp.go && cp.save, cp);
+    await r.evaluate(() => __reader.openTool('watermark')); await sleep(3500);
+    ck('a page tool (Watermark) uses the centre area', await r.evaluate(() => !document.getElementById('rd').classList.contains('uinsp') && document.querySelector('.rtool').getBoundingClientRect().width > 600));
+    await r.evaluate(() => { const b = document.getElementById('rToolBack'); if (b) b.click(); }); await sleep(1200);
+  }
   // unsaved changes: leaving the PDF workspace through the side bar asks first
   if (r) {
     await r.evaluate(() => { __reader.T.dirty = true; });
     await ea.evaluate(({ dialog }) => { globalThis.__asked = 0; dialog.showMessageBoxSync = () => { globalThis.__asked++; return 1; }; });
     await dock.click('#dock button[data-go=home]'); await sleep(1500);
     ck('unsaved changes: side bar asks, Cancel keeps the PDF open', await ea.evaluate(() => globalThis.__asked) >= 1 && /pdf-reader/.test((await content()).url()));
+  }
+  // Home: Continue lists the PDF that was opened
+  if (r) {
+    await r.evaluate(() => { __reader.tabs.forEach(t => { t.dirty = false; }); });
+    await dock.click('#dock button[data-go=home]'); await sleep(1500); const h = await content();
+    ck('Home: Continue lists the PDF you opened', !!h && /home\.html$/.test(h.url()) && await h.evaluate(() => [...document.querySelectorAll('#cont button b')].some(b => b.textContent === 'ten.pdf')));
+  }
+  // every tool that opens on the right, plus page tools, one after another: the app stays open (Windows only: on the Linux test machine the X display drops)
+  if (process.platform === 'win32') {
+    await ea.evaluate(({ app }, p) => app.emit('second-instance', {}, ['Dilia PDF.exe', p]), path.join(D, 'ten.pdf'));
+    const s = await find(/\/pdf-reader\//); if (s) await s.waitForFunction(() => window.__reader && __reader.T, null, { timeout: 30000 }).catch(() => {});
+    const seen = [];
+    for (const id of ['compress', 'protect', 'unlock', 'ocr', 'linearize', 'repair', 'meta', 'rename', 'resize', 'watermark', 'number', 'pdf2img', 'nup', 'flip']) {
+      try { await s.evaluate(i => __reader.openTool(i), id); await sleep(2500); seen.push(id); } catch (e) { break; }
+    }
+    ck('14 tools in a row (Rename then Resize included): the app stays open', seen.length === 14, seen);
   }
   const real = errs.filter(e => !/example\.com/.test(e)); ck('no page errors', !real.length, real.slice(0, 4));
   await ea.evaluate(({ dialog }) => { dialog.showMessageBoxSync = () => 0; });

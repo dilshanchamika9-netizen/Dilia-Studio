@@ -1453,8 +1453,8 @@ mbtn.hidden = true;
 setDeck(dk.open); drawDeck(); deckStatus();
 
 /* ---------- Focus mode (owner pick 7 Dec 2026): an open document fills the screen. One top bar (logo, tabs, search, status, one main button),
-   a tool rail on the left, every tool in a drawer. No site menu, ribbon or footer while a PDF is open. ---------- */
-if (!DESK) {
+   a tool rail on the left, every tool in a drawer. No site menu, ribbon or footer while a PDF is open. The Windows app uses it too (owner, 14 Dec 2026). ---------- */
+{
   const fbar = el('div', 'rfbar'), rail = el('nav', 'rrail'); rail.setAttribute('aria-label', 'Tools');
   const kits = el('nav', 'rfkits'); kits.setAttribute('aria-label', 'Toolkits');      // same kit switch as the Image, QR, Calc and Text pages
   [['image/', 'Image', '#0079b0', '#e6f5fc', 'M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4M15 8.5h.01'], ['qr/', 'QR', '#a86f00', '#fff3cc', 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2'],

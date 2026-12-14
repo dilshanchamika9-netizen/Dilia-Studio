@@ -25,7 +25,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await sleep(1500);
   ck('pages render (pdf.js worker on dilia://)', await w.evaluate(() => document.querySelectorAll('.rdoc canvas').length) > 0);
   // 1.0.3: owner issues APP-04 (print through Windows), APP-06 (Ctrl+C), APP-08 (Edit button)
-  ck('Edit button on the top bar', await w.evaluate(() => { const b = document.querySelector('#rEdit'); return !!b && b.offsetWidth > 0 && /Edit/.test(b.textContent); }));
+  ck('Edit text in the floating tools', await w.evaluate(() => { const b = document.querySelector('.rrail .rdt[data-tool=edit]'); return !!b && b.offsetWidth > 0 && /Edit/.test(b.textContent); }));
   ck('printer list comes from Windows (array)', Array.isArray(await w.evaluate(() => diliaDesktop.printers())));
   await ea.evaluate(async ({ webContents }) => { const wc = webContents.getAllWebContents().find(x => x.getURL().startsWith('dilia://app/pdf-reader/')); globalThis.__po = null; globalThis.__pn = -1;
     wc.print = (o, cb) => { globalThis.__po = o; wc.executeJavaScript("document.querySelectorAll('#rprint img').length").then(n => { globalThis.__pn = n; cb(true, ''); }); }; });
@@ -51,7 +51,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   ck('Ctrl+C copies selected text to the Windows clipboard', clip && clip.includes(want), [clip, want]);
   ck('desktop look: website header hidden', await w.evaluate(() => getComputedStyle(document.querySelector('.nav')).display) === 'none');
   ck('no Node in page', await w.evaluate(() => typeof require === 'undefined' && typeof process === 'undefined'));
-  ck('bridge has fixed functions only', await w.evaluate(() => Object.keys(diliaDesktop).sort().join()) === 'dropped,forget,onOpen,open,print,printers,reopen,saveAs,write');
+  ck('bridge has fixed functions only', await w.evaluate(() => Object.keys(diliaDesktop).sort().join()) === 'dropped,forget,onOpen,open,prefs,print,printers,reopen,saveAs,write');
   ck('strict CSP header served', /default-src 'none'.*wasm-unsafe-eval/.test(await w.evaluate(() => fetch(location.href).then(r => r.headers.get('content-security-policy')))));
   ck('network blocked', await w.evaluate(() => fetch('https://example.com').then(() => false, () => true)));
   const st = await w.evaluate(() => fetch('/%2e%2e/%2e%2e/main.js').then(r => r.status, () => 0)); ck('path traversal refused', [0, 403, 404].includes(st), st);

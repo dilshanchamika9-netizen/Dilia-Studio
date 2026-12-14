@@ -4,23 +4,54 @@
 <meta charset="utf-8">
 <title>Settings - Dilia</title>
 <link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="/assets/dark.css">
+<link rel="stylesheet" href="/app/ui.css">
 <link rel="stylesheet" href="/app/shell.css">
 <script src="/assets/theme.js"></script>
 </head>
 <body class="appp">
-<main class="ap">
-<p class="eyebrow">Settings</p>
+<div class="set">
+<nav class="snav" aria-label="Settings"><span class="ui-mono">Settings</span>
+<button type="button" data-sec="appearance" aria-current="true">Appearance</button>
+<button type="button" data-sec="files">Files and saving</button>
+<button type="button" data-sec="keys">Shortcuts</button>
+<button type="button" data-sec="about">About</button>
+</nav>
+<main class="smain">
+<section data-s="appearance">
+<p class="eyebrow">Settings · Appearance</p>
 <h1>Appearance</h1>
-<p class="lead">System is the default. Dilia follows the light or dark choice in Windows.</p>
-<p class="sec">Theme</p>
+<h2>Theme</h2><p class="sub">System is the default. Dilia follows the light or dark choice in Windows settings.</p>
 <div class="themes" role="radiogroup" aria-label="Theme">
-<button class="th" type="button" role="radio" aria-checked="true" data-theme-pick="system"><div class="pv"><i></i><i class="d"></i></div><div class="rd"><em></em><div><b>System</b><br><span>Matches Windows. Default.</span></div></div></button>
-<button class="th" type="button" role="radio" aria-checked="false" data-theme-pick="light"><div class="pv"><i></i></div><div class="rd"><em></em><div><b>Light</b><br><span>Always light.</span></div></div></button>
-<button class="th" type="button" role="radio" aria-checked="false" data-theme-pick="dark"><div class="pv"><i class="d"></i></div><div class="rd"><em></em><div><b>Dark</b><br><span>Always dark.</span></div></div></button>
+<button class="th" type="button" role="radio" aria-checked="true" data-theme-pick="system"><span class="pv"><span></span><span class="d"></span></span><span class="rd"><em></em><span><b>System</b><span>Matches Windows. Default.</span></span></span></button>
+<button class="th" type="button" role="radio" aria-checked="false" data-theme-pick="light"><span class="pv"><span></span></span><span class="rd"><em></em><span><b>Light</b><span>Always light.</span></span></span></button>
+<button class="th" type="button" role="radio" aria-checked="false" data-theme-pick="dark"><span class="pv"><span class="d"></span></span><span class="rd"><em></em><span><b>Dark</b><span>Always dark.</span></span></span></button>
 </div>
-<p class="about">Dilia works without internet. Your files stay on this computer.</p>
+<div class="row"><div><h2><label for="zoom">Text size</label></h2><p class="sub">Makes all text in the app larger.</p></div><select class="sel" id="zoom"><option value="1">Default</option><option value="1.1">Large</option><option value="1.25">Larger</option></select></div>
+<div class="row"><div><h2><label for="motion">Motion</label></h2><p class="sub">Fewer animations. Follows Windows by default.</p></div><select class="sel" id="motion"><option value="system">System</option><option value="reduce">Reduced</option></select></div>
+</section>
+<section data-s="files" hidden>
+<p class="eyebrow">Settings · Files and saving</p>
+<h1>Files and saving</h1>
+<div class="row"><div><h2>Save</h2><p class="sub">Ctrl+S saves your changes over the PDF you opened. Save as keeps the original and makes a new file.</p></div></div>
+<div class="row"><div><h2>Recent files</h2><p class="sub">The list on Home and in the PDF workspace. Forgetting it does not delete any file.</p></div><button class="ghost" type="button" id="forget">Forget recent files</button><span class="done" id="forgot" role="status"></span></div>
+<div class="row"><div><h2>Your files stay here</h2><p class="sub">Dilia reads and changes files on this computer only. Nothing is uploaded, and the app blocks all internet traffic.</p></div></div>
+</section>
+<section data-s="keys" hidden>
+<p class="eyebrow">Settings · Shortcuts</p>
+<h1>Shortcuts</h1>
+<table class="keys"><tbody>
+<tr><td>Search tools</td><td>Ctrl K</td></tr><tr><td>Open a PDF</td><td>Ctrl O</td></tr><tr><td>Save</td><td>Ctrl S</td></tr><tr><td>Save as</td><td>Ctrl Shift S</td></tr>
+<tr><td>Print</td><td>Ctrl P</td></tr><tr><td>Find in the PDF</td><td>Ctrl F</td></tr><tr><td>New tab</td><td>Ctrl T</td></tr><tr><td>Zoom in or out</td><td>Ctrl + / Ctrl -</td></tr><tr><td>Fit page</td><td>Ctrl 0</td></tr>
+<tr><td>Undo removing a page</td><td>Ctrl Z</td></tr><tr><td>Show or hide panels</td><td>F4</td></tr><tr><td>Full screen</td><td>Ctrl L</td></tr>
+</tbody></table>
+</section>
+<section data-s="about" hidden>
+<p class="eyebrow">Settings · About</p>
+<h1>About</h1>
+<ul class="facts"><li>Version<b id="ver">-</b></li><li>Works without internet<b>Yes</b></li><li>Files uploaded<b>None</b></li><li>Website<b>getdilia.com</b></li></ul>
+</section>
 </main>
+</div>
 <script src="/app/settings.js"></script>
 </body>
 </html>

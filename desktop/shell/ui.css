@@ -1,0 +1,11 @@
+/* Dilia app look (owner-approved v2 mockup, 14 Dec 2026). Light is the default; dark follows :root[data-theme=dark] (assets/theme.js). */
+@font-face{font-family:"Dilia Mono";src:url(/app/fonts/jbmono-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Dilia Mono";src:url(/app/fonts/jbmono-600.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{--ui-bg:#f4f6fa;--ui-panel:rgba(255,255,255,.8);--ui-float:rgba(255,255,255,.92);--ui-surface:#eef1f6;--ui-line:rgba(11,18,32,.08);--ui-line2:rgba(11,18,32,.14);
+  --ui-ink:#0b1220;--ui-text:#1f2937;--ui-muted:#5b6475;--ui-mag:#e5007d;--ui-mag2:#c4006b;--ui-cyan:#0077b6;--ui-cyanbg:rgba(60,196,255,.1);--ui-cyanline:rgba(60,196,255,.3);
+  --ui-grid:rgba(11,18,32,.035);--ui-hover:rgba(11,18,32,.05);--ui-shadow:0 20px 50px rgba(11,18,32,.14);--ui-glow:rgba(122,92,255,.25);
+  --ui-grad:linear-gradient(90deg,#e5007d,#7a5cff 55%,#009fe3);--ui-mono:"Dilia Mono",ui-monospace,Consolas,monospace}
+:root[data-theme=dark]{--ui-bg:#060a13;--ui-panel:rgba(13,20,34,.85);--ui-float:rgba(13,20,34,.92);--ui-surface:#121b2d;--ui-line:rgba(255,255,255,.08);--ui-line2:rgba(255,255,255,.14);
+  --ui-ink:#e8ecf3;--ui-text:#c9d1de;--ui-muted:#8a93a6;--ui-cyan:#3cc4ff;--ui-cyanbg:rgba(60,196,255,.1);--ui-cyanline:rgba(60,196,255,.3);
+  --ui-grid:rgba(255,255,255,.035);--ui-hover:rgba(255,255,255,.06);--ui-shadow:0 20px 50px rgba(0,0,0,.5);--ui-glow:rgba(122,92,255,.35);color-scheme:dark}
+.ui-mono{font-family:var(--ui-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ui-muted)}

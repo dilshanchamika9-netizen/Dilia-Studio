@@ -18,6 +18,7 @@ contextBridge.exposeInMainWorld('diliaDesktop', {
   printers: () => ipcRenderer.invoke('dilia-printers'),          // names of installed printers, for the print dialog
   print: o => ipcRenderer.invoke('dilia-print', o && typeof o === 'object' ? { printer: String(o.printer || ''), system: !!o.system, copies: +o.copies || 1, collate: o.collate !== false,
     color: o.color !== false, duplex: String(o.duplex || 'simplex'), landscape: !!o.landscape, w: +o.w || 0, h: +o.h || 0 } : null),   // prints this window's print view
+  prefs: { get: () => ipcRenderer.invoke('dilia-prefs-get'), set: (k, v) => ipcRenderer.invoke('dilia-prefs-set', String(k), v) },   // text size and motion (only the Settings page can change them)
   dropped(file) {                    // a file dragged in from File Explorer: register its real path so Ctrl+S can save over it
     let p = '';
     try { p = webUtils.getPathForFile(file); } catch (e) { p = ''; }
