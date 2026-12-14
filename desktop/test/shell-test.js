@@ -126,6 +126,26 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     ck('leaving Rename by text asks first; Leave opens the next tool', asked && (await s.evaluate(() => __reader.toolSrc)).includes('/resize-pdf-pages/'));
     ck('the app is still open', !!(await content()));
   }
+  // Image screen (v2 mockup): a photo tool shows the big preview, the strip, the size gauge and format buttons; after saving, the real before/after
+  {
+    const fx = path.join(D, 'photo.png'); fs.copyFileSync(path.join(APP, 'build', 'icon.png'), fx);
+    await ea.evaluate(({ session }, pre) => { session.defaultSession.on('will-download', (_e, item) => { item.setSavePath(pre + Date.now() + '-' + item.getFilename()); }); }, path.join(D, 'dl-'));   // no Save dialog in the test
+    await ea.evaluate(({ dialog }) => { dialog.showMessageBoxSync = () => 0; });   // leaving the PDF workspace: discard
+    let c = await content(); await c.evaluate(() => { location.href = '/compress-image-to-size/'; }); await sleep(3000); c = await content();
+    await c.waitForSelector('input#pick', { state: 'attached', timeout: 20000 }).catch(() => {});
+    await (await c.$('input#pick')).setInputFiles([fx, fx]); await sleep(2500);
+    ck('Image tool page marks Image in the side bar and title bar', await dock.evaluate(() => document.querySelector('#dock button[data-go=pixel]').getAttribute('aria-current')) === 'page' && await top.evaluate(() => document.getElementById('area').textContent) === 'Image');
+    const im = await c.evaluate(() => ({ uimg: document.documentElement.classList.contains('uimg'), stage: !!document.querySelector('.ustage img'), strip: document.querySelectorAll('#grid .card.pix').length, add: !!document.querySelector('#grid .uadd'), gauge: !!document.querySelector('.ugauge'), fmt: document.querySelectorAll('#outFmt + .uchips button').length, eye: (document.querySelector('.ueye') || {}).textContent }));
+    ck('Image: big preview, photo strip with +, size gauge, format buttons', im.uimg && im.stage && im.strip === 2 && im.add && im.gauge && im.fmt >= 2 && /2 photos/.test(im.eye), im);
+    await c.click('.ugauge + .uchips button[data-v="500"]'); await sleep(300);
+    ck('size buttons set the tool\'s size (500 KB)', await c.evaluate(() => document.getElementById('tgt').value) === '500');
+    await c.click('#outFmt + .uchips button[data-v="jpg"]'); await sleep(300);
+    ck('format buttons set the tool\'s format (JPG)', await c.evaluate(() => document.getElementById('outFmt').value) === 'jpg');
+    await c.click('.side #go'); await sleep(4000);
+    const after = await c.evaluate(() => ({ split: !!document.querySelector('.ustage .pxcmp .clip'), chips: [...document.querySelectorAll('.ustage .uchip')].map(e => e.textContent), modal: !!document.querySelector('body > .pxmodal'), rows: (document.querySelector('.side .urows') || {}).textContent }));
+    ck('after saving: before/after split in the preview, no pop-up left open', after.split && after.chips.length === 2 && /Before/.test(after.chips[0]) && /After/.test(after.chips[1]) && !after.modal, after);
+    ck('after saving: totals before and after', /Total before\s*\S/.test(after.rows) && !/Total after-/.test(after.rows.replace(/\s/g, '')), after.rows);
+  }
   const real = errs.filter(e => !/example\.com/.test(e)); ck('no page errors', !real.length, real.slice(0, 4));
   await ea.evaluate(({ dialog }) => { dialog.showMessageBoxSync = () => 0; });
   await Promise.race([ea.close().catch(() => {}), sleep(5000)]);

@@ -208,3 +208,93 @@ html.dapp .rstart .btn.go{background:var(--ui-mag);color:#fff;border-color:trans
 html.dapp .rstart .btn.go:hover{background:var(--ui-mag2)}
 html.dapp .rstart .rrecent h3{font-family:var(--ui-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ui-muted);font-weight:400}
 html.dapp .rstart .rrl li{background:var(--ui-float);border-color:var(--ui-line)}
+
+/* ================= Image, QR, Calc and Text pages (tws) ================= */
+html.dapp.twfx body,html.dapp body[data-tws]{padding-top:0!important;background:var(--ui-bg)}
+html.dapp .twfrail,html.dapp .twfsheet{top:0!important}
+html.dapp.twfsheeton body::after{inset:0!important}
+html.dapp .twfrail{position:fixed;left:20px;top:50%!important;bottom:auto;transform:translateY(-50%);width:auto;max-height:calc(100% - 40px);height:auto;padding:12px 8px;gap:8px;background:var(--ui-float);border:1px solid var(--ui-line);border-radius:22px;box-shadow:var(--ui-shadow);backdrop-filter:blur(10px)}
+html.dapp .twfrail .twft{width:60px;padding:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px}
+html.dapp .twfrail .twfi{width:44px;height:44px;border-radius:14px;background:transparent!important;color:var(--ui-text)!important;box-shadow:none!important}
+html.dapp .twfrail .twft:hover .twfi{background:var(--ui-hover)!important}
+html.dapp .twfrail .twfl{font:400 10px/1.15 var(--font);color:var(--ui-muted);max-width:60px}
+html.dapp .twfrail .twft[aria-current=true] .twfi,html.dapp .twfrail .twft.on .twfi{background:var(--ui-mag)!important;color:#fff!important;box-shadow:0 6px 18px rgba(229,0,125,.4)!important}
+html.dapp .twfrail .twft[aria-current=true] .twfl,html.dapp .twfrail .twft.on .twfl{color:var(--ui-ink);font-weight:700}
+html.dapp .twfrail .twfall .twfi{background:var(--ui-surface)!important}
+html.dapp .tws{left:0!important;top:0!important;background-color:var(--ui-bg);background-image:linear-gradient(var(--ui-grid) 1px,transparent 1px),linear-gradient(90deg,var(--ui-grid) 1px,transparent 1px),radial-gradient(700px 420px at 0% 105%,rgba(229,0,125,.07),transparent 60%),radial-gradient(900px 500px at 70% -10%,rgba(122,92,255,.12),transparent 60%);background-size:32px 32px,32px 32px,auto,auto}
+html.dapp .tws .twbody,html.dapp .tws .twmain{background:transparent}
+html.dapp .twpane{padding-left:104px!important}
+html.dapp .twgrad{background:none!important;-webkit-text-fill-color:currentColor!important;color:inherit!important}
+
+/* Image tools with photos (cards): big preview, real before/after after saving, thumbnail strip; settings panel on the right */
+html.dapp.uimg,html.dapp.uimg body{overflow:hidden!important}
+html.dapp.uimg .twmain,html.dapp.uimg .twbody{padding-top:0!important;margin-top:0!important}
+html.dapp.uimg .twpane{padding:24px 384px 16px 124px!important;max-width:none!important;margin:0!important}
+html.dapp.uimg .ws-page{padding:0!important}
+html.dapp.uimg .ws-head{margin:0 0 16px!important;padding:0!important;max-width:none!important;width:auto!important}
+html.dapp.uimg .ws-head>div{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+html.dapp.uimg .ws-head h1{order:1;width:100%;margin:0!important;font:800 34px/1.1 var(--font)!important;font-stretch:118%!important;letter-spacing:-.03em;color:var(--ui-ink)!important}
+html.dapp.uimg .ws-head .ueye{order:0;width:100%;margin:0 0 6px;font-family:var(--ui-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ui-cyan)}
+html.dapp.uimg .ws-head .lead{display:none}
+html.dapp.uimg .ws-head{position:relative}
+html.dapp.uimg .ws.wrap{display:block!important;max-width:none!important;width:auto!important;margin:0!important;padding:0!important}
+html.dapp.uimg .ws .board{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;min-height:0!important}
+html.dapp.uimg #toolbar{position:static;display:flex;justify-content:flex-end;border:0!important;padding:0!important;margin:0 0 10px!important;width:auto;min-height:0;pointer-events:none}
+html.dapp.uimg #toolbar .acts{pointer-events:auto}
+html.dapp.uimg #toolbar .tip{display:none}
+html.dapp.uimg #toolbar .btn{background:var(--ui-float);border-color:var(--ui-line2);color:var(--ui-text)}
+html.dapp .ustage{position:relative;height:calc(100vh - 318px);min-height:260px;border-radius:22px;overflow:hidden;background:#0d0a1e;box-shadow:0 30px 80px rgba(11,18,32,.18),0 0 120px var(--ui-glow)}
+html.dapp .ustage>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+html.dapp .ustage .uchip{position:absolute;top:18px;z-index:3;height:32px;padding:0 13px;border-radius:9px;display:flex;align-items:center;font:400 11px/1 var(--ui-mono);letter-spacing:.1em;text-transform:uppercase;background:rgba(255,255,255,.92);color:#0b1220;border:1px solid rgba(11,18,32,.08)}
+html.dapp .ustage .uchip.l{left:18px}html.dapp .ustage .uchip.r{right:18px;background:rgba(230,245,252,.95);color:#0077b6;border-color:rgba(0,119,182,.25)}
+html.dapp .ustage .uhint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:3;padding:7px 12px;border-radius:10px;background:rgba(11,18,32,.6);color:#fff;font-size:12.5px;white-space:nowrap}
+html.dapp .ustage .pxcmp{position:absolute;inset:0;min-width:0;gap:0;display:block}
+html.dapp .ustage .cmpbox{position:absolute;inset:0;border-radius:0;background:#0d0a1e;line-height:normal}
+html.dapp .ustage .cmpbox img{position:absolute;inset:0;width:100%;height:100%!important;max-height:none;object-fit:contain}
+html.dapp .ustage .cmpbox .hdl{width:2px;background:#fff;margin-left:-1px;z-index:2}
+html.dapp .ustage .cmpbox .hdl::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b1220' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 7-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E") center/20px no-repeat;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+html.dapp .ustage .cmpbox .tg{display:none}
+html.dapp .ustage .pxcmp input[type=range]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0;z-index:2}
+html.dapp.uimg #grid{display:flex!important;flex-wrap:nowrap;gap:12px;overflow-x:auto;padding:16px 4px 6px!important;margin:0!important;grid-template-columns:none!important;scrollbar-width:thin}
+html.dapp.uimg #grid .card.pix{flex:none;width:110px!important;min-width:0;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;position:relative!important;cursor:pointer;overflow:visible!important}
+html.dapp.uimg #grid .card.pix .pv{height:76px;width:110px!important;aspect-ratio:auto!important;border-radius:12px;overflow:hidden;background:#1a1530;padding:0!important;margin:0!important}
+html.dapp.uimg #grid .card.pix .pv img{width:100%;height:100%;object-fit:cover}
+html.dapp.uimg #grid .card.pix.usel .pv{outline:2px solid var(--ui-mag);outline-offset:3px}
+html.dapp.uimg #grid .card.pix .pmeta{display:none}
+html.dapp.uimg #grid .card.pix .pstat{display:none!important}
+html.dapp.uimg #grid .card.pix .upct{position:absolute;z-index:2;left:6px;bottom:6px;top:auto;margin:0;padding:3px 6px;border-radius:6px;background:rgba(11,18,32,.72);color:#fff;font:400 9.5px/1.2 var(--ui-mono);letter-spacing:.06em;max-width:96px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.dapp.uimg #grid .card.pix .tools-row{position:absolute;right:4px;top:4px;opacity:0;transition:opacity .15s}
+html.dapp.uimg #grid .card.pix:hover .tools-row,html.dapp.uimg #grid .card.pix:focus-within .tools-row{opacity:1}
+html.dapp.uimg #grid .uadd{flex:none;width:110px;height:76px;border-radius:12px;border:1.5px dashed var(--ui-line2);display:flex;align-items:center;justify-content:center;color:var(--ui-muted);cursor:pointer;background:transparent}
+html.dapp.uimg #grid .uadd:hover{border-color:var(--ui-mag);color:var(--ui-mag)}
+html.dapp.uimg #grid .uadd svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+/* right panel */
+html.dapp.uimg .ws .side{position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;height:100vh!important;max-height:100vh!important;width:360px!important;margin:0!important;padding:0!important;background:var(--ui-panel)!important;border:0!important;border-left:1px solid var(--ui-line)!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:blur(12px);overflow:auto;z-index:20}
+html.dapp.uimg .ws .side-in{min-height:100%;box-sizing:border-box;padding:24px!important;display:flex!important;flex-direction:column;gap:16px;background:none!important;border:0!important;box-shadow:none!important}
+html.dapp.uimg .side .sum,html.dapp.uimg .side .field,html.dapp.uimg .side .safe,html.dapp.uimg .side .twset{display:none!important}
+html.dapp.uimg .side .optbar.inside{order:1;display:flex!important;flex-direction:column;gap:16px;margin:0!important;padding:0!important;border:0!important}
+html.dapp.uimg .side .optfield{width:auto!important;margin:0!important}
+html.dapp.uimg .side .lbl{font-family:var(--ui-mono)!important;font-size:10px!important;font-weight:400!important;letter-spacing:.1em;text-transform:uppercase;color:var(--ui-muted)!important;margin-bottom:8px}
+html.dapp.uimg .side .urows{order:2}
+html.dapp.uimg .side #note{order:3;font-size:12.5px;color:var(--ui-muted)}
+html.dapp.uimg .side #go{order:9;margin-top:auto!important;position:sticky!important;bottom:24px!important;width:100%!important;height:46px!important;min-height:46px;border-radius:23px!important;background:var(--ui-mag)!important;color:#fff!important;font:700 15px/1 var(--font)!important;border:0!important;box-shadow:0 8px 24px rgba(229,0,125,.35)!important;z-index:2}
+html.dapp.uimg .side #go:hover{background:var(--ui-mag2)!important}
+html.dapp.uimg .side #go:disabled{background:var(--ui-surface)!important;color:var(--ui-muted)!important;box-shadow:none}
+/* size gauge (Keep each under) and chips */
+html.dapp .ugauge{position:relative;display:flex;flex-direction:column;align-items:center;margin:6px 0 10px}
+html.dapp .ugauge svg{width:200px;height:118px;overflow:visible}
+html.dapp .ugauge .gt{fill:none;stroke:var(--ui-line);stroke-width:10;stroke-linecap:round}
+html.dapp .ugauge .gf{fill:none;stroke:url(#ugg);stroke-width:10;stroke-linecap:round}
+html.dapp .ugauge .gk{fill:#fff;stroke:var(--ui-line2);stroke-width:1}
+html.dapp .ugauge .gv{position:absolute;left:0;right:0;top:58px;text-align:center;font:600 34px/1 var(--ui-mono);color:var(--ui-ink)}
+html.dapp .ugauge .gv small{font-size:12px;margin-left:6px;color:var(--ui-muted)}
+html.dapp.uimg .side .optfield.ugot>.name{display:none}
+html.dapp .uchips{display:flex;flex-wrap:wrap;gap:8px}
+html.dapp .uchips button{all:unset;box-sizing:border-box;cursor:pointer;height:34px;padding:0 14px;border-radius:17px;background:var(--ui-surface);color:var(--ui-text);font:500 13px/34px var(--font)}
+html.dapp .uchips button:hover{background:var(--ui-line2)}
+html.dapp .uchips button[aria-pressed=true]{background:var(--ui-ink);color:var(--ui-bg);font-weight:700}
+html.dapp .uchips button:focus-visible{outline:2px solid var(--ui-cyan);outline-offset:2px}
+html.dapp.uimg .side .optfield.uchipd>select{display:none}
+html.dapp.uimg .side .optfield.ugot{order:-2}html.dapp.uimg .side .optfield.uchipd{order:-1}
+html.dapp.uimg .side .twfoot.on{order:4;flex-wrap:wrap;margin:0!important}
+html.dapp.uimg .side .twfoot .h{margin-left:0;width:100%}

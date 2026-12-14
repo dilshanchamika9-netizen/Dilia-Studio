@@ -25,3 +25,8 @@ contextBridge.exposeInMainWorld('diliaDesktop', {
     return p ? ipcRenderer.invoke('dilia-dropped', p) : Promise.resolve(null);
   }
 });
+
+// Tool pages of the Image, QR, Calc and Text kits mark their kit in the page; the side bar and title bar follow it.
+{ const KIT = { Image: 'pixel', QR: 'qr', Calc: 'calc', Text: 'text' }; let last = '';
+  const look = () => { const k = document.querySelector('.twfkits .twfk[aria-current=true] span:last-child'); const id = k && KIT[k.textContent.trim()]; if (id && id !== last) { last = id; ipcRenderer.send('dilia-area', id); } };
+  addEventListener('DOMContentLoaded', () => { look(); new MutationObserver(look).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-current'] }); }); }

@@ -166,6 +166,10 @@ ipcMain.on('dilia-search', e => {                           // title bar search:
   const wc = content.webContents, key = () => { wc.focus(); wc.sendInputEvent({ type: 'keyDown', keyCode: 'K', modifiers: ['control'] }); wc.sendInputEvent({ type: 'keyUp', keyCode: 'K', modifiers: ['control'] }); };
   if (wc.getURL() === ORIGIN + NAV.settings) { wc.once('did-finish-load', () => setTimeout(key, 50)); wc.loadURL(ORIGIN + NAV.home); } else key();
 });
+ipcMain.on('dilia-area', (e, id) => {                      // a kit tool page says which side bar item it belongs to
+  if (!fromApp(e) || !['pixel', 'qr', 'calc', 'text'].includes(id)) return;
+  for (const v of [dockView, topView]) if (v && !v.webContents.isDestroyed()) v.webContents.send('dilia-active', id);
+});
 ipcMain.on('dilia-theme', (e, dark) => {                     // the window buttons follow the light or dark theme
   if (!win || win.isDestroyed() || !topView || e.sender !== topView.webContents) return;
   try { win.setTitleBarOverlay(Object.assign({ height: TOPH }, dark ? WINBTN.dark : WINBTN.light)); } catch (x) { /* not on this system */ }
