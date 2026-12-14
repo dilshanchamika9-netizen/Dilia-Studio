@@ -350,7 +350,7 @@ html.dapp.uqr .qstat{order:3;text-align:center;color:var(--ui-muted);font-size:1
 /* ---------- Print screen (app look): big live preview on the left, settings on the right, the page row under the preview ---------- */
 html.dapp .rdlg.rpd{width:calc(100vw - 120px);max-width:1320px;height:calc(100vh - 96px);max-height:none;padding:0;border:1px solid var(--ui-line);border-radius:24px;background:var(--ui-float);color:var(--ui-text);box-shadow:var(--ui-shadow);overflow:hidden}
 html.dapp .rdlg.rpd::backdrop{background:rgba(6,10,19,.45);backdrop-filter:blur(4px)}
-html.dapp .rdlg.rpd .rdf{display:grid;grid-template-columns:minmax(0,1fr) 440px;grid-template-rows:auto minmax(0,1fr) auto;height:100%;margin:0;padding:0}
+html.dapp .rdlg.rpd .rdf{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,38vw,440px);grid-template-rows:auto minmax(0,1fr) auto;height:100%;margin:0;padding:0}
 html.dapp .rdlg.rpd .rpgrid{display:contents}
 html.dapp .rdlg.rpd h2{grid-column:2;grid-row:1;margin:0;padding:24px 28px 8px;font:800 28px/1.15 var(--font);font-stretch:115%;color:var(--ui-ink)}
 html.dapp .rdlg.rpd h2::before{content:"Print";display:block;font:400 10px/1 var(--ui-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ui-mag);margin-bottom:6px}
