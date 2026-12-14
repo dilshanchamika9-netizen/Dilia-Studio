@@ -34,6 +34,7 @@ step "Reader batch 2: drag tabs, attach a file to a PDF, search highlight exact"
 step "Reader: ready screen after Apply, edits stay editable (Back to editing, Your changes)" python3 dev/tests/test-reader-ready.py
 step "One PDF workspace: every PDF tool address opens it with the tool ready" python3 dev/tests/test-workspace.py
 step "Stage B: tools inside the workspace (no frame), apply, reopen, keys, theme, phone, frame fallback" python3 dev/tests/test-native.py
+step "Drop: a PDF dragged in from the file manager opens as a tab (real drag events)" python3 dev/tests/test-drop.py
 step "Stage B: frame fallback still edits, applies and reopens (ready screen suite on frames)" python3 dev/tests/test-reader-ready.py frame
 step "Reader: command deck (ribbon tabs, pins, Ctrl K search) and phone thumb dock" python3 dev/tests/test-reader-deck.py
 step "Reader: A4 paper default, page size in the bottom bar, print dialog layout" python3 dev/tests/test-reader-paper.py
