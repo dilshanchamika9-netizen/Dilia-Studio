@@ -106,15 +106,25 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await dock.click('#dock button[data-go=home]'); await sleep(1500); const h = await content();
     ck('Home: Continue lists the PDF you opened', !!h && /home\.html$/.test(h.url()) && await h.evaluate(() => [...document.querySelectorAll('#cont button b')].some(b => b.textContent === 'ten.pdf')));
   }
-  // every tool that opens on the right, plus page tools, one after another: the app stays open (Windows only: on the Linux test machine the X display drops)
-  if (process.platform === 'win32') {
+  // tools one after another (as clicks do): each opens; leaving Rename by text (it holds added files) asks first, Leave switches
+  {
     await ea.evaluate(({ app }, p) => app.emit('second-instance', {}, ['Dilia PDF.exe', p]), path.join(D, 'ten.pdf'));
     const s = await find(/\/pdf-reader\//); if (s) await s.waitForFunction(() => window.__reader && __reader.T, null, { timeout: 30000 }).catch(() => {});
-    const seen = [];
-    for (const id of ['compress', 'protect', 'unlock', 'ocr', 'linearize', 'repair', 'meta', 'rename', 'resize', 'watermark', 'number', 'pdf2img', 'nup', 'flip']) {
-      try { await s.evaluate(i => __reader.openTool(i), id); await sleep(2500); seen.push(id); } catch (e) { break; }
+    const open = async (id, sl) => { await s.evaluate(i => { setTimeout(() => __reader.openTool(i), 0); }, id); for (let k = 0; k < 40; k++) { await sleep(250); if ((await s.evaluate(() => __reader.toolSrc)).includes('/' + sl + '/') || (await s.evaluate(() => document.getElementById('rdlg').open))) break; } };
+    const slug = id => s.evaluate(i => (window.DILIA_TOOLS || []).flatMap(([, l]) => l).find(t => t.id === i).slug, id);
+    const opened = [];
+    for (const id of ['compress', 'protect', 'unlock', 'ocr', 'linearize', 'repair', 'meta', 'resize', 'watermark', 'number', 'pdf2img', 'nup', 'flip']) {
+      const sl = await slug(id); await open(id, sl); await sleep(300);
+      if ((await s.evaluate(() => __reader.toolSrc)).includes('/' + sl + '/')) opened.push(id);
     }
-    ck('14 tools in a row (Rename then Resize included): the app stays open', seen.length === 14, seen);
+    ck('13 tools opened one after another', opened.length === 13, opened);
+    await open('rename', 'rename-pdf-files'); await sleep(800);
+    await s.evaluate(() => { setTimeout(() => __reader.openTool('resize'), 0); }); await sleep(1200);
+    const asked = await s.evaluate(() => { const d = document.getElementById('rdlg'); return d.open && /Leave Rename by text/.test(d.textContent); });
+    if (asked) await s.evaluate(() => [...document.querySelectorAll('#rdlg button')].find(b => /Leave/.test(b.textContent)).click());
+    await sleep(2500);
+    ck('leaving Rename by text asks first; Leave opens the next tool', asked && (await s.evaluate(() => __reader.toolSrc)).includes('/resize-pdf-pages/'));
+    ck('the app is still open', !!(await content()));
   }
   const real = errs.filter(e => !/example\.com/.test(e)); ck('no page errors', !real.length, real.slice(0, 4));
   await ea.evaluate(({ dialog }) => { dialog.showMessageBoxSync = () => 0; });
