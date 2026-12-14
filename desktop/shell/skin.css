@@ -15,7 +15,7 @@ html.dapp .rd.focus{background:var(--ui-bg)}
 /* doc bar (56px): file icon + name + meta, undo, tabs; Open / Print icons, Save as, Save */
 html.dapp .rfbar{height:56px;gap:10px;padding:0 20px 0 20px;background:transparent;border-bottom:1px solid var(--ui-line)}
 html.dapp .rfbar .rflogo,html.dapp .rfbar .rfkits,html.dapp .rfbar .rftheme{display:none!important}
-html.dapp .udoc{display:flex;align-items:center;gap:14px;min-width:0;flex:0 1 auto}
+html.dapp .udoc{display:none!important;align-items:center;gap:14px;min-width:0;flex:0 1 auto}
 html.dapp .udoc .ufi{width:32px;height:32px;flex:none;border-radius:9px;background:var(--ui-surface);display:flex;align-items:center;justify-content:center;color:var(--ui-ink)}
 html.dapp .udoc .ufi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 html.dapp .udoc .ufn{min-width:0}
@@ -34,9 +34,13 @@ html.dapp .rfbar .rtop{flex:0 1 auto;margin-left:6px}
 html.dapp .rfbar .rtabs{gap:4px;overflow-x:auto;scrollbar-width:none;max-width:min(520px,40vw)}
 html.dapp .rfbar .rtabs::-webkit-scrollbar{display:none}
 html.dapp .rfbar .rtab{height:30px;border-radius:15px;padding:0 6px 0 12px;font:500 12.5px/30px var(--font);color:var(--ui-muted);background:transparent;border:1px solid var(--ui-line)}
-html.dapp .rfbar .rtab[aria-selected=true]{background:var(--ui-surface);color:var(--ui-ink);border-color:transparent;font-weight:600}
+html.dapp .rfbar .rtab[aria-selected=true]{background:var(--ui-float);color:var(--ui-ink);border-color:var(--ui-mag);font-weight:600;height:48px;border-radius:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:0 8px 0 14px;max-width:340px}
+html.dapp .rfbar .rtab[aria-selected=true] .rtn{grid-area:1/1;font:700 14px/1.25 var(--font);align-self:end;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.dapp .rfbar .rtab .umeta{display:none}
+html.dapp .rfbar .rtab[aria-selected=true] .umeta{display:block;grid-area:2/1;align-self:start;margin-top:2px;font:400 10px/1 var(--ui-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ui-muted);white-space:nowrap}
+html.dapp .rfbar .rtab[aria-selected=true] .umeta.dirty{color:var(--ui-mag)}
+html.dapp .rfbar .rtab[aria-selected=true] .rtx{grid-area:1/2/3/2}
 html.dapp .rfbar .rtab:hover{background:var(--ui-hover)}
-html.dapp .rd.u1tab .rfbar .rtab{display:none}
 html.dapp .rfbar .rnew{width:30px;height:30px;border-radius:15px;color:var(--ui-muted);background:transparent;font-size:18px}
 html.dapp .rfbar .rnew:hover{background:var(--ui-hover);color:var(--ui-ink)}
 /* search: invisible until Ctrl K (title bar search) opens it as a drop-down */
@@ -91,33 +95,37 @@ html.dapp .rd.focus .rbody>.rtool,html.dapp .rd.focus .rbody>.rready{left:0}
 html.dapp .rd.focus .rsheet:not([hidden]){left:96px;top:56px;border-radius:0 22px 22px 0;background:var(--ui-float);color:var(--ui-text)}
 html.dapp .rd.focus.sheeton::after{inset:56px 0 0 0}
 
-/* page strip (the Pages panel) along the bottom of the canvas; other panels open on the right */
+/* page strip (the Pages panel): slim column on the right, full height, hide with the » button; other panels open on the right too */
 html.dapp .rd.focus .rside{position:absolute;z-index:46;background:var(--ui-float);border:1px solid var(--ui-line);box-shadow:var(--ui-shadow);backdrop-filter:blur(10px)}
-html.dapp .rd.focus[data-upanel=pages] .rside{left:50%;transform:translateX(-50%);bottom:16px;top:auto;width:min(720px,calc(100% - 260px));height:88px;border-radius:16px;display:flex;flex-direction:row;overflow:hidden}
+html.dapp .rd.focus[data-upanel=pages] .rside{right:16px;top:16px;bottom:16px;left:auto;width:128px;transform:none;border-radius:18px;display:flex;flex-direction:column;overflow:hidden}
 html.dapp .rd.focus[data-upanel=pages] .rside .rsh,html.dapp .rd.focus[data-upanel=pages] .rside .rsnav{display:none}
-html.dapp .rd.focus[data-upanel=pages] .rspanel{flex:1;overflow-x:auto;overflow-y:hidden;padding:0;scrollbar-width:thin}
-html.dapp .rd.focus[data-upanel=pages] .rths{display:flex;flex-direction:row;gap:10px;padding:12px 14px;width:max-content;height:100%;box-sizing:border-box;align-items:center}
+html.dapp .rd.focus[data-upanel=pages] .rspanel{flex:1;overflow-y:auto;overflow-x:hidden;padding:0;scrollbar-width:thin}
+html.dapp .rd.focus[data-upanel=pages] .rths{display:flex;flex-direction:column;gap:14px;padding:12px 14px 16px;width:auto;box-sizing:border-box;align-items:center}
 html.dapp .rd.focus[data-upanel=pages] .rthw{flex:none;margin:0;width:auto}
 html.dapp .rd.focus[data-upanel=pages] .rth{width:auto;padding:0;background:none;border:0;display:block;position:relative}
-html.dapp .rd.focus[data-upanel=pages] .rthb{height:60px;width:auto;border-radius:4px;background:#fff;box-shadow:0 0 0 1px var(--ui-line);opacity:.6;display:block}
-html.dapp .rd.focus[data-upanel=pages] .rthb canvas,html.dapp .rd.focus[data-upanel=pages] .rthb img{height:100%;width:auto;display:block;border-radius:4px}
+html.dapp .rd.focus[data-upanel=pages] .rthb{width:84px;height:auto;border-radius:4px;background:#fff;box-shadow:0 0 0 1px var(--ui-line);opacity:.6;display:block}
+html.dapp .rd.focus[data-upanel=pages] .rthb canvas,html.dapp .rd.focus[data-upanel=pages] .rthb img{width:100%;height:auto;display:block;border-radius:4px}
 html.dapp .rd.focus[data-upanel=pages] .rth[aria-current] .rthb{opacity:1;outline:2px solid var(--ui-mag);outline-offset:3px}
-html.dapp .rd.focus[data-upanel=pages] .rthn{position:absolute;left:0;right:0;bottom:3px;text-align:center;font:400 8px/1 var(--ui-mono);color:#6b7280;margin:0}
+html.dapp .rd.focus[data-upanel=pages] .rthn{position:absolute;left:0;right:0;bottom:3px;text-align:center;font:400 9px/1 var(--ui-mono);color:#6b7280;margin:0}
 html.dapp .rd.focus[data-upanel=pages] .rthx{top:-6px;right:-6px}
+html.dapp .ucol{all:unset;box-sizing:border-box;display:none;flex:none;height:38px;padding:0 14px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--ui-line);font:400 10px/1 var(--ui-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ui-muted);cursor:pointer}
+html.dapp .ucol:hover{color:var(--ui-ink)}html.dapp .ucol:focus-visible{outline:2px solid var(--ui-cyan);outline-offset:-2px}
+html.dapp .rd.focus[data-upanel=pages] .ucol{display:flex}
 html.dapp .rd.focus:not([data-upanel=pages]) .rside{right:16px;top:16px;bottom:16px;left:auto;width:320px;border-radius:20px}
 html.dapp .rd.focus.noside .rside{display:none}
-html.dapp .rd.focus .rview{margin:0 0 172px!important;left:0!important;background:none}
-html.dapp .rd.focus.noside .rview,html.dapp .rd.focus:not([data-upanel=pages]) .rview{margin-bottom:76px!important}
+html.dapp .rd:has(.rbody>.rready:not([hidden])) .rside{display:none!important}
+html.dapp .rd.focus .rview{margin:0 156px 0 0!important;left:0!important;background:none}
+html.dapp .rd.focus.noside .rview,html.dapp .rd:has(.rbody>.rready:not([hidden])) .rview{margin-right:0!important}
 html.dapp .rd.focus:not([data-upanel=pages]):not(.noside) .rview{margin-right:352px!important}
-html.dapp .rd.focus .rdoc{padding-bottom:24px}
-html.dapp .rd.uinsp[data-upanel=pages] .rside{left:calc(50% - 180px);width:min(720px,calc(100% - 640px))}
-html.dapp .rd.uinsp .rview{margin-bottom:112px!important;margin-right:360px!important}
-/* viewer bar: slim, floating just above the page strip */
-html.dapp .rd.focus .rbar.rstat{bottom:116px;left:50%!important;background:var(--ui-float);border:1px solid var(--ui-line);box-shadow:var(--ui-shadow);border-radius:14px;backdrop-filter:blur(10px)}
+html.dapp .rd.focus .rdoc{padding-bottom:84px}
+html.dapp .rd.uinsp .rview{margin-bottom:0!important;margin-right:360px!important}
+/* viewer bar: slim, floating at the bottom over the page */
+html.dapp .rd.focus .rbar.rstat{bottom:18px;left:calc(50% - 78px)!important;background:var(--ui-float);border:1px solid var(--ui-line);box-shadow:var(--ui-shadow);border-radius:14px;backdrop-filter:blur(10px)}
 html.dapp .rd.focus .rstat .rpsz,html.dapp .rd.focus .rstat #rMeasure,html.dapp .rd.focus .rstat #rSpeak,html.dapp .rd.focus .rstat #rNight,html.dapp .rd.focus .rstat #rInfo,html.dapp .rd.focus .rstat #rReadMode{display:none!important}
 html.dapp .rd.focus .rstat{color:var(--ui-text)}
 html.dapp .rd.focus .rstat select,html.dapp .rd.focus .rstat input{background:var(--ui-surface);color:var(--ui-ink);border-color:var(--ui-line)}
-html.dapp .rd.focus.noside .rbar.rstat,html.dapp .rd.focus:not([data-upanel=pages]) .rbar.rstat{bottom:16px}
+html.dapp .rd.focus.noside .rbar.rstat,html.dapp .rd.focus:not([data-upanel=pages]) .rbar.rstat,html.dapp .rd:has(.rbody>.rready:not([hidden])) .rbar.rstat{left:50%!important}
+html.dapp .rd.focus:not([data-upanel=pages]):not(.noside) .rbar.rstat{left:calc(50% - 168px)!important}
 
 /* tool panel on the right for settings-only tools (page tools keep the big centre area) */
 html.dapp .rd.uinsp .rbody>.rtool{left:auto!important;right:0;width:360px;border-left:1px solid var(--ui-line);background:var(--ui-panel);backdrop-filter:blur(12px);z-index:48}

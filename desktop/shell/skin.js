@@ -141,8 +141,11 @@
     s.textContent = [t.n ? t.n + (t.n === 1 ? ' page' : ' pages') : '', t.file && t.file.size ? kb(t.file.size) : '', state].filter(Boolean).join(' · ');
     s.classList.toggle('dirty', !!t.dirty);
     undo.setAttribute('aria-disabled', t.undo && t.undo.length ? 'false' : 'true');
-    app.classList.toggle('u1tab', (r.tabs || []).length <= 1);
+    const te = t.tabEl; if (te) { let m = te.querySelector('.umeta'); if (!m) { m = document.createElement('span'); m.className = 'umeta'; te.insertBefore(m, te.querySelector('.rtx')); } if (m.textContent !== s.textContent) m.textContent = s.textContent; m.classList.toggle('dirty', !!t.dirty); }
   }
+  const col = document.createElement('button'); col.type = 'button'; col.className = 'ucol'; col.setAttribute('aria-label', 'Hide the page strip'); col.title = 'Hide the page strip (F4)';
+  col.innerHTML = '<span></span><span aria-hidden="true">»</span>'; col.addEventListener('click', () => { const b = document.getElementById('rSide'); if (b) b.click(); });
+  function strip() { const sd = app.querySelector('.rside'); if (!sd) return; if (col.parentNode !== sd) sd.prepend(col); const r = R(), n = r && r.T ? r.T.n : 0, t = 'Pages · ' + n; if (col.firstChild.textContent !== t) col.firstChild.textContent = t; }
   function panel() { const on = app.querySelector('.rsn[aria-selected=true]'); app.dataset.upanel = on ? on.dataset.p : 'pages'; }
   function toolId() { const r = R(); const src = r && r.toolSrc; if (!src) return null; const m = /\/([a-z0-9-]+)\/app\//.exec(src); const t = m && BY_SLUG[m[1]]; return t ? t.id : null; }
   let lastInsp = false;
@@ -177,11 +180,10 @@
       if (rows.innerHTML !== html) rows.innerHTML = html;
     }
   }
-  // the app opens PDFs to fit the whole page (once; a choice made later in the zoom list is kept)
-  let fitFirst = false;
-  try { if (!localStorage.getItem('dilia-app-fitpage')) { const p = JSON.parse(localStorage.getItem('dilia-reader') || '{}'); p.zoom = 'page'; localStorage.setItem('dilia-reader', JSON.stringify(p)); fitFirst = true; } } catch (e) { /* storage blocked */ }
-  function fit() { const r = R(); if (!fitFirst || !r || !r.T) return; fitFirst = false; try { localStorage.setItem('dilia-app-fitpage', '1'); } catch (e) { /* blocked */ } const z = document.getElementById('rZoom'); if (r.T.zoom === 'width' && z) { z.value = 'page'; z.dispatchEvent(new Event('change')); } }
-  const all = () => { mount(); meta(); panel(); insp(); fit(); };
+  // the app opens every PDF at Actual size (a choice made later in the zoom list is kept for that tab)
+  const seen = new Set();
+  function fit() { const r = R(), t = r && r.T; if (!t || seen.has(t.id)) return; seen.add(t.id); const z = document.getElementById('rZoom'); if (z && (t.zoom === 'width' || t.zoom === 'page')) { z.value = '1'; z.dispatchEvent(new Event('change')); } }
+  const all = () => { mount(); meta(); strip(); panel(); insp(); fit(); };
   let q = 0; const soon = () => { if (q) return; q = requestAnimationFrame(() => { q = 0; all(); }); };
   new MutationObserver(soon).observe(app, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'aria-selected', 'data-state'], characterData: true });
   setInterval(meta, 1000);   // saved state and page count also change without any visible change in the page

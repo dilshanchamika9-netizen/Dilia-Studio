@@ -62,7 +62,14 @@ async function askPassword(name, wrong) {
   const r = await ask(wrong ? 'Wrong password' : 'This PDF has a password', [p_((wrong ? 'That password did not open ' : 'Type the password to open ') + name + '.'), inp], [{ label: 'Cancel', value: 'no' }, { label: 'Open', value: 'ok', primary: true }]);
   return r === 'ok' ? inp.value : null;
 }
+const opening = new Set();   // the same file arriving twice at once (two open messages) must give one tab
 async function openOne(file, handle, opt = {}) {
+  if (!file) return;
+  const key = file.name + '|' + file.size + '|' + file.lastModified;
+  if (!opt.replace) { if (opening.has(key)) return; opening.add(key); }
+  try { return await openOne2(file, handle, opt); } finally { opening.delete(key); }
+}
+async function openOne2(file, handle, opt = {}) {
   if (!file) return;
   if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') { toast(`${file.name} is not a PDF.`, true); return; }
   if (file.size > MAXF) { toast(`${file.name} is over 500 MB, which is too big to open here.`, true); return; }
