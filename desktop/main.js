@@ -74,6 +74,7 @@ function createWindow(startUrl) {
   dc.on('will-navigate', e => e.preventDefault()); dc.setWindowOpenHandler(() => ({ action: 'deny' }));
   const mark = () => { const id = activeOf(wc.getURL()); if (id && !dc.isDestroyed()) dc.send('dilia-active', id); };
   wc.on('did-navigate', mark); dc.on('did-finish-load', mark);
+  wc.on('page-title-updated', (_e, t) => { if (win && !win.isDestroyed() && t) win.setTitle(t); });   // the window title follows the open page (file name in the PDF workspace)
   wc.on('did-navigate', () => { ready = false; });   // a new page was loaded: it says when it is ready for files
   wc.on('dom-ready', () => { if (!/^\/app\//.test(new URL(wc.getURL()).pathname)) wc.insertCSS('.nav,body>footer{display:none!important}.twfx body{padding-top:0!important}.twfrail,.twfsheet{top:0!important}.twfsheeton body::after{inset:0 0 0 80px!important}').catch(() => {}); });   // the website header and footer are not part of the app
   wc.setWindowOpenHandler(({ url }) => { openOutside(url); return { action: 'deny' }; });

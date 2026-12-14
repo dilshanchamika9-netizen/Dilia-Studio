@@ -52,6 +52,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await dock.click('#dock button[data-go=home]'); await sleep(1200);
   await ea.evaluate(({ app }, p) => app.emit('second-instance', {}, ['Dilia PDF.exe', p]), path.join(D, 'ten.pdf'));
   const r = await find(/\/pdf-reader\//); ck('opening a PDF from Home goes to the PDF workspace', !!r);
+  if (r) { await r.waitForFunction(() => __reader.tabs.some(t => t.name === 'ten.pdf'), null, { timeout: 30000 }).catch(() => {}); await sleep(500); const ti = await ea.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].getTitle()); ck('window title follows the open file', /ten\.pdf - Dilia PDF/.test(ti), ti); }
   if (r) { await r.waitForFunction(() => window.__reader && __reader.tabs.some(t => t.name === 'ten.pdf'), null, { timeout: 30000 }).then(() => ck('the PDF is open in a tab', true), () => ck('the PDF is open in a tab', false)); }
   // unsaved changes: leaving the PDF workspace through the side bar asks first
   if (r) {
