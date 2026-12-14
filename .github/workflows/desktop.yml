@@ -40,6 +40,7 @@ jobs:
           $code = $LASTEXITCODE
           $out | Where-Object { "$_" -match '^(PASS|FAIL|CRASH|FAILS|ERRS)' } | Add-Content $env:REPORT
           if ($code) { $out | Select-Object -Last 40 | Add-Content $env:REPORT; exit $code }
+          Get-Process electron, DiliaPDF -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep -Seconds 3   # nothing left over from the first test
           node test/shell-test.js 2>&1 | Tee-Object -Variable out | Out-Host
           $code = $LASTEXITCODE
           $out | Where-Object { "$_" -match '^(PASS|FAIL|CRASH|FAILS|ERRS)' } | Add-Content $env:REPORT
