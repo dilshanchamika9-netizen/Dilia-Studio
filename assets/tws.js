@@ -90,7 +90,22 @@
   const items = new Map();                            // id -> [{name, size, blob, kind, at}]
   const lastResult = new Map();                       // id -> {blob, name} | {text}
   const note = (id, it) => { const a = items.get(id) || []; a.unshift(it); items.set(id, a.slice(0, 4)); if (id === st.active) drawFlow(); };
+  /* ---------- photo basket: photos chosen in one image tool follow you into the next image tool ---------- */
+  let basket = [], feeding = false;
+  const isImgKit = id => { const g = kitOf(id); return !!g && g.id === 'image'; };
+  const isPhoto = f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|avif|tiff?|heic|ico|svg)$/i.test(f.name);
+  async function feedBasket(id) {
+    if (!basket.length || !isImgKit(id)) return;
+    const p = panes.get(id); if (!p) return; if (p.ready) await p.ready;
+    const root = paneRoot(id); if (!root || p.fed === basket) return;
+    if (root.querySelector('.card.pix')) { p.fed = basket; return; }          // this tool already has its own photos
+    const pick = root.querySelector('#pick'); if (!pick) return;
+    const fs = basket.filter(f => !pick.accept || accepts(pick.accept, f)); p.fed = basket;
+    if (!fs.length) return;
+    const dt = new DataTransfer(); fs.forEach(f => dt.items.add(f)); feeding = true; try { pick.files = dt.files; pick.dispatchEvent(new Event('change', { bubbles: true })); } finally { feeding = false; }
+  }
   const watch = (id, root) => {
+    root.addEventListener('change', e => { const t = e.target; if (t && t.id === 'pick' && isImgKit(id) && t.files && t.files.length && !feeding) { const fs = [...t.files].filter(isPhoto); if (fs.length) { basket = fs; const p = panes.get(id); if (p) p.fed = basket; } } }, true);
     root.addEventListener('change', e => { const t = e.target; if (t && t.type === 'file' && t.files && t.files.length) { const fs = [...t.files]; note(id, { name: fs.length > 1 ? fs.length + ' files' : fs[0].name, size: fs.reduce((n, f) => n + f.size, 0), kind: 'in', blob: fs.length === 1 && /^image\//.test(fs[0].type) ? fs[0] : null, at: Date.now() }); } }, true);
     root.addEventListener('input', e => { const t = e.target; if (t && t.id === 'tIn') { const w = (t.value.match(/\S+/g) || []).length; items.set(id, [{ name: 'Your text', size: 0, words: w, kind: 'text', at: Date.now() }].concat((items.get(id) || []).filter(x => x.kind !== 'text'))); if (id === st.active) drawFlow(); } }, true);
   };
@@ -162,6 +177,7 @@
     document.title = id === here ? ownTitle : (p.host && p.host.title) || TOOLS[id].name + ' - Free Online | Dilia';
     if (push && location.pathname !== new URL(urlOf(id)).pathname) history.pushState({ tws: id }, '', urlOf(id));
     drawRail(); drawFlow(); drawChips();
+    feedBasket(id);
   }
   function closeTab(id) {
     const i = st.tabs.indexOf(id); if (i < 0) return;
