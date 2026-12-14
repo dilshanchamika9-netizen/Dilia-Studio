@@ -1206,7 +1206,8 @@ addEventListener('drop', async e => {
     for (const f of items.map(i => i.getAsFile()).filter(Boolean)) { let reg = null; try { reg = await DESK.dropped(f); } catch (x) { reg = null; } list.push({ file: f, handle: reg ? deskHandle(reg.id, reg.name) : null }); }
     openFiles(list); return;
   }
-  for (const it of items) { let h = null; try { if (it.getAsFileSystemHandle) { h = await it.getAsFileSystemHandle(); if (h && h.kind !== 'file') h = null; } } catch (x) { h = null; } const f = it.getAsFile(); if (f) list.push({ file: f, handle: h }); }
+  const got = items.map(it => ({ f: it.getAsFile(), hp: it.getAsFileSystemHandle ? it.getAsFileSystemHandle() : null }));   // read every item NOW: the browser empties the drop after the first await
+  for (const g of got) { let h = null; try { if (g.hp) { h = await g.hp; if (h && h.kind !== 'file') h = null; } } catch (x) { h = null; } if (g.f) list.push({ file: g.f, handle: h }); }
   openFiles(list);
 });
 if (!DESK && window.DiliaWarm && /^(edit|annotate|forms|sign|add|redact)$/.test(WS.tool || '')) DiliaWarm.run(true);
