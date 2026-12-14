@@ -75,6 +75,42 @@
     new MutationObserver(soon).observe(document.body, { subtree: true, childList: true, characterData: true });
     draw();
   })();
+  /* ---------- QR tools: eyebrow, segmented choices, style and colour presets; the code card on the right (CSS) ---------- */
+  (() => {
+    const root = document.documentElement, card = document.querySelector('.qr.wrap .qcard'); if (!card || !document.body.hasAttribute('data-tws')) return;
+    root.classList.add('uqr');
+    const fire = el => { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
+    const seg = (sel, wrap, label) => { if (!sel || sel.options.length > 4 || wrap.querySelector('.usegs')) return; wrap.classList.add('useg');
+      const g = document.createElement('div'); g.className = 'usegs'; g.setAttribute('role', 'group'); g.setAttribute('aria-label', label || 'Choice');
+      const mark = () => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === sel.value ? 'true' : 'false'));
+      [...sel.options].forEach(o => { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = o.value; b.textContent = o.textContent.replace(/ \/ WPA3$/, '');
+        b.addEventListener('click', () => { sel.value = o.value; fire(sel); mark(); }); g.append(b); });
+      sel.after(g); sel.addEventListener('change', mark); mark(); };
+    const head = document.querySelector('.ws-head > div'), h1 = head && head.querySelector('h1');
+    const eye = () => { if (!head || head.querySelector('.ueye')) return; const e = document.createElement('p'); e.className = 'ueye'; e.textContent = 'QR · ' + (h1 ? h1.textContent.replace(/\s*QR code( generator)?\s*$/i, '').trim() || 'Code' : 'Code'); head.prepend(e); };
+    const style = () => {
+      const fields = document.getElementById('qfields'); if (!fields) return;
+      fields.querySelectorAll('.qf').forEach(f => { const s2 = f.querySelector(':scope > select'); if (s2) seg(s2, f, (f.querySelector('.lbl') || {}).textContent); });
+      const dot = document.getElementById('qDot'), c1 = document.getElementById('qC1'), c2 = document.getElementById('qC2'), gr = document.getElementById('qGrad'), des = document.getElementById('qdesign');
+      if (!des || document.querySelector('.ustyle')) return;
+      const box = document.createElement('div'); box.className = 'ustyle';
+      if (dot) { const w = document.createElement('div'); w.innerHTML = '<p class="lbl">Style</p>'; const h = document.createElement('div'); h.className = 'uchips'; h.setAttribute('role', 'group'); h.setAttribute('aria-label', 'Dot style');
+        const order = ['dot', 'square', 'round'], name = { dot: 'Dots', square: 'Squares', round: 'Rounded' };
+        const mark = () => h.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === dot.value ? 'true' : 'false'));
+        order.filter(v => [...dot.options].some(o => o.value === v)).forEach(v => { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = name[v]; b.addEventListener('click', () => { dot.value = v; fire(dot); mark(); }); h.append(b); });
+        dot.addEventListener('change', mark); mark(); w.append(h); box.append(w); }
+      if (c1) { const w = document.createElement('div'); w.innerHTML = '<p class="lbl">Colour</p>'; const h = document.createElement('div'); h.className = 'sw'; h.setAttribute('role', 'group'); h.setAttribute('aria-label', 'Code colour');
+        const P = [['Magenta to blue', '#e5007d', '#009fe3', true], ['Ink', '#0b1220', null, false], ['Magenta', '#e5007d', null, false], ['Blue', '#009fe3', null, false]].filter(p => !p[3] || (gr && c2));
+        const mark = () => h.querySelectorAll('button').forEach(b => { const p = P[+b.dataset.i]; const on = c1.value.toLowerCase() === p[1] && (p[3] ? gr.checked && c2.value.toLowerCase() === p[2] : !(gr && gr.checked)); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+        P.forEach((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.i = i; b.title = p[0]; b.setAttribute('aria-label', p[0]); b.style.background = p[3] ? `linear-gradient(135deg,${p[1]},#7a5cff,${p[2]})` : p[1];
+          b.addEventListener('click', () => { c1.value = p[1]; fire(c1); if (gr) { if (gr.checked !== !!p[3]) { gr.checked = !!p[3]; fire(gr); } if (p[3]) { c2.value = p[2]; fire(c2); } } mark(); }); h.append(b); });
+        [c1, c2, gr].forEach(x => x && x.addEventListener('change', mark)); mark(); w.append(h); box.append(w); }
+      des.before(box);
+    };
+    const all = () => { eye(); style(); };
+    new MutationObserver(() => all()).observe(card, { childList: true, subtree: true });
+    all();
+  })();
   const app = document.getElementById('rd'); if (!app) return;
   const R = () => window.__reader, $ = s => app.querySelector(s);
   const svg = d => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';

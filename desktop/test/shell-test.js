@@ -146,6 +146,21 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     ck('after saving: before/after split in the preview, no pop-up left open', after.split && after.chips.length === 2 && /Before/.test(after.chips[0]) && /After/.test(after.chips[1]) && !after.modal, after);
     ck('after saving: totals before and after', /Total before\s*\S/.test(after.rows) && !/Total after-/.test(after.rows.replace(/\s/g, '')), after.rows);
   }
+  // QR screen (v2 mockup): segmented choices, style and colour presets drive the tool; the code card on the right
+  {
+    let c = await content(); await c.evaluate(() => { location.href = '/wifi-qr-code-generator/'; }); await sleep(3000); c = await content();
+    await c.waitForSelector('#qf-s', { timeout: 20000 }).catch(() => {});
+    await c.fill('#qf-s', 'Cafe Guest'); await c.fill('#qf-pw', 'sample-password-123'); await sleep(1200);
+    ck('QR tool page marks QR in the side bar and title bar', await dock.evaluate(() => document.querySelector('#dock button[data-go=qr]').getAttribute('aria-current')) === 'page' && await top.evaluate(() => document.getElementById('area').textContent) === 'QR');
+    const q = await c.evaluate(() => { const side = document.querySelector('.qside').getBoundingClientRect(); return { uqr: document.documentElement.classList.contains('uqr'), eye: (document.querySelector('.ueye') || {}).textContent, seg: document.querySelectorAll('.useg .usegs button').length, code: !!document.querySelector('#qprev img'), right: side.right > innerWidth - 30 && side.height >= innerHeight - 2 }; });
+    ck('QR: eyebrow, segmented security, code card on the right', q.uqr && /QR · Wi-Fi/i.test(q.eye) && q.seg >= 3 && q.code && q.right, q);
+    await c.click('.useg .usegs button[data-v=WEP]'); await sleep(300);
+    ck('segmented security sets the tool (WEP)', await c.evaluate(() => document.getElementById('qf-sec').value) === 'WEP');
+    await c.click('.ustyle .uchips button[data-v=round]'); await sleep(300);
+    ck('style buttons set the dot shape (Rounded)', await c.evaluate(() => document.getElementById('qDot').value) === 'round');
+    await c.click('.ustyle .sw button[aria-label=Magenta]'); await sleep(1500);
+    ck('colour presets set the code colour (Magenta) and the code redraws', await c.evaluate(() => document.getElementById('qC1').value.toLowerCase() === '#e5007d' && !!document.querySelector('#qprev img')));
+  }
   const real = errs.filter(e => !/example\.com/.test(e)); ck('no page errors', !real.length, real.slice(0, 4));
   await ea.evaluate(({ dialog }) => { dialog.showMessageBoxSync = () => 0; });
   await Promise.race([ea.close().catch(() => {}), sleep(5000)]);

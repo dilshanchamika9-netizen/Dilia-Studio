@@ -298,3 +298,43 @@ html.dapp.uimg .side .optfield.uchipd>select{display:none}
 html.dapp.uimg .side .optfield.ugot{order:-2}html.dapp.uimg .side .optfield.uchipd{order:-1}
 html.dapp.uimg .side .twfoot.on{order:4;flex-wrap:wrap;margin:0!important}
 html.dapp.uimg .side .twfoot .h{margin-left:0;width:100%}
+
+/* QR tools (v2 mockup): form in the middle, the code as a big card on the right with the downloads under it */
+html.dapp.uqr .twpane{padding:28px 530px 40px 124px!important;max-width:none!important;margin:0!important}
+html.dapp.uqr .ws-page{padding:0!important}
+html.dapp.uqr .ws-head{margin:0 0 18px!important;padding:0!important;max-width:560px!important;width:auto!important}
+html.dapp.uqr .ws-head .ueye{margin:0 0 8px;font-family:var(--ui-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ui-cyan)}
+html.dapp.uqr .ws-head h1{margin:0!important;font:800 34px/1.1 var(--font)!important;font-stretch:118%!important;letter-spacing:-.03em;color:var(--ui-ink)!important}
+html.dapp.uqr .ws-head .lead{margin-top:8px;font-size:14px;color:var(--ui-muted)}
+html.dapp.uqr .qr.wrap{display:block!important;max-width:560px!important;width:auto!important;margin:0!important;padding:0!important}
+html.dapp.uqr .qcard{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
+html.dapp.uqr .qcard .lbl,html.dapp.uqr .ustyle .lbl{font-family:var(--ui-mono)!important;font-size:10px!important;font-weight:400!important;letter-spacing:.1em;text-transform:uppercase;color:var(--ui-muted)!important;margin-bottom:8px!important}
+html.dapp.uqr .qcard input[type=text],html.dapp.uqr .qcard input[type=url],html.dapp.uqr .qcard input[type=tel],html.dapp.uqr .qcard input[type=email],html.dapp.uqr .qcard input[type=password],html.dapp.uqr .qcard input[type=number],html.dapp.uqr .qcard textarea,html.dapp.uqr .qcard select{height:50px;border-radius:12px!important;background:var(--ui-surface)!important;border:1px solid var(--ui-line)!important;color:var(--ui-ink)!important;font-size:15px!important;padding:0 16px!important}
+html.dapp.uqr .qcard textarea{height:auto;padding:12px 16px!important}
+html.dapp.uqr .qcard input:focus,html.dapp.uqr .qcard textarea:focus,html.dapp.uqr .qcard select:focus{outline:2px solid var(--ui-cyan)!important;outline-offset:1px}
+html.dapp.uqr .qf{margin-bottom:16px}
+html.dapp.uqr .qf.useg>select{display:none}
+html.dapp .useg .usegs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:4px;border-radius:14px;background:var(--ui-hover);border:1px solid var(--ui-line)}
+html.dapp .useg .usegs button{all:unset;box-sizing:border-box;cursor:pointer;height:38px;border-radius:10px;text-align:center;font:400 14px/38px var(--font);color:var(--ui-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
+html.dapp .useg .usegs button[aria-pressed=true]{background:var(--ui-surface);color:var(--ui-ink);font-weight:700;box-shadow:0 0 0 1px var(--ui-line2)}
+html.dapp .useg .usegs button:focus-visible{outline:2px solid var(--ui-cyan);outline-offset:1px}
+html.dapp .ustyle{display:flex;gap:28px;flex-wrap:wrap;margin:6px 0 22px}
+html.dapp .ustyle .sw{display:flex;gap:12px}
+html.dapp .ustyle .sw button{all:unset;box-sizing:border-box;cursor:pointer;width:34px;height:34px;border-radius:50%;box-shadow:0 0 0 1px var(--ui-line2)}
+html.dapp .ustyle .sw button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ui-bg),0 0 0 4px var(--ui-ink)}
+html.dapp .ustyle .sw button:focus-visible{outline:2px solid var(--ui-cyan);outline-offset:4px}
+html.dapp.uqr .qd{border-top:1px solid var(--ui-line)!important;padding:4px 0!important}
+html.dapp.uqr .qd summary{font:600 14px/1 var(--font);color:var(--ui-text)}
+/* the code card on the right */
+html.dapp.uqr .qside{position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;width:490px!important;height:100vh!important;max-height:100vh!important;transform:none!important;margin:0!important;padding:0!important;border-left:1px solid var(--ui-line);background-color:var(--ui-bg);background-image:linear-gradient(var(--ui-grid) 1px,transparent 1px),linear-gradient(90deg,var(--ui-grid) 1px,transparent 1px),radial-gradient(500px 400px at 50% 40%,rgba(122,92,255,.14),transparent 70%);background-size:32px 32px,32px 32px,auto;overflow:auto;z-index:20}
+html.dapp.uqr .qbox{min-height:100%;height:auto!important;max-height:none!important;box-sizing:border-box;display:flex!important;flex-direction:column;justify-content:center;gap:16px;padding:40px 60px!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;position:static!important}
+html.dapp.uqr .qprev{order:0;width:100%;aspect-ratio:1/1.08;height:auto!important;min-height:0!important;background:#fff!important;border-radius:26px!important;padding:28px!important;box-sizing:border-box;box-shadow:0 30px 80px rgba(11,18,32,.16),0 0 120px var(--ui-glow)!important;display:flex;align-items:center;justify-content:center;border:0!important}
+html.dapp.uqr .qprev img,html.dapp.uqr .qprev canvas,html.dapp.uqr .qprev svg{width:100%!important;height:auto!important;max-width:100%!important;max-height:100%!important;display:block;object-fit:contain}
+html.dapp.uqr .qprev .qempty{color:#5b6475;text-align:center}
+html.dapp.uqr .qdl{order:1;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 0!important}
+html.dapp.uqr .qdl .btn.go{order:9;grid-column:1/-1;height:46px!important;border-radius:23px!important;background:var(--ui-mag)!important;color:#fff!important;border:0!important;font:700 15px/1 var(--font)!important;box-shadow:0 8px 24px rgba(229,0,125,.35)!important}
+html.dapp.uqr .qdl .btn.go:disabled,html.dapp.uqr .qdl .btn.go[aria-disabled=true]{background:var(--ui-surface)!important;color:var(--ui-muted)!important;box-shadow:none!important}
+html.dapp.uqr .qdl .btn.ghost{height:42px!important;border-radius:21px!important;background:transparent!important;border:1px solid var(--ui-line2)!important;color:var(--ui-text)!important;font:600 14px/1 var(--font)!important;width:auto!important}
+html.dapp.uqr .qside .field{order:2;margin:0!important}
+html.dapp.uqr .qside .field .name,html.dapp.uqr .qside .field input{background:var(--ui-float)!important}
+html.dapp.uqr .qstat{order:3;text-align:center;color:var(--ui-muted);font-size:12.5px}
