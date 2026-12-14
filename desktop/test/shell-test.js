@@ -15,6 +15,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const find = async (re, ms = 20000) => { for (let t = 0; t < ms / 250; t++) { const w = ea.windows().find(x => re.test(x.url())); if (w) return w; await sleep(250); } return null; };
   const content = async () => ea.windows().find(x => /^dilia:\/\/app\/(?!app\/dock\.html)/.test(x.url()));
   const dock = await find(/\/app\/dock\.html$/); let w = await find(/\/app\/home\.html$/);
+  if (dock) await dock.waitForSelector('#dock button[data-go=settings]', { timeout: 20000 }).catch(() => {});   // the page address is known before its content is
+  if (w) await w.waitForSelector('#q', { timeout: 20000 }).catch(() => {});
   ck('opens on Home (no file given)', !!w);
   ck('side bar page is there', !!dock);
   for (const p of [w, dock]) p && p.on('pageerror', e => errs.push(String(e)));
