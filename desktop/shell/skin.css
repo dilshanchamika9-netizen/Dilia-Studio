@@ -31,7 +31,8 @@ html.dapp .uundo:focus-visible{outline:2px solid var(--ui-cyan);outline-offset:2
 html.dapp .rd.focus[data-state=start] .uundo{display:none}
 /* tabs: only shown when more than one PDF is open; + stays */
 html.dapp .rfbar .rtop{flex:0 1 auto;margin-left:6px}
-html.dapp .rfbar .rtabs{gap:4px}
+html.dapp .rfbar .rtabs{gap:4px;overflow-x:auto;scrollbar-width:none;max-width:min(520px,40vw)}
+html.dapp .rfbar .rtabs::-webkit-scrollbar{display:none}
 html.dapp .rfbar .rtab{height:30px;border-radius:15px;padding:0 6px 0 12px;font:500 12.5px/30px var(--font);color:var(--ui-muted);background:transparent;border:1px solid var(--ui-line)}
 html.dapp .rfbar .rtab[aria-selected=true]{background:var(--ui-surface);color:var(--ui-ink);border-color:transparent;font-weight:600}
 html.dapp .rfbar .rtab:hover{background:var(--ui-hover)}
