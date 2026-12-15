@@ -169,6 +169,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const hq = await c.evaluate(async () => { const P = document.querySelector('.twpane[data-tool=qrurl]'), im = P.querySelector('#qprev img'), t = im ? await (await fetch(im.src)).text() : ''; return { style: !!P.querySelector('.ustyle'), logo: /<image /.test(t), grad: /linearGradient/.test(t), stat: (P.querySelector('#qstat') || {}).textContent }; });
     ck('QR in the hub: styled screen, gradient and Dilia logo by default, code scans', hq.style && hq.logo && hq.grad && /passed/i.test(hq.stat || ''), hq);
   }
+  // title bar search = the one search: opens right under it and finds every tool (Calc, Text ...), not only PDF ones
+  {
+    let c = await content(); await c.evaluate(() => { location.href = '/pdf-reader/'; }); await sleep(3000); c = await content();
+    const top = ea.windows().find(w => /\/app\/top\.html/.test(w.url()));
+    await top.click('#search'); await sleep(700); await c.keyboard.type('gratu', { delay: 50 }); await sleep(600);
+    const g = await c.evaluate(() => { const b = document.querySelector('.rcmd').getBoundingClientRect(); return { items: [...document.querySelectorAll('.rcmdi')].map(x => x.textContent), left: Math.round(b.left + b.width / 2), vw: innerWidth }; });
+    ck('title bar search finds a Calc tool from the PDF page, centred under the title bar box', g.items.some(t => /gratuity/i.test(t)) && Math.abs(g.left - (g.vw / 2 - 44)) < 6, g);
+    await c.keyboard.press('Escape'); await sleep(300);
+  }
   // theme switch in the title bar changes every page, like the website
   {
     const top = ea.windows().find(w => /\/app\/top\.html/.test(w.url())); const c = await content();

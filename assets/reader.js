@@ -1395,6 +1395,11 @@ function drawDeck() {
 function cmdItems() {
   const out = [];
   APPTOOLS.forEach(([g, ids]) => ids.filter(toolOk).forEach(id => out.push({ name: TOOLDEF[id].name, sub: g, words: (TOOLDEF[id].name + ' ' + (TOOLDEF[id].desc || '') + ' ' + id).toLowerCase(), tool: id })));
+  if (!cmd.dataset.pin && window.DILIA_TOOLS && window.diliaUrl) {        // every other tool of the site too (Calc, Text, QR, Image ...): one search for everything
+    const have = new Set(out.filter(x => x.tool).map(x => x.tool));
+    window.DILIA_TOOLS.forEach(([g, list]) => list.forEach(t => { if (!t.ready || have.has(t.id)) return;
+      out.push({ name: t.name, sub: g, words: (t.name + ' ' + (t.desc || '') + ' ' + t.id + ' ' + t.slug + ' ' + g).toLowerCase(), href: diliaUrl(t) }); }));
+  }
   if (!cmd.dataset.pin) MENU.forEach(([g, items]) => items.forEach(([label, key, fn, need]) => { if (/\.\.\.$/.test(label) && /Edit, sign/.test(label)) return; out.push({ name: label === 'Save' ? saveWord(T) : label.replace(/\.\.\.$/, ''), sub: g, key, words: (label + ' ' + g).toLowerCase(), fn, need }); }));
   return out;
 }
@@ -1416,6 +1421,7 @@ function runCmd(i) {
   const r = cmdRes[i]; if (!r) return; const pin = !!cmd.dataset.pin; cmd.value = ''; hideCmd(); cmd.blur();
   if (pin) { if (r.tool) togglePin(r.tool); return; }
   if (r.tool) { if (!T) { toast('Open a PDF first.'); return; } openTool(r.tool); return; }
+  if (r.href) { location.href = r.href; return; }
   if (r.need && !T) { toast('Open a PDF first.'); return; }
   setTimeout(() => { try { r.fn(); } catch (e) { toast('That did not work. Try again.', true); } }, 0);
 }

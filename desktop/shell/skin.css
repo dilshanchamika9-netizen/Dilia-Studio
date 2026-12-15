@@ -44,7 +44,7 @@ html.dapp .rfbar .rtab:hover{background:var(--ui-hover)}
 html.dapp .rfbar .rnew{width:30px;height:30px;border-radius:15px;color:var(--ui-muted);background:transparent;font-size:18px}
 html.dapp .rfbar .rnew:hover{background:var(--ui-hover);color:var(--ui-ink)}
 /* search: invisible until Ctrl K (title bar search) opens it as a drop-down */
-html.dapp .rfbar .rcmd{position:absolute;left:50%;top:6px;transform:translateX(-50%);width:min(560px,70%);height:44px;opacity:0;pointer-events:none;z-index:90;background:var(--ui-float);border:1.5px solid transparent;border-radius:22px;box-shadow:var(--ui-shadow)}
+html.dapp .rfbar .rcmd{position:fixed;left:calc(50vw - 44px);top:8px;transform:translateX(-50%);width:min(420px,calc(100vw - 432px));min-width:220px;height:36px;opacity:0;pointer-events:none;z-index:90;background:var(--ui-float);border:1.5px solid transparent;border-radius:22px;box-shadow:var(--ui-shadow)}
 html.dapp .rfbar .rcmd:focus-within{opacity:1;pointer-events:auto;border-color:var(--ui-cyan)}
 html.dapp .rfbar .rcmd input{color:var(--ui-ink)}
 html.dapp .rfbar .rdst{display:none}
