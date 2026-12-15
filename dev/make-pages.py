@@ -177,7 +177,7 @@ TOOLS = [
  dict(id='pdf2img', name='PDF to images', crumb='PDF to images', kind='pdf', engine='ptool',
       lead='Save pages as PNG or JPG pictures. One page gives one image, several pages come in one ZIP.',
       drop='Drop a PDF here', acts=[btn('all', 'All'), btn('odd', 'Odd'), btn('even', 'Even'), btn('none', 'None')],
-      opt=OPT_IMGOUT, ext='zip', defname='images', field='File name', s1='Pages in', l2='Selected', l3='Images out', go='Save as images'),
+      opt=OPT_IMGOUT, ext='zip', defname='images', field='File name', s1='Pages in', l2='Selected', l3='Images out', go='Convert to images'),
 
  dict(id='watermark', name='Watermark', crumb='Watermark', kind='pdf', engine='ptool',
       lead='Stamp text across every page. The preview on each page shows the result before you save.',
@@ -269,12 +269,12 @@ TOOLS = [
  dict(id='text', name='PDF to text', crumb='PDF to text', kind='pdf', engine='ptool',
       lead='Copy out all the text as a plain .txt file. For a scanned PDF, run Recognise text (OCR) first.',
       drop='Drop a PDF here', acts=[btn('all', 'All'), btn('odd', 'Odd'), btn('even', 'Even'), btn('none', 'None')],
-      opt=OPT_TEXT, ext='txt', defname='text', field='File name', s1='Pages in', l2='Selected', l3='Pages out', go='Save as text'),
+      opt=OPT_TEXT, ext='txt', defname='text', field='File name', s1='Pages in', l2='Selected', l3='Pages out', go='Convert to text'),
 
  dict(id='table', name='PDF to Excel', crumb='PDF to Excel', kind='pdf', engine='ptool',
       lead='Pull tables out of a PDF into an Excel or CSV file. This is best effort: it rebuilds columns from where the text sits, so check the result.',
       drop='Drop a PDF here', acts=[btn('all', 'All'), btn('odd', 'Odd'), btn('even', 'Even'), btn('none', 'None')],
-      opt=OPT_TABLE, ext='xlsx', defname='tables', field='File name', s1='Pages in', l2='Selected', l3='Format', go='Save tables'),
+      opt=OPT_TABLE, ext='xlsx', defname='tables', field='File name', s1='Pages in', l2='Selected', l3='Format', go='Convert to Excel'),
 
  dict(id='pdf2word', mode='word', name='PDF to Word', crumb='PDF to Word', kind='pdf', engine='ptool', extra=['assets/office.js'],
       lead='Turn a PDF into a Word file you can edit. This is best effort: text and simple tables are rebuilt, while pictures, colours and exact layout are not. Scanned pages need Recognise text (OCR) first.',
@@ -287,7 +287,7 @@ TOOLS = [
  dict(id='pdf2png', mode='pdf2img', name='PDF to PNG', crumb='PDF to PNG', kind='pdf', engine='ptool',
       lead='Save PDF pages as sharp PNG pictures. One page gives one image, several pages come in one ZIP.',
       drop='Drop a PDF here', acts=[btn('all', 'All'), btn('odd', 'Odd'), btn('even', 'Even'), btn('none', 'None')],
-      opt=OPT_IMGOUT, ext='zip', defname='images', field='File name', s1='Pages in', l2='Selected', l3='Images out', go='Save as images'),
+      opt=OPT_IMGOUT, ext='zip', defname='images', field='File name', s1='Pages in', l2='Selected', l3='Images out', go='Convert to images'),
  dict(id='ai2pdf', name='AI to PDF', crumb='AI to PDF', kind='ai', engine='ai2pdf', line='Convert', accept='.ai,application/illustrator,application/postscript,application/pdf',
       lead='Turn Adobe Illustrator (.ai) files into PDF. Vectors stay sharp and each artboard becomes a page. It works for files saved with "Create PDF Compatible File" (on by default in Illustrator).',
       drop='Drop Illustrator (.ai) files here', acts=[], opt='', ext='pdf', defname='artwork', field='File name', s1='Files', l2='Pages', l3='Size in', go='Create PDF', side='Your PDF'),
@@ -362,7 +362,7 @@ PIX = [
  pxdict('pxtarget', 'Compress image to a size', 'Compress to size', 'compress', dd('outFmt', 'Save as', [('same', 'Same as the original'), ('jpg', 'JPG'), ('webp', 'WebP')]) + qsl() + numf('tgt', 'Keep each under', 200, 5, 100000, 10, 'KB') + dd('cScale', 'Size', [(100, 'Keep pixels'), (50, '50%')]), 'Get each image under a size you set, such as 200 KB for a form.', go='Compress and download'),
  pxdict('pxresize', 'Resize image', 'Resize image', 'resize', PX_RESIZE, 'Change the size in pixels or percent. Social media presets included.', go='Resize and download'),
  pxdict('pxcrop', 'Crop image', 'Crop image', 'crop', PX_CROP, 'Cut a picture to a box or shape. Set pixels by hand or drag.', go='Crop and download'),
- pxdict('pxrotate', 'Rotate and flip image', 'Rotate and flip', 'rotate', PX_ROTATE, 'Turn photos upright or mirror them.', go='Save and download'),
+ pxdict('pxrotate', 'Rotate and flip image', 'Rotate and flip', 'rotate', PX_ROTATE, 'Turn photos upright or mirror them.', go='Rotate and download'),
  pxdict('pxconvert', 'Convert image', 'Convert image', 'convert', dd('outFmt', 'Convert to', FMT_CONV) + PX_CONVERT, 'Change JPG, PNG, WebP, GIF, BMP, TIFF, AVIF, SVG or HEIC into another type.', go='Convert and download'),
  pxdict('pxheic', 'HEIC to JPG', 'HEIC to JPG', 'convert', hid('outFmt', 'jpg') + PX_CONVERT, 'Turn iPhone HEIC photos into JPG that opens everywhere.', go='Convert and download', accept='.heic,.heif,image/heic,image/heif', drop='Drop HEIC photos here', out='jpg'),
  pxdict('pxheicpng', 'HEIC to PNG', 'HEIC to PNG', 'convert', hid('q', 90), 'Turn iPhone HEIC photos into PNG.', go='Convert and download', accept='.heic,.heif,image/heic,image/heif', drop='Drop HEIC photos here', out='png'),
@@ -372,7 +372,7 @@ PIX = [
  pxdict('pxwebp2png', 'WebP to PNG', 'WebP to PNG', 'convert', hid('q', 90), 'Turn WebP images into PNG.', go='Convert and download', accept='image/webp,.webp', drop='Drop WebP files here', out='png'),
  pxdict('pxjpg2webp', 'JPG to WebP', 'JPG to WebP', 'convert', PX_CONVERT, 'Turn JPG photos into smaller WebP files.', go='Convert and download', accept='image/jpeg,.jpg,.jpeg', drop='Drop JPG photos here', out='webp'),
  pxdict('pxavif', 'Convert to AVIF', 'Convert to AVIF', 'convert', PX_CONVERT, 'Make AVIF files, usually the smallest. First use loads a codec of 3.5 MB.', go='Convert and download', out='avif'),
- pxdict('pxico', 'Image to ICO', 'Image to ICO', 'convert', hid('q', 90) + '<p class="tip wide">Makes an icon file with 16 to 256 px sizes inside.</p>', 'Turn a picture into a favicon or app icon.', go='Make icon', out='ico'),
+ pxdict('pxico', 'Image to ICO', 'Image to ICO', 'convert', hid('q', 90) + '<p class="tip wide">Makes an icon file with 16 to 256 px sizes inside.</p>', 'Turn a picture into a favicon or app icon.', go='Convert to ICO', out='ico'),
  pxdict('pxbmp', 'Image to BMP', 'Image to BMP', 'convert', hid('q', 90), 'Save pictures as BMP.', go='Convert and download', out='bmp'),
  pxdict('pxtiff', 'Image to TIFF', 'Image to TIFF', 'convert', hid('q', 90), 'Save pictures as TIFF.', go='Convert and download', out='tiff'),
  pxdict('pxgifpng', 'GIF to PNG', 'GIF to PNG', 'convert', hid('q', 90), 'Save the first frame of a GIF as PNG.', go='Convert and download', accept='image/gif,.gif', drop='Drop GIF files here', out='png'),
@@ -419,7 +419,7 @@ def page(t):
     opt = f'<div class="optbar">{t["opt"]}</div>' if t['opt'] else ''
     if ai: opt = '<p class="err" id="err" role="alert" hidden></p>'
     side = t.get('side') or {'text': 'Your text file', 'table': 'Your spreadsheet', 'split': 'Your new files', 'pdf2img': 'Your new files', 'pdf2png': 'Your new files'}.get(t['id'], 'Your new PDF')
-    go_label = t.get('go', {'delete': 'Delete pages and download', 'extract': 'Extract and download', 'rotate': 'Save rotated PDF', 'reorder': 'Save new order'}.get(t['id'], 'Download'))
+    go_label = t.get('go', {'delete': 'Delete pages and download', 'extract': 'Extract and download', 'rotate': 'Rotate and download', 'reorder': 'Reorder and download'}.get(t['id'], 'Download'))
     body_attr = (f' data-tool="{t["tool"]}" data-out="{t["out"]}"' if pix else f' data-tool="{mode}"') if (pix or not img) else ''
     qp = ''.join(f'<script src="{u}"></script>' for u in t.get('extra', []))
     title = f'{t["name"]} - Free Online | Dilia {brand}'

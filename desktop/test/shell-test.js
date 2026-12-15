@@ -168,6 +168,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     ck('QR tool page marks QR in the side bar and title bar', await dock.evaluate(() => document.querySelector('#dock button[data-go=qr]').getAttribute('aria-current')) === 'page' && await top.evaluate(() => document.getElementById('area').textContent) === 'QR');
     const q = await c.evaluate(() => { const side = document.querySelector('.qside').getBoundingClientRect(); return { uqr: document.documentElement.classList.contains('uqr'), eye: (document.querySelector('.ueye') || {}).textContent, seg: document.querySelectorAll('.useg .usegs button').length, code: !!document.querySelector('#qprev img'), right: side.right > innerWidth - 30 && side.height >= innerHeight - 2 }; });
     ck('QR: eyebrow, segmented security, code card on the right', q.uqr && /QR · Wi-Fi/i.test(q.eye) && q.seg >= 3 && q.code && q.right, q);
+    const lg = await c.evaluate(async () => { const im = document.querySelector('#qprev img'); const t = await (await fetch(im.src)).text(); return { logo: /<image /.test(t) && /dilia-mark|data:image\/svg/.test(t), stat: (document.getElementById('qstat') || {}).textContent }; });
+    ck('QR: the Dilia logo is in the middle by default and the code still scans', lg.logo && /passed/i.test(lg.stat || ''), lg);
     await c.click('.useg .usegs button[data-v=WEP]'); await sleep(300);
     ck('segmented security sets the tool (WEP)', await c.evaluate(() => document.getElementById('qf-sec').value) === 'WEP');
     await c.click('.ustyle .uchips button[data-v=round]'); await sleep(300);

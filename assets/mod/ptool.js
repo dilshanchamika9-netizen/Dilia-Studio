@@ -10,8 +10,8 @@ const MODE = document.body.dataset.tool;
 const CFG = {
   delete:  { suffix: '',    fallback: 'edited',    l2: 'Deleting',  l3: 'Pages out', verb: 'Delete pages and download' },
   extract: { suffix: '',   fallback: 'extract',   l2: 'Selected',  l3: 'Pages out', verb: 'Extract and download' },
-  rotate:  { suffix: '',   fallback: 'rotated',   l2: 'Rotated',   l3: 'Size in',   verb: 'Save rotated PDF' },
-  reorder: { suffix: '', fallback: 'reordered', l2: 'Moved',     l3: 'Size in',   verb: 'Save new order' },
+  rotate:  { suffix: '',   fallback: 'rotated',   l2: 'Rotated',   l3: 'Size in',   verb: 'Rotate and download' },
+  reorder: { suffix: '', fallback: 'reordered', l2: 'Moved',     l3: 'Size in',   verb: 'Reorder and download' },
   split:   { suffix: '',     fallback: 'split',     l2: 'Files out', l3: 'Size in',   verb: 'Split and download' },
   watermark: { suffix: '', fallback: 'watermark', l2: 'Marked', l3: 'Size in', verb: 'Add watermark and download' },
   number:  { suffix: '', fallback: 'numbered', l2: 'Numbered', l3: 'Size in', verb: 'Add numbers and download' },
@@ -32,11 +32,11 @@ const CFG = {
   deskew:  { suffix: '', fallback: 'straight', l2: 'Pages', l3: 'Size in', verb: 'Straighten and download' },
   makeform: { suffix: '', fallback: 'form', l2: 'Fields', l3: 'Size in', verb: 'Create form and download' },
   crop:    { suffix: '', fallback: 'cropped', l2: 'Cropped', l3: 'Size in', verb: 'Crop and download' },
-  text:    { suffix: '', fallback: 'text', l2: 'Selected', l3: 'Pages out', verb: 'Save as text' },
-  table:   { suffix: '', fallback: 'tables', l2: 'Selected', l3: 'Format', verb: 'Save tables' },
+  text:    { suffix: '', fallback: 'text', l2: 'Selected', l3: 'Pages out', verb: 'Convert to text' },
+  table:   { suffix: '', fallback: 'tables', l2: 'Selected', l3: 'Format', verb: 'Convert to Excel' },
   word:    { suffix: '', fallback: 'document', l2: 'Selected', l3: 'Format', verb: 'Convert to Word' },
   ppt:     { suffix: '', fallback: 'slides', l2: 'Selected', l3: 'Slides out', verb: 'Convert to PowerPoint' },
-  pdf2img: { suffix: '',    fallback: 'images',    l2: 'Selected',  l3: 'Images out', verb: 'Save as images' }
+  pdf2img: { suffix: '',    fallback: 'images',    l2: 'Selected',  l3: 'Images out', verb: 'Convert to images' }
 }[MODE];
 const TOGGLE = ['delete', 'extract', 'pdf2img', 'text', 'table', 'word', 'ppt'].includes(MODE);
 const SELECT = ['extract', 'pdf2img', 'text', 'table', 'word', 'ppt'].includes(MODE);

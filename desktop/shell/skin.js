@@ -110,6 +110,10 @@
     const all = () => { eye(); style(); };
     new MutationObserver(() => all()).observe(card, { childList: true, subtree: true });
     all();
+    // the Dilia mark sits in the middle of every code by default (Remove logo clears it)
+    (async () => { const lf = document.getElementById('qLogo'); if (!lf || lf.files.length) return;
+      try { const r = await fetch('/assets/mark.svg'); if (!r.ok) return; const f = new File([await r.blob()], 'dilia-mark.svg', { type: 'image/svg+xml' });
+        const dt = new DataTransfer(); dt.items.add(f); lf.files = dt.files; lf.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) { /* the code just has no logo */ } })();
   })();
 
   /* ---------- Print screen: the page row under the preview (click a page to add or skip it) and "Print N pages" on the button ---------- */
