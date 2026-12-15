@@ -168,7 +168,7 @@ async function mkThumb(it) {
   const cache = window.__dThumbs || (window.__dThumbs = new Map()), key = it.file.name + '|' + it.file.size + '|' + it.file.lastModified;   // another tool already made this one: reuse it
   if (cache.has(key)) { it.th = cache.get(key); render(); return; }
   try {
-    const bmp = await createImageBitmap(it.file, { resizeWidth: Math.min(1400, it.w), resizeQuality: 'medium' });
+    const bmp = await createImageBitmap(it.file, { resizeWidth: Math.min(2400, it.w), resizeQuality: 'medium' });
     const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0); bmp.close && bmp.close();
     const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .85)); c.width = c.height = 0;
     if (b && items.includes(it)) { it.th = URL.createObjectURL(b); cache.set(key, it.th); render(); }

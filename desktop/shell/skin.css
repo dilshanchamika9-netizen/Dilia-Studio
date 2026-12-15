@@ -237,13 +237,15 @@ html.dapp .twgrad{background:none!important;-webkit-text-fill-color:currentColor
 /* Image tools with photos (cards): big preview, real before/after after saving, thumbnail strip; settings panel on the right */
 html.dapp.uimg,html.dapp.uimg body{overflow:hidden!important}
 html.dapp.uimg .twmain,html.dapp.uimg .twbody{padding-top:0!important;margin-top:0!important}
-html.dapp.uimg .twpane{padding:24px 384px 16px 124px!important;max-width:none!important;margin:0!important}
+html.dapp.uimg .twpane{padding:20px 344px 16px 20px!important;max-width:none!important;margin:0!important}
 html.dapp.uimg .ws-page{padding:0!important}
 html.dapp.uimg .ws-head{margin:0 0 16px!important;padding:0!important;max-width:none!important;width:auto!important}
 html.dapp.uimg .ws-head>div{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
 html.dapp.uimg .ws-head h1{order:1;width:100%;margin:0!important;font:800 34px/1.1 var(--font)!important;font-stretch:118%!important;letter-spacing:-.03em;color:var(--ui-ink)!important}
 html.dapp.uimg .ws-head .ueye{order:0;width:100%;margin:0 0 6px;font-family:var(--ui-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ui-cyan)}
 html.dapp.uimg .ws-head .lead{display:none}
+html.dapp.uimg .ws-head h1,html.dapp.uimg .ws-head .ueye{display:none!important}
+html.dapp.uimg .ws-head{margin:0 0 8px!important}
 html.dapp.uimg .ws-head{position:relative}
 html.dapp.uimg .ws.wrap{display:block!important;max-width:none!important;width:auto!important;margin:0!important;padding:0!important}
 html.dapp.uimg .ws .board{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;min-height:0!important}
@@ -251,13 +253,13 @@ html.dapp.uimg #toolbar{position:static;display:flex;justify-content:flex-end;bo
 html.dapp.uimg #toolbar .acts{pointer-events:auto}
 html.dapp.uimg #toolbar .tip{display:none}
 html.dapp.uimg #toolbar .btn{background:var(--ui-float);border-color:var(--ui-line2);color:var(--ui-text)}
-html.dapp .ustage{position:relative;height:calc(100vh - 318px);min-height:260px;border-radius:22px;overflow:hidden;background:#0d0a1e;box-shadow:0 30px 80px rgba(11,18,32,.18),0 0 120px var(--ui-glow)}
+html.dapp .ustage{position:relative;height:calc(100vh - 236px);min-height:300px;border-radius:14px;overflow:hidden;background:var(--ui-hover);border:1px solid var(--ui-line)}
 html.dapp .ustage>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 html.dapp .ustage .uchip{position:absolute;top:18px;z-index:3;height:32px;padding:0 13px;border-radius:9px;display:flex;align-items:center;font:400 11px/1 var(--ui-mono);letter-spacing:.1em;text-transform:uppercase;background:rgba(255,255,255,.92);color:#0b1220;border:1px solid rgba(11,18,32,.08)}
 html.dapp .ustage .uchip.l{left:18px}html.dapp .ustage .uchip.r{right:18px;background:rgba(230,245,252,.95);color:#0077b6;border-color:rgba(0,119,182,.25)}
 html.dapp .ustage .uhint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:3;padding:7px 12px;border-radius:10px;background:rgba(11,18,32,.6);color:#fff;font-size:12.5px;white-space:nowrap}
 html.dapp .ustage .pxcmp{position:absolute;inset:0;min-width:0;gap:0;display:block}
-html.dapp .ustage .cmpbox{position:absolute;inset:0;border-radius:0;background:#0d0a1e;line-height:normal}
+html.dapp .ustage .cmpbox{position:absolute;inset:0;border-radius:0;background:none;line-height:normal}
 html.dapp .ustage .cmpbox img{position:absolute;inset:0;width:100%;height:100%!important;max-height:none;object-fit:contain}
 html.dapp .ustage .cmpbox .hdl{width:2px;background:#fff;margin-left:-1px;z-index:2}
 html.dapp .ustage .cmpbox .hdl::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b1220' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 7-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E") center/20px no-repeat;box-shadow:0 6px 20px rgba(0,0,0,.35)}
