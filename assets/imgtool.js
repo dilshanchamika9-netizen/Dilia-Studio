@@ -162,11 +162,13 @@ async function headerSize(f, kind) {
 /* a screen-size copy for the cards and the preview, made off the main thread; the full photo is only read when you download */
 async function mkThumb(it) {
   if (it.size < 1500000 && it.w * it.h < 3e6) return;
+  const cache = window.__dThumbs || (window.__dThumbs = new Map()), key = it.file.name + '|' + it.file.size + '|' + it.file.lastModified;   // another tool already made this one: reuse it
+  if (cache.has(key)) { it.th = cache.get(key); render(); return; }
   try {
     const bmp = await createImageBitmap(it.file, { resizeWidth: Math.min(1400, it.w), resizeQuality: 'medium' });
     const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0); bmp.close && bmp.close();
     const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .85)); c.width = c.height = 0;
-    if (b && items.includes(it)) { it.th = URL.createObjectURL(b); render(); }
+    if (b && items.includes(it)) { it.th = URL.createObjectURL(b); cache.set(key, it.th); render(); }
   } catch (e) { it.thFail = true; }
 }
 async function push(f, kind) {
@@ -493,7 +495,7 @@ Sortable.create(grid, {
 });
 grid.addEventListener('click', e => {
   const card = e.target.closest('.page'); if (!card) return; const it = items.find(x => x.id === card.dataset.id);
-  if (e.target.closest('[data-rm]')) { URL.revokeObjectURL(it.url); it.th && URL.revokeObjectURL(it.th); items.splice(items.indexOf(it), 1); clearDone(); render(); }
+  if (e.target.closest('[data-rm]')) { URL.revokeObjectURL(it.url);  items.splice(items.indexOf(it), 1); clearDone(); render(); }
   else if (e.target.closest('[data-ed]')) openEditor(it);
   else if (e.target.closest('[data-cmp]')) openCompare(it);
 });
@@ -642,7 +644,7 @@ function finish(files, name, info) {
   save(lastUrl, name); $('#doneName').textContent = name; $('#doneInfo').textContent = info; $('#again').href = lastUrl; $('#again').download = name; $('#done').hidden = false;
 }
 function clearDone() { const d = $('#done'); if (d) d.hidden = true; }
-$('#reset').addEventListener('click', () => { items.forEach(i => { URL.revokeObjectURL(i.url); i.th && URL.revokeObjectURL(i.th); }); items.length = 0; seq = 0; nameTouched = false; $('#outName').value = ''; clearDone(); render(); scrollTo({ top: 0, behavior: 'smooth' }); });
+$('#reset').addEventListener('click', () => { items.forEach(i => { URL.revokeObjectURL(i.url); }); items.length = 0; seq = 0; nameTouched = false; $('#outName').value = ''; clearDone(); render(); scrollTo({ top: 0, behavior: 'smooth' }); });
 pick.addEventListener('change', () => { add(pick.files); pick.value = ''; });
 addEventListener('paste', e => { if (document.documentElement.classList.contains('tws-off')) return;   /* hidden behind another Tools workspace tab */ const fs = [...(e.clipboardData ? e.clipboardData.files : [])]; if (fs.length) { e.preventDefault(); add(fs.map((f, i) => f.name && f.name !== 'image.png' ? f : new File([f], `Pasted image ${Date.now() % 100000}-${i + 1}.${(f.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`, { type: f.type }))); } });
 Kit.dropAnywhere(add);

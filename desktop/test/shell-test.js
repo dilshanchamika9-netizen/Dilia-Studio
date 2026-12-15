@@ -160,6 +160,16 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     ck('after saving: before/after split in the preview, no pop-up left open', after.split && after.chips.length === 2 && /Before/.test(after.chips[0]) && /After/.test(after.chips[1]) && !after.modal, after);
     ck('after saving: totals before and after', /Total before\s*\S/.test(after.rows) && !/Total after-/.test(after.rows.replace(/\s/g, '')), after.rows);
   }
+  // theme switch in the title bar changes every page, like the website
+  {
+    const top = ea.windows().find(w => /\/app\/top\.html/.test(w.url())); const c = await content();
+    const before = await c.evaluate(() => document.documentElement.dataset.theme === 'dark');
+    await top.click('#themebtn'); await sleep(900);
+    const after = await c.evaluate(() => document.documentElement.dataset.theme === 'dark'), topDark = await top.evaluate(() => document.documentElement.dataset.theme === 'dark');
+    ck('title bar theme switch flips the page and the bar', before !== after && topDark === after, { before, after, topDark });
+    await top.click('#themebtn'); await sleep(900);
+    ck('title bar theme switch flips back', await c.evaluate(() => document.documentElement.dataset.theme === 'dark') === before);
+  }
   // Image workspace: several tools stay open; a photo follows you; "Apply and add a next step" carries results on; one download at the end
   {
     let c = await content(); await c.evaluate(() => { location.href = '/image/'; }); await sleep(3000); c = await content();

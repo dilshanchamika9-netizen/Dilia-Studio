@@ -69,8 +69,9 @@ const areaOf = u => { try { const p = new URL(u).pathname; if (AREA.has(p)) retu
   AREA.set(p, a); return a; } catch (e) { return null; } };
 const activeOf = u => { try { const p = new URL(u).pathname; return Object.keys(NAV).find(k => NAV[k] === p) || null; } catch (e) { return null; } };
 function createWindow(startUrl) {
+  const wa = require('electron').screen.getPrimaryDisplay().workArea, small = wa.width < 1440 || wa.height < 900;   // never taller or wider than the screen (Windows scaling makes screens smaller than they look)
   win = new BrowserWindow({
-    width: 1440, height: 900, minWidth: 720, minHeight: 520, show: false, backgroundColor: '#f4f6fa', title: 'Dilia PDF',
+    width: Math.min(1440, wa.width), height: Math.min(900, wa.height), minWidth: 720, minHeight: 520, show: false, backgroundColor: '#f4f6fa', title: 'Dilia PDF',
     titleBarStyle: 'hidden', titleBarOverlay: Object.assign({ height: TOPH }, WINBTN.light),
     icon: path.join(__dirname, 'build', 'icon.png'), webPreferences: prefs({ devTools: false })
   });
@@ -79,6 +80,7 @@ function createWindow(startUrl) {
   topView = new WebContentsView({ webPreferences: prefs({ preload: path.join(__dirname, 'shell-preload.js') }) });
   win.contentView.addChildView(content); win.contentView.addChildView(dockView); win.contentView.addChildView(topView);
   win.loadURL('about:blank');
+  if (small) win.maximize();
   layout(); win.on('resize', layout);
   let shown = false; const show = () => { if (!shown && win) { shown = true; layout(); win.show(); } };
   content.webContents.once('did-finish-load', show); content.webContents.once('did-fail-load', show); setTimeout(show, 4000);

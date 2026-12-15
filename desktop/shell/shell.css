@@ -140,3 +140,12 @@ body.appp{margin:0;min-height:100%;color:var(--ui-text);background:radial-gradie
 .done{color:var(--ui-cyan);font-size:13px;margin-left:12px}
 @media(max-width:860px){.snav{width:190px}.smain{padding:28px 26px}.themes{gap:12px}}
 .portal .msg{margin:-2px 0 10px;font-size:13px;color:var(--ui-cyan)}
+
+/* theme switch in the title bar: same sun and moon as the website */
+#themebtn{-webkit-app-region:no-drag;all:unset;box-sizing:border-box;margin-left:10px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--ui-text);border:1px solid var(--ui-line);background:var(--ui-surface)}
+#themebtn:hover{border-color:var(--ui-line2)}
+#themebtn:focus-visible{outline:2px solid var(--ui-cyan);outline-offset:2px}
+#themebtn svg{width:17px;height:17px;grid-area:1/1}
+#themebtn .moon{display:none}
+:root[data-theme=dark] #themebtn .sun{display:none}
+:root[data-theme=dark] #themebtn .moon{display:block}
