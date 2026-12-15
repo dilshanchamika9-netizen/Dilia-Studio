@@ -404,3 +404,21 @@ html.dapp .upg button[aria-pressed=true] b{color:var(--ui-mag);font-weight:600}
 html.dapp .upg button:focus-visible{outline:2px solid var(--ui-cyan);outline-offset:3px;border-radius:6px}
 html.dapp .upgl{flex:none;font:400 10px/1 var(--ui-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ui-muted);margin-top:-4px}
 html.dapp .rdlg.rpd .rpseg .rchk span,html.dapp .rdlg.rpd .rprad .rchk span{background:none!important;color:inherit!important;padding:0!important;border-radius:0!important;box-shadow:none!important}
+
+/* Your steps (Image workspace): steps row, the "add a next step" button and the next-tool picker */
+html.dapp .usteps{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px;padding:10px 14px;border:1px solid var(--ui-line);border-radius:16px;background:var(--ui-surface)}
+html.dapp .usteps .ulab{font:400 10px/1 var(--ui-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ui-muted);margin-right:4px}
+html.dapp .usteps .uchip2{padding:6px 12px;border-radius:999px;font:600 13px/1 var(--font);border:1px solid var(--ui-line);color:var(--ui-text);background:var(--ui-hover)}
+html.dapp .usteps .uchip2.now{border-color:var(--ui-mag);color:var(--ui-ink)}
+html.dapp .usteps i{font-style:normal;color:var(--ui-muted)}
+html.dapp .usteps .ures{margin-left:auto;font:400 12px/1 var(--ui-mono);color:var(--ui-muted)}
+html.dapp .usteps .uover{border:0;background:none;color:var(--ui-cyan);font:600 13px/1 var(--font);cursor:pointer;padding:6px 8px}
+html.dapp .ustepbtn{display:block;width:100%;margin:10px 0 0;height:42px;border-radius:21px;border:1px solid var(--ui-mag);background:none;color:var(--ui-mag);font:700 14px/1 var(--font);cursor:pointer}
+html.dapp .ustepbtn:hover:not(:disabled){background:var(--ui-hover)}
+html.dapp .ustepbtn:disabled{opacity:.5;cursor:default}
+html.dapp .unext{margin:0 0 14px;padding:14px;border-radius:16px;border:1px solid var(--ui-line);background:var(--ui-surface)}
+html.dapp .unext p{margin:0 0 10px;font:700 14px/1.2 var(--font);color:var(--ui-ink)}
+html.dapp .unext .uchips{display:flex;flex-wrap:wrap;gap:8px}
+html.dapp .unext .uchips button{padding:8px 14px;border-radius:999px;border:1px solid var(--ui-line);background:var(--ui-hover);color:var(--ui-text);font:600 13px/1 var(--font);cursor:pointer}
+html.dapp .unext .uchips button:hover{border-color:var(--ui-mag)}
+html.dapp .unext .uchips .ufin{border-style:dashed;color:var(--ui-muted)}

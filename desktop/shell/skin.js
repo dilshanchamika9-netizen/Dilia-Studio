@@ -7,15 +7,16 @@
   (() => {
     const root = document.documentElement; if (!document.body || !document.body.hasAttribute('data-tws')) return;
     const SV = 'http://www.w3.org/2000/svg';
+    const PN = () => document.querySelector('.twpane:not([hidden])') || document;      // the tool that is on screen (several tools stay open at once)
     const sizes = t => [...String(t || '').matchAll(/([\d.,]+)\s*(KB|MB|GB|B)\b/gi)].map(m => parseFloat(m[1].replace(/,/g, '')) * ({ b: 1, kb: 1024, mb: 1048576, gb: 1073741824 })[m[2].toLowerCase()]);
     const fmt = b => b >= 1048576 ? (b / 1048576).toFixed(2) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
     let sel = null, shown = '', busy = false;
     const stage = document.createElement('div'); stage.className = 'ustage'; stage.setAttribute('aria-live', 'polite');
     const add = document.createElement('button'); add.type = 'button'; add.className = 'uadd'; add.setAttribute('aria-label', 'Add images'); add.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-    add.addEventListener('click', () => { const p = document.getElementById('pick'); if (p) p.click(); });
+    add.addEventListener('click', () => { const p = PN().querySelector('#pick'); if (p) p.click(); });
     function info(card) { const st = card.querySelector('.pstat'), t = st ? st.innerHTML.replace(/<br\s*\/?>/gi, ' | ').replace(/<[^>]+>/g, ' ') : '', z = sizes(t), after = /→/.test(t) && z.length > 1; return { before: z[0] || 0, after: after ? z[z.length - 1] : 0, img: card.querySelector('.pv img'), cmp: card.querySelector('[data-cmp]') }; }
     function draw() {
-      const grid = document.getElementById('grid'), cards = grid ? [...grid.querySelectorAll('.card.pix')] : [];
+      const grid = PN().querySelector('#grid'), cards = grid ? [...grid.querySelectorAll('.card.pix')] : [];
       const on = cards.length > 0; root.classList.toggle('uimg', on); if (!on) { stage.remove(); return; }
       if (stage.nextSibling !== grid) grid.before(stage);
       if (add.parentNode !== grid || add.nextSibling) grid.append(add);
@@ -25,8 +26,8 @@
         c.classList.toggle('usel', c.dataset.id === sel); if (!c.dataset.uk) { c.dataset.uk = '1'; c.tabIndex = 0; c.setAttribute('role', 'button');
         c.addEventListener('click', e => { if (e.target.closest('button')) return; sel = c.dataset.id; shown = ''; draw(); });
         c.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === c) { e.preventDefault(); sel = c.dataset.id; shown = ''; draw(); } }); } });
-      const head = document.querySelector('.ws-head > div'); if (head) { let e = head.querySelector('.ueye'); if (!e) { e = document.createElement('p'); e.className = 'ueye'; head.prepend(e); } const t = 'Image · ' + cards.length + (cards.length === 1 ? ' photo' : ' photos'); if (e.textContent !== t) e.textContent = t; }
-      const c = cards.find(x => x.dataset.id === sel), I = info(c), key = sel + '|' + I.before + '|' + I.after + '|' + (I.img && I.img.src);
+      const head = PN().querySelector('.ws-head > div'); if (head) { let e = head.querySelector('.ueye'); if (!e) { e = document.createElement('p'); e.className = 'ueye'; head.prepend(e); } const t = 'Image · ' + cards.length + (cards.length === 1 ? ' photo' : ' photos'); if (e.textContent !== t) e.textContent = t; }
+      const c = cards.find(x => x.dataset.id === sel), I = info(c), key = (PN().dataset ? PN().dataset.tool : '') + '|' + sel + '|' + I.before + '|' + I.after + '|' + (I.img && I.img.src);
       if (key !== shown && !busy) {
         shown = key; stage.textContent = '';
         const chip = (cl, t) => { const s2 = document.createElement('span'); s2.className = 'uchip ' + cl; s2.textContent = t; stage.append(s2); };
@@ -41,10 +42,10 @@
           if (I.before) chip('l', 'Before · ' + fmt(I.before)); hint('Save to compare before and after.');
         }
       }
-      side(cards);
+      side(cards); steps();
     }
     function side(cards) {
-      const tg = document.getElementById('tgt');
+      const tg = PN().querySelector('#tgt');
       if (tg) { const f = tg.closest('.optfield'); let g = f && f.querySelector('.ugauge');
         if (f && !g) { f.classList.add('ugot'); g = document.createElement('div'); g.className = 'ugauge';
           g.innerHTML = '<svg viewBox="0 0 200 118" aria-hidden="true"><defs><linearGradient id="ugg" x1="0" x2="1"><stop offset="0" stop-color="#e5007d"/><stop offset=".55" stop-color="#7a5cff"/><stop offset="1" stop-color="#009fe3"/></linearGradient></defs><path class="gt" d="M20 108 A80 80 0 1 1 180 108" pathLength="100"/><path class="gf" d="M20 108 A80 80 0 1 1 180 108" pathLength="100"/><circle class="gk" r="7"/></svg><div class="gv"><span></span><small>KB</small></div>';
@@ -57,22 +58,58 @@
           const ang = Math.PI * (1 - t), k = g.querySelector('.gk'); k.setAttribute('cx', (100 + 80 * Math.cos(ang)).toFixed(1)); k.setAttribute('cy', (108 - 80 * Math.sin(ang)).toFixed(1));   // half circle, left to right
           const tv = v >= 1024 ? (v / 1024).toFixed(v % 1024 ? 1 : 0) : String(v), u = v >= 1024 ? 'MB' : 'KB'; g.querySelector('.gv span').textContent = tv; g.querySelector('.gv small').textContent = u;
           f.querySelectorAll('.uchips button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === v ? 'true' : 'false')); } }
-      const of = document.getElementById('outFmt');
+      const of = PN().querySelector('#outFmt');
       if (of && of.options.length <= 5) { const f = of.closest('.optfield'); let ch = f.querySelector('.uchips');
         if (!ch) { f.classList.add('uchipd'); ch = document.createElement('div'); ch.className = 'uchips'; ch.setAttribute('role', 'group'); ch.setAttribute('aria-label', 'Format');
           [...of.options].forEach(o => { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = o.value; b.textContent = /^same/i.test(o.textContent) ? 'Same' : o.textContent.trim();
             b.addEventListener('click', () => { of.value = o.value; of.dispatchEvent(new Event('change', { bubbles: true })); side(cards); }); ch.append(b); });
           of.after(ch); of.addEventListener('change', () => side(cards)); }
         ch.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === of.value ? 'true' : 'false')); }
-      const inn = document.querySelector('.ws .side-in'); if (!inn) return;
+      const inn = PN().querySelector('.ws .side-in'); if (!inn) return;
       const ft = document.querySelector('.twfoot'); if (ft && ft.parentNode !== inn) inn.append(ft);   // "Send to" (next tool) sits in the panel
       let rows = inn.querySelector('.urows'); if (!rows) { rows = document.createElement('ul'); rows.className = 'urows'; inn.append(rows); }
       const all = cards.map(info), b = all.reduce((a, x) => a + x.before, 0), done = all.every(x => x.after), a = all.reduce((s3, x) => s3 + x.after, 0);
-      const html = [['Photos', String(cards.length)], ['Total before', b ? fmt(b) : '-'], ['Total after', done && a ? fmt(a) : '-'], ['Saved', done && a && b ? (a < b ? '-' + Math.round((1 - a / b) * 100) + '%' : 'Not smaller') : '-']].map(([k, v]) => '<li>' + k + '<b>' + v + '</b></li>').join('');
+      const ch = window.__tws && window.__tws.chain, html = [...(ch && ch.steps.length ? [['Original', fmt(ch.orig)]] : []), ['Photos', String(cards.length)], ['Total before', b ? fmt(b) : '-'], ['Total after', done && a ? fmt(a) : '-'], ['Saved', done && a && b ? (a < b ? '-' + Math.round((1 - a / b) * 100) + '%' : 'Not smaller') : '-']].map(([k, v]) => '<li>' + k + '<b>' + v + '</b></li>').join('');
       if (rows.innerHTML !== html) rows.innerHTML = html;
     }
+    /* Your steps: run this tool, keep the result in memory and carry on in the next tool; one download at the end */
+    const NEXT = [['pxcrop', 'Crop'], ['pxresize', 'Resize'], ['pxrotate', 'Rotate'], ['pxconvert', 'Convert'], ['pxcompress', 'Compress'], ['pxwm', 'Watermark'], ['pxblur', 'Blur'], ['pxmeta', 'Clean info']];
+    const bar = document.createElement('div'); bar.className = 'usteps'; bar.setAttribute('aria-label', 'Your steps');
+    const stepBtn = document.createElement('button'); stepBtn.type = 'button'; stepBtn.className = 'ustepbtn';
+    const T = () => window.__tws, now = () => { const t = T(); return t && t.state && t.state.active; };
+    function steps() {
+      const t = T(), id = now(), g = PN().querySelector('#grid'), has = g && g.querySelector('.card.pix'), go = PN().querySelector('#go');
+      const ok = t && id && /^px/.test(id) && id !== 'pxgifmake' && id !== 'pxico' && has && go;
+      if (!ok) { bar.remove(); stepBtn.remove(); return; }
+      if (stepBtn.parentNode !== go.parentNode || stepBtn.previousSibling !== go) go.after(stepBtn);
+      stepBtn.textContent = 'Apply and add a next step'; stepBtn.disabled = busyStep;
+      const c = t.chain, n = c.steps.length, nm = ((document.querySelector('.twpane[data-tool="' + id + '"] .ws-head h1') || {}).textContent || '').trim();
+      if (!n) { bar.remove(); return; }
+      if (stage.parentNode) { if (bar.nextSibling !== stage) stage.before(bar); } else if (bar.nextSibling !== g) g.before(bar);
+      const h = ['<span class="ulab">Your steps</span>'];
+      c.steps.forEach((x, i) => h.push('<span class="uchip2 prev">' + (i + 1) + ' · ' + x.name + '</span><i aria-hidden="true">›</i>'));
+      h.push('<span class="uchip2 now">Now · ' + (nm || 'this tool') + '</span>');
+      h.push('<span class="ures">Original ' + fmt(c.orig) + '</span><button type="button" class="uover">Start over</button>');
+      const html = h.join(''); if (bar.innerHTML !== html) bar.innerHTML = html;
+    }
+    let busyStep = false;
+    stepBtn.addEventListener('click', async () => {
+      const t = T(), id = now(); if (!t || !id || busyStep) return; busyStep = true; stepBtn.disabled = true;
+      const ok = await t.stepFrom(id); busyStep = false; stepBtn.disabled = false;
+      if (!ok) return; showNext(id);
+    });
+    function showNext(from) {
+      document.querySelectorAll('.unext').forEach(x => x.remove());
+      const box = document.createElement('div'); box.className = 'unext'; box.innerHTML = '<p>Step saved. What next?</p>';
+      const row = document.createElement('div'); row.className = 'uchips';
+      NEXT.filter(([id]) => id !== from).forEach(([id, l]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.addEventListener('click', () => { box.remove(); T().activate(id); }); row.append(b); });
+      const fin = document.createElement('button'); fin.type = 'button'; fin.className = 'ufin'; fin.textContent = 'Finish here'; fin.addEventListener('click', () => box.remove()); row.append(fin);
+      box.append(row); const sp = PN().querySelector('.ws .side-in'); if (sp) sp.prepend(box);
+    }
+    bar.addEventListener('click', e => { if (e.target.closest('.uover') && T()) { document.querySelectorAll('.unext').forEach(x => x.remove()); T().chainReset(); } });
+    addEventListener('dilia-chain', () => { steps(); soon(); });
     let q2 = 0; const soon = () => { if (q2 || busy) return; q2 = requestAnimationFrame(() => { q2 = 0; draw(); }); };
-    new MutationObserver(soon).observe(document.body, { subtree: true, childList: true, characterData: true });
+    new MutationObserver(soon).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
     draw();
   })();
   /* ---------- QR tools: eyebrow, segmented choices, style and colour presets; the code card on the right (CSS) ---------- */

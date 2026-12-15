@@ -142,16 +142,46 @@ async function add(list0) {
   if (skipped.length) toast(`${plural(skipped.length, 'file')} skipped: not an image type this tool reads.`, true);
   ws.classList.remove('working'); clearDone(); render();
 }
+/* size from the file header: no full decode of a big photo just to learn its width and height */
+async function headerSize(f, kind) {
+  try {
+    const u = new Uint8Array(await f.slice(0, kind === 'png' ? 32 : 262144).arrayBuffer());
+    if (kind === 'png' && u[0] === 0x89 && u[1] === 0x50 && u.length >= 24) { const dv = new DataView(u.buffer); return { w: dv.getUint32(16), h: dv.getUint32(20) }; }
+    if (kind === 'jpg' && u[0] === 0xFF && u[1] === 0xD8) {
+      let ex = null; try { ex = exifOf(u); } catch (e) { ex = null; }
+      if (ex && ex.orient && ex.orient !== 1) return null;                     // a turned photo: let the browser report its upright size
+      let i = 2; const dv = new DataView(u.buffer);
+      while (i + 9 < u.length) {
+        if (u[i] !== 0xFF) { i++; continue; } const m = u[i + 1];
+        if (m === 0xD8 || (m >= 0xD0 && m <= 0xD7) || m === 0x01 || m === 0xFF) { i += (m === 0xFF ? 1 : 2); continue; }
+        const len = dv.getUint16(i + 2);
+        if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) return { h: dv.getUint16(i + 5), w: dv.getUint16(i + 7) };
+        i += 2 + len;
+      }
+    }
+  } catch (e) { /* fall back to a full decode */ }
+  return null;
+}
+/* a screen-size copy for the cards and the preview, made off the main thread; the full photo is only read when you download */
+async function mkThumb(it) {
+  if (it.size < 1500000 && it.w * it.h < 3e6) return;
+  try {
+    const bmp = await createImageBitmap(it.file, { resizeWidth: Math.min(1400, it.w), resizeQuality: 'medium' });
+    const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0); bmp.close && bmp.close();
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .85)); c.width = c.height = 0;
+    if (b && items.includes(it)) { it.th = URL.createObjectURL(b); render(); }
+  } catch (e) { it.thFail = true; }
+}
 async function push(f, kind) {
   if (!f.size) throw new Error('empty');
   let w, h;
   if (kind === 'svg') ({ w, h } = await svgSize(f));
   else if (kind === 'ico') { const u = URL.createObjectURL(f); try { const i = await imgEl(u); w = i.naturalWidth; h = i.naturalHeight; } finally { URL.revokeObjectURL(u); } }
-  else { const b = await createImageBitmap(f); w = b.width; h = b.height; b.close && b.close(); }
+  else { const hs = await headerSize(f, kind); if (hs && hs.w && hs.h) { w = hs.w; h = hs.h; } else { const b = await createImageBitmap(f); w = b.width; h = b.height; b.close && b.close(); } }
   if (w * h > MP_MAX * 1.5) throw new Error('too big');
   const it = { id: 'i' + (++seq), name: f.name, size: f.size, file: f, url: URL.createObjectURL(f), w, h, kind, rel: null, regions: [], res: null };
   if (TOOL === 'meta' && kind === 'jpg') it.exif = exifOf(new Uint8Array(await f.slice(0, 131072).arrayBuffer()));
-  items.push(it);
+  items.push(it); mkThumb(it);
 }
 
 /* ---------- encoders ---------- */
@@ -427,7 +457,7 @@ const metaLine = it => {
 function render() {
   ws.dataset.state = items.length ? 'full' : 'empty'; memeSoon();
   grid.innerHTML = items.map((it, n) => `<article class="card page pix" data-id="${it.id}" aria-label="Image ${n + 1}">
-    <div class="pv ok"><img src="${it.url}" alt="" loading="lazy">${it.res && it.res.error ? '' : ''}</div>
+    <div class="pv ok">${(it.size < 1500000 && it.w * it.h < 3e6) || it.th || it.thFail ? `<img src="${it.th || it.url}" alt="" loading="lazy">` : ''}${it.res && it.res.error ? '' : ''}</div>
     <div class="pmeta"><i></i><span>${n + 1}</span><em title="${esc(it.name)}">${esc(it.name)}</em></div>
     <p class="pstat" data-st>${statText(it)}</p>
     ${TOOL === 'meta' ? `<p class="pstat exif">${esc(metaLine(it))}</p>` : ''}
@@ -466,7 +496,7 @@ Sortable.create(grid, {
 });
 grid.addEventListener('click', e => {
   const card = e.target.closest('.page'); if (!card) return; const it = items.find(x => x.id === card.dataset.id);
-  if (e.target.closest('[data-rm]')) { URL.revokeObjectURL(it.url); items.splice(items.indexOf(it), 1); clearDone(); render(); }
+  if (e.target.closest('[data-rm]')) { URL.revokeObjectURL(it.url); it.th && URL.revokeObjectURL(it.th); items.splice(items.indexOf(it), 1); clearDone(); render(); }
   else if (e.target.closest('[data-ed]')) openEditor(it);
   else if (e.target.closest('[data-cmp]')) openCompare(it);
 });
@@ -600,13 +630,22 @@ go.addEventListener('click', async () => {
   } catch (e) { toast('It did not finish: ' + (e.message && e.message.length < 140 ? e.message : 'unknown error') + '.', true); }
   busy = false; ws.classList.remove('working'); setTimeout(() => { prog.style.width = '0'; }, 600); summary();
 });
+/* app steps: run this tool on the photos and hand the results on in memory (no download), so the next tool continues from them */
+ws.addEventListener('dilia-step', async () => {
+  if (busy || !items.length || TOOL === 'gif') { ws.dispatchEvent(new CustomEvent('dilia-step-done', { detail: { files: [] } })); return; }
+  busy = true; go.disabled = true; ws.classList.add('working'); prog.style.width = '4%'; let out = [];
+  try { const ok = await runAll(); render(); out = ok.map(it => ({ name: it.res.name, blob: it.res.blob })); }
+  catch (e) { toast('It did not finish: ' + (e.message && e.message.length < 140 ? e.message : 'unknown error') + '.', true); }
+  busy = false; ws.classList.remove('working'); setTimeout(() => { prog.style.width = '0'; }, 600); summary();
+  ws.dispatchEvent(new CustomEvent('dilia-step-done', { detail: { files: out } }));
+});
 function finish(files, name, info) {
   if (lastUrl) URL.revokeObjectURL(lastUrl);
   lastUrl = URL.createObjectURL(files[0].blob); prog.style.width = '100%';
   save(lastUrl, name); $('#doneName').textContent = name; $('#doneInfo').textContent = info; $('#again').href = lastUrl; $('#again').download = name; $('#done').hidden = false;
 }
 function clearDone() { const d = $('#done'); if (d) d.hidden = true; }
-$('#reset').addEventListener('click', () => { items.forEach(i => URL.revokeObjectURL(i.url)); items.length = 0; seq = 0; nameTouched = false; $('#outName').value = ''; clearDone(); render(); scrollTo({ top: 0, behavior: 'smooth' }); });
+$('#reset').addEventListener('click', () => { items.forEach(i => { URL.revokeObjectURL(i.url); i.th && URL.revokeObjectURL(i.th); }); items.length = 0; seq = 0; nameTouched = false; $('#outName').value = ''; clearDone(); render(); scrollTo({ top: 0, behavior: 'smooth' }); });
 pick.addEventListener('change', () => { add(pick.files); pick.value = ''; });
 addEventListener('paste', e => { if (document.documentElement.classList.contains('tws-off')) return;   /* hidden behind another Tools workspace tab */ const fs = [...(e.clipboardData ? e.clipboardData.files : [])]; if (fs.length) { e.preventDefault(); add(fs.map((f, i) => f.name && f.name !== 'image.png' ? f : new File([f], `Pasted image ${Date.now() % 100000}-${i + 1}.${(f.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`, { type: f.type }))); } });
 Kit.dropAnywhere(add);

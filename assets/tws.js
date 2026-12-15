@@ -94,18 +94,38 @@
   let basket = [], feeding = false;
   const isImgKit = id => { const g = kitOf(id); return !!g && g.id === 'image'; };
   const isPhoto = f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|avif|tiff?|heic|ico|svg)$/i.test(f.name);
-  async function feedBasket(id) {
+  const chain = { steps: [], orig: 0, origFiles: [] };            // Your steps: each tool's results carry on to the next tool, one download at the end
+  const chainTell = () => dispatchEvent(new CustomEvent('dilia-chain'));
+  async function feedBasket(id, force) {
     if (!basket.length || !isImgKit(id)) return;
     const p = panes.get(id); if (!p) return; if (p.ready) await p.ready;
-    const root = paneRoot(id); if (!root || p.fed === basket) return;
-    if (root.querySelector('.card.pix')) { p.fed = basket; return; }          // this tool already has its own photos
+    const root = paneRoot(id); if (!root || (p.fed === basket && !force)) return;
+    const own = root.querySelector('.card.pix');
+    if ((chain.steps.length || force) && own) { const rs = root.querySelector('#reset'); if (rs) rs.click(); }   // the next step starts from the carried-on results
+    else if (own) { p.fed = basket; return; }                                 // this tool already has its own photos
     const pick = root.querySelector('#pick'); if (!pick) return;
     const fs = basket.filter(f => !pick.accept || accepts(pick.accept, f)); p.fed = basket;
     if (!fs.length) return;
-    const dt = new DataTransfer(); fs.forEach(f => dt.items.add(f)); feeding = true; try { pick.files = dt.files; pick.dispatchEvent(new Event('change', { bubbles: true })); } finally { feeding = false; }
+    const dt = new DataTransfer(); fs.forEach(f => dt.items.add(f));
+    feeding = true; try { pick.files = dt.files; pick.dispatchEvent(new Event('change', { bubbles: true })); } finally { feeding = false; }
+  }
+  async function stepFrom(id) {
+    const root = paneRoot(id), w = root && root.querySelector('#ws'); if (!w || !isImgKit(id)) return false;
+    const first = !chain.steps.length; if (first) { chain.origFiles = basket.slice(); chain.orig = basket.reduce((n, f) => n + f.size, 0); }
+    const done = new Promise(r => w.addEventListener('dilia-step-done', e => r(e.detail.files), { once: true }));
+    w.dispatchEvent(new Event('dilia-step'));
+    const files = await done;
+    if (!files.length) { say('That step did not finish, so there is nothing to carry on with.'); return false; }
+    basket = files.map(f => new File([f.blob], f.name, { type: f.blob.type || 'application/octet-stream', lastModified: Date.now() }));
+    chain.steps.push({ id, name: TOOLS[id].name }); panes.forEach(q => { q.fed = null; }); const p = panes.get(id); if (p) p.fed = basket;
+    chainTell(); return true;
+  }
+  async function chainReset() {
+    const id = st.active; basket = chain.origFiles.slice(); chain.steps = []; chain.orig = 0; panes.forEach(q => { q.fed = null; }); chainTell();
+    if (id && basket.length) await feedBasket(id, true);
   }
   const watch = (id, root) => {
-    root.addEventListener('change', e => { const t = e.target; if (t && t.id === 'pick' && isImgKit(id) && t.files && t.files.length && !feeding) { const fs = [...t.files].filter(isPhoto); if (fs.length) { basket = fs; const p = panes.get(id); if (p) p.fed = basket; } } }, true);
+    root.addEventListener('change', e => { const t = e.target; if (t && t.id === 'pick' && isImgKit(id) && t.files && t.files.length && !feeding) { const fs = [...t.files].filter(isPhoto); if (fs.length) { basket = fs; chain.steps = []; chain.orig = 0; chain.origFiles = []; const p = panes.get(id); if (p) p.fed = basket; chainTell(); } } }, true);
     root.addEventListener('change', e => { const t = e.target; if (t && t.type === 'file' && t.files && t.files.length) { const fs = [...t.files]; note(id, { name: fs.length > 1 ? fs.length + ' files' : fs[0].name, size: fs.reduce((n, f) => n + f.size, 0), kind: 'in', blob: fs.length === 1 && /^image\//.test(fs[0].type) ? fs[0] : null, at: Date.now() }); } }, true);
     root.addEventListener('input', e => { const t = e.target; if (t && t.id === 'tIn') { const w = (t.value.match(/\S+/g) || []).length; items.set(id, [{ name: 'Your text', size: 0, words: w, kind: 'text', at: Date.now() }].concat((items.get(id) || []).filter(x => x.kind !== 'text'))); if (id === st.active) drawFlow(); } }, true);
   };
@@ -135,7 +155,7 @@
   }
   async function ensure(id) {
     let p = panes.get(id); if (p) return p;
-    const box = el('div', 'twpane'); box.dataset.tool = id; box.hidden = true; foot.before(box);
+    const box = el('div', 'twpane'); box.dataset.tool = id; box.hidden = true; if (foot.parentNode === stage) foot.before(box); else stage.append(box);   // the app moves "Send to" into a tool's side panel: a new tool must never land inside that panel
     p = { el: box, host: null, ready: null }; panes.set(id, p); watch(id, box);
     p.ready = window.DiliaHost.mount(box, { slug: 'page:' + TOOLS[id].slug, wait: false,
       onResult: d => { const u = URL.createObjectURL(new Blob([d.bytes], { type: 'application/pdf' })); const a = el('a'); a.href = u; a.download = d.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000); } })
@@ -463,5 +483,5 @@
     const p = panes.get(here); if (p) dress(here, p.el);
     activate(here, false); history.replaceState({ tws: here }, '', location.href);
   } else showHome(hub, null, false);
-  window.__tws = { activate, showHome, closeTab, sendTo, get state() { return st; }, panes };
+  window.__tws = { chain, stepFrom, chainReset, activate, showHome, closeTab, sendTo, get state() { return st; }, panes };
 })();

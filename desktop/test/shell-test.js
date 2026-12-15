@@ -160,6 +160,25 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     ck('after saving: before/after split in the preview, no pop-up left open', after.split && after.chips.length === 2 && /Before/.test(after.chips[0]) && /After/.test(after.chips[1]) && !after.modal, after);
     ck('after saving: totals before and after', /Total before\s*\S/.test(after.rows) && !/Total after-/.test(after.rows.replace(/\s/g, '')), after.rows);
   }
+  // Image workspace: several tools stay open; a photo follows you; "Apply and add a next step" carries results on; one download at the end
+  {
+    let c = await content(); await c.evaluate(() => { location.href = '/image/'; }); await sleep(3000); c = await content();
+    await c.waitForFunction(() => window.__tws, null, { timeout: 20000 }).catch(() => {});
+    await c.evaluate(() => window.__tws.activate('pxresize')); await c.waitForSelector('.twpane[data-tool=pxresize] input[type=file]', { state: 'attached', timeout: 20000 }); await sleep(600);
+    await (await c.$('.twpane[data-tool=pxresize] input[type=file]')).setInputFiles(path.join(D, 'photo.png')); await c.waitForSelector('.twpane[data-tool=pxresize] .card.pix', { timeout: 20000 }); await sleep(800);
+    await c.evaluate(() => window.__tws.activate('pxcompress')); await c.waitForSelector('.twpane[data-tool=pxcompress] .card.pix', { state: 'attached', timeout: 20000 }); await sleep(1200);
+    const sw = await c.evaluate(() => { const p = document.querySelector('.twpane[data-tool=pxcompress]'), r = p.getBoundingClientRect(); return { cards: p.querySelectorAll('.card.pix').length, tall: r.height > 300 && r.width > 300, notInside: !p.parentElement.closest('.twpane') }; });
+    ck('image tools: the photo follows you to the next tool and the tool shows (no blank page)', sw.cards === 1 && sw.tall && sw.notInside, sw);
+    await c.evaluate(() => window.__tws.activate('pxresize')); await sleep(600);
+    await c.click('.ustepbtn'); await c.waitForSelector('.unext', { timeout: 30000 }).catch(() => {});
+    const st1 = await c.evaluate(() => ({ steps: window.__tws.chain.steps.map(x => x.name), next: !!document.querySelector('.unext'), bar: (document.querySelector('.usteps') || {}).textContent || '' }));
+    ck('steps: "Apply and add a next step" keeps the result and offers the next tool', st1.steps.join() === 'Resize image' && st1.next && /Resize image/.test(st1.bar), st1);
+    await c.evaluate(() => window.__tws.activate('pxcompress')); await sleep(1500);
+    const st2 = await c.evaluate(() => { const p = document.querySelector('.twpane[data-tool=pxcompress]'); return { cards: p.querySelectorAll('.card.pix').length, bar: (document.querySelector('.usteps') || {}).textContent || '', tall: p.getBoundingClientRect().height > 300 }; });
+    ck('steps: the next tool starts from the carried result and shows Your steps', st2.cards === 1 && /Your steps/i.test(st2.bar) && /Now · Compress/.test(st2.bar) && st2.tall, st2);
+    await c.click('.usteps .uover'); await sleep(1500);
+    ck('steps: Start over clears the steps', await c.evaluate(() => window.__tws.chain.steps.length === 0 && !document.querySelector('.usteps')));
+  }
   // QR screen (v2 mockup): segmented choices, style and colour presets drive the tool; the code card on the right
   {
     let c = await content(); await c.evaluate(() => { location.href = '/wifi-qr-code-generator/'; }); await sleep(3000); c = await content();
