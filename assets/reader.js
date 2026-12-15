@@ -1230,7 +1230,13 @@ if (isStandalone()) { document.body.classList.add('standalone'); const rh = $('#
 if (!DESK && !WS.tool && 'serviceWorker' in navigator && location.protocol !== 'file:') {
   const had = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => { /* offline mode unavailable */ });
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) toast('Dilia PDF was updated. Reload this page to use the new version (this includes security fixes).'); });
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!had) return;
+    // Nothing open and nothing to lose: load the new release by itself, so nobody is left looking at the previous design. Once per 30 s at most, so it can never loop.
+    let again = false; try { again = Date.now() - +sessionStorage.getItem('dilia-sw-reload') < 30000; } catch (e) { /* no storage */ }
+    if (!again && !tabs.length && !(tool.host || tool.mounting || tool.frame)) { try { sessionStorage.setItem('dilia-sw-reload', String(Date.now())); } catch (e) { /* no storage */ } location.reload(); return; }
+    toast('Dilia PDF was updated. Reload this page to use the new version (this includes security fixes).');
+  });
 }
 
 /* ---------- keyboard (Acrobat-style) ---------- */
