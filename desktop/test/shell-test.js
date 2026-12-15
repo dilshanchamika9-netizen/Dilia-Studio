@@ -160,6 +160,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     ck('after saving: before/after split in the preview, no pop-up left open', after.split && after.chips.length === 2 && /Before/.test(after.chips[0]) && /After/.test(after.chips[1]) && !after.modal, after);
     ck('after saving: totals before and after', /Total before\s*\S/.test(after.rows) && !/Total after-/.test(after.rows.replace(/\s/g, '')), after.rows);
   }
+  // QR inside the tool hub (several tools open at once): the Dilia design comes by default
+  {
+    let c = await content(); await c.evaluate(() => { location.href = '/qr/'; }); await sleep(3000); c = await content();
+    await c.waitForFunction(() => window.__tws, null, { timeout: 20000 }).catch(() => {});
+    await c.evaluate(() => window.__tws.activate('qrurl')); await c.waitForSelector('.twpane[data-tool=qrurl] #qfields input', { state: 'attached', timeout: 20000 }); await sleep(800);
+    await c.fill('.twpane[data-tool=qrurl] #qfields input', 'https://getdilia.com'); await sleep(2000);
+    const hq = await c.evaluate(async () => { const P = document.querySelector('.twpane[data-tool=qrurl]'), im = P.querySelector('#qprev img'), t = im ? await (await fetch(im.src)).text() : ''; return { style: !!P.querySelector('.ustyle'), logo: /<image /.test(t), grad: /linearGradient/.test(t), stat: (P.querySelector('#qstat') || {}).textContent }; });
+    ck('QR in the hub: styled screen, gradient and Dilia logo by default, code scans', hq.style && hq.logo && hq.grad && /passed/i.test(hq.stat || ''), hq);
+  }
   // theme switch in the title bar changes every page, like the website
   {
     const top = ea.windows().find(w => /\/app\/top\.html/.test(w.url())); const c = await content();

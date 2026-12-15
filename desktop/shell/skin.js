@@ -114,7 +114,9 @@
   })();
   /* ---------- QR tools: eyebrow, segmented choices, style and colour presets; the code card on the right (CSS) ---------- */
   (() => {
-    const root = document.documentElement, card = document.querySelector('.qr.wrap .qcard'); if (!card || !document.body.hasAttribute('data-tws')) return;
+   if (!document.body || !document.body.hasAttribute('data-tws')) return;
+   const setup = R => {
+    const root = document.documentElement, card = R.querySelector('.qr.wrap .qcard'); if (!card || R.__uqr) return; R.__uqr = true;
     root.classList.add('uqr');
     const fire = el => { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
     const seg = (sel, wrap, label) => { if (!sel || sel.options.length > 4 || wrap.querySelector('.usegs')) return; wrap.classList.add('useg');
@@ -123,13 +125,13 @@
       [...sel.options].forEach(o => { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = o.value; b.textContent = o.textContent.replace(/ \/ WPA3$/, '');
         b.addEventListener('click', () => { sel.value = o.value; fire(sel); mark(); }); g.append(b); });
       sel.after(g); sel.addEventListener('change', mark); mark(); };
-    const head = document.querySelector('.ws-head > div'), h1 = head && head.querySelector('h1');
+    const head = R.querySelector('.ws-head > div'), h1 = head && head.querySelector('h1');
     const eye = () => { if (!head || head.querySelector('.ueye')) return; const e = document.createElement('p'); e.className = 'ueye'; e.textContent = 'QR · ' + (h1 ? h1.textContent.replace(/\s*QR code( generator)?\s*$/i, '').trim() || 'Code' : 'Code'); head.prepend(e); };
     const style = () => {
-      const fields = document.getElementById('qfields'); if (!fields) return;
+      const fields = R.querySelector('#qfields'); if (!fields) return;
       fields.querySelectorAll('.qf').forEach(f => { const s2 = f.querySelector(':scope > select'); if (s2) seg(s2, f, (f.querySelector('.lbl') || {}).textContent); });
-      const dot = document.getElementById('qDot'), c1 = document.getElementById('qC1'), c2 = document.getElementById('qC2'), gr = document.getElementById('qGrad'), des = document.getElementById('qdesign');
-      if (!des || document.querySelector('.ustyle')) return;
+      const dot = R.querySelector('#qDot'), c1 = R.querySelector('#qC1'), c2 = R.querySelector('#qC2'), gr = R.querySelector('#qGrad'), des = R.querySelector('#qdesign');
+      if (!des || R.querySelector('.ustyle')) return;
       const box = document.createElement('div'); box.className = 'ustyle';
       if (dot) { const w = document.createElement('div'); w.innerHTML = '<p class="lbl">Style</p>'; const h = document.createElement('div'); h.className = 'uchips'; h.setAttribute('role', 'group'); h.setAttribute('aria-label', 'Dot style');
         const order = ['dot', 'square', 'round'], name = { dot: 'Dots', square: 'Squares', round: 'Rounded' };
@@ -148,9 +150,14 @@
     new MutationObserver(() => all()).observe(card, { childList: true, subtree: true });
     all();
     // the Dilia mark sits in the middle of every code by default (Remove logo clears it)
-    (async () => { const lf = document.getElementById('qLogo'); if (!lf || lf.files.length) return;
+    (async () => { const lf = R.querySelector('#qLogo'); if (!lf || lf.files.length) return;
+      const gr = R.querySelector('#qGrad'), c1 = R.querySelector('#qC1'), c2 = R.querySelector('#qC2'), dot = R.querySelector('#qDot');      // the Dilia look: magenta-to-blue and the mark in the middle
+      if (c1 && c2 && gr) { c1.value = '#e5007d'; fire(c1); c2.value = '#009fe3'; fire(c2); if (!gr.checked) { gr.checked = true; fire(gr); } }
       try { const r = await fetch('/assets/mark.svg'); if (!r.ok) return; const f = new File([await r.blob()], 'dilia-mark.svg', { type: 'image/svg+xml' });
         const dt = new DataTransfer(); dt.items.add(f); lf.files = dt.files; lf.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) { /* the code just has no logo */ } })();
+   };
+   const scan = () => { const ps = document.querySelectorAll('.twpane'); (ps.length ? [...ps] : [document]).forEach(setup); };
+   new MutationObserver(scan).observe(document.body, { childList: true, subtree: true }); scan();
   })();
 
   /* ---------- Print screen: the page row under the preview (click a page to add or skip it) and "Print N pages" on the button ---------- */
