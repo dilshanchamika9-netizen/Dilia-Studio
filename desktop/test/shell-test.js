@@ -28,6 +28,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const top = await find(/\/app\/top\.html$/); if (top) { await top.waitForSelector('#search', { timeout: 20000 }).catch(() => {}); top.on('pageerror', e => errs.push(String(e))); }
   ck('title bar page is there with search and the offline badge', !!top && await top.evaluate(() => !!document.querySelector('#search') && /Offline/.test(document.querySelector('.off').textContent)));
   ck('title bar names the open area (Home)', !!top && await top.evaluate(() => document.getElementById('area').textContent) === 'Home');
+  ck('title bar: theme and search buttons are clickable (not inside the drag area, which swallows clicks on Windows)', !!top && await top.evaluate(() => ['themebtn', 'search'].every(id => getComputedStyle(document.getElementById(id)).webkitAppRegion === 'no-drag')));
   ck('window buttons drawn by Windows on the title bar (no window frame)', await ea.evaluate(({ BrowserWindow }) => { const b = BrowserWindow.getAllWindows()[0]; return typeof b.setTitleBarOverlay === 'function'; }));
   await top.click('#search'); await sleep(500);
   ck('title bar search opens Home search (Ctrl K)', await w.evaluate(() => document.activeElement && document.activeElement.id) === 'q');

@@ -10,7 +10,7 @@ body.toppage{margin:0;overflow:hidden;user-select:none;background:radial-gradien
 :root[data-theme=dark] #top .tm .tf{fill:#fff}
 #top .tw{font:800 18px/1 var(--font);font-stretch:125%;letter-spacing:-.02em;color:var(--ui-ink)}
 #top #area{margin-left:6px}
-#search{-webkit-app-region:no-drag;all:unset;box-sizing:border-box;position:absolute;left:50%;top:9px;transform:translateX(-50%);width:min(420px,calc(100% - 520px));min-width:220px;height:34px;padding:0 14px;border-radius:17px;background:var(--ui-hover);border:1px solid var(--ui-line);color:var(--ui-muted);font:400 13px/1 var(--font);display:flex;align-items:center;gap:10px;cursor:pointer;-webkit-app-region:no-drag}
+#search{all:unset;-webkit-app-region:no-drag;box-sizing:border-box;position:absolute;left:50%;top:9px;transform:translateX(-50%);width:min(420px,calc(100% - 520px));min-width:220px;height:34px;padding:0 14px;border-radius:17px;background:var(--ui-hover);border:1px solid var(--ui-line);color:var(--ui-muted);font:400 13px/1 var(--font);display:flex;align-items:center;gap:10px;cursor:pointer;-webkit-app-region:no-drag}
 #search:hover{border-color:var(--ui-line2);color:var(--ui-text)}
 #search:focus-visible{outline:2px solid var(--ui-cyan);outline-offset:2px}
 #search svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
@@ -142,7 +142,7 @@ body.appp{margin:0;min-height:100%;color:var(--ui-text);background:radial-gradie
 .portal .msg{margin:-2px 0 10px;font-size:13px;color:var(--ui-cyan)}
 
 /* theme switch in the title bar: same sun and moon as the website */
-#themebtn{-webkit-app-region:no-drag;all:unset;box-sizing:border-box;margin-left:10px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--ui-text);border:1px solid var(--ui-line);background:var(--ui-surface)}
+#themebtn{all:unset;-webkit-app-region:no-drag;box-sizing:border-box;margin-left:10px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--ui-text);border:1px solid var(--ui-line);background:var(--ui-surface)}
 #themebtn:hover{border-color:var(--ui-line2)}
 #themebtn:focus-visible{outline:2px solid var(--ui-cyan);outline-offset:2px}
 #themebtn svg{width:17px;height:17px;grid-area:1/1}
