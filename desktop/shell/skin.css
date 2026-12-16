@@ -355,6 +355,9 @@ html.dapp .rdlg.rpd::backdrop{background:rgba(6,10,19,.45);backdrop-filter:blur(
 /* print dialog: the hidden radio buttons were positioned against the dialog, so the dialog itself could scroll (content slid up, blank area, preview out of view). Contain them inside the settings column and never let the dialog scroll. */
 html.dapp .rdlg.rpd{overflow:hidden}
 html.dapp .rdlg.rpd .rpset{position:relative;overscroll-behavior:contain}
+/* the drop-down lists of the print dialog were see-through (text of the settings behind showed through): solid colours */
+html.dapp .rdlg.rpd select option{background-color:#fff;color:#0b1220}
+html.dapp[data-theme=dark] .rdlg.rpd select option{background-color:#121b2d;color:#e8edf7}
 html.dapp .rdlg.rpd .rdf{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,38vw,440px);grid-template-rows:auto minmax(0,1fr) auto;height:100%;margin:0;padding:0}
 html.dapp .rdlg.rpd .rpgrid{display:contents}
 html.dapp .rdlg.rpd h2{grid-column:2;grid-row:1;margin:0;padding:24px 28px 8px;font:800 28px/1.15 var(--font);font-stretch:115%;color:var(--ui-ink)}
