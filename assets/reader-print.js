@@ -14,15 +14,16 @@ window.DiliaLoadPdfLib = (() => {
 
 const MM = 72 / 25.4, SAFE = 6.35 * MM, GUT = 3 * MM, CAP = 24e6;
 const PAPERS = [['a4', 'A4', 210, 297], ['letter', 'Letter', 215.9, 279.4], ['legal', 'Legal', 215.9, 355.6], ['a3', 'A3', 297, 420], ['a5', 'A5', 148, 210], ['tabloid', 'Tabloid', 279.4, 431.8], ['pdf', 'Same as the PDF page', 0, 0]];
-const DEF = { printer: '', copies: 1, collate: true, grey: false, toner: false, pages: 'all', range: '', subset: 'all', reverse: false, mode: 'size', size: 'fit', scale: 100,
+const DEF = { printer: '', printerPicked: false, copies: 1, collate: true, grey: false, toner: false, pages: 'all', range: '', subset: 'all', reverse: false, mode: 'size', size: 'fit', scale: 100,
   tile: 100, overlap: 0, labels: true, cuts: true, nup: '2', cols: 2, rows: 2, order: 'h', border: false, bsub: 'both', bfrom: 1, bto: 0, bind: 'left',
   orient: 'auto', paper: '', paperPicked: false, annots: 'all', summary: false, duplex: false, flip: 'long', hq: false };
-const KEEP = ['printer', 'collate', 'grey', 'toner', 'mode', 'size', 'scale', 'tile', 'overlap', 'labels', 'cuts', 'nup', 'cols', 'rows', 'order', 'border', 'bind', 'orient', 'paper', 'paperPicked', 'annots', 'duplex', 'flip', 'hq'];
+const KEEP = ['printer', 'collate', 'grey', 'toner', 'mode', 'size', 'scale', 'tile', 'overlap', 'labels', 'cuts', 'nup', 'cols', 'rows', 'order', 'border', 'bind', 'orient', 'paper', 'paperPicked', 'printerPicked', 'annots', 'duplex', 'flip', 'hq'];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, Number.isFinite(+v) ? +v : a));
 const mm = v => (v / MM).toFixed(1).replace(/\.0$/, '');
 function prefs() {
   let o = {}; try { o = JSON.parse(localStorage.getItem('dilia-print') || '{}'); } catch (e) { o = {}; }
   const S = Object.assign({}, DEF); KEEP.forEach(k => { if (o && k in o && typeof o[k] === typeof DEF[k]) S[k] = o[k]; });
+  if (!S.printerPicked) S.printer = '';       // the printer is only remembered when the person chose it themselves (a first guess is never kept)
   if (!S.paperPicked || !PAPERS.some(p => p[0] === S.paper)) S.paper = homePaper();       // A4 unless the person chose another size themselves
   return S;
 }
@@ -229,7 +230,7 @@ async function open(A) {
   const S = prefs(), el = A.el, DESK = A.DESK && typeof A.DESK.print === 'function' ? A.DESK : null;
   if (lowOnly) S.hq = false;
   let printers = [];
-  if (DESK) { try { printers = await DESK.printers(); } catch (e) { printers = []; } if (!printers.some(p => p.name === S.printer)) S.printer = (printers.find(p => p.def) || printers[0] || { name: '' }).name; }
+  if (DESK) { try { printers = await DESK.printers(); } catch (e) { printers = []; } if (!printers.some(p => p.name === S.printer)) S.printer = (printers.find(p => p.def) || printers.find(p => !/onenote|pdf|xps|fax|snagit|document writer|print to file/i.test(p.name + ' ' + p.label)) || printers[0] || { name: '' }).name; }
 
   const ui = {}, on = [];
   const row = (...n) => { const d = el('div', 'rprow'); d.append(...n); return d; };
@@ -245,7 +246,7 @@ async function open(A) {
   paperSel.addEventListener('change', () => { S.paperPicked = true; });
   if (DESK) {
     const ps = printers.length ? sel('printer', printers.map(p => [p.name, p.label + (p.def ? ' (default)' : '')]), 'Printer') : el('span', 'rpnote', 'No printer found. Use the Windows print window below.');
-    if (ps.tagName === 'SELECT') ps.classList.add('rpwide');
+    if (ps.tagName === 'SELECT') { ps.classList.add('rpwide'); ps.addEventListener('change', () => { S.printerPicked = true; }); }
     left.append(fs('Printer and paper', lab('Printer', ps), lab('Paper', paperSel), row(lab('Copies', num('copies', 1, 99, 'Copies')), chk('collate', 'Collate'))));
   } else left.append(fs('Paper', lab('Paper', paperSel), el('p', 'rpnote', 'Your browser asks for the printer, copies and two-sided printing in the next window.')));
   left.append(fs('Colour', chk('grey', 'Print in greyscale (black and white)'), chk('toner', 'Save ink/toner')));
