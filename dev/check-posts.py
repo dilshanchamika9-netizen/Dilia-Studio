@@ -21,6 +21,7 @@ LINKS = json.load(open(os.path.join(ROOT, 'dev', 'news-links.json'), encoding='u
 MAX_LINKS = 5
 IMG_DIR = os.path.join(ROOT, 'news', 'img')       # story illustrations (AI-generated), one WebP per story: <slug>.webp
 IMG_W, IMG_H, IMG_MAX = 1200, 630, 150 * 1024
+SHARE_MAX = 300 * 1024                            # <slug>.jpg: the same picture as the link preview on social media and messengers
 
 
 def webp_size(b):
@@ -35,6 +36,21 @@ def webp_size(b):
         return (v & 0x3FFF) + 1, ((v >> 14) & 0x3FFF) + 1
     if k == b'VP8X':
         return int.from_bytes(b[24:27], 'little') + 1, int.from_bytes(b[27:30], 'little') + 1
+    return None
+
+
+def jpeg_size(b):
+    """(width, height) of a JPEG from its first SOF marker, or None."""
+    if b[:3] != b'\xff\xd8\xff':
+        return None
+    i = 2
+    while i + 9 < len(b):
+        if b[i] != 0xFF:
+            return None
+        m = b[i + 1]
+        if m in (0xC0, 0xC1, 0xC2):
+            return int.from_bytes(b[i + 7:i + 9], 'big'), int.from_bytes(b[i + 5:i + 7], 'big')
+        i += 2 + int.from_bytes(b[i + 2:i + 4], 'big')
     return None
 
 
@@ -58,13 +74,24 @@ def image_errors(p):
         errs.append(f'image is {wh[0]}x{wh[1]}, must be {IMG_W}x{IMG_H}')
     if len(b) > IMG_MAX:
         errs.append(f'image is {len(b) // 1024} KB, limit is {IMG_MAX // 1024} KB')
+    jp = os.path.join(IMG_DIR, p['slug'] + '.jpg')
+    if not os.path.exists(jp):
+        errs.append(f'share image missing: news/img/{p["slug"]}.jpg (the same picture as a JPEG for link previews)')
+    else:
+        jb = open(jp, 'rb').read(); js = jpeg_size(jb)
+        if js is None:
+            errs.append('share image is not a JPEG file')
+        elif js != (IMG_W, IMG_H):
+            errs.append(f'share image is {js[0]}x{js[1]}, must be {IMG_W}x{IMG_H}')
+        if len(jb) > SHARE_MAX:
+            errs.append(f'share image is {len(jb) // 1024} KB, limit is {SHARE_MAX // 1024} KB')
     return errs
 
 
 def orphan_images(posts):
     if not os.path.isdir(IMG_DIR):
         return []
-    used = {p.get('image') for p in posts}
+    used = {p.get('image') for p in posts} | {p['slug'] + '.jpg' for p in posts if p.get('image')}
     return [f'news/img/{f}: not used by any story' for f in sorted(os.listdir(IMG_DIR)) if f not in used]
 
 
@@ -215,6 +242,8 @@ def check_built(p):
             errs.append('image story page lacks the "AI-generated illustration" label')
         if f'src="../img/{p["image"]}"' not in h or 'alt="' not in h.split(f'src="../img/{p["image"]}"', 1)[-1][:400]:
             errs.append('image tag or alt text missing on page')
+        if f'<meta property="og:image" content="https://getdilia.com/news/img/{p["slug"]}.jpg">' not in h:
+            errs.append('link preview (og:image) does not use the story image')
     for m in re.finditer(r'<a class="plk" href="\.\./([a-z0-9-]+)/"', h):
         if m.group(1) == p['slug']:
             errs.append('in-text link points to the story itself')

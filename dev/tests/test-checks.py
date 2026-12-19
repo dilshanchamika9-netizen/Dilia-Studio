@@ -46,16 +46,20 @@ p = copy.deepcopy(gi); p['info']['timeline'] = p['info']['timeline'][:2]; expect
 # story images (AI-generated illustrations): WebP, 1200x630, 150 KB or less, named by slug, with alt text
 import shutil, tempfile
 _tmp = tempfile.mkdtemp(); _old = C.IMG_DIR; C.IMG_DIR = _tmp
-_real = os.path.join(R, 'news', 'img'); _src = os.path.join(_real, sorted(os.listdir(_real))[0]) if os.path.isdir(_real) and os.listdir(_real) else None
+_real = os.path.join(R, 'news', 'img'); _src = os.path.join(_real, sorted(f for f in os.listdir(_real) if f.endswith('.webp'))[0]) if os.path.isdir(_real) and os.listdir(_real) else None
 assert _src, 'need one real story image in news/img for the image tests'
 ALT = 'Cartoon illustration of a person reading a chart next to a stack of coins.'
 gim = copy.deepcopy(good); gim['image'] = 't.webp'; gim['image_alt'] = ALT
-shutil.copy(_src, os.path.join(_tmp, 't.webp')); expect('good image passes', gim, None)
+shutil.copy(_src, os.path.join(_tmp, 't.webp')); _jsrc = _src[:-5] + '.jpg'; shutil.copy(_jsrc, os.path.join(_tmp, 't.jpg')); expect('good image passes', gim, None)
+os.remove(os.path.join(_tmp, 't.jpg')); expect('missing share jpg caught', gim, 'share image missing'); shutil.copy(_jsrc, os.path.join(_tmp, 't.jpg'))
+open(os.path.join(_tmp, 't.jpg'), 'wb').write(open(_src, 'rb').read()); expect('webp renamed to jpg caught', gim, 'not a JPEG'); shutil.copy(_jsrc, os.path.join(_tmp, 't.jpg'))
+open(os.path.join(_tmp, 't.jpg'), 'wb').write(open(_jsrc, 'rb').read() + b'0' * (310 * 1024)); expect('oversize share jpg caught', gim, 'share image is'); shutil.copy(_jsrc, os.path.join(_tmp, 't.jpg'))
+_jb = bytearray(open(_jsrc, 'rb').read()); _k = _jb.find(b'\xff\xc0'); _jb[_k + 5:_k + 7] = (500).to_bytes(2, 'big'); open(os.path.join(_tmp, 't.jpg'), 'wb').write(bytes(_jb)); expect('wrong share jpg size caught', gim, 'must be 1200x630'); shutil.copy(_jsrc, os.path.join(_tmp, 't.jpg'))
 p = copy.deepcopy(gim); p['image'] = 'other.webp'; expect('wrong image name caught', p, 'must be named t.webp')
 p = copy.deepcopy(gim); del p['image_alt']; expect('missing alt caught', p, 'image_alt')
 p = copy.deepcopy(gim); p['image_alt'] = 'pic'; expect('too short alt caught', p, 'image_alt')
 p = copy.deepcopy(good); p['image_alt'] = ALT; expect('alt without image caught', p, 'image_alt without image')
-os.remove(os.path.join(_tmp, 't.webp')); expect('missing file caught', gim, 'image file missing')
+os.remove(os.path.join(_tmp, 't.webp')); expect('missing file caught', gim, 'image file missing'); shutil.copy(_src, os.path.join(_tmp, 't.webp'))
 open(os.path.join(_tmp, 't.webp'), 'wb').write(b'\x89PNG\r\n\x1a\n' + b'0' * 100); expect('PNG renamed to webp caught', gim, 'not a WebP')
 b = bytearray(open(_src, 'rb').read()); b[26:28] = (800).to_bytes(2, 'little'); open(os.path.join(_tmp, 't.webp'), 'wb').write(bytes(b)); expect('wrong dimensions caught', gim, 'must be 1200x630')
 open(os.path.join(_tmp, 't.webp'), 'wb').write(open(_src, 'rb').read() + b'0' * (160 * 1024)); expect('oversize image caught', gim, 'limit is 150 KB')

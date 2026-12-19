@@ -7,7 +7,7 @@ Site files: robots.txt, sitemap.xml (index) + sitemap-<area>.xml, _redirects (30
 the site moves to Cloudflare in Phase 2, GitHub Pages ignores it).
 
 SITE_URL is https://getdilia.com/ (domain live since 28 Nov 2026; the old GitHub address only redirects to it)."""
-import html, json, pathlib, re
+import html, json, os, pathlib, re
 
 GUIDES_UPDATED = '2026-12-10'   # change only when the guides' content is actually reviewed or edited
 SITE_URL = 'https://getdilia.com/'
@@ -133,6 +133,8 @@ def build(s, url):
     line = area_of(s, url)
     L = LINES.get(line)
     image = SITE_URL + 'assets/share/' + (L[5] if L else 'home') + '.jpg'
+    _m = re.match(r'news/([a-z0-9-]+)/$', url)                       # Pulse story with its own AI illustration: share it as the link preview
+    if _m and os.path.exists(os.path.join(ROOT, 'news', 'img', _m.group(1) + '.jpg')): image = SITE_URL + 'news/img/' + _m.group(1) + '.jpg'
     name = h1_text(s) or title.split(' | ')[0].split(' - ')[0]
     graph = []
     if url == '':
