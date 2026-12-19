@@ -23,7 +23,8 @@ ok(re.search(r'<h1[ >]', R('news/index.html')) is not None, 'D7: Pulse hub has n
 # D13: every story has its own picture (scene drawings are not shared)
 seen = {}
 for f in sorted((ROOT / 'news').glob('*/index.html')):
-    m = re.search(r'<svg class="pgfx".*?</svg>', f.read_text(), re.S)
+    fig = re.search(r'<figure class="pfig">.*?</figure>', f.read_text(), re.S)          # the story's own picture; image stories (<img>) have no drawn scene to compare
+    m = re.search(r'<svg class="pgfx".*?</svg>', fig.group(0), re.S) if fig else None
     if not m: continue
     key = re.sub(r'\b(id|aria-label)="[^"]*"|url\(#[^)]*\)', '', m.group(0))
     ok(key not in seen, f'D13: {f.parent.name} reuses the picture of {seen.get(key)}'); seen.setdefault(key, f.parent.name)
