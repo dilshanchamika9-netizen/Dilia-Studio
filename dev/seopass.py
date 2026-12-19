@@ -109,7 +109,7 @@ def qa_blocks():
         f = ROOT / slug / 'index.html'
         if not f.exists(): continue
         s = f.read_text(); t = QA_RE.sub('', s)
-        if 'rwsabout' in t: f.write_text(t) if t != s else None; continue   # PDF workspace pages: the screen is the app and the about text is hidden; placement awaits the owner
+        ws = 'rwsabout' in t   # PDF workspace pages: the screen is the app; the block goes inside the hidden about section (crawlable text, no FAQPage markup)
         own = QA_OWN.get(slug) or [tuple(x) for x in faq_by.get(slug, [])][:QA_MAX]
         std = QA_STD[kind]
         if any('uploaded' in q for q, _ in std): own = [(q, a) for q, a in own if 'uploaded' not in q]   # the standard answer is the fuller one
@@ -119,8 +119,12 @@ def qa_blocks():
             if q in seen: continue
             seen.add(q); rows.append(f'<details><summary>{E(q)}</summary><p>{a if "<a " in a else E(a)}</p></details>')
         blk = QA_START + '<section class="qa wrap" aria-label="Questions"><h2>Questions people ask</h2>' + ''.join(rows) + '</section>' + QA_END + '\n'
-        i = t.find(GUIDE_START)
-        t = t[:i] + blk + t[i:] if i >= 0 else t.replace('</main>', blk + '</main>', 1)
+        if ws:
+            j = t.find('</section>', t.find('rwsabout'))
+            t = t[:j] + blk.replace('<section class="qa wrap"', '<div class="qa"').replace('</section>' + QA_END, '</div>' + QA_END) + t[j:]
+        else:
+            i = t.find(GUIDE_START)
+            t = t[:i] + blk + t[i:] if i >= 0 else t.replace('</main>', blk + '</main>', 1)
         if t != s: f.write_text(t); n += 1
     return n
 
@@ -166,6 +170,7 @@ def short_desc(d):
 
 
 def faq(s):
+    if 'rwsabout' in s: return None   # hidden on screen: no FAQ markup
     main = s.split('<main', 1)[-1].split('</main>', 1)[0]
     if QA_START in main: main = main.split(QA_START, 1)[1].split(QA_END, 1)[0]
     qa = re.findall(r'<details[^>]*>\s*<summary>(.*?)</summary>\s*(.*?)</details>', main, re.S)
