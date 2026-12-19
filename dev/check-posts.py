@@ -19,6 +19,53 @@ ACK_FROM = '2026-12-02'
 SRC = json.load(open(os.path.join(ROOT, 'dev', 'news-sources.json'), encoding='utf-8'))
 LINKS = json.load(open(os.path.join(ROOT, 'dev', 'news-links.json'), encoding='utf-8')) if os.path.exists(os.path.join(ROOT, 'dev', 'news-links.json')) else {}
 MAX_LINKS = 5
+IMG_DIR = os.path.join(ROOT, 'news', 'img')       # story illustrations (AI-generated), one WebP per story: <slug>.webp
+IMG_W, IMG_H, IMG_MAX = 1200, 630, 150 * 1024
+
+
+def webp_size(b):
+    """(width, height) of a WebP file from its header, or None if it is not a WebP."""
+    if len(b) < 30 or b[:4] != b'RIFF' or b[8:12] != b'WEBP':
+        return None
+    k = b[12:16]
+    if k == b'VP8 ':
+        return int.from_bytes(b[26:28], 'little') & 0x3FFF, int.from_bytes(b[28:30], 'little') & 0x3FFF
+    if k == b'VP8L':
+        v = int.from_bytes(b[21:25], 'little')
+        return (v & 0x3FFF) + 1, ((v >> 14) & 0x3FFF) + 1
+    if k == b'VP8X':
+        return int.from_bytes(b[24:27], 'little') + 1, int.from_bytes(b[27:30], 'little') + 1
+    return None
+
+
+def image_errors(p):
+    img, alt = p.get('image'), p.get('image_alt')
+    if not img:
+        return ['image_alt without image'] if alt else []
+    errs = []
+    if img != p['slug'] + '.webp':
+        errs.append(f'image must be named {p["slug"]}.webp')
+    if not alt or not (20 <= len(alt) <= 250):
+        errs.append('image needs image_alt of 20 to 250 characters describing what the picture shows')
+    path = os.path.join(IMG_DIR, img)
+    if not os.path.exists(path):
+        return errs + [f'image file missing: news/img/{img}']
+    b = open(path, 'rb').read()
+    wh = webp_size(b)
+    if wh is None:
+        errs.append('image is not a WebP file')
+    elif wh != (IMG_W, IMG_H):
+        errs.append(f'image is {wh[0]}x{wh[1]}, must be {IMG_W}x{IMG_H}')
+    if len(b) > IMG_MAX:
+        errs.append(f'image is {len(b) // 1024} KB, limit is {IMG_MAX // 1024} KB')
+    return errs
+
+
+def orphan_images(posts):
+    if not os.path.isdir(IMG_DIR):
+        return []
+    used = {p.get('image') for p in posts}
+    return [f'news/img/{f}: not used by any story' for f in sorted(os.listdir(IMG_DIR)) if f not in used]
 
 
 def host_of(u):
@@ -142,6 +189,7 @@ def check(p):
     if MAKER.search(' '.join([p['title'], p['desc']])) and not re.search(r'anthropic', p.get('note', ''), re.I):
         errs.append('story about Anthropic/Claude needs a note that Dilia writes with Claude (made by Anthropic)')
     errs += info_errors(p)
+    errs += image_errors(p)
     ack = p.get('rules_ack')
     if ack is not None and ack != SRC['version']:
         errs.append(f'rules_ack is {ack}, current rules are {SRC["version"]}: re-read PULSE-CONTENT-RULES.md and the sources list')
@@ -162,6 +210,11 @@ def check_built(p):
         errs.append('disclosure line missing on page')
     if 'AI' not in h:
         errs.append('AI disclosure missing')
+    if p.get('image'):
+        if 'AI-generated illustration' not in h:
+            errs.append('image story page lacks the "AI-generated illustration" label')
+        if f'src="../img/{p["image"]}"' not in h or 'alt="' not in h.split(f'src="../img/{p["image"]}"', 1)[-1][:400]:
+            errs.append('image tag or alt text missing on page')
     for m in re.finditer(r'<a class="plk" href="\.\./([a-z0-9-]+)/"', h):
         if m.group(1) == p['slug']:
             errs.append('in-text link points to the story itself')
@@ -197,6 +250,7 @@ def main():
     for p in posts:
         errs += check(p)
         errs += check_built(p)
+    errs += orphan_images(posts)
     print(f'{len(posts)} stories checked')
     for e in errs:
         print('FAIL', e)

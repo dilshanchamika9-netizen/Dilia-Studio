@@ -33,7 +33,11 @@ _N = [0]
 _FIRST = {}
 for _p in POSTS:
     if _p['scene'] != 'typo': _FIRST.setdefault(_p['scene'], _p['slug'])
-def art(p, big=False):
+def art(p, big=False, up=''):
+    if p.get('image'):                                                      # AI-generated illustration (a WebP in news/img/, checked by check-posts.py)
+        chip = '' if big else '<span class="pai">AI illustration</span>'
+        return (f'<img class="pgfx pimgf" src="{up}img/{p["image"]}" width="1200" height="630" alt="{EA(p["image_alt"])}" '
+                f'loading="{"eager" if big else "lazy"}" decoding="async">{chip}')
     _N[0] += 1; uid = 'g' + hashlib.sha1(p['slug'].encode()).hexdigest()[:6] + str(_N[0])
     if p.get('info') and p['scene'] != 'typo' and _FIRST[p['scene']] == p['slug']:
         return PA.rich(p['topic'], p['scene'], uid, p['info'], p['title'] + '. ' + ' '.join(f'{v} {l}.' for v, l in p['info']['callouts']) + ' ' + ' '.join(f'{w}: {t}.' for w, t in p['info']['timeline']))
@@ -90,7 +94,7 @@ def meta(p): return f'<span class="pmt"><time datetime="{p["date"]}">{FD(p["date
 def kick(p): return f'<span class="pkick s-{SEC(p)}"><i class="pdot"></i>{E(p["topic"])}<span>{E(p["kicker"])}</span></span>'
 def card(p, up='', cls='', extra=''):
     q = EA(re.sub(r'\s+', ' ', ' '.join([p['title'], p['desc'], p['kicker'], p['topic']] + list(p['facts']))).lower())
-    return (f'<a class="pcd s-{SEC(p)} {cls}"{extra} href="{up}{p["slug"]}/" data-sec="{SEC(p)}" data-q="{q}"><span class="pimg">{art(p)}</span>'
+    return (f'<a class="pcd s-{SEC(p)} {cls}"{extra} href="{up}{p["slug"]}/" data-sec="{SEC(p)}" data-q="{q}"><span class="pimg">{art(p, up=up)}</span>'
             f'<span class="pbody">{kick(p)}<b class="ptitle">{E(p["title"])}</b><span class="pdesc">{E(p["desc"])}</span>{meta(p)}</span></a>')
 
 base = (ROOT / 'blog' / 'index.html').read_text(); head, rest = base.split('<main', 1); tail = rest.split('</main>', 1)[1]
@@ -106,12 +110,12 @@ def shell(depth, title, desc):
     return h, t
 ABOUT = ('<div class="pabout"><h2>How Dilia Pulse works</h2><p>Every story is written from primary sources: company filings, official announcements and court or government documents, '
          'with independent reports where those are not available. Sources are listed at the end of each story. Stories are drafted with AI and checked by a person before they are published. '
-         'Pictures are our own drawings, made to explain the story. Nothing here is investment advice.</p></div>')
+         'Pictures are drawings made to explain the story. Some are made with AI and are labelled "AI-generated illustration". Nothing here is investment advice.</p></div>')
 
 # ---------- front page ----------
 d = ROOT / 'news'; d.mkdir(exist_ok=True)
 for old in d.iterdir():                                                    # remove pages of stories that no longer exist
-    if old.is_dir() and old.name not in {p['slug'] for p in POSTS}: [f.unlink() for f in old.iterdir()]; old.rmdir()
+    if old.is_dir() and old.name != 'img' and old.name not in {p['slug'] for p in POSTS}: [f.unlink() for f in old.iterdir()]; old.rmdir()
 h, t = shell(1, 'Dilia Pulse: tech and business news', 'Dilia Pulse: tech, AI, business and markets news written from company filings and official sources, with every source listed.')
 side, seen = [], {LEAD['topic']} if LEAD else set()
 for p in POSTS:                                                          # three more top stories, each from a different section
@@ -154,7 +158,7 @@ for p in POSTS:
 <header class="phead"><p class="pcrumb"><a href="../../">Dilia</a><span>/</span><a href="../">Pulse</a><span>/</span>{E(p["topic"])}</p>
 {kick(p)}<h1>{E(p["title"])}</h1><p class="pdeck">{E(p["desc"])}</p>
 <p class="pby"><span class="pdesk">{MARK2}Dilia Pulse desk</span><time datetime="{p["date"]}">{FDL(p["date"])}</time><span>{MINS(p)} min read</span></p></header>
-<figure class="pfig">{art(p, True)}<figcaption>Illustration: Dilia Pulse. {E(p["art"]["label"])}.</figcaption></figure>
+<figure class="pfig">{art(p, True, '../')}<figcaption>{'AI-generated illustration, made to explain this story.' if p.get('image') else 'Illustration: Dilia Pulse. ' + E(p["art"]["label"]) + '.'}</figcaption></figure>
 <div class="pcols"><div class="ptext">
 {body}
 {note}

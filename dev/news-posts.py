@@ -756,6 +756,8 @@ dict(
           ('35 state attorneys general: letter to xAI (23 Jan 2026)', 'https://ag.ny.gov/sites/default/files/letters/multistate-letter-to-xai-letters-2026.pdf')]),
 dict(
  slug='micron-revenue-63-billion-fiscal-first-quarter',
+ image='micron-revenue-63-billion-fiscal-first-quarter.webp',
+ image_alt='Cartoon illustration of a woman in a navy blazer thinking, beside a rising staircase of computer memory modules, stacks of gold coins and a golden upward arrow on a dark blue background.',
  scene='typo',
  badge='$63.6B',
  date='2026-12-18',
@@ -771,6 +773,8 @@ dict(
 ),
 dict(
  slug='anthropic-claude-conjectures-catalog-grants',
+ image='anthropic-claude-conjectures-catalog-grants.webp',
+ image_alt='Cartoon illustration of a scientist in a lab coat and safety goggles reading a catalog of research cards, with a robot arm holding a test tube, a lab flask and a bag of money beside her.',
  scene='typo',
  badge='$100M',
  date='2026-12-18',

@@ -43,6 +43,24 @@ gi = copy.deepcopy(good); gi['info'] = dict(callouts=[('$5.0B', 'sales'), ('10%'
 gi['body'].append('In Q1, Q2 and Q3 it grew.'); expect('picture numbers from text pass', gi, None)
 p = copy.deepcopy(gi); p['info']['callouts'][0] = ('$7.5B', 'sales'); expect('invented picture number caught', p, 'picture number 7.5')
 p = copy.deepcopy(gi); p['info']['timeline'] = p['info']['timeline'][:2]; expect('short timeline caught', p, '3 to 5 steps')
+# story images (AI-generated illustrations): WebP, 1200x630, 150 KB or less, named by slug, with alt text
+import shutil, tempfile
+_tmp = tempfile.mkdtemp(); _old = C.IMG_DIR; C.IMG_DIR = _tmp
+_real = os.path.join(R, 'news', 'img'); _src = os.path.join(_real, sorted(os.listdir(_real))[0]) if os.path.isdir(_real) and os.listdir(_real) else None
+assert _src, 'need one real story image in news/img for the image tests'
+ALT = 'Cartoon illustration of a person reading a chart next to a stack of coins.'
+gim = copy.deepcopy(good); gim['image'] = 't.webp'; gim['image_alt'] = ALT
+shutil.copy(_src, os.path.join(_tmp, 't.webp')); expect('good image passes', gim, None)
+p = copy.deepcopy(gim); p['image'] = 'other.webp'; expect('wrong image name caught', p, 'must be named t.webp')
+p = copy.deepcopy(gim); del p['image_alt']; expect('missing alt caught', p, 'image_alt')
+p = copy.deepcopy(gim); p['image_alt'] = 'pic'; expect('too short alt caught', p, 'image_alt')
+p = copy.deepcopy(good); p['image_alt'] = ALT; expect('alt without image caught', p, 'image_alt without image')
+os.remove(os.path.join(_tmp, 't.webp')); expect('missing file caught', gim, 'image file missing')
+open(os.path.join(_tmp, 't.webp'), 'wb').write(b'\x89PNG\r\n\x1a\n' + b'0' * 100); expect('PNG renamed to webp caught', gim, 'not a WebP')
+b = bytearray(open(_src, 'rb').read()); b[26:28] = (800).to_bytes(2, 'little'); open(os.path.join(_tmp, 't.webp'), 'wb').write(bytes(b)); expect('wrong dimensions caught', gim, 'must be 1200x630')
+open(os.path.join(_tmp, 't.webp'), 'wb').write(open(_src, 'rb').read() + b'0' * (160 * 1024)); expect('oversize image caught', gim, 'limit is 150 KB')
+shutil.copy(_src, os.path.join(_tmp, 'stray.webp')); ok = C.orphan_images([gim]) == ['news/img/stray.webp: not used by any story'] ; print('ok  ' if ok else 'FAIL', 'unused image file caught'); fails += [] if ok else ['orphan']
+C.IMG_DIR = _old; shutil.rmtree(_tmp)
 # number check
 figs = V.figures(good); print('figures', figs)
 assert '5.0' in figs and '10' in figs, figs
