@@ -14,6 +14,7 @@ fi
 echo "Gate lane: $LANE ($( [ "$LANE" = news ] && echo 'Pulse stories only: light checks' || echo 'every check' ))"
 fstep() { if [ "$LANE" = full ]; then step "$@"; else echo; echo "=== $1"; echo "--- SKIPPED (news-only lane)"; fi; }
 step "Gate lane rules: the light lane never swallows a non-news change" python3 dev/tests/test-lane.py
+step "Library pages link to every tool in plain HTML" python3 dev/tests/test-statichubs.py
 step "Static security gate" python3 dev/security-check.py
 fstep "Bundled libraries are the newest release (or accepted with a reason)" python3 dev/version-check.py
 step "Whole-site audit (links, anchors, ids, page basics, CSP meta)" python3 dev/audit.py

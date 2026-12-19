@@ -1039,7 +1039,7 @@ LINES = {
     'convert': dict(name='Convert', title='File Converters - Free Online | Dilia Convert', h1='Dilia Convert', kick='File converters', sub='Turn PDF, Illustrator, picture and web files into other formats. Everything runs in your browser.', cta=('PDF to Word', '../pdf-to-word/')),
     'text': dict(name='Text', title='Text Tools - Free Online | Dilia Text', h1='Dilia Text', kick='Text tools', sub='Count words, change case, clean up, sort and compare text. Everything runs in your browser.', cta=('Count words', '../word-counter/')),
 }
-base = (ROOT / 'tools.html').read_text()
+base = re.sub(r'<!--static-links-->.*?<!--/static-links-->', '', (ROOT / 'tools.html').read_text(), flags=re.S)  # the static link list belongs to the library pages only (_static_hub_links)
 for lid, c in LINES.items():
     h = base
     h = h.replace('<title>All Tools - Free Online | Dilia</title>', '<title>' + c['title'] + '</title>')
@@ -1263,3 +1263,39 @@ def _tws_pass():
         if p.exists(): add(p, k)
     print('tools workspace on', len(pages), 'tool pages and', len(hubs), 'toolkit pages;', len(ext), 'pages keep their own look')
 _tws_pass()
+
+def _static_hub_links():
+    """The tool library on tools.html and on each toolkit page (pdf, image, qr, text, calc, convert) is drawn by assets/tools-page.js,
+    so the HTML itself held no links to most tools and search engines found them only through the sitemap. This writes a plain list
+    of every ready tool, grouped like the library, into the empty <main id="lib">. The script replaces it on load. Idempotent."""
+    tj = (ROOT / 'assets' / 'tools.js').read_text(encoding='utf-8')
+    tools = {}
+    for m in re.finditer(r"\{ id: '([^']+)', slug: '([^']+)', name: '((?:[^'\\]|\\.)*)'([^\n]*)", tj):
+        if 'ready: 1' in m.group(4): tools[m.group(1)] = (m.group(2), m.group(3).replace("\\'", "'"))
+    lines = []
+    for blk in tj.split('window.DILIA_LINES', 1)[1].split("\n  { id: '")[1:]:
+        lid = blk.split("'", 1)[0]
+        if 'soon: 1' in blk.split('\n', 1)[0] or 'cats:' not in blk: continue
+        href = re.search(r"href: '([^']+)'", blk).group(1)
+        cats = []
+        for cm in re.finditer(r"\['([^']+)', \[([^\]]*)\](?:, \[([^\]]*)\])?\]", blk.split('cats:', 1)[1].split('] },', 1)[0]):
+            ids = re.findall(r"'([a-z0-9]+)'", cm.group(2) + ',' + (cm.group(3) or ''))
+            cats.append((cm.group(1), [i for i in ids if i in tools]))
+        lines.append((lid, href, cats))
+    def block(pref, which):
+        out = []
+        for lid, href, cats in lines:
+            if which and lid != which: continue
+            sec = ''.join('<section class="grp"><h3>%s</h3><div><p class="chips">%s</p></div></section>' % (n.replace('&', '&amp;'), ''.join('<a href="%s%s/">%s</a>' % (pref, tools[i][0], tools[i][1].replace('&', '&amp;')) for i in ids)) for n, ids in cats if ids)
+            out.append('<div class="line" id="%s-static">%s</div>' % (lid, sec))
+        return '<main class="lib wrap" id="lib"><!--static-links-->' + ''.join(out) + '<!--/static-links--></main>'
+    n = 0
+    targets = [(ROOT / 'tools.html', './', None)] + [(ROOT / k / 'index.html', '../', k) for k in ('pdf', 'image', 'qr', 'text', 'calc', 'convert')]
+    for p, pref, which in targets:
+        if not p.exists(): continue
+        h = p.read_text(encoding='utf-8')
+        new = re.sub(r'<main class="lib wrap" id="lib">(?:<!--static-links-->.*?<!--/static-links-->)?</main>', lambda m: block(pref, which), h, count=1, flags=re.S)
+        if new != h: p.write_text(new, encoding='utf-8')
+        n += new.count('<!--static-links-->')
+    print('static tool links on', n, 'library pages')
+_static_hub_links()
