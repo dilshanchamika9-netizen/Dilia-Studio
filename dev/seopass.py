@@ -62,6 +62,69 @@ def guide_links():
     return n
 
 
+# ---- Questions block (traffic plan move 1, 19 Dec 2026): short questions people type, a direct answer, one checkable privacy answer.
+# Answers come from the page's own guide FAQ (already reviewed) or from sentences the page itself already states; nothing new is claimed.
+QA_START, QA_END = '<!-- qa -->', '<!-- /qa -->'
+QA_RE = re.compile(re.escape(QA_START) + r'.*?' + re.escape(QA_END) + r'\n?', re.S)
+PRIV_LINK = '<a href="../how-privacy-works/">How privacy works</a>'
+QA_FILE = [("Is my file uploaded to a server?", "No. The file is opened and processed inside your browser, and Dilia does not upload its contents or its name. You can check it yourself: open your browser's developer tools (F12), choose the Network tab, run the tool, and you will see only plain downloads of this site's own files. Details and the automated test: " + PRIV_LINK + "."),
+           ("Does it work without an internet connection?", "Once the page has finished loading, yes. Turn off your connection and the tool still works. The first visit needs the internet to load the page."),
+           ("Is it free, and do I need an account?", "It is free and needs no account or sign-up.")]
+QA_FREE = ("Is it free, and do I need an account?", "It is free and needs no account or sign-up.")
+QA_STD = {
+    'file': QA_FILE,
+    'qr': [("Is anything I type uploaded?", "No. The code is made in this tab. Nothing is uploaded or stored."), QA_FREE],
+    'text': [("Is the text I paste uploaded?", "No. Your text stays in this tab. Nothing is uploaded or stored."), QA_FREE],
+    'data': [("Is what I enter uploaded?", "No. Nothing you enter is uploaded."), QA_FREE],
+    'life': [("Is anything I type sent anywhere?", "No. Everything is worked out in your browser. Nothing you type is sent anywhere."), QA_FREE],
+    'play': [("Is anything I enter uploaded?", "No. Nothing you enter is uploaded."), QA_FREE],
+}
+# page -> (kind, own questions or None to use the page's guide FAQ, max guide questions)
+QA_PAGES = {
+    'compress-pdf': 'file', 'rotate-pdf': 'file', 'merge-pdf': 'file', 'edit-pdf': 'file', 'split-pdf': 'file', 'pdf-to-word': 'file',
+    'protect-pdf': 'file', 'unlock-pdf': 'file', 'sign-pdf': 'file', 'jpg-to-pdf': 'file', 'compress-image': 'file',
+    'qr-code-generator': 'qr', 'wifi-qr-code-generator': 'qr', 'case-converter': 'text',
+    'quiz-maker': 'play', 'crossword': 'play', 'working-days-calculator': 'life', 'date-difference-calculator': 'life',
+    'invoice-generator': 'data', 'resume-builder': 'data',
+}
+QA_OWN = {
+    'date-difference-calculator': [("Is the first day counted?", "The result counts the days after the first date up to and including the second, so 1 January to 2 January is one day."),
+                                   ("What if the first date is later than the second?", "The dates are swapped."),
+                                   ("How are months counted?", "Months are counted on the calendar, so 31 January to 28 February is 28 days.")],
+    'invoice-generator': [("Can I save the invoice as a PDF?", "Yes. Print it and choose to save as PDF, or print it on paper."),
+                          ("Can I make a quote or a receipt, not only an invoice?", "Yes. The page makes an invoice, a quote or a receipt, using the tax rules of your country.")],
+    'resume-builder': [("Can I save the resume as a PDF?", "Yes. Print it and choose to save as PDF, or print it on paper."),
+                       ("Can I add my photo and choose my colours?", "Yes. There are 6 templates, and you can add your photo and pick your colours.")],
+}
+QA_MAX = 5
+
+
+def qa_blocks():
+    ns = {}; exec((ROOT / 'dev' / 'blog-posts.py').read_text(), ns)
+    faq_by = {}
+    for p in ns['POSTS']:
+        if p.get('tool') and p.get('faq') and p['tool'] not in faq_by: faq_by[p['tool']] = p['faq']
+    n = 0
+    for slug, kind in QA_PAGES.items():
+        f = ROOT / slug / 'index.html'
+        if not f.exists(): continue
+        s = f.read_text(); t = QA_RE.sub('', s)
+        if 'rwsabout' in t: f.write_text(t) if t != s else None; continue   # PDF workspace pages: the screen is the app and the about text is hidden; placement awaits the owner
+        own = QA_OWN.get(slug) or [tuple(x) for x in faq_by.get(slug, [])][:QA_MAX]
+        std = QA_STD[kind]
+        if any('uploaded' in q for q, _ in std): own = [(q, a) for q, a in own if 'uploaded' not in q]   # the standard answer is the fuller one
+        items = own + std
+        seen, rows = set(), []
+        for q, a in items:
+            if q in seen: continue
+            seen.add(q); rows.append(f'<details><summary>{E(q)}</summary><p>{a if "<a " in a else E(a)}</p></details>')
+        blk = QA_START + '<section class="qa wrap" aria-label="Questions"><h2>Questions people ask</h2>' + ''.join(rows) + '</section>' + QA_END + '\n'
+        i = t.find(GUIDE_START)
+        t = t[:i] + blk + t[i:] if i >= 0 else t.replace('</main>', blk + '</main>', 1)
+        if t != s: f.write_text(t); n += 1
+    return n
+
+
 def pages():
     for f in sorted(ROOT.rglob('*.html')):
         rel = f.relative_to(ROOT)
@@ -104,6 +167,7 @@ def short_desc(d):
 
 def faq(s):
     main = s.split('<main', 1)[-1].split('</main>', 1)[0]
+    if QA_START in main: main = main.split(QA_START, 1)[1].split(QA_END, 1)[0]
     qa = re.findall(r'<details[^>]*>\s*<summary>(.*?)</summary>\s*(.*?)</details>', main, re.S)
     qa = [(U(q), U(a)) for q, a in qa if U(q) and U(a)]
     if len(qa) < 2: return None
@@ -213,7 +277,7 @@ def not_found():
 
 
 def run():
-    changed, maps, redirects = guide_links(), {}, [('/dilia-pdf-windows/', '/free-pdf-editor-for-windows/')]
+    changed, maps, redirects = guide_links() + qa_blocks(), {}, [('/dilia-pdf-windows/', '/free-pdf-editor-for-windows/')]
     for f, rel in pages():
         s = f.read_text(); url = url_of(rel)
         if is_redirect(s):
