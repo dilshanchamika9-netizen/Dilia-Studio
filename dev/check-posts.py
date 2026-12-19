@@ -11,7 +11,7 @@ QUOTE = re.compile(r'[“"]([^“”"\n]{1,400})[”"]')
 LEGAL = re.compile(r'\b(sues?|sued|lawsuits?|suits?|accus\w+|charged|indict\w+|investigat\w+|probe|fraud)\b', re.I)
 ADVICE = re.compile(r'\b(you should (buy|sell)|(?<!Best )buy now|sell now|price target|guaranteed (return|profit)s?|can\'t lose)\b', re.I)
 MAKER = re.compile(r'\b(anthropic|claude)\b', re.I)
-OFFICIAL_HOST = re.compile(r'(^|\.)(sec\.gov|europa\.eu)$|\.gov$|\.gov\.[a-z]{2}$|^(investors?|ir|corporate|press|newsroom)\.')
+OFFICIAL_HOST = re.compile(r'(^|\.)(sec\.gov|europa\.eu|blog\.google)$|\.gov$|\.gov\.[a-z]{2}$|^(investors?|ir|corporate|press|newsroom)\.')
 
 # Rules version 2026-12-02: source tiers (dev/news-sources.json). A story that carries rules_ack is checked against the
 # approved-source list. Stories dated after ACK_FROM must carry it. Older stories are only reported (--report), not failed.
