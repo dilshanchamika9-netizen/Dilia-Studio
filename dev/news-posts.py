@@ -5,7 +5,7 @@
 #   facts: 3 to 4 short key facts, body: paragraphs ('## ' starts a heading), sources: [(label, https url)], note (optional extra disclosure).
 POSTS = [
 dict(
- slug="warren-buffett-dies-aged-96", info={'callouts': [('96', 'his age when he died on 1 December 2026'), ('-1%', 'Class B shares after hours on Tuesday'), ('$160B', 'net worth per Fortune, citing Bloomberg')], 'timeline': [('1 Jan 2026', 'Greg Abel becomes CEO'), ('Sep 2026', 'Howard Buffett elected chairman'), ('1 Dec 2026', 'Berkshire announces his death'), ('Wednesday', 'First full trading day without him'), ('Next AGM', 'Berkshire to honour his life')]}, scene="omaha", badge="96", lead=True, date="2026-12-01", topic="Markets", kicker="Obituary",
+ slug="warren-buffett-dies-aged-96", info={'callouts': [('96', 'his age when he died on 1 December 2026'), ('-1%', 'Class B shares after hours on Tuesday'), ('$160B', 'net worth per Fortune, citing Bloomberg')], 'timeline': [('1 Jan 2026', 'Greg Abel becomes CEO'), ('Sep 2026', 'Howard Buffett elected chairman'), ('1 Dec 2026', 'Berkshire announces his death'), ('Wednesday', 'First full trading day without him'), ('Next AGM', 'Berkshire to honour his life')]}, scene="omaha", badge="96", date="2026-12-01", topic="Markets", kicker="Obituary",
  title="Warren Buffett dies at 96, Berkshire Hathaway says",
  desc="The chairman emeritus died on 1 December. Greg Abel stays CEO and Howard Buffett is chairman. Berkshire shares slipped about 1% in after-hours trading.",
  art={"kind": "stat", "value": "96", "label": "age of Warren Buffett, who died on 1 December 2026"},
