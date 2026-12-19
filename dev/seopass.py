@@ -178,6 +178,7 @@ def build(s, url):
     ogtype = 'article' if line in ('Pulse', 'Guides') and url not in HUBS else 'website'
     block = '\n'.join([START,
         f'<link rel="canonical" href="{E(SITE_URL + pub(url))}">',
+        '<meta name="robots" content="max-image-preview:large">',   # lets Google show the large 1200x630 picture (needed for Discover)
         f'<meta property="og:type" content="{ogtype}">', '<meta property="og:site_name" content="Dilia">',
         f'<meta property="og:title" content="{E(title)}">', f'<meta property="og:description" content="{E(desc)}">',
         f'<meta property="og:url" content="{E(SITE_URL + pub(url))}">', f'<meta property="og:image" content="{E(image)}">',
