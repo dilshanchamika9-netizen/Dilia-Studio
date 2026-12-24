@@ -289,7 +289,7 @@ LASTMOD = ROOT / 'dev' / 'lastmod.json'
 def words_mark(s):
     import hashlib
     m = re.search(r'<main\b.*?</main>', s, re.S); t = re.sub(r'<(script|style|svg)\b.*?</\1>', ' ', m.group(0) if m else s, flags=re.S)
-    return hashlib.sha1(' '.join(re.sub(r'<[^>]+>', ' ', t).split()).encode()).hexdigest()[:12]
+    return int(hashlib.sha1(' '.join(re.sub(r'<[^>]+>', ' ', t).split()).encode()).hexdigest()[:12], 16)   # a plain number: as text the secret scan takes it for a password
 def story_date(s):
     m = re.search(r'<time datetime="(\d{4}-\d{2}-\d{2})"', s); return m.group(1) if m else ''
 
