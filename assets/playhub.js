@@ -15,6 +15,7 @@
   $('n-path') || $('c-path').querySelector('b').append(' ', Object.assign(el('small', '', n + ' × ' + n), { id: 'n-path' }));
   $('c-sudoku').classList.toggle('on', sud.some(Boolean)); $('s-sudoku').textContent = '';
   LV.forEach((l, i) => { const name = l[0].toUpperCase() + l.slice(1), x = sud[i]; $('s-sudoku').append(x ? el('span', 'chip ok', '✓ ' + name + ' ' + P.fmt(x.t)) : saved('sudoku-' + l) ? el('span', 'chip go', name + ': continue') : el('span', 'chip', name)); });
+  const wh = P.result('where', KEY); if (wh) $('s-where').textContent = '✓ Found in ' + wh.tries + (wh.tries === 1 ? ' guess' : ' guesses'); else if (saved('where')) $('s-where').textContent = ((P.load('where', KEY) || {}).g || []).length >= 5 ? 'Played today. A new city comes at midnight' : 'Continue';
   const cards = [...document.querySelectorAll('.hbday')], done = cards.filter(c => c.classList.contains('on')).length, left = cards.find(c => !c.classList.contains('on'));
   $('hjoin').textContent = done === 6 ? 'All six joined' : done + ' of 6 joined'; $('hbar').setAttribute('aria-label', "Today's line: " + done + ' of 6 puzzles joined');
   requestAnimationFrame(() => $('hbar').firstElementChild.style.setProperty('--done', done ? (6 - done) / 6 * 100 + '%' : '100%'));

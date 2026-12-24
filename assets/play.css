@@ -519,3 +519,18 @@ a.daily:hover{transform:translateY(-4px);border-color:#a08bff88;box-shadow:0 30p
 @media(max-width:699px),(min-width:1200px){.cchips:has(#srtext:empty){min-height:82px}}
 #psize:empty:before{content:"5 × 5"}
 @media(max-width:520px){.ghead:has(#psize)>div:first-child{flex:1 1 100%}}
+
+/* Ghost Race */
+.gr{margin:0 auto 14px;padding:14px 18px;border-radius:20px;background:var(--pc1);border:1px solid var(--pl);max-width:560px;width:100%}
+.gr[hidden],.done .pbtn[hidden]{display:none}
+.gr-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;font-size:14px;color:var(--pt);margin-bottom:8px}
+.gr-h b{color:#fff}
+.gr-r{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:13.5px;color:var(--pt);margin-top:8px}
+.gr-n{font-weight:700}.gr-t{font-variant-numeric:tabular-nums}
+.gr-b{grid-column:1/-1;height:12px;border-radius:99px;background:#ffffff1a;overflow:hidden}
+.gr-b i{display:block;height:100%;width:0;border-radius:99px;background:#a08bff;transition:width .18s linear}
+.gr-r.you .gr-b i{background:#e5007d}
+.gr-m{margin:10px 0 0;font-size:14.5px;font-weight:650;color:#fff;min-height:1.4em}
+.grp{max-width:720px;padding-top:18px}.grp .gr{margin:22px 0;max-width:none}.grp .gbtns{justify-content:flex-start}
+.gtext ol{margin:0 0 14px;padding-left:22px;color:var(--pt);line-height:1.6}
+@media(prefers-reduced-motion:reduce){.gr-b i{transition:none}}

@@ -39,6 +39,8 @@ for cc in sorted(set(idx) | set(meta) | set(W)):
     # weekend (CLDR only; no second source in this dataset, so it is compared with the site's own table in the report)
     a, b = wkday('weekendStart', cc), wkday('weekendEnd', cc)
     rec['wk'] = [a] if a == b else [a, b]
+    # CLDR is wrong here; checked 24 Dec 2026 against local government and press reports, same as the planners' table (assets/lifekit.js)
+    rec['wk'] = {'BD': [5, 6], 'MV': [5, 6], 'BN': [5, 0]}.get(cc, rec['wk'])
     # official languages (CLDR, official status)
     langs = [l for l, v in (tinfo.get(cc, {}).get('languagePopulation') or {}).items() if v.get('_officialStatus') in ('official', 'de_facto_official')]
     if langs: rec['lang'] = langs[:4]

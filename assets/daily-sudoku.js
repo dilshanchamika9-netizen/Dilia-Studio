@@ -1,7 +1,9 @@
 // Daily sudoku: three boards a day (easy, medium, hard), the same for everyone, each with one answer.
 {
   const G = DiliaPlayGen, P = DiliaPlay, $ = id => document.getElementById(id);
-  const KEY = P.today(), LV = ['easy', 'medium', 'hard'], NAME = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+  const Q = window.DiliaGhostRun, asked = /^#r=/.test(location.hash), link = asked ? Q.decode(location.hash, P.today()) : null, LET = { e: 'easy', m: 'medium', h: 'hard' };
+  const RACE = link && LET[link.game] && link.times.length === G.makeSudoku(link.key, LET[link.game]).grid.filter(v => !v).length ? link : null;   // a friend's run on the board of its own day
+  const KEY = RACE ? RACE.key : P.today(), LV = ['easy', 'medium', 'hard'], NAME = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
   const grid = $('sgrid'), pad = $('pad'), msg = $('msg');
   const say = t => { msg.textContent = t; clearTimeout(say.t); if (t) say.t = setTimeout(() => { msg.textContent = ''; }, 2600); };
   const peers = i => { const r = (i / 9) | 0, c = i % 9, br = r - r % 3, bc = c - c % 3, o = []; for (let k = 0; k < 81; k++) { const kr = (k / 9) | 0, kc = k % 9; if (k !== i && (kr === r || kc === c || (kr - kr % 3 === br && kc - kc % 3 === bc))) o.push(k); } return o; };
@@ -18,7 +20,7 @@
   const padBtns = [];
   for (let d = 1; d <= 9; d++) { const b = document.createElement('button'); b.type = 'button'; b.dataset.d = d; const s = document.createElement('span'); s.textContent = d; const sm = document.createElement('small'); b.append(s, sm); pad.append(b); padBtns.push(b); }
 
-  let lv, B, val, notes, hist, sel, noteMode = false, showBad = false, hints = 0, done = false, clock = null, touched = false;
+  let lv, B, val, notes, hist, sel, noteMode = false, showBad = false, hints = 0, done = false, clock = null, touched = false, rec, race = null, mine = null;
   const levelBtns = [...document.querySelectorAll('.levels button')];
 
   function open(level) {
@@ -26,17 +28,19 @@
     lv = level; B = G.makeSudoku(KEY, lv); hist = []; sel = -1; done = false;
     $('sno').textContent = '#' + B.no + ' · ' + NAME[lv];
     levelBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.lv === lv ? 'true' : 'false'));
-    const st = P.load('sudoku-' + lv, KEY), r = P.result('sudoku-' + lv, KEY);
+    const st = RACE ? null : P.load('sudoku-' + lv, KEY), r = RACE ? null : P.result('sudoku-' + lv, KEY); rec = Q.recorder(st && st.g); mine = null;
     val = B.grid.slice(); notes = new Array(81).fill(0); hints = 0; touched = !!st;
     if (st && Array.isArray(st.val) && st.val.length === 81) { st.val.forEach((v, i) => { if (!B.grid[i] && v >= 0 && v <= 9) val[i] = v | 0; }); if (Array.isArray(st.notes)) notes = st.notes.map(x => x & 511); hints = st.hints | 0; }
-    clock = P.timer(t => { $('stime').textContent = P.fmt(t); }, st ? st.t : 0);
+    clock = P.timer(t => { $('stime').textContent = P.fmt(t); if (race && !done) race.go(t, right()); }, st ? st.t : 0);
+    if (RACE) race = Q.panel($('race'), { run: RACE, total: RACE.times.length, label: 'Daily sudoku #' + B.no + ', ' + NAME[lv].toLowerCase() + ', ' + P.niceDate(KEY) });
     $('done').classList.remove('on'); grid.classList.remove('win');
     if (r) { val = B.solution.slice(); done = true; $('stime').textContent = P.fmt(r.t); finish(r, false); }
     else { $('stime').textContent = P.fmt(clock.get()); if (st) { clock.start(); say('Welcome back. Your board is where you left it.'); } }
-    try { history.replaceState(null, '', '#' + lv); } catch (e) {}
+    if (!RACE) try { history.replaceState(null, '', '#' + lv); } catch (e) {}
     draw();
   }
-  function keep() { if (!done && B && touched) P.save('sudoku-' + lv, KEY, { val, notes, hints, t: clock.get() }); }
+  const right = () => val.reduce((n, v, i) => n + (!B.grid[i] && v === B.solution[i] ? 1 : 0), 0);   // squares filled correctly: only the number of them goes into a race
+  function keep() { if (!done && B && touched) { rec.at(right(), clock.get()); if (!RACE) P.save('sudoku-' + lv, KEY, { val, notes, hints, t: clock.get(), g: rec.times }); } }
 
   function draw() {
     const sv = sel >= 0 ? val[sel] : 0, sr = (sel / 9) | 0, sc = sel % 9;
@@ -97,16 +101,21 @@
   function check() {
     if (done || val.some((v, i) => v !== B.solution[i])) return;
     done = true; const t = clock.stop();
-    const r = P.record('sudoku-' + lv, KEY, { t: Math.round(t), h: hints });
+    const all = B.grid.filter(v => !v).length; rec.at(all, t); rec.times[all - 1] = Math.max(rec.times[all - 2] || 0, Math.round(t * 10));
+    const code = Q.encode(lv[0], KEY, hints, rec.times); mine = { code, s: t }; if (race) race.end(Math.round(t * 10) / 10, hints);
+    const r = RACE && (KEY !== P.today() || P.result('sudoku-' + lv, KEY)) ? { t: Math.round(t), h: hints, race: 1 } : P.record('sudoku-' + lv, KEY, { t: Math.round(t), h: hints, g: code });
     grid.classList.add('win'); P.burst(grid.parentNode); sel = -1; finish(r, true);
   }
   function finish(r, fresh) {
     $('done').classList.add('on'); $('dtime').textContent = P.fmt(r.t);
     const s = P.streak(), nextLv = LV.find(l => !P.result('sudoku-' + l, KEY));
     $('dline').textContent = (fresh ? 'Solved! ' : 'You solved today\'s ' + NAME[lv].toLowerCase() + ' board. ') + (r.h ? r.h + (r.h === 1 ? ' hint' : ' hints') + ' used. ' : '') + 'Streak: ' + s + (s === 1 ? ' day.' : ' days.');
-    const nx = $('dnext'); nx.hidden = !nextLv; if (nextLv) { nx.textContent = 'Play ' + NAME[nextLv].toLowerCase(); nx.dataset.lv = nextLv; }
+    if (r.race) $('dline').textContent = $('race').querySelector('.gr-m').textContent + ' Send your own ghost back.';
+    if (!mine && r.g) { const run = Q.decode('#' + r.g, P.today()); if (run) mine = { code: r.g, s: Q.secs(run) }; }
+    $('chal').hidden = !mine; ['share', 'saveimg'].forEach(id => { $(id).hidden = !!r.race; });
+    const nx = $('dnext'); nx.hidden = !nextLv || !!RACE; if (nextLv) { nx.textContent = 'Play ' + NAME[nextLv].toLowerCase(); nx.dataset.lv = nextLv; }
     stats(); draw();
-    P.prepare(shareData());
+    if (!r.race) P.prepare(shareData());
   }
   function stats() {
     $('streak').textContent = P.streak();
@@ -138,10 +147,12 @@
   $('dnext').addEventListener('click', e => open(e.target.dataset.lv));
   $('share').addEventListener('click', () => P.share(shareData(), say));
   $('saveimg').addEventListener('click', () => P.saveImage(shareData()));
+  $('chal').addEventListener('click', () => { if (mine) Q.send('Daily sudoku #' + B.no + ' (' + NAME[lv].toLowerCase() + ')', mine.s, Q.link(location.pathname, mine.code), say); });
   addEventListener('pagehide', keep);
 
   stats();
   const h = location.hash.slice(1);
-  open(LV.includes(h) ? h : (LV.find(l => !P.result('sudoku-' + l, KEY)) || 'easy'));
+  if (RACE) { document.querySelector('.levels').hidden = true; open(LET[RACE.game]); } else open(LV.includes(h) ? h : (LV.find(l => !P.result('sudoku-' + l, KEY)) || 'easy'));
+  if (asked && !RACE) say('That race link is not complete. Here is today\'s board.');
   window.DiliaSudokuBoard = () => B; // used by the page test
 }

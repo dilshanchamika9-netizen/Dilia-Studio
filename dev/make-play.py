@@ -91,6 +91,7 @@ HUB = f'''<link rel="stylesheet" href="../assets/hub.css">
     <p class="hbsmall" id="hmsg" role="status"></p>
     <p class="hbsmall" id="hbest"></p>
   </div>
+  <div class="hbplus"><a href="../where-is-it-now/" id="c-where"><b>Where is it now?</b><span id="s-where">Find today's city from its clock and its sun</span></a><a href="../ghost-race/"><b>Ghost Race</b><span>Finish a puzzle, then let a friend race your run</span></a></div>
   <p class="hbsmall">A new day starts at midnight where you are. Scores and streaks stay in this browser.</p>
 </section>
 <section class="wrap hbsec"><h2>What are you in the mood for?</h2>
@@ -111,13 +112,14 @@ PATH = f'''<div class="wrap">
   </div>
   <div>
     <p class="crumbp"><a href="../">Dilia</a> › <a href="../play/">Play</a> › <b>Daily path</b></p>
-    <div class="ghead"><div><h1>Daily path</h1><p class="sub"><span id="psize"></span> · same board for everyone on this date</p></div>
+    <div class="ghead"><div><h1>Daily path</h1><p class="sub"><span id="psize"></span> · <span id="psub2">same board for everyone on this date</span></p></div>
       <div class="meter"><div><small>TIME</small><b id="ptime">0:00</b></div><div><small>FILLED</small><b id="pfill">0</b></div></div></div>
+    <div id="race" hidden></div>
     <div class="gbox"><div class="board" id="board" tabindex="0" role="application" aria-label="Path board. Start on 1, then use the arrow keys or drag."></div></div>
     <p class="msg" id="msg" role="status" aria-live="polite"></p>
     <div class="gbtns"><button type="button" class="pbtn" id="undo">Undo</button><button type="button" class="pbtn" id="reset">Clear</button></div>
     <div class="done" id="done"><p class="eyeb">Solved</p><div class="t" id="dtime"></div><p id="dline"></p>
-      <div class="gbtns"><button type="button" class="pbtn go" id="share">Share result</button><button type="button" class="pbtn" id="saveimg">Save image</button><a class="pbtn" href="../path-puzzle/">More paths</a><a class="pbtn" href="../daily-sudoku/">Daily sudoku</a></div></div>
+      <div class="gbtns"><button type="button" class="pbtn go" id="chal" hidden>Challenge a friend</button><button type="button" class="pbtn" id="share">Share result</button><button type="button" class="pbtn" id="saveimg">Save image</button><a class="pbtn" href="../path-puzzle/">More paths</a><a class="pbtn" href="../daily-sudoku/">Daily sudoku</a></div></div>
   </div>
   <div class="gside">
     <div class="gcard"><p class="eyeb">How to play</p><ul class="small"><li>Start on 1. Drag through the squares, or use the arrow keys.</li><li>Go through every square once.</li><li>Pass the numbers in order and finish on the last one.</li><li>Drag back, or press Undo, to fix a step.</li></ul></div>
@@ -128,6 +130,8 @@ PATH = f'''<div class="wrap">
   <h2>About the daily path</h2>
   <p>A new board arrives every day at midnight where you are. Everyone in the world gets the same board on the same date, so you can compare times with friends. Boards grow through the week: 5 × 5 on Monday and Tuesday, 6 × 6 midweek and 7 × 7 at the weekend.</p>
   <p>Every board has exactly one answer. Your line, time and streak are kept in this browser only. Nothing you enter is uploaded.</p>
+  <h3>Race a friend</h3>
+  <p>When you finish, press Challenge a friend. The link plays the same board against a ghost of your run: a bar that fills at the speed you filled the squares. It never shows which squares. <a href="../ghost-race/">How Ghost Race works</a>.</p>
 </section>
 </div>'''
 
@@ -143,12 +147,13 @@ SUD = '''<div class="wrap">
     <div class="ghead"><div><h1>Daily sudoku</h1><p class="sub">Three boards today, the same for everyone</p></div>
       <div class="meter"><div><small>TIME</small><b id="stime">0:00</b></div><div><small>LEFT</small><b id="sleft">0</b></div></div></div>
     <div class="levels" role="group" aria-label="Level"><button type="button" data-lv="easy" aria-pressed="true">Easy</button><button type="button" data-lv="medium" aria-pressed="false">Medium</button><button type="button" data-lv="hard" aria-pressed="false">Hard</button></div>
+    <div id="race" hidden></div>
     <div class="gbox"><div class="sgrid9" id="sgrid" tabindex="0" role="group" aria-label="Sudoku board. Pick a square, then type a number."></div></div>
     <div class="pad" id="pad" aria-label="Numbers"></div>
     <p class="msg" id="msg" role="status" aria-live="polite"></p>
     <div class="gbtns"><button type="button" class="pbtn" id="undo">Undo</button><button type="button" class="pbtn" id="erase">Erase</button><button type="button" class="pbtn" id="notes" aria-pressed="false">Notes</button><button type="button" class="pbtn" id="hint">Hint</button><button type="button" class="pbtn" id="check" aria-pressed="false">Show mistakes</button></div>
     <div class="done" id="done"><p class="eyeb">Solved</p><div class="t" id="dtime"></div><p id="dline"></p>
-      <div class="gbtns"><button type="button" class="pbtn go" id="share">Share result</button><button type="button" class="pbtn" id="saveimg">Save image</button><button type="button" class="pbtn" id="dnext" hidden>Next level</button><a class="pbtn" href="../daily-path/">Daily path</a></div></div>
+      <div class="gbtns"><button type="button" class="pbtn go" id="chal" hidden>Challenge a friend</button><button type="button" class="pbtn" id="share">Share result</button><button type="button" class="pbtn" id="saveimg">Save image</button><button type="button" class="pbtn" id="dnext" hidden>Next level</button><a class="pbtn" href="../daily-path/">Daily path</a></div></div>
   </div>
   <div class="gside">
     <div class="gcard"><p class="eyeb">How to play</p><ul class="small"><li>Fill every row, column and 3 × 3 box with 1 to 9.</li><li>Pick a square, then tap a number or type it.</li><li>Notes: small pencil marks. Press N to switch.</li><li>Numbers that clash turn pink.</li></ul></div>
@@ -159,14 +164,16 @@ SUD = '''<div class="wrap">
   <h2>About the daily sudoku</h2>
   <p>Three new boards arrive every day at midnight where you are: easy, medium and hard. Everyone gets the same boards on the same date, and each board has exactly one answer.</p>
   <p>Hints fill one square and are shown in your result. Your board, time and streak are kept in this browser only. Nothing you enter is uploaded.</p>
+  <h3>Race a friend</h3>
+  <p>When you finish, press Challenge a friend. The link opens the same board with a ghost of your run: a bar that fills at the speed you found the right numbers. It never shows a number. <a href="../ghost-race/">How Ghost Race works</a>.</p>
 </section>
 </div>'''
 
-LEVELS = PATH.replace('<p class="eyeb">Today</p><span class="big" id="pno">#1</span><span class="small" id="pdate"></span>',
+LEVELS = PATH.replace('    <div id="race" hidden></div>\n', '').replace('<button type="button" class="pbtn go" id="chal" hidden>Challenge a friend</button>', '').replace('class="pbtn" id="share"', 'class="pbtn go" id="share"').replace('<p class="eyeb">Today</p><span class="big" id="pno">#1</span><span class="small" id="pdate"></span>',
   '<p class="eyeb">Level</p><span class="big" id="pno">Level 1</span><span class="small" id="pdate"></span><div class="levnav"><button type="button" class="pbtn" id="lprev">Previous</button><button type="button" class="pbtn" id="lnext">Next</button></div>')
 LEVELS = LEVELS.replace('<p class="eyeb">Streak</p><span class="big"><span id="streak">0</span></span><span class="small">Best time <b id="sbest">–</b> · solved <b id="ssolved">0</b></span>',
   '<p class="eyeb">Levels solved</p><span class="big" id="streak">0</span><span class="small">Best on <span id="sbestn"></span>: <b id="sbest">–</b></span>')
-LEVELS = LEVELS.replace('<b>Daily path</b></p>', '<b>Path puzzle</b></p>').replace('<h1>Daily path</h1><p class="sub"><span id="psize"></span> · same board for everyone on this date</p>', '<h1>Path puzzle</h1><p class="sub"><span id="psize"></span> · endless levels</p>')
+LEVELS = LEVELS.replace('<b>Daily path</b></p>', '<b>Path puzzle</b></p>').replace('<h1>Daily path</h1><p class="sub"><span id="psize"></span> · <span id="psub2">same board for everyone on this date</span></p>', '<h1>Path puzzle</h1><p class="sub"><span id="psize"></span> · endless levels</p>')
 LEVELS = LEVELS.replace('<a class="pbtn" href="../path-puzzle/">More paths</a><a class="pbtn" href="../daily-sudoku/">Daily sudoku</a>', '<button type="button" class="pbtn" id="dnext">Next level</button>')
 LEVELS = LEVELS.replace('<span class="small"><a href="../path-puzzle/">Path puzzle levels</a> · ', '<span class="small"><a href="../daily-path/">Daily path</a> · ')
 LEVELS = LEVELS.replace(LEVELS[LEVELS.index('<section class="gtext">'):LEVELS.index('</section>') + 10], """<section class="gtext">
@@ -177,11 +184,75 @@ LEVELS = LEVELS.replace(LEVELS[LEVELS.index('<section class="gtext">'):LEVELS.in
 assert LEVELS.count('id="dnext"') == 1 and 'id="lprev"' in LEVELS
 
 GAME_JS = '<script src="../assets/playgen.js"></script>\n<script src="../assets/playkit.js"></script>\n'
+GHOST = '''<div class="wrap">
+<div class="grp">
+  <p class="crumbp"><a href="../">Dilia</a> › <a href="../play/">Play</a> › <b>Ghost Race</b></p>
+  <h1>Ghost Race</h1>
+  <p class="sub">Finish a daily puzzle, send one link, and your friend plays the same board against a ghost of your run.</p>
+  <div id="grdemo" class="gr" aria-label="Example race"></div>
+  <div class="gbtns"><a class="pbtn go" href="../daily-path/">Play Daily path</a><a class="pbtn" href="../daily-sudoku/">Play Daily sudoku</a></div>
+</div>
+<section class="gtext">
+  <h2>How to race a friend</h2>
+  <ol><li>Finish today's Daily path or Daily sudoku.</li><li>Press Challenge a friend and send the link.</li><li>Your friend opens it and gets the same board. The clock starts with their first move, and your ghost starts with it.</li><li>When they finish, they can send their own ghost back.</li></ol>
+  <h2>What the ghost shows</h2>
+  <p>Only progress: how many squares were done, and when. It never shows which squares or numbers, so a race cannot give the answer away. In sudoku the bar counts correct numbers only.</p>
+  <h2>Questions</h2>
+  <h3>Do we have to play at the same time?</h3>
+  <p>No. The link keeps working, and it always opens the board of the day it was made.</p>
+  <h3>Is my run stored on a server?</h3>
+  <p>No. The whole run is a short code at the end of the link, after the # sign. Browsers do not send that part to the website, so only people who have the link can see the run. There is no name in it.</p>
+  <h3>Can someone cheat?</h3>
+  <p>Yes. The times come from the player's own browser and nobody checks them. That is why there is no public ranking: this is a race between friends.</p>
+  <h3>Does a race count for my streak?</h3>
+  <p>A race on today's board counts as today's puzzle if you have not solved it yet. A race on another day's board is only a race.</p>
+</section>
+</div>'''
+WHERE = '''<link rel="stylesheet" href="../assets/where.css"><div class="wrap">
+<div class="gwrap">
+  <div class="gside">
+    <div class="gcard"><p class="eyeb">Today</p><span class="big" id="wno">#1</span><span class="small" id="wdate"></span></div>
+    <div class="gcard"><p class="eyeb">Streak</p><span class="big" id="streak">0</span><span class="small">Cities found: <b id="wsolved">0</b></span></div>
+  </div>
+  <div>
+    <p class="crumbp"><a href="../">Dilia</a> › <a href="../play/">Play</a> › <b>Where is it now?</b></p>
+    <div class="ghead"><div><h1>Where is it now?</h1><p class="sub">One mystery city a day. Find it from its clock, its sun and its calendar.</p></div><div class="meter"><div><small>GUESSES LEFT</small><b id="wleft">5</b></div></div></div>
+    <canvas id="wmap" class="wmap" role="img" aria-label="World map. No guesses yet."></canvas>
+    <p class="small wnote">The dark part is night at noon in London today.</p>
+    <ol class="wclues" id="wclues"><li class="new"><b>The clock</b><span>Reading today's clues…</span></li><li class="shut"><b>The sun</b><span>Opens after your next guess</span></li><li class="shut"><b>The weekend</b><span>Opens after 2 more guesses</span></li><li class="shut"><b>The calendar</b><span>Opens after 3 more guesses</span></li><li class="shut"><b>The phone book</b><span>Opens after 4 more guesses</span></li></ol>
+    <ol class="wguess" id="wguess" aria-label="Your guesses"></ol>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    <div id="wpick"><label class="wlab" for="wq">Which city is it?</label><input id="wq" class="wq" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type a city or a country">
+      <div class="wcity" id="wcity" role="group" aria-label="Cities"></div><button type="button" class="pbtn go" id="wgo" disabled>Choose a city</button></div>
+    <div class="done" id="done"><p class="eyeb" id="deb">Solved</p><div class="t wt" id="dtime"></div><p id="dline"></p>
+      <div class="gbtns"><button type="button" class="pbtn go" id="share">Share result</button><button type="button" class="pbtn" id="saveimg">Save image</button><a class="pbtn" id="dcard" href="../country-card/">Country card</a></div></div>
+  </div>
+  <div class="gside">
+    <div class="gcard"><p class="eyeb">How to play</p><ul class="small"><li>Read the first clue and guess a city.</li><li>A wrong guess tells you how far away you are and which way to go.</li><li>Each wrong guess opens the next clue.</li><li>You have five guesses.</li></ul></div>
+    <div class="gcard"><p class="eyeb">Useful in Life</p><span class="small"><a href="../world-clock/">World clock</a> · <a href="../day-night-map/">Day and night map</a> · <a href="../public-holidays/">Public holidays</a></span></div>
+  </div>
+</div>
+<section class="gtext">
+  <h2>How the clues work</h2>
+  <p>Every clue is worked out from real data for today's date. The clock clue compares the city with London at noon, so it stays the same all day and everyone in the world sees the same clues. Sunrise and sunset are calculated for the city itself. The calendar clue is the next local public holiday that is not shared by half the world, such as Christmas or New Year's Day.</p>
+  <h2>How to find the city faster</h2>
+  <p>Start with the clock. Each hour is about 15 degrees of the globe, so 19:00 there at noon in London points to Southeast Asia. Then use the sun: a long day in December means the south, a short one means the north, and close to twelve hours means near the equator. A Friday and Saturday weekend narrows it to a few countries.</p>
+  <h2>Questions</h2>
+  <h3>Which cities can come up?</h3>
+  <p>79 large cities from every inhabited continent. None comes back until all of them have been used.</p>
+  <h3>What do the colours on the map mean?</h3>
+  <p>Pink is within 1,500 km of the answer, violet is within 5,000 km, and blue is further away. The distance is also written next to each guess.</p>
+  <h3>Is anything I enter uploaded?</h3>
+  <p>No. Your guesses and streak are kept in this browser only.</p>
+</section>
+</div>'''
 PAGES = {
+    'where-is-it-now': ('Where Is It Now? Daily City Guessing Game | Dilia Play', 'Guess the mystery city from its local time, sunrise, weekend and next holiday. Five guesses, a new city every day. Free, no ads, no sign-up.', WHERE, GAME_JS + '<script src="../assets/cities.js"></script><script src="../assets/citygeo.js"></script><script src="../assets/sunmath.js"></script><script src="../assets/where-game.js"></script>'),
+    'ghost-race': ('Ghost Race - Race a Friend on the Same Puzzle | Dilia Play', 'Finish a daily puzzle and send one link. Your friend plays the same board against a ghost of your run. Free, no account, nothing stored.', GHOST, '<script src="../assets/ghost.js"></script>'),
     'play': ('Play: daily puzzles and games | Dilia', 'Six free daily puzzles, the same for everyone, plus 30 free games: chess, solitaire, sudoku, snake and more. No ads, no sign-up. Scores stay on your device.', HUB, GAME_JS + '<script src="../assets/playshow.js"></script><script src="../assets/playhub.js"></script>'),
-    'daily-path': ('Daily Path Puzzle - Free, New Every Day | Dilia Play', 'Draw one line through every square and pass the numbers in order. A new puzzle every day, the same for everyone. Free, no ads, no sign-up.', PATH, GAME_JS + '<script src="../assets/daily-path.js"></script>'),
+    'daily-path': ('Daily Path Puzzle - Free, New Every Day | Dilia Play', 'Draw one line through every square and pass the numbers in order. A new puzzle every day, the same for everyone. Free, no ads, no sign-up.', PATH, GAME_JS + '<script src="../assets/ghost.js"></script><script src="../assets/daily-path.js"></script>'),
     'path-puzzle': ('Path Puzzle - Endless Levels, Free | Dilia Play', 'Draw one line through every square and pass the numbers in order. Endless levels from 5x5 to 8x8. Free, no ads, no sign-up.', LEVELS, GAME_JS + '<script src="../assets/daily-path.js"></script>', 'levels'),
-    'daily-sudoku': ('Daily Sudoku - Easy, Medium and Hard, Free | Dilia Play', 'Three new sudoku boards every day: easy, medium and hard. Notes, hints and mistake check. Free, no ads, no sign-up.', SUD, GAME_JS + '<script src="../assets/daily-sudoku.js"></script>'),
+    'daily-sudoku': ('Daily Sudoku - Easy, Medium and Hard, Free | Dilia Play', 'Three new sudoku boards every day: easy, medium and hard. Notes, hints and mistake check. Free, no ads, no sign-up.', SUD, GAME_JS + '<script src="../assets/ghost.js"></script><script src="../assets/daily-sudoku.js"></script>'),
 }
 
 # ---------------- merge (free play + daily) ----------------

@@ -62,12 +62,13 @@
     <div class="ghead"><div><h1>Daily sudoku</h1><p class="sub">Three boards today, the same for everyone</p></div>
       <div class="meter"><div><small>TIME</small><b id="stime">0:00</b></div><div><small>LEFT</small><b id="sleft">0</b></div></div></div>
     <div class="levels" role="group" aria-label="Level"><button type="button" data-lv="easy" aria-pressed="true">Easy</button><button type="button" data-lv="medium" aria-pressed="false">Medium</button><button type="button" data-lv="hard" aria-pressed="false">Hard</button></div>
+    <div id="race" hidden></div>
     <div class="gbox"><div class="sgrid9" id="sgrid" tabindex="0" role="group" aria-label="Sudoku board. Pick a square, then type a number."></div></div>
     <div class="pad" id="pad" aria-label="Numbers"></div>
     <p class="msg" id="msg" role="status" aria-live="polite"></p>
     <div class="gbtns"><button type="button" class="pbtn" id="undo">Undo</button><button type="button" class="pbtn" id="erase">Erase</button><button type="button" class="pbtn" id="notes" aria-pressed="false">Notes</button><button type="button" class="pbtn" id="hint">Hint</button><button type="button" class="pbtn" id="check" aria-pressed="false">Show mistakes</button></div>
     <div class="done" id="done"><p class="eyeb">Solved</p><div class="t" id="dtime"></div><p id="dline"></p>
-      <div class="gbtns"><button type="button" class="pbtn go" id="share">Share result</button><button type="button" class="pbtn" id="saveimg">Save image</button><button type="button" class="pbtn" id="dnext" hidden>Next level</button><a class="pbtn" href="../daily-path/">Daily path</a></div></div>
+      <div class="gbtns"><button type="button" class="pbtn go" id="chal" hidden>Challenge a friend</button><button type="button" class="pbtn" id="share">Share result</button><button type="button" class="pbtn" id="saveimg">Save image</button><button type="button" class="pbtn" id="dnext" hidden>Next level</button><a class="pbtn" href="../daily-path/">Daily path</a></div></div>
   </div>
   <div class="gside">
     <div class="gcard"><p class="eyeb">How to play</p><ul class="small"><li>Fill every row, column and 3 × 3 box with 1 to 9.</li><li>Pick a square, then tap a number or type it.</li><li>Notes: small pencil marks. Press N to switch.</li><li>Numbers that clash turn pink.</li></ul></div>
@@ -78,6 +79,8 @@
   <h2>About the daily sudoku</h2>
   <p>Three new boards arrive every day at midnight where you are: easy, medium and hard. Everyone gets the same boards on the same date, and each board has exactly one answer.</p>
   <p>Hints fill one square and are shown in your result. Your board, time and streak are kept in this browser only. Nothing you enter is uploaded.</p>
+  <h3>Race a friend</h3>
+  <p>When you finish, press Challenge a friend. The link opens the same board with a ghost of your run: a bar that fills at the speed you found the right numbers. It never shows a number. <a href="../ghost-race/">How Ghost Race works</a>.</p>
 </section>
 </div>
 </main>
@@ -91,6 +94,6 @@
 <script src="../assets/celebrate.js"></script>
 <script src="../assets/playgen.js"></script>
 <script src="../assets/playkit.js"></script>
-<script src="../assets/daily-sudoku.js"></script>
+<script src="../assets/ghost.js"></script><script src="../assets/daily-sudoku.js"></script>
 </body>
 </html>

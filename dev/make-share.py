@@ -27,10 +27,22 @@ CSS2 = f'''@font-face{{font-family:A;src:url({FONT})}}*{{margin:0;box-sizing:bor
 .l{{margin-top:18px;font-weight:650;font-size:34px;letter-spacing:.16em;text-transform:uppercase;color:#4b5563}}
 .bar{{position:absolute;left:0;right:0;bottom:0;height:12px;background:linear-gradient(90deg,#e5007d,#7a5cff,#009fe3)}}'''
 LINES = {'home': 'Your files stay with you', 'tools': 'Tools', 'life': 'Life', 'play': 'Play', 'pulse': 'Pulse', 'guides': 'Guides'}
+# features with their own picture: file name = page address. (heading, sub, drawing)
+BARS = '<div class="bars"><span>You</span><i style="width:74%;background:#e5007d"></i><span>Ghost</span><i style="width:61%;background:#7a5cff"></i></div>'
+FEATURES = {
+    'where-is-it-now': ('Where is it now?', 'One mystery city a day. Find it from its clock, its sun and its calendar.', '<div class="bars" style="grid-template-columns:auto auto;justify-content:start;gap:14px 40px"><span>Noon in London</span><span style="color:#d1006f">19:00 there</span><span>Sunrise</span><span style="color:#d1006f">06:36</span></div>'),
+    'ghost-race': ('Ghost Race', 'Same puzzle. Your friend races a ghost of your run.', BARS),
+}
+CSS3 = CSS + '''h1{margin-top:64px;font-size:104px}.bars{display:grid;grid-template-columns:120px 860px;gap:22px 20px;align-items:center;margin-top:56px;font-size:30px;font-weight:700}.bars i{display:block;height:34px;border-radius:99px}'''
+import sys
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome')
     pg = b.new_page(viewport={'width': 1200, 'height': 630})
     out = ROOT / 'assets/share'; out.mkdir(exist_ok=True)
+    for k, (h, sub, art) in FEATURES.items():
+        pg.set_content(f'<style>{CSS3}</style><div class="g"></div><div class="in"><div class="lk">{MARK.format(s=64)}<span class="w">Dilia</span></div><h1>{h}</h1><p>{sub}</p>{art}</div><div class="bar"></div>')
+        pg.wait_for_timeout(400); pg.evaluate('document.fonts.ready'); pg.screenshot(path=str(out / f'{k}.jpg'), type='jpeg', quality=88)
+    if '--features' in sys.argv: print('feature pictures written'); raise SystemExit
     for k, (line, h, sub) in AREAS.items():
         pg.set_content(f'<style>{CSS2}</style><div class="g"></div><div class="c"><div class="m">{MARK.format(s=230)}</div><div class="w">Dilia</div><div class="l">{LINES[k]}</div></div><div class="bar"></div>')
         pg.wait_for_timeout(400); pg.evaluate('document.fonts.ready'); pg.screenshot(path=str(out / f'{k}.jpg'), type='jpeg', quality=88)

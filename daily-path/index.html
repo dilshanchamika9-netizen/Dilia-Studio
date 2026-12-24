@@ -59,13 +59,14 @@
   </div>
   <div>
     <p class="crumbp"><a href="../">Dilia</a> › <a href="../play/">Play</a> › <b>Daily path</b></p>
-    <div class="ghead"><div><h1>Daily path</h1><p class="sub"><span id="psize"></span> · same board for everyone on this date</p></div>
+    <div class="ghead"><div><h1>Daily path</h1><p class="sub"><span id="psize"></span> · <span id="psub2">same board for everyone on this date</span></p></div>
       <div class="meter"><div><small>TIME</small><b id="ptime">0:00</b></div><div><small>FILLED</small><b id="pfill">0</b></div></div></div>
+    <div id="race" hidden></div>
     <div class="gbox"><div class="board" id="board" tabindex="0" role="application" aria-label="Path board. Start on 1, then use the arrow keys or drag."></div></div>
     <p class="msg" id="msg" role="status" aria-live="polite"></p>
     <div class="gbtns"><button type="button" class="pbtn" id="undo">Undo</button><button type="button" class="pbtn" id="reset">Clear</button></div>
     <div class="done" id="done"><p class="eyeb">Solved</p><div class="t" id="dtime"></div><p id="dline"></p>
-      <div class="gbtns"><button type="button" class="pbtn go" id="share">Share result</button><button type="button" class="pbtn" id="saveimg">Save image</button><a class="pbtn" href="../path-puzzle/">More paths</a><a class="pbtn" href="../daily-sudoku/">Daily sudoku</a></div></div>
+      <div class="gbtns"><button type="button" class="pbtn go" id="chal" hidden>Challenge a friend</button><button type="button" class="pbtn" id="share">Share result</button><button type="button" class="pbtn" id="saveimg">Save image</button><a class="pbtn" href="../path-puzzle/">More paths</a><a class="pbtn" href="../daily-sudoku/">Daily sudoku</a></div></div>
   </div>
   <div class="gside">
     <div class="gcard"><p class="eyeb">How to play</p><ul class="small"><li>Start on 1. Drag through the squares, or use the arrow keys.</li><li>Go through every square once.</li><li>Pass the numbers in order and finish on the last one.</li><li>Drag back, or press Undo, to fix a step.</li></ul></div>
@@ -76,6 +77,8 @@
   <h2>About the daily path</h2>
   <p>A new board arrives every day at midnight where you are. Everyone in the world gets the same board on the same date, so you can compare times with friends. Boards grow through the week: 5 × 5 on Monday and Tuesday, 6 × 6 midweek and 7 × 7 at the weekend.</p>
   <p>Every board has exactly one answer. Your line, time and streak are kept in this browser only. Nothing you enter is uploaded.</p>
+  <h3>Race a friend</h3>
+  <p>When you finish, press Challenge a friend. The link plays the same board against a ghost of your run: a bar that fills at the speed you filled the squares. It never shows which squares. <a href="../ghost-race/">How Ghost Race works</a>.</p>
 </section>
 </div>
 </main>
@@ -89,6 +92,6 @@
 <script src="../assets/celebrate.js"></script>
 <script src="../assets/playgen.js"></script>
 <script src="../assets/playkit.js"></script>
-<script src="../assets/daily-path.js"></script>
+<script src="../assets/ghost.js"></script><script src="../assets/daily-path.js"></script>
 </body>
 </html>

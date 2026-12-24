@@ -180,6 +180,8 @@ window.DILIA_TOOLS = [
   ]],
   ['Play', [
     { id: 'gpath', slug: 'daily-path', name: 'Daily path', desc: 'Draw one line through every square. New every day.', ready: 1, icon: 'M5 5h5v5H5zM14 14h5v5h-5zM7.5 10v6.5h6.5M16.5 14V7.5H10' },
+    { id: 'gwhere', slug: 'where-is-it-now', name: 'Where is it now?', desc: 'Guess the city from its time, sun and holidays. New every day.', ready: 1, icon: 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.800 12 21 12 21zM12 6.500v3.500l2 1.500' },
+    { id: 'gghost', slug: 'ghost-race', name: 'Ghost Race', desc: 'Send a link: a friend races your run on the same puzzle.', ready: 1, icon: 'M5 20V10a7 7 0 0 1 14 0v10l-2.5-2-2.2 2-2.3-2-2.3 2-2.2-2zM9.5 10v1M14.5 10v1' },
     { id: 'gpathlv', slug: 'path-puzzle', name: 'Path puzzle', desc: 'Endless path levels, 5×5 up to 8×8.', ready: 1, icon: 'M5 5h5v5H5zM14 14h5v5h-5zM7.5 10v6.5h6.5M16.5 14V7.5H10' },
     { id: 'gmerge', slug: 'merge', name: 'Merge', desc: 'Slide and join tiles to reach 2048. 4×4 to 6×6.', ready: 1, icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },
     { id: 'gdmerge', slug: 'daily-merge', name: 'Daily merge', desc: 'One merge game a day, same tiles for everyone.', ready: 1, icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.5 13v7M13 16.5h7' },

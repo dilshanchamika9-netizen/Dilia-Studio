@@ -4,11 +4,13 @@
   const G = DiliaPlayGen, P = DiliaPlay, $ = id => document.getElementById(id);
   const set = (id, t) => { const e = $(id); if (e) e.textContent = t; };
   const LEVELS = document.body.dataset.mode === 'levels';
-  const KEY = P.today(), board = $('board'), msg = $('msg');
+  const Q = window.DiliaGhostRun, asked = !LEVELS && /^#r=/.test(location.hash), link = asked ? Q.decode(location.hash, P.today()) : null;
+  const RACE = link && link.game === 'p' && link.times.length === G.makePath(link.key).n ** 2 ? link : null;   // a friend's run on the board of its own day
+  const KEY = RACE ? RACE.key : P.today(), board = $('board'), msg = $('msg');
   const say = (t, ms) => { msg.textContent = t; clearTimeout(say.t); if (t) say.t = setTimeout(() => { msg.textContent = ''; }, ms || 2600); };
   const NS = 'http://www.w3.org/2000/svg';
 
-  let B, n, N, cells, pl, line, done, clock, warned, L, game, drag = false;
+  let B, n, N, cells, pl, line, done, clock, warned, L, game, rec, race = null, mine = null, drag = false;
   const adj = (a, b) => Math.abs(((a / n) | 0) - ((b / n) | 0)) + Math.abs((a % n) - (b % n)) === 1;
   const saveKey = () => (LEVELS ? 'pathlv' + L : 'path');
 
@@ -39,8 +41,10 @@
       try { history.replaceState(null, '', '#' + L); } catch (e) {}
     } else { set('pno', '#' + B.no); set('pdate', P.niceDate(KEY)); }
 
-    const solved = LEVELS ? P.levelResult('path', L) : P.result('path', KEY), state = P.load(saveKey(), KEY);
-    clock = P.timer(t => { set('ptime', P.fmt(t)); }, state ? state.t : 0);
+    const solved = RACE ? null : LEVELS ? P.levelResult('path', L) : P.result('path', KEY), state = RACE ? null : P.load(saveKey(), KEY);
+    rec = Q ? Q.recorder(state && state.g) : null; mine = null;
+    clock = P.timer(t => { set('ptime', P.fmt(t)); if (race && !done) race.go(t, line.length); }, state ? state.t : 0);
+    if (RACE) { race = Q.panel($('race'), { run: RACE, total: N, label: 'Daily path #' + B.no + ', ' + P.niceDate(KEY) }); set('psub2', 'the board from your friend\'s link'); }
     stats();
     if (solved) { line = B.path.slice(); done = true; set('ptime', P.fmt(solved.t)); finish(solved, false); return; }
     if (state && Array.isArray(state.line) && valid(state.line)) line = state.line;
@@ -66,7 +70,8 @@
     pl.setAttribute('points', line.map(i => ((i % n) + .5) + ',' + (((i / n) | 0) + .5)).join(' '));
     set('pfill', line.length + ' / ' + N);
     $('undo').disabled = $('reset').disabled = !line.length || done;
-    if (!done && line.length) P.save(saveKey(), KEY, { line, t: clock.get() });
+    if (rec && !done && line.length && clock) rec.at(line.length, clock.get());
+    if (!RACE && !done && line.length) P.save(saveKey(), KEY, { line, t: clock.get(), g: rec ? rec.times : undefined });
   }
 
   // try to move the end of the line onto cell c (one step). Returns true if the line changed.
@@ -144,8 +149,11 @@
     early();
     if (done || line.length !== N) return;
     if (!G.checkPath(n, B.clues, B.last, line)) return;
-    done = true; const t = Math.round(clock.stop());
-    const r = LEVELS ? P.levelRecord('path', L, t) : P.record('path', KEY, { t });
+    done = true; const raw = clock.stop(), t = Math.round(raw);
+    if (rec) { rec.at(N, raw); rec.times[N - 1] = Math.max(rec.times[N - 2] || 0, Math.round(raw * 10)); }
+    const code = LEVELS || !rec ? '' : Q.encode('p', KEY, 0, rec.times); mine = code ? { code, s: raw } : null; if (race) race.end(Math.round(raw * 10) / 10);
+    // a race on today's board counts as today's puzzle, once; a race on another day's board, or a second go, is only a race
+    const r = LEVELS ? P.levelRecord('path', L, t) : RACE && (KEY !== P.today() || P.result('path', KEY)) ? { t, race: 1 } : P.record('path', KEY, { t, g: code });
     board.classList.add('win'); P.burst(board.parentNode); finish(r, true);
   }
   function finish(r, fresh) {
@@ -155,11 +163,16 @@
     if (LEVELS) {
       set('dline', (fresh ? 'Level ' + L + ' solved! ' : 'You solved level ' + L + '. ') + 'Next: level ' + (L + 1) + ', ' + G.levelSize(L + 1) + ' × ' + G.levelSize(L + 1) + '.');
       $('lnext').disabled = false; set('pdate', 'Solved ' + P.levelsDone('path') + ' levels');
-    } else {
+    } else if (r.race) set('dline', $('race').querySelector('.gr-m').textContent + ' Send your own ghost back.');
+    else {
       const s = P.streak(); set('dline', (fresh ? 'Solved! ' : 'You solved today\'s path. ') + 'Streak: ' + s + (s === 1 ? ' day' : ' days') + '. A new board comes at midnight.');
     }
-    stats(); P.prepare(shareData());
+    if (!mine && r.g) { const run = Q.decode('#' + r.g, P.today()); if (run) mine = { code: r.g, s: Q.secs(run) }; }
+    const ch = $('chal'); if (ch) ch.hidden = !mine;
+    stats(); if (!r.race) P.prepare(shareData()); ['share', 'saveimg'].forEach(id => { $(id).hidden = !!r.race; });
   }
+  if ($('chal')) $('chal').addEventListener('click', () => { if (mine) Q.send('Daily path #' + B.no, mine.s, Q.link(location.pathname, mine.code), say); });
+  if (asked && !RACE) setTimeout(() => say('That race link is not complete. Here is today\'s board.', 6000), 50);
   const shareData = () => {
     if (LEVELS) { const r = P.levelResult('path', L); return { title: 'Path puzzle · level ' + L, line: '✅ ' + P.fmt(r.t) + ' · ' + n + '×' + n, big: P.fmt(r.t), lines: ['Level ' + L + ' · ' + n + ' × ' + n + ' board', 'Solved ' + P.levelsDone('path') + ' levels'], date: P.niceDate(KEY), file: 'dilia-path-level-' + L }; }
     const r = P.result('path', KEY), s = P.streak();

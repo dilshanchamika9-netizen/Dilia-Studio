@@ -202,6 +202,7 @@ def build(s, url):
     line = area_of(s, url)
     L = LINES.get(line)
     image = SITE_URL + 'assets/share/' + (L[5] if L else 'home') + '.jpg'
+    if os.path.exists(os.path.join(ROOT, 'assets', 'share', url.strip('/') + '.jpg')) and url.count('/') == 1: image = SITE_URL + 'assets/share/' + url.strip('/') + '.jpg'   # a feature with its own share picture
     _m = re.match(r'news/([a-z0-9-]+)/$', url)                       # Pulse story with its own AI illustration: share it as the link preview
     if _m and os.path.exists(os.path.join(ROOT, 'news', 'img', _m.group(1) + '.jpg')): image = SITE_URL + 'news/img/' + _m.group(1) + '.jpg'
     name = h1_text(s) or title.split(' | ')[0].split(' - ')[0]
