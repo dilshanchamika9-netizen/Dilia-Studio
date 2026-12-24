@@ -201,4 +201,5 @@ for p in POSTS:
     dd = d / p['slug']; dd.mkdir(parents=True, exist_ok=True); (dd / 'index.html').write_text(h + page + t)
 import importlib.util as _nu
 _s = _nu.spec_from_file_location('navpass', str(ROOT / 'dev' / 'navpass.py')); _n = _nu.module_from_spec(_s); _s.loader.exec_module(_n)
+import os; os.environ['DILIA_LAST_PASS'] = '1'   # the site is complete now: sitemap dates may move (dev/seopass.py)
 print('news pages:', len(POSTS) + 1, '| menu updated on', _n.run(), 'pages')

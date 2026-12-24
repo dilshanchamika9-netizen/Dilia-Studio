@@ -299,6 +299,7 @@ def run():
     try: seen = json.loads(LASTMOD.read_text())
     except FileNotFoundError: seen = {}
     now, dates, stories = {}, {}, {}
+    last = os.environ.get('DILIA_LAST_PASS') == '1'   # set by make-news.py, the last script. Before that pages are half built, so no date moves
     changed, maps, redirects = guide_links() + qa_blocks(), {}, [('/dilia-pdf-windows/', '/free-pdf-editor-for-windows/'), ('/daily-word/', '/play/')]
     for f, rel in pages():
         s = f.read_text(); url = url_of(rel)
@@ -328,11 +329,11 @@ def run():
             d = story_date(t) if url != 'news/' else ''
             if d: dates[url] = d; h = re.search(r'<h1[^>]*>(.*?)</h1>', t, re.S); stories[url] = (d, re.sub(r'<[^>]+>', '', h.group(1)).strip() if h else title)
         elif url:
-            k = words_mark(t); old = seen.get(url); now[url] = old if old and old[0] == k else [k, str(datetime.date.today())]
+            k = words_mark(t); old = seen.get(url); now[url] = old if old and (old[0] == k or not last) else [k, str(datetime.date.today())]
             if now[url][1]: dates[url] = now[url][1]
     if stories: dates['news/'] = max(d for d, _ in stories.values())
     js = '{\n' + ',\n'.join(f'{json.dumps(u)}: {json.dumps(now[u])}' for u in sorted(now)) + '\n}\n'
-    if not LASTMOD.exists() or LASTMOD.read_text() != js: LASTMOD.write_text(js); changed += 1
+    if last and (not LASTMOD.exists() or LASTMOD.read_text() != js): LASTMOD.write_text(js); changed += 1
     # Google News tags: only stories from the newest two days, as Google asks. Counted from the newest story, not the clock, so a rebuild gives the same file.
     fresh = {u for u, (d, _) in stories.items() if (datetime.date.fromisoformat(dates['news/']) - datetime.date.fromisoformat(d)).days <= 1}
     def entry(u):
