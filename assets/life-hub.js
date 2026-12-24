@@ -2,7 +2,7 @@
 {
   const K = LifeKit, H = DiliaHolPlan, $ = id => document.getElementById(id);
   const MONL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  let stop = () => {}, cc = 'AE';
+  let stop = () => {}, cc = 'US';
   const isoWeek = d => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), n = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - n); const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y0) / 864e5 + 1) / 7); };
   function clock() {
     const d = new Date(), y = d.getFullYear(), n = H.leap(y) ? 366 : 365, doy = Math.round((Date.UTC(y, d.getMonth(), d.getDate()) - Date.UTC(y, 0, 1)) / 864e5) + 1;
@@ -28,7 +28,7 @@
   }
   async function init() {
     clock(); setInterval(clock, 1000);
-    try { const idx = await K.index(); K.fillCountries($('lhc'), idx.countries, false); let saved = ''; try { saved = localStorage.getItem('dilia-life-country') || ''; } catch (e) {} cc = idx.countries.includes(saved) ? saved : K.guess(idx.countries, 'AE'); $('lhc').value = cc; } catch (e) { $('lhhn').textContent = e.message; return; }
+    try { const idx = await K.index(); K.fillCountries($('lhc'), idx.countries, false); let saved = ''; try { saved = localStorage.getItem('dilia-life-country') || ''; } catch (e) {} cc = idx.countries.includes(saved) ? saved : K.guess(idx.countries, 'US'); $('lhc').value = cc; } catch (e) { $('lhhn').textContent = e.message; return; }
     next();
   }
   $('lhc').addEventListener('change', e => { cc = e.target.value; try { localStorage.setItem('dilia-life-country', cc); } catch (x) {} next(); });

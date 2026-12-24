@@ -9,8 +9,8 @@
   const FD = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }), FS = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
   const now0 = new Date(), thisYear = now0.getFullYear();
-  let cfg = { c: 'AE', y: Math.min(2035, Math.max(2024, thisYear + (now0.getMonth() >= 10 ? 1 : 0))), l: 10, w: [6, 0], s: 2, h: '' };
-  let cache = {}, idx = null, Y = null, YH = null, wins = [], free = [], seq = 0, cdT = 0, PX = 7;
+  let cfg = { c: 'US', y: Math.min(2035, Math.max(2024, thisYear + (now0.getMonth() >= 10 ? 1 : 0))), l: 10, w: [6, 0], s: 2, h: '' };
+  let cache = {}, idx = null, LIST = [], Y = null, YH = null, wins = [], free = [], seq = 0, cdT = 0, PX = 7;
   const day = i => FD.format(new Date(Date.UTC(cfg.y, 0, 1 + i))), sday = i => FS.format(new Date(Date.UTC(cfg.y, 0, 1 + i)));
   const todayIdx = () => { const n = new Date(); if (n.getFullYear() !== cfg.y) return -1; return Math.round((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(cfg.y, 0, 1)) / 864e5); };
   const getC = async cc => { if (!cache[cc]) { const r = await fetch(new URL(cc + '.json', SRC)); if (!r.ok) throw new Error('Holiday data could not be loaded.'); cache[cc] = await r.json(); } return cache[cc]; };
@@ -22,7 +22,7 @@
     const my = ++seq, c = cfg.c, h = cfg.h, y = cfg.y;
     const data = await getC(c), hd = h ? await getC(h) : null;
     if (my !== seq) return;   // a newer change arrived while loading
-    Y = H.buildYear(y, cfg.w, data[y] || []); YH = hd ? H.buildYear(y, [], hd[y] || []) : null;
+    LIST = data[y] || []; Y = H.buildYear(y, cfg.w, LIST); YH = hd ? H.buildYear(y, [], hd[y] || []) : null;
     const miss = []; if (!data[y]) miss.push(cname(c)); if (hd && !hd[y]) miss.push(cname(h));
     const span = cc => { const ks = Object.keys(cache[cc]).map(Number); return Math.min(...ks) + ' to ' + Math.max(...ks); };
     $('hpwarn').hidden = !miss.length; $('hpwarn').textContent = miss.length ? 'No public holiday data for ' + miss.join(' and ') + ' in ' + y + ' (available: ' + [c, h].filter(x => x && !cache[x][y]).map(x => cname(x) + ' ' + span(x)).join(', ') + '). Only weekends are shown for it.' : '';
@@ -93,7 +93,7 @@
     $('hpcal').innerHTML = h;
   }
   function render() {
-    const st = H.stats(Y.off, wins), hol = Y.off.filter(x => x === 2).length;
+    const st = H.stats(Y.off, wins), hol = H.countHolidays(LIST);
     $('hpsum').innerHTML = `<div><small>DAYS OFF</small><b>${st.total}</b></div><div><small>LEAVE USED</small><b class="g">${st.leave}</b></div><div><small>LONGEST BREAK</small><b class="c">${st.longest}</b></div><div><small>HOLIDAYS</small><b class="h">${hol}</b></div>`;
     $('hptitle').textContent = cname(cfg.c) + ' · ' + cfg.y;
     hero(); river(); tickets(); calendar();
@@ -120,7 +120,7 @@
     try { const r = await fetch(new URL('index.json', SRC)); if (!r.ok) throw new Error(); idx = await r.json(); } catch (e) { $('hxn').textContent = 'Holiday data could not be loaded.'; return; }
     fill($('hpc'), false); fill($('hph'), true);
     $('hpy').innerHTML = Array.from({ length: idx.years[1] - idx.years[0] + 1 }, (_, k) => `<option value="${idx.years[0] + k}">${idx.years[0] + k}</option>`).join('');
-    if (!readHash()) { try { const rg = (new Intl.DateTimeFormat().resolvedOptions().locale.split('-')[1] || '').toUpperCase(); if (idx.countries.includes(rg)) { cfg.c = rg; cfg.w = wkOf(rg); } } catch (e) {} }
+    if (!readHash()) { cfg.c = LifeKit.guess(idx.countries, 'US'); cfg.w = wkOf(cfg.c); }
     await change({});
   }
   $('hpc').addEventListener('change', e => change({ c: e.target.value, w: wkOf(e.target.value) }));

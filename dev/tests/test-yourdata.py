@@ -23,7 +23,7 @@ async def main():
         # Pulse stale notice: tested against a fixed clock relative to the newest story, so it does not depend on today's date
         await pg.goto(B + 'news/'); await pg.wait_for_timeout(300)
         newest = await pg.evaluate("()=>document.querySelector('.plive').dataset.d")
-        for label, hours, stale in (('fresh (1 day old)', 24, False), ('stale (3 days old)', 72, True)):
+        for label, hours, stale in (('fresh (1 day old)', 24, False), ('one quiet run (4 days old)', 96, False), ('stale (5 days old)', 120, True)):
             await pg.add_init_script("(()=>{const t=Date.parse('%sT12:00:00Z')+%d*3600000;Date.now=()=>t;})()" % (newest, hours))
             await pg.goto(B + 'news/'); await pg.wait_for_timeout(500)
             txt = await pg.inner_text('.plive'); n = await pg.locator('.pstale').count()

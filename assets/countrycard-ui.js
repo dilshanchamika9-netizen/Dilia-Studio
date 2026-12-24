@@ -4,8 +4,8 @@
   const WDN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], pad = n => String(n).padStart(2, '0');
   const LN = Intl.DisplayNames ? new Intl.DisplayNames(['en'], { type: 'language' }) : null, CN = Intl.DisplayNames ? new Intl.DisplayNames(['en'], { type: 'currency' }) : null;
   const flag = cc => /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map(c => 127397 + c.charCodeAt(0))) : '';
-  let D = null, idx = null, cc = 'LK', home = '', stop = () => {}, tick = 0;
-  let myZone = 'Asia/Dubai'; try { const z = Intl.DateTimeFormat().resolvedOptions().timeZone; if (z && z !== 'UTC') myZone = z; } catch (e) {}
+  let D = null, idx = null, cc = '', home = '', stop = () => {}, tick = 0;
+  const myZone = K.zone();
   const zoneOf = c => { const m = C.find(x => x[2] === c); return m ? m[1] : ''; };
   const sym = cur => { try { return new Intl.NumberFormat('en', { style: 'currency', currency: cur, currencyDisplay: 'narrowSymbol' }).formatToParts(1).find(p => p.type === 'currency').value; } catch (e) { return cur; } };
   const wkTxt = w => !w || !w.length ? '—' : w.length === 1 ? WDN[w[0]] + ' only' : w.map(d => WDN[d]).join(' and ');
@@ -45,6 +45,7 @@
     const list = Object.keys(D.countries).filter(c => K.cname(c) !== c); K.fillCountries($('ccc'), list, false); K.fillCountries($('cch'), list, true);
     const q = new URLSearchParams(location.hash.slice(1)); if (D.countries[q.get('c')]) cc = q.get('c'); if (D.countries[q.get('h')]) home = q.get('h');
     if (!q.get('h')) { try { home = localStorage.getItem('dilia-home-country') || ''; } catch (e) {} if (!D.countries[home]) home = K.guess(list, ''); }
+    if (!cc) cc = home === 'JP' ? 'US' : 'JP';   // a well-known example that is never the visitor's own country
     $('ccsrc').textContent = 'Data: ' + D.sources.cldr + ' (currency, weekend, languages), ' + D.sources.phone + ' (calling codes), each cross-checked with a second open dataset; built ' + D.built + '. Holidays: Vacanza holidays library.';
     render();
   }

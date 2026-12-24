@@ -126,7 +126,7 @@
 
   // ---------- inputs ----------
   let curWeekend = [6, 0];
-  function run() { try { const p = R[MODE](); if (p && p.catch) p.catch(e => fail(e.message)); } catch (e) { fail(e.message); } }
+  function run() { const sec = document.querySelector('[data-lc]'); if (sec) sec.dataset.ready = '1'; try { const p = R[MODE](); if (p && p.catch) p.catch(e => fail(e.message)); } catch (e) { fail(e.message); } }
   ROOT.querySelectorAll('input,select').forEach(i => { i.addEventListener('input', run); i.addEventListener('change', run); });
   const t = today(), set = (id, d) => { if ($(id)) $(id).value = CM.iso(d); };
   if (MODE === 'dd') { set('d1', { y: t.y, m: 1, d: 1 }); set('d2', t); }
@@ -142,10 +142,11 @@
   }
   if (MODE === 'grat') { set('d1', { y: t.y - 5, m: 1, d: 1 }); set('d2', t); }
   if (MODE === 'dtz') {
-    let home = 'Asia/Dubai'; try { const z = Intl.DateTimeFormat().resolvedOptions().timeZone; if (z && z !== 'UTC') home = z; } catch (e) {}
+    const home = LifeKit.zone();
     let all = []; try { all = Intl.supportedValuesOf('timeZone'); } catch (e) {} if (!all.length) all = ['Asia/Dubai', 'Asia/Colombo', 'Asia/Kolkata', 'Europe/London', 'America/New_York', 'America/Los_Angeles', 'Asia/Tokyo', 'Australia/Sydney'];
+    if (!all.includes(home)) all.unshift(home);
     const opts = z => all.map(x => `<option value="${x}"${x === z ? ' selected' : ''}>${x.replace(/_/g, ' ')}</option>`).join('');
-    tzZones = [home, ...['Asia/Dubai', 'Asia/Colombo', 'Europe/London', 'America/New_York'].filter(x => x !== home).slice(0, 3)];
+    tzZones = [home, ...['America/New_York', 'Europe/London', 'Asia/Tokyo', 'Australia/Sydney'].filter(x => x !== home).slice(0, 3)];
     const paint = () => { $('lczones').innerHTML = tzZones.map((z, i) => `<div class="lzrow"><label class="f">${i ? 'City ' + i : 'Your time zone'}<select data-zi="${i}">${opts(z)}</select></label>${i ? `<button type="button" class="lzx" data-rm="${i}" aria-label="Remove">×</button>` : ''}</div>`).join(''); $('lcadd').disabled = tzZones.length >= 8; };
     $('lczones').addEventListener('change', e => { const s = e.target.closest('[data-zi]'); if (s) { tzZones[+s.dataset.zi] = s.value; run(); } });
     $('lczones').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { tzZones.splice(+b.dataset.rm, 1); paint(); run(); } });

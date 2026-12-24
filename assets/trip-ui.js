@@ -10,7 +10,7 @@
   const uid = () => Math.random().toString(36).slice(2, 9);
   const nice = iso => { const d = CM.ymd(iso); return WD[CM.weekday(d)] + ' ' + d.d + ' ' + MON[d.m - 1]; };
   const daysOf = t => { const a = CM.ymd(t.start), b = CM.ymd(t.end), out = []; if (!a || !b || CM.cmp(a, b) > 0) return out; for (let n = CM.num_(a); n <= CM.num_(b) && out.length < 120; n++) out.push(CM.iso(CM.fromNum(n))); return out; };
-  function newTrip() { const s = CM.addDate(CM.ymd(today()), 0, 0, 30).date, e = CM.addDate(s, 0, 0, 4).date; trips.push({ id: uid(), name: 'My trip', from: 'Dubai', to: 'Colombo', start: CM.iso(s), end: CM.iso(e), items: [] }); cur = trips.length - 1; save(); render(); }
+  function newTrip() { const s = CM.addDate(CM.ymd(today()), 0, 0, 30).date, e = CM.addDate(s, 0, 0, 4).date; trips.push({ id: uid(), name: 'My trip', from: K.homeCity()[0], to: '', start: CM.iso(s), end: CM.iso(e), items: [] }); cur = trips.length - 1; save(); render(); }
   function render() {
     stop();
     $('trsel').innerHTML = trips.map((t, i) => `<option value="${i}"${i === cur ? ' selected' : ''}>${esc(t.name)} · ${esc(t.start)}</option>`).join('');

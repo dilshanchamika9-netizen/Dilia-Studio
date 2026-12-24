@@ -38,8 +38,8 @@
     } catch (e) { fail(e.message); }
   }
   const opt = sel => C.map(c => `<option value="${esc(c[0])}"${c[0] === sel ? ' selected' : ''}>${esc(c[0])} · ${esc(LifeKit.cname(c[2]))}</option>`).join('');
-  $('flfrom').innerHTML = opt('Dubai'); $('flto').innerHTML = opt('London'); $('flhub').innerHTML = opt('Doha');
-  const p = CM.parts('Asia/Dubai', Date.now() + 864e5); $('flwhen').value = CM.iso({ y: p.y, m: p.m, d: p.d }) + 'T08:30';
+  const hc = LifeKit.homeCity(); $('flfrom').innerHTML = opt(hc[0]); $('flto').innerHTML = opt(hc[0] === 'London' ? 'New York' : 'London'); $('flhub').innerHTML = opt('Singapore');
+  const p = CM.parts(hc[1], Date.now() + 864e5); $('flwhen').value = CM.iso({ y: p.y, m: p.m, d: p.d }) + 'T08:30';
   $('fllay').addEventListener('change', () => { $('fllegs').hidden = !$('fllay').checked; run(); });
   document.querySelectorAll('[data-fl] input, [data-fl] select').forEach(i => { i.addEventListener('input', run); i.addEventListener('change', run); });
   $('flswap').addEventListener('click', () => { const a = $('flfrom').value; $('flfrom').value = $('flto').value; $('flto').value = a; run(); });

@@ -511,3 +511,17 @@ a.daily:hover{transform:translateY(-4px);border-color:#a08bff88;box-shadow:0 30p
 .chb .sq.bad{box-shadow:inset 0 0 0 100cqw #e5484dbb}
 .chb.shake{animation:cpshk .45s}
 @keyframes cpshk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+
+/* Space kept for parts that scripts fill in, so the page does not jump while it loads (measured at 390, 768 and 1440 px). */
+#board:empty,#sgrid:empty,#mmb:empty,#wsg:empty,#nng:empty{aspect-ratio:1}#mmb:empty,#wsg:empty{width:100%;max-width:520px;margin-inline:auto}
+#skc,#hpc{aspect-ratio:9/14}#dsc{aspect-ratio:32/13}#pgc,#bgs{aspect-ratio:3/2}#bbc{aspect-ratio:3/4}
+#msize:empty{min-height:15px}#cturn:empty,#cpwho:empty,#lturn:empty,#qcount:empty,#pcount:empty,#wcount:empty{min-height:18px}#mdate:empty,#pdate:empty,#sdate:empty,#sbestl:empty,#rxnote:empty,#kmodeline:empty,#tbest2:empty,#thist:empty{min-height:22px}#rxsub:empty{min-height:24px}#lhome:empty{min-height:29px}#rxdots:empty{min-height:33px}#pad:empty{min-height:48px}#cboard:empty{min-height:117px}#cwd:empty{min-height:130px}#slist:empty{min-height:140px}#cwa:empty{min-height:162px}#bgs:empty{min-height:239px}[data-mode=daily] #mines:empty,[data-mode=free] #mines:empty{min-height:358px}#cwg:empty{min-height:466px}#qlist:empty{min-height:875px}
+@media(min-width:700px){#tbest2:empty{min-height:43px}#pad:empty{min-height:54px}#cwd:empty{min-height:97px}#cwa:empty{min-height:194px}#cboard:empty{min-height:198px}#tpk:empty{min-height:351px}#sol:empty{min-height:378px}#bgs:empty{min-height:400px}#fc:empty{min-height:429px}[data-mode=free] #mines:empty{min-height:434px}#mjb:empty{min-height:479px}#cwg:empty{min-height:528px}#pyr:empty{min-height:652px}[data-mode=daily] #mines:empty{min-height:707px}}
+@media(min-width:1200px){#tbest2:empty{min-height:22px}#cwa:empty{min-height:130px}#cwd:empty{min-height:184px}#cboard:empty{min-height:185px}#bgs:empty{min-height:373px}#tpk:empty{min-height:377px}#sol:empty{min-height:407px}#fc:empty{min-height:462px}#mjb:empty{min-height:514px}#cwg:empty{min-height:560px}#pyr:empty{min-height:700px}[data-mode=daily] #mines:empty{min-height:756px}}
+/* Stand-in for Archivo while the font loads: the system font scaled to the same width, so lines wrap the same way and nothing jumps. */
+@font-face{font-family:"ArchivoWide";src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold"),local("Roboto-Bold");font-weight:100 900;size-adjust:127%;ascent-override:80%;descent-override:20%;line-gap-override:0%}
+@font-face{font-family:"ArchivoText";src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Roboto"),local("Roboto-Regular");font-weight:100 900;size-adjust:98%}
+.gwrap{--font:"Archivo","ArchivoText",system-ui,sans-serif;font-family:var(--font)}.ghead h1{font-family:"Archivo","ArchivoWide",system-ui,sans-serif}
+@media(max-width:699px),(min-width:1200px){.cchips:has(#srtext:empty){min-height:82px}}
+#psize:empty:before{content:"5 × 5"}
+@media(max-width:520px){.ghead:has(#psize)>div:first-child{flex:1 1 100%}}

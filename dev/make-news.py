@@ -81,7 +81,7 @@ def mast(up, here):
     upd = FDL(POSTS[0]['date']) if POSTS else ''
     return f'''<section class="pmast"><div class="pwrap">
 <div class="pmrow">{'<h1 class="ph1">' if here == 'hub' else ''}<a class="plogo" href="{up or './'}" >{MARK}<span class="pword">DILIA <b>PULSE</b></span></a>{'</h1>' if here == 'hub' else ''}
-<p class="ptag">Tech and business news, written from the source</p><div class="psrch" role="search"><input class="psi" type="search" placeholder="Search Pulse" aria-label="Search Pulse stories" autocomplete="off" maxlength="80"><button type="button" class="psgo" aria-label="Search Pulse"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><p class="pupd"><i class="plight"></i>Updated {upd}</p></div>
+<p class="ptag">Tech and business news, written from the source</p><div class="psrch" role="search"><input class="psi" type="search" placeholder="Search Pulse" aria-label="Search Pulse stories" autocomplete="off" maxlength="80"><button type="button" class="psgo" aria-label="Search Pulse"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><p class="pupd"><i class="plight"></i>Updated {upd.split(' ', 1)[1]}</p></div>
 <nav class="psec" aria-label="Sections">{nav}</nav></div>
 <div class="ptick" aria-label="Latest headlines"><span class="plive" data-d="{str(POSTS[0]["date"])[:10] if POSTS else ""}">LATEST · {_short(POSTS[0]["date"]) if POSTS else ""}</span><div class="ptrack"><div class="pmove">{ticker(up)}{ticker(up, True)}</div></div></div></section>'''
 def _short(d):
@@ -109,7 +109,7 @@ def shell(depth, title, desc):
     h = re.sub(r'<title>.*?</title>', f'<title>{EA(title)}</title>', h); h = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{EA(desc)}">', h)
     return h, t
 ABOUT = ('<div class="pabout"><h2>How Dilia Pulse works</h2><p>Every story is written from primary sources: company filings, official announcements and court or government documents, '
-         'with independent reports where those are not available. Sources are listed at the end of each story. Stories are drafted with AI and checked by a person before they are published. '
+         'with independent reports where those are not available. Sources are listed at the end of each story. Stories are written with AI, and AI checks the figures against those sources before publishing. A person does not read every story first. '
          'Pictures are drawings made to explain the story. Some are made with AI and are labelled "AI-generated illustration". Nothing here is investment advice.</p></div>')
 
 # ---------- front page ----------

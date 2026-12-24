@@ -2,7 +2,7 @@
 {
   const S = SunMath, G = DiliaCityGeo, C = DiliaCities, CM = CalcMath, K = LifeKit, $ = id => document.getElementById(id), esc = K.esc, pad = n => String(n).padStart(2, '0');
   const cv = $('dncv'), ctx = cv.getContext('2d'), off = document.createElement('canvas'); off.width = 360; off.height = 180; const octx = off.getContext('2d');
-  let shift = 0, sel = 'Dubai', W = 0, H = 0, timer = 0; const cities = C.filter(c => G[c[0]]);
+  const cities = C.filter(c => G[c[0]]), hc = K.homeCity(); let shift = 0, sel = G[hc[0]] ? hc[0] : 'London', W = 0, H = 0, timer = 0;
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const now = () => Date.now() + shift * 60000;
   const fmtTime = (ms, z) => new Intl.DateTimeFormat('en-GB', { timeZone: z, hour: '2-digit', minute: '2-digit', hour12: false }).format(ms);

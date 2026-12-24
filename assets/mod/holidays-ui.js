@@ -7,7 +7,7 @@ const { window, document, addEventListener, removeEventListener, scrollTo, scrol
   const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'], MONL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const now0 = new Date(), thisYear = now0.getFullYear();
-  let cfg = { c: 'AE', y: Math.min(2035, Math.max(2024, thisYear)), x: '' }, idx, Y, X, groups = [], seq = 0, stop = () => {};
+  let cfg = { c: 'US', y: Math.min(2035, Math.max(2024, thisYear)), x: '' }, idx, Y, X, LIST = [], groups = [], seq = 0, stop = () => {};
   const PX = 7;
   const dt = i => new Date(Date.UTC(cfg.y, 0, 1 + i)), md = i => { const d = dt(i); return { m: d.getUTCMonth(), d: d.getUTCDate(), w: d.getUTCDay() }; };
   const todayIdx = () => { const n = new Date(); if (n.getFullYear() !== cfg.y) return n.getFullYear() > cfg.y ? 999 : -1; return Math.round((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(cfg.y, 0, 1)) / 864e5); };
@@ -17,16 +17,17 @@ const { window, document, addEventListener, removeEventListener, scrollTo, scrol
     const my = ++seq, c = cfg.c, x = cfg.x, y = cfg.y, data = await K.country(c), xd = x ? await K.country(x) : null;
     if (my !== seq) return;
     $('phwarn').hidden = !!data[y]; $('phwarn').textContent = data[y] ? '' : 'No public holiday data for ' + K.cname(c) + ' in ' + y + '. The data covers ' + Object.keys(data)[0] + ' to ' + Object.keys(data).slice(-1)[0] + ' for this country.';
-    Y = H.buildYear(y, K.wkOf(c), data[y] || []); X = xd ? H.buildYear(y, K.wkOf(x), xd[y] || []) : null;
+    LIST = data[y] || []; Y = H.buildYear(y, K.wkOf(c), LIST); X = xd ? H.buildYear(y, K.wkOf(x), xd[y] || []) : null;
     // group runs of consecutive holiday days into one card
     groups = []; for (let i = 0; i < Y.n; i++) if (Y.off[i] === 2) { const g = groups[groups.length - 1]; if (g && g.b === i - 1) { g.b = i; g.names.push(Y.names[i]); g.est = g.est || Y.est[i]; } else groups.push({ a: i, b: i, names: [Y.names[i]], est: !!Y.est[i] }); }
     const free = H.freeBreaks(Y.off, 3); groups.forEach(g => { const f = free.find(q => g.a >= q.a && g.a <= q.b); g.long = f ? f.len : 0; let wk = 0; for (let i = g.a; i <= g.b; i++) if (K.wkOf(c).includes(md(i).w)) wk++; g.wk = wk; g.both = X ? [...Array(g.b - g.a + 1).keys()].some(k => X.off[g.a + k] === 2) : false; });
-    render(free);
+    // the same count as the country pages: a break that starts in December and runs into January counts too
+    const nx = H.buildYear(y + 1, K.wkOf(c), data[y + 1] || []); render(free, H.freeBreaks(Y.off.concat(nx.off.slice(0, 20)), 3).filter(f => f.a < Y.n).length);
   }
-  function render(free) {
-    const t = todayIdx(), days = Y.off.filter(v => v === 2).length, onWk = groups.reduce((s, g) => s + g.wk, 0), moon = Y.est.filter(Boolean).length;
+  function render(free, longN) {
+    const t = todayIdx(), days = Y.off.filter(v => v === 2).length, hol = H.countHolidays(LIST), onWk = groups.reduce((s, g) => s + g.wk, 0), moon = Y.est.filter(Boolean).length;
     $('phtitle').textContent = K.cname(cfg.c) + ' · ' + cfg.y;
-    $('phsum').innerHTML = `<div><small>HOLIDAY DAYS</small><b class="h">${days}</b></div><div><small>ON WORK DAYS</small><b class="g">${days - onWk}</b></div><div><small>LONG WEEKENDS</small><b class="c">${free.length}</b></div><div><small>MOON DATES</small><b>${moon}</b></div>`;
+    $('phsum').innerHTML = `<div><small>HOLIDAYS</small><b class="h">${hol}</b></div><div><small>WEEKDAYS OFF</small><b class="g">${days - onWk}</b></div><div><small>LONG WEEKENDS</small><b class="c">${longN}</b></div><div><small>MOON DATES</small><b>${moon}</b></div>`;
     // hero
     stop(); const next = groups.find(g => g.a > t || (g.a <= t && g.b >= t && t >= 0));
     if (t === 999 || !groups.length) { $('phk').textContent = cfg.y + ' IN REVIEW'; $('phn').textContent = groups.length ? days + ' public holiday days' : 'No holidays listed'; $('phd').textContent = groups.length ? groups.length + ' holidays, ' + free.length + ' long weekends' : ''; $('phcd').innerHTML = ''; }
@@ -79,7 +80,7 @@ const { window, document, addEventListener, removeEventListener, scrollTo, scrol
     try { idx = await K.index(); } catch (e) { $('phn').textContent = e.message; return; }
     K.fillCountries($('phc'), idx.countries, false); K.fillCountries($('phx'), idx.countries, true);
     $('phy').innerHTML = Array.from({ length: idx.years[1] - idx.years[0] + 1 }, (_, k) => `<option value="${idx.years[0] + k}">${idx.years[0] + k}</option>`).join('');
-    if (!readHash()) cfg.c = K.guess(idx.countries, 'AE');
+    if (!readHash()) cfg.c = K.guess(idx.countries, 'US');
     await change({});
   }
   $('phc').addEventListener('change', e => change({ c: e.target.value })); $('phy').addEventListener('change', e => change({ y: +e.target.value })); $('phx').addEventListener('change', e => change({ x: e.target.value }));

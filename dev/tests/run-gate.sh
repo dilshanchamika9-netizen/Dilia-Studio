@@ -96,6 +96,7 @@ fstep "Holiday planner: engine" node dev/tests/test-holplan.js
 fstep "Holiday planner: page" python3 dev/tests/test-holplan.py
 fstep "Festival dates" node dev/tests/test-festivals.js
 fstep "Life pages" python3 dev/tests/test-life.py
+fstep "Visitor defaults, one holiday count, honest Pulse wording, no layout jumps" python3 dev/tests/test-visitor.py
 fstep "Puzzle rules" node dev/tests/test-puzzles.js
 fstep "Arcade and puzzle pages" python3 dev/tests/test-mini.py
 fstep "Win celebration" python3 dev/tests/test-celebrate.py
