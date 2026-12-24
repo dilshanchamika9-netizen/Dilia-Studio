@@ -23,6 +23,7 @@ LIBS = [
  ('jSquash (AVIF and WebP)', 'Writes AVIF and WebP pictures', 'avif 2.1.1, webp 1.5.0', 'Apache-2.0; codecs libavif, libaom (BSD-2), libwebp (BSD-3)', 'https://github.com/jamsinclair/jSquash'),
  ('SVGO', 'Makes SVG files smaller', '4.1.0', 'MIT', 'https://github.com/svg/svgo'),
  ('libheif-js', 'Opens HEIC (iPhone) pictures, in a separate worker', '1.23.7 (libheif 1.23)', 'LGPL-3.0', 'https://github.com/strukturag/libheif'),
+ ('Natural Earth land outlines (world-atlas 2.0.2)', 'The globe on the Life page', 'bundled', 'Public domain (data), ISC (package)', 'https://github.com/topojson/world-atlas'),
  ('Archivo (font)', 'Page headings and text', 'bundled', 'SIL Open Font License 1.1', 'https://github.com/Omnibus-Type/Archivo'),
  ('Dancing Script (font)', 'Signature style in Sign PDF', 'bundled', 'SIL Open Font License 1.1', 'https://github.com/impallari/DancingScript'),
 ]

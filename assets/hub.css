@@ -1,0 +1,73 @@
+/* The Life and Play main pages (owner picks of 24 Dec 2026: Life A "Living Earth", Play A "Six puzzles, one line"). Light is the base; the dark theme is at the end of each block. */
+body.stage:has(.hb),:root:not([data-theme=dark]) body.stage:has(.hb){background:#fff}
+:root[data-theme=dark] body.stage:has(.hb){background:#060914}
+.hb{--hi:#0b1220;--ht:#3a4252;--hm:#4b5362;--hs:#f1f3f7;--hc:#fff;--hl:#0b122026;--hp:#fde8f3;--hv:#ece8ff;--hb:#e2f4fc;--ho:#fff1ea;--hg:#d3d8e2;color:var(--ht);font-size:17px;line-height:1.5}
+:root[data-theme=dark] .hb{--hi:#fff;--ht:#cbd3e6;--hm:#a9b3c9;--hs:#131b30;--hc:#131b30;--hl:#ffffff2e;--hp:#3a1230;--hv:#231d4d;--hb:#0d2f45;--ho:#3a2318;--hg:#34405c}
+.hb h1,.hb h2,.hb h3,.hb p,.hb dl,.hb dd,.hb ul{margin:0}
+#lifehub h1,#playhub h1{font-size:clamp(46px,6.4vw,92px);line-height:.95;font-weight:800;font-stretch:112%;letter-spacing:-.045em;color:var(--hi);text-wrap:balance}
+#lifehub h2,#playhub h2{font-size:clamp(34px,4vw,56px);line-height:1;font-weight:800;font-stretch:108%;letter-spacing:-.035em;color:var(--hi)}
+.hb select{min-height:44px;padding:0 12px;border:1.5px solid var(--hl);border-radius:12px;background:var(--hc);color:var(--hi);font-family:inherit;font-weight:600;font-size:16px;line-height:1.2;max-width:100%}
+.hb input[type=range]{accent-color:var(--hi);height:44px;min-width:0;margin:0}
+.hb :focus-visible{outline:2px solid #e5007d;outline-offset:3px}
+.hblead{font-size:19px;max-width:32em}
+.hbsec{padding-top:clamp(56px,6vw,88px)}
+.hbhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 40px;padding-bottom:26px}
+.hbhead p{max-width:30em}
+.hbgo,.hb button.hbgo{min-height:48px;padding:0 24px;border:0;border-radius:999px;background:#e5007d;color:#fff;font-family:inherit;font-weight:700;font-size:17px;line-height:1;cursor:pointer}
+.hbgo:hover{background:#c9006d}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* ---- Life: the globe ---- */
+.hbsky{background:#eaf6fd;transition:background .6s}
+.hbsky[data-sky=low]{background:#fff1ea}.hbsky[data-sky=dusk]{background:#f3ecfb}.hbsky[data-sky=night]{background:#e6e9f5}
+:root[data-theme=dark] .hbsky{background:#0b1a2b}:root[data-theme=dark] .hbsky[data-sky=low]{background:#24161a}:root[data-theme=dark] .hbsky[data-sky=dusk]{background:#1a1430}:root[data-theme=dark] .hbsky[data-sky=night]{background:#0b1024}
+.hbsky>.wrap{padding-block:24px 34px}
+.hbhero{display:flex;flex-wrap:wrap;align-items:center;gap:20px 40px}
+.hbsay{flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:18px}
+.hbglobe{flex:1 1 500px;min-width:0;display:flex;justify-content:center}
+.hbglobe canvas{width:100%;max-width:640px;aspect-ratio:1;cursor:grab;touch-action:pan-y}.hbglobe canvas:active{cursor:grabbing}
+.hbnow{margin-top:6px;padding-top:16px;border-top:2px solid var(--hi)}
+.hbcity{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;color:var(--hi);min-height:58px}
+.hbcity strong{font-size:30px;line-height:1.1;font-weight:750;letter-spacing:-.02em}
+#lifehub .hbcity .tm{font-size:52px;line-height:1;font-weight:800;font-stretch:112%;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--hi)}
+.hbnow dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:4px 24px;margin-top:12px}
+.hbnow dt{font-size:14px;color:var(--hm)}.hbnow dd{font-weight:650;color:var(--hi);min-height:52px;line-height:1.35;padding-top:2px}
+.hbctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:center;margin-top:8px}
+.hbchips{display:flex;flex-wrap:wrap;gap:8px;min-height:44px}
+.hbchips button,.hbyrs button{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--hl);background:var(--hc);color:var(--hi);font-family:inherit;font-weight:600;font-size:15px;line-height:1;cursor:pointer}
+.hbchips button[aria-pressed=true],.hbyrs button[aria-pressed=true]{background:var(--hi);border-color:var(--hi);color:var(--hc)}
+.hbmore{font-size:15px;font-weight:600;color:var(--hi)}.hbmore select{margin-left:8px;max-width:190px}
+.hbslide{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px}
+.hbslide label{min-width:170px;font-weight:650;color:var(--hi);font-variant-numeric:tabular-nums}.hbslide input{flex:1 1 280px}
+.hbslide button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--hi);color:var(--hc);font-family:inherit;font-weight:650;font-size:15px;line-height:1;cursor:pointer}
+/* doors */
+.hbdoors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,262px),1fr));gap:16px}
+.hbdoor{border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:18px;color:var(--hi)}
+.hbdoor svg{width:100%;height:110px}
+#lifehub .hbdoor h3{font-size:32px;line-height:1;font-weight:800;letter-spacing:-.03em;color:inherit}
+.hbdoor ul{list-style:none;padding:0}.hbdoor li{border-top:1px solid var(--hl)}
+#lifehub .hbdoor a{display:block;padding:10px 0;font-weight:600;color:inherit;text-decoration:none}#lifehub .hbdoor a:hover{text-decoration:underline;text-underline-offset:4px}
+.hbdoor.ink{background:#0b1220;color:#fff;--hl:#ffffff2e}:root[data-theme=dark] .hbdoor.ink{background:#1c2740}
+.hbdoor.pink{background:var(--hp)}.hbdoor.blue{background:var(--hb)}.hbdoor.violet{background:var(--hv)}
+/* the year */
+.hbyctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;font-weight:600;color:var(--hi)}
+.hbyctl label select{margin-left:8px}.hbyrs{display:flex;gap:8px;min-height:44px}
+#lifehub .hbyctl a{color:var(--hi);text-decoration:underline;text-underline-offset:4px;padding:10px 0}
+.hbnext{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px 32px;margin:18px 0 8px;padding:20px 24px;border-radius:20px;background:var(--hs)}
+.hbnext>div:first-child{display:flex;flex-direction:column;min-width:0;flex:1 1 300px}.hbnext b{font-size:26px;line-height:1.2;letter-spacing:-.02em;color:var(--hi)}
+.hbnext .lcd{display:flex;gap:18px;min-height:56px}.hbnext .lcd div{min-width:46px;text-align:center}.hbnext .lcd b{display:block;font-size:34px;line-height:1.05;font-weight:800;font-stretch:108%;font-variant-numeric:tabular-nums}.hbnext .lcd small{font-size:14px;color:var(--hm)}
+.hblinebox{overflow-x:auto;scrollbar-width:thin}
+.hbline{min-width:860px;aspect-ratio:1192/150;color:var(--hi)}.hbline svg{display:block;width:100%;height:100%;cursor:pointer}
+.hbline text{font-size:13px;font-weight:600;fill:var(--hm)}.hbline .bw{stroke:var(--hg)}.hbline .be{stroke:var(--hm)}.hbline .bh{stroke:#e5007d}.hbline .now{stroke:var(--hi)}.hbline .past{opacity:.38}
+.hbpick{min-height:26px;margin-top:6px!important;font-weight:600;color:var(--hi)}
+.hbtix{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:20px;min-height:126px}
+#lifehub .hbtk{display:flex;border:1.5px solid var(--hi);border-radius:16px;overflow:hidden;background:var(--hc);color:var(--hi);text-decoration:none}
+.hbtk>span:first-child{flex:1;min-width:0;padding:16px 20px;display:flex;flex-direction:column}.hbtk small{font-size:14px;color:var(--hm)}.hbtk strong{font-size:21px;line-height:1.2;overflow-wrap:anywhere}.hbtk em{font-style:normal;font-weight:600;margin-top:auto;padding-top:8px}
+.hbtk>span:last-child{width:104px;flex:none;border-left:1.5px dashed var(--hi);background:var(--hs);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px}.hbtk>span:last-child b{font-size:46px;line-height:1;font-weight:800}
+.hbtk:hover{box-shadow:0 0 0 1.5px var(--hi)}
+/* weeks */
+.hbweeks{display:flex;flex-wrap:wrap;align-items:center;gap:28px 56px;padding-bottom:40px}
+.hbweeks>div:first-child{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:14px}.hbweeks>div:last-child{flex:1 1 540px;min-width:0}
+.hbweeks label{font-weight:650;color:var(--hi)}.hbbig{font-size:24px;font-weight:750;color:var(--hi);min-height:36px}.hbweeks .hbgo{align-self:flex-start}
+.hbweeks canvas{display:block;width:100%;aspect-ratio:90/52}
+@media(max-width:700px){.hbctl{grid-template-columns:minmax(0,1fr)}.hbsky>.wrap{padding-top:14px}.hbglobe{flex-basis:100%}.hbslide input{flex-basis:100%}.hbnext{padding:18px}.hbnext .lcd{gap:12px}.hbyctl label{display:flex;flex-direction:column;gap:6px;width:100%}.hbyctl label select{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.hbsky{transition:none}}

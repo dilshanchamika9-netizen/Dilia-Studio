@@ -19,6 +19,7 @@ async def main():
             c = await v('country-card/', '[' + SEL('#ccc') + ',' + SEL('#cch') + ']'); ck(f'{tz}: country card, home is the visitor\'s, the example is another country', c[1] == cc and c[0] != cc, c)
             for u, s in (('public-holidays/', '#phc'), ('team-leave-planner/', '#tlc'), ('printable-year-planner/', '#ypc'), ('life/', '#lhc')): got = await v(u, SEL(s)); ck(f'{tz}: {u} country', got == cc, got)
             t = await v('trip-planner/', "(()=>{document.getElementById('trstart0').click();return [trfrom.value,trto.value]})()"); ck(f'{tz}: a new trip starts at home, no invented destination', t == [city, ''], t)
+            h = await v('life/', "document.getElementById('lhcity').textContent"); ck(f'{tz}: the globe starts at the visitor\'s city', h == city, h)
             ck(f'{tz}: no page errors', not errs, errs); await ctx.close()
         ctx = await br.new_context(timezone_id='America/New_York', locale='en-US'); pg = await ctx.new_page()
         for c, n in (('US', '12'), ('ZA', '12'), ('DE', '9')):
@@ -27,10 +28,7 @@ async def main():
                 await pg.goto('about:blank'); await pg.goto(B + u); await pg.wait_for_timeout(700); got.append(await pg.inner_text(s))
             slug = {'US': 'united-states', 'ZA': 'south-africa', 'DE': 'germany'}[c]; page = (R / 'public-holidays' / slug / '2027/index.html').read_text()
             ck(f'{c} 2027: same holiday count on all three pages', got == [n, n] and f'<p class="lsub">{n} ' in page, got)
-        await pg.goto(B + 'life/'); await pg.wait_for_timeout(500)
-        low = await pg.evaluate("""()=>{const L=c=>{const a=c.map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*a[0]+.7152*a[1]+.0722*a[2]};
-            return [...document.querySelectorAll('.lhp i')].filter(e=>1.05/(L(getComputedStyle(e).color.match(/[\\d.]+/g).map(Number).slice(0,3))+.05)<4.5).length}""")
-        ck('Life hub: every Open label is readable on white (4.5:1)', low == 0, low); await ctx.close()
+        await ctx.close()
         news = (R / 'news/index.html').read_text(); ck('Pulse does not claim a person checks each story', 'checked by a person' not in news and 'A person does not read every story first' in news)
         gone = [f.name for f in (R / 'daily-word', R / 'assets/word-game.js') if f.exists()]; ck('Daily word is removed (Wordle look, owner decision 24 Dec) and its address goes to Play', not gone and '/daily-word/ /play/ 301' in (R / '_redirects').read_text() and 'daily-word' not in (R / 'play/index.html').read_text(), gone)
         for u in ('world-clock', 'stack', 'crossword', 'todays-date-calendars', 'country-card', 'daily-path', 'daily-sudoku', 'minesweeper', 'chess', 'age-calculator', 'life', 'news'):
