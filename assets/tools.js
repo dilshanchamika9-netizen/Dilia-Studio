@@ -33,7 +33,7 @@ window.DILIA_TOOLS = [
     { id: 'overlay', slug: 'overlay-pdf-letterhead', name: 'Letterhead', desc: 'Put a letterhead or stamp on every page.', ready: 1, icon: 'M4 4h16v16H4zM8 9h8M8 13h5' },
     { id: 'rename', slug: 'rename-pdf-files', name: 'Rename by text', desc: 'Name files after text on their pages.', ready: 1, icon: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4' },
     { id: 'batch', slug: 'batch-process-pdf', name: 'Batch', desc: 'Apply one action to many PDFs.', ready: 1, icon: 'M7 7h13v13H7zM4 4h13v2M4 4v13h2' },
-    { id: 'scan', slug: 'scan-to-pdf', name: 'Scan to PDF', desc: 'Photograph pages and make a clean PDF.', ready: 1, icon: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10' },
+    { id: 'scan', slug: 'scan-to-pdf', name: 'Scan to PDF', desc: 'Scan papers with your camera. The sides adjust by themselves.', ready: 1, icon: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10' },
     { id: 'cleaner', slug: 'clean-pdf-hidden-data', name: 'PDF cleaner', gname: 'Clean up', gdesc: 'Flatten, remove comments, hidden data and properties, make grayscale or web-fast.', desc: 'Strip scripts, attachments and hidden data.', ready: 1, icon: 'M4 20h16M7 20l3-12 4 1-1 11M12 4l2 4' },
     { id: 'grayscale', slug: 'pdf-to-grayscale', name: 'Grayscale', desc: 'Make a PDF black, white and grey.', ready: 1, icon: 'M12 3a9 9 0 1 0 0 18zM12 3v18' },
     { id: 'deskew', slug: 'straighten-scanned-pdf', name: 'Straighten scans', desc: 'Fix crooked scanned pages.', ready: 1, icon: 'M5 8l14-3M5 13l14-3M5 18l14-3' },

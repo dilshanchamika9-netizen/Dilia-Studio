@@ -922,6 +922,7 @@ async function leaveTool(next) {         // switching away from an open tool los
 }
 async function openTool(id, focus, extra) {
   const d = TOOLDEF[id]; if (!d || (!T && !NODOC.has(id))) return;
+  if (id === 'scan' && !DESK && navigator.onLine !== false && /^https?:$/.test(location.protocol)) { const u = new URL('../' + d.slug + '/', location.href).href; if (T) window.open(u, '_blank', 'noopener'); else location.href = u; return; }   // Dilia Scan has its own page; without internet the simple built-in tool stays
   if (tool.id === id && toolOpen() && !focus) return;
   if (!(await leaveTool(id))) return;
   closeReady(); toolBox(); followTool(id); tool.t = T; tool.id = id; tool.sent = false; tool.focus = focus || null; tool.extra = extra || [];

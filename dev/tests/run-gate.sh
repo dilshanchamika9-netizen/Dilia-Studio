@@ -77,6 +77,8 @@ fstep "Daily puzzles: one answer, 400 days" node dev/tests/test-playgen.js
 fstep "Merge rules" node dev/tests/test-merge.js
 fstep "Play: hub and daily games played through" python3 dev/tests/test-play.py
 fstep "Ghost Race: both games raced, bad links refused" python3 dev/tests/test-ghost.py
+fstep "Dilia Scan engine: finds, flattens and cleans 72 difficult photos" node dev/tests/test-scancore.js
+fstep "Dilia Scan: camera, pages, sides, looks, PDF, share, storage" python3 dev/tests/test-scan.py
 fstep "Dilia Check: eight device tests, report, microphone on one page only, phone menu" python3 dev/tests/test-check.py
 fstep "Holidays today, sitemap dates, news tags" python3 dev/tests/test-today.py
 fstep "Where is it now?: clues for every city, won and lost" python3 dev/tests/test-where.py

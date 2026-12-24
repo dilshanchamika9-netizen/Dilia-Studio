@@ -1,0 +1,70 @@
+"""Dilia Scan at /scan-to-pdf/ (owner, 25 Dec 2026). Called by make-pages.py after the PDF workspace pass, before the menu pass.
+The old tool screen stays at /scan-to-pdf/app/ for the Windows app only."""
+import pathlib, re
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+def ic(d): return f'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+I = dict(cam='M4 8h3l2-3h6l2 3h3v11H4zM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7', pics='M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.500 9h.01', x='M6 6l12 12M18 6 6 18', back='m15 18-6-6 6-6', next='m9 18 6-6-6-6', left='M4 12a8 8 0 1 0 2.300-5.700M4 4v5h5', right='M20 12a8 8 0 1 1-2.300-5.700M20 4v5h-5',
+         bin='M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', crop='M7 3v14h14M3 7h14v14', plus='M12 5v14M5 12h14', torch='M13 3 6 13h5l-1 8 7-10h-5z', share='M12 15V4M8 8l4-4 4 4M5 13v6h14v-6', save='M12 4v11M8 11l4 4 4-4M5 19h14', look='M12 4a8 8 0 1 0 0 16zM12 4a8 8 0 0 1 0 16', phone='M8 3h8v18H8zM11 18h2')
+def ib(id, icon, label, cls=''): return f'<button type="button" class="sci{" " + cls if cls else ""}" id="{id}">{ic(I[icon])}<span>{label}</span></button>'
+LOOKS = [('auto', 'Clean colour'), ('bw', 'Black and white'), ('grey', 'Grey'), ('light', 'Soft'), ('photo', 'Original')]
+
+PICTURE = '''<svg class="scpic" viewBox="0 0 560 420" aria-hidden="true"><rect class="tb" width="560" height="420" rx="28"/>
+<g class="was"><path class="sh" d="M66 118 250 74l44 262-200 42z"/><path class="pg" d="M58 108 244 66l42 262-200 40z"/><path class="gl" d="M58 108 244 66l22 140L74 268z"/><g class="ln"><path d="m84 140 96-22M89 170l138-32M93 194l138-32M97 218l138-31M101 242l100-23M107 280l138-31M111 304l138-30M115 328l78-17"/></g></g>
+<g class="ar"><path d="M312 210h36M336 196l14 14-14 14"/></g>
+<g class="now"><rect class="pg" x="374" y="78" width="150" height="212" rx="3"/><g class="ln"><path d="M392 108h74M392 134h114M392 154h114M392 174h114M392 194h82M392 226h114M392 246h114M392 266h62"/></g><circle class="ok" cx="524" cy="290" r="25"/><path class="tk" d="m513 290 8 8 14-15"/></g></svg>'''
+
+BODY = '''<link rel="stylesheet" href="../assets/hub.css"><link rel="stylesheet" href="../assets/scan.css"><div class="hb sc" id="scan" data-state="start">
+<section class="schero" id="scStart"><div class="wrap"><div class="scsay"><p class="sckick">Dilia Scan</p><h1>Scan to PDF</h1><p class="hblead">Photograph your papers. The sides adjust by themselves, shadows disappear, and all pages become one PDF to share.</p>
+<div class="scgo"><button type="button" class="hbgo" id="scCam">''' + ic(I['cam']) + '''Scan with camera</button><button type="button" class="sc2" id="scPick">''' + ic(I['pics']) + '''Choose photos</button></div>
+<p class="scfree">Free. No watermark, no account, nothing uploaded.</p></div>''' + PICTURE + '''</div></section>
+
+<section class="scdoc wrap" id="scDoc" hidden aria-labelledby="scH">
+<div class="schead"><button type="button" class="sc2" id="scHome">''' + ic(I['back']) + '''All scans</button><h2 class="vh" id="scH">Pages of this scan</h2><label class="vh" for="scName">Name of this scan</label><input id="scName" type="text" maxlength="80" autocomplete="off" spellcheck="false"><p id="scSum" role="status"></p></div>
+<ol class="scgrid" id="scGrid"></ol>
+<div class="scbar" role="toolbar" aria-label="Scan actions">''' + ib('scMore', 'cam', 'Add page') + ib('scMoreP', 'pics', 'Add photos') + ib('scLook', 'look', 'Look') + '''<button type="button" class="hbgo" id="scOut">''' + ic(I['share']) + '''Share PDF</button></div>
+</section>
+
+<section class="wrap sclib" id="scLib" hidden><div class="hbhead"><h2>Your scans</h2><p>Kept on this device only, until you delete them.</p></div><ul id="scList"></ul></section>
+
+<section class="wrap sctext" id="scText"><h2>How it works</h2><ol><li>Press Scan with camera and hold the phone above the paper, so all four corners are in the picture.</li><li>Take the photo. The sides adjust by themselves and the paper turns white. Go on with the next page.</li><li>Press Done, check the pages, then share or save the PDF.</li></ol>
+<h2>For a sharp scan</h2><ul><li>Use a table that is darker than the paper. White paper on a white table is the hardest case.</li><li>Daylight from the side is best. A lamp behind you puts your own shadow on the page.</li><li>Fill most of the picture with the paper, and hold still for a second.</li></ul>
+<h2>Questions</h2><h3>The sides are not right. What do I do?</h3><p>Open the page and press Sides. Drag a corner or a whole side to the edge of the paper. A small circle shows the spot enlarged.</p>
+<h3>Are my documents uploaded?</h3><p>No. The photo is worked out on your own device, and the scans stay in this browser until you delete them. We have no copy, so save important scans as a PDF.</p>
+<h3>Which look should I choose?</h3><p>Clean colour suits most papers and keeps stamps and signatures in colour. Black and white makes the smallest file. Original changes nothing except the shape.</p>
+<h3>Does it work on a computer?</h3><p>Yes. Choose photos you already have, or drop them on this page.</p>
+<h3>Can I make the text searchable?</h3><p>Yes. Save the PDF, then open <a href="../ocr-pdf/">Recognise text (OCR)</a>. It reads English.</p></section>
+</div>
+
+<input id="scFile" class="vh" type="file" accept="image/*" multiple tabindex="-1" aria-label="Choose photos"><input id="scSnap" class="vh" type="file" accept="image/*" capture="environment" tabindex="-1" aria-label="Take a photo with the camera app">
+
+<dialog class="scd sccam" id="dCam" aria-label="Camera"><video id="cV" playsinline muted></video><div class="cframe" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="cflash" id="cFl" aria-hidden="true"></div>
+<div class="ctop"><button type="button" class="cbtn" id="cX">''' + ic(I['x']) + '''<span>Close</span></button><button type="button" class="cbtn" id="cT" aria-pressed="false" hidden>''' + ic(I['torch']) + '''<span>Light</span></button></div>
+<p class="cmsg" id="cM" role="status"></p>
+<div class="cbot"><button type="button" class="cbtn" id="cApp">''' + ic(I['phone']) + '''<span>Camera app</span></button><button type="button" class="cshut" id="cS" aria-label="Take the photo"><i></i></button><button type="button" class="cdone" id="cD" disabled><img id="cThumb" alt="" hidden><b id="cN">0</b><span>Done</span></button></div></dialog>
+
+<dialog class="scd sced" id="dEd" aria-label="Edit page"><div class="etop"><button type="button" class="sci" id="eX">''' + ic(I['back']) + '''<span>Back</span></button><p id="eT" role="status"></p><div>''' + ib('ePrev', 'back', 'Previous page', 'only') + ib('eNext', 'next', 'Next page', 'only') + '''</div></div>
+<div class="eview"><img id="eI" alt="Scanned page"><p class="ewarn" id="eW" hidden></p><div class="spin" id="eB" hidden></div></div>
+<div class="elooks" role="radiogroup" aria-label="Look">''' + ''.join(f'<button type="button" role="radio" aria-checked="false" data-look="{k}"><canvas width="90" height="110" aria-hidden="true"></canvas><span>{n}</span></button>' for k, n in LOOKS) + '''</div>
+<div class="ebar" role="toolbar" aria-label="Page actions">''' + ib('eCrop', 'crop', 'Sides') + ib('eL', 'left', 'Turn left') + ib('eR', 'right', 'Turn right') + ib('eRe', 'cam', 'Retake') + ib('eDel', 'bin', 'Delete') + '''</div></dialog>
+
+<dialog class="scd scsd" id="dSd" aria-label="Adjust the sides"><div class="etop"><button type="button" class="sci" id="sX">''' + ic(I['x']) + '''<span>Cancel</span></button><p>Adjust the sides</p><button type="button" class="hbgo" id="sOk">Apply</button></div>
+<div class="sview" id="sV"><canvas id="sC"></canvas><div id="sH"></div><canvas id="sZ" width="132" height="132" hidden aria-hidden="true"></canvas></div>
+<div class="ebar"><button type="button" class="sci" id="sAuto">''' + ic(I['crop']) + '''<span>Find sides</span></button><button type="button" class="sci" id="sAll">''' + ic(I['pics']) + '''<span>Whole photo</span></button></div></dialog>
+
+<dialog class="scd scsm" id="dLk" aria-labelledby="lH"><h2 id="lH">Look for all pages</h2><div class="llist">''' + ''.join(f'<button type="button" data-all="{k}">{n}</button>' for k, n in LOOKS) + '''</div><button type="button" class="sc2" data-close>Cancel</button></dialog>
+
+<dialog class="scd scsm" id="dOut" aria-labelledby="oH"><h2 id="oH">Share or save</h2><label for="oN">File name</label><input id="oN" type="text" maxlength="80" autocomplete="off" spellcheck="false">
+<div class="orow"><div><label for="oF">File type</label><select id="oF"><option value="pdf">PDF, all pages together</option><option value="jpg">JPG, one picture per page</option></select></div><div id="oPw"><label for="oP">Page size</label><select id="oP"><option value="auto">As scanned</option><option value="a4">A4</option><option value="letter">Letter</option></select></div><div><label for="oQ">Quality</label><select id="oQ"><option value="small">Small file</option><option value="normal" selected>Normal</option><option value="best">Best for printing</option></select></div></div>
+<p id="oS" role="status"></p><div class="scgo"><button type="button" class="hbgo" id="oShare" disabled>''' + ic(I['share']) + '''Share</button><button type="button" class="sc2" id="oSave" disabled>''' + ic(I['save']) + '''Save</button><button type="button" class="sc2" data-close>Close</button></div></dialog>
+
+<dialog class="scd scsm" id="dAsk" aria-labelledby="aH"><h2 id="aH"></h2><p id="aP"></p><div class="scgo"><button type="button" class="hbgo" id="aY"></button><button type="button" class="sc2" id="aN">Keep</button></div></dialog>
+<div class="toasts" id="toasts" aria-live="polite"></div><div class="dropveil" id="veil" aria-hidden="true"><div><svg><use href="#mark"/></svg><p>Drop your photos</p></div></div>'''
+JS = ''.join(f'<script src="../assets/{f}"></script>' for f in ('vendor/Sortable.min.js', 'kit.js', 'scan-pdf.js', 'scan.js'))
+TITLE = 'Scan to PDF - Free Document Scanner Online | Dilia Scan'
+DESC = 'Scan papers with your phone camera and share one PDF. Sides adjust by themselves, shadows disappear. Free, no watermark, no sign-up, nothing uploaded.'
+def write(ns):
+    """ns = the names of make-play.py (its page shell)"""
+    h = ns['shell'](TITLE, DESC, BODY, JS, mode='check').replace('area-check', 'area-tools').replace(' data-mode="check"', '')
+    h = h.replace('<span class="l">Check</span>', '<span class="l">Scan</span>').replace('Dilia Check home', 'Dilia home').replace('<meta name="theme-color" content="#0b1220">', '<meta name="theme-color" content="#ffffff">')
+    assert 'id="dCam"' in h and '<span class="l">Scan</span>' in h
+    (ROOT / 'scan-to-pdf' / 'index.html').write_text(h)

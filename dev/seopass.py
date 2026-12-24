@@ -22,6 +22,7 @@ LINES = {
     'Text': ('Tools', 'tools.html', 'Text', 'text/', 'tools', 'tools'), 'QR': ('Tools', 'tools.html', 'QR codes', 'qr/', 'tools', 'tools'),
     'Calc': ('Tools', 'tools.html', 'Calculators', 'calc/', 'tools', 'tools'),
     'Convert': ('Tools', 'tools.html', 'Converters', 'convert/', 'tools', 'tools'),
+    'Scan': ('Tools', 'tools.html', 'PDF', 'pdf/', 'tools', 'tools'),
     'Life': ('Life', 'life/', None, None, 'life', 'life'), 'Play': ('Play', 'play/', None, None, 'play', 'play'),
     'Check': ('Check', 'check/', None, None, 'check', 'check'),
     'Pulse': ('Pulse', 'news/', None, None, 'pulse', 'pulse'), 'Guides': ('Guides', 'blog/', None, None, 'guides', 'guides'),

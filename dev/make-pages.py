@@ -1081,7 +1081,7 @@ PRIVACY_MAIN = """<main class="lib wrap legal-doc" id="lib">
 <p><b>Links.</b> If a PDF contains a web link and you click it, the link opens in your normal browser. Dilia PDF does not load it.</p>
 <p><b>Uninstalling.</b> Removing Dilia PDF from Windows Settings removes the app and the data listed above. Your PDF files are never deleted.</p>
 <h2>The Dilia website</h2>
-<p>The tools on the website also run in your browser tab, so your files are not uploaded. The site has no accounts and no ads. It is hosted on Cloudflare Pages, and Cloudflare may keep ordinary server logs (such as your IP address) under its own privacy policy. Preferences are kept in your browser's own storage and can be cleared in your browser settings. While you work in the PDF workspace, the PDFs you have open are also held in your browser's storage on your device, so a page refresh brings them back. They are removed when you close the PDF, when you close the tab and visit again, or after one hour. They are never uploaded.</p>
+<p>The tools on the website also run in your browser tab, so your files are not uploaded. The site has no accounts and no ads. It is hosted on Cloudflare Pages, and Cloudflare may keep ordinary server logs (such as your IP address) under its own privacy policy. Preferences are kept in your browser's own storage and can be cleared in your browser settings. While you work in the PDF workspace, the PDFs you have open are also held in your browser's storage on your device, so a page refresh brings them back. They are removed when you close the PDF, when you close the tab and visit again, or after one hour. They are never uploaded. Dilia Scan keeps your scanned pages in the same storage until you delete them. The camera picture and the scans never leave your device unless you share them yourself.</p>
 <p><b>Visit counting.</b> Some website pages use Cloudflare Web Analytics: guides, Pulse, public holiday pages, many games, some Life pages, the section lists and this page. On those pages your browser loads a small script from Cloudflare and sends it details of the visit, such as the page address, the page you came from, your browser and device type and how fast the page loaded; Cloudflare also works out the country. Cloudflare says it uses no cookies or browser storage for this and does not fingerprint visitors. The Home page, the file, text, QR code and calculator tools, and the Dilia PDF app do not load it.</p>
 <h2>Children, health and money</h2>
 <p>Dilia does not ask for personal information from anyone, including children. It does not ask for health or financial details. If a PDF you open contains such details, they stay on your device.</p>
@@ -1098,7 +1098,7 @@ _pv = base
 _pv = _pv.replace('<title>All Tools - Free Online | Dilia</title>', '<title>Privacy policy | Dilia</title>')
 _pv = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="What Dilia and the Dilia PDF Windows app do with your files and data. Short answer: your files are processed on your device and not uploaded.">', _pv, count=1)
 _pv = _pv.replace('<p class="kicker">All Dilia tools</p>', '<p class="kicker">Privacy policy</p>').replace('<h1>Pick a tool.</h1>', '<h1>Your files are processed on your device.</h1>')
-_pv = _pv.replace('<p class="sub">Every tool runs in your browser. Tap what you want to do, or search.</p>', '<p class="sub">Last updated 3 December 2026. This page covers the Dilia website and the Dilia PDF app for Windows.</p>')
+_pv = _pv.replace('<p class="sub">Every tool runs in your browser. Tap what you want to do, or search.</p>', '<p class="sub">Last updated 25 December 2026. This page covers the Dilia website and the Dilia PDF app for Windows.</p>')
 _pv = re.sub(r'\s*<label class="search".*?</label>', '', _pv, flags=re.S)
 _pv = _pv.replace('<section class="goals wrap" id="goals" aria-labelledby="gh"></section>\n', '')
 _pv = _pv.replace('<main class="lib wrap" id="lib"></main>', PRIVACY_MAIN)
@@ -1143,7 +1143,8 @@ for old, new, label in (('studio', 'pdf', 'Dilia PDF'), ('pixel', 'image', 'Dili
     print('wrote redirect', old + '/')
 
 exec(compile((ROOT / 'dev' / 'make-lifelight.py').read_text(), 'make-lifelight.py', 'exec'), {'__file__': str(ROOT / 'dev' / 'make-lifelight.py'), '__name__': 'lifelight'})
-exec(compile((ROOT / 'dev' / 'make-play.py').read_text(), 'make-play.py', 'exec'), {'__file__': str(ROOT / 'dev' / 'make-play.py')})
+_play = {'__file__': str(ROOT / 'dev' / 'make-play.py')}
+exec(compile((ROOT / 'dev' / 'make-play.py').read_text(), 'make-play.py', 'exec'), _play)
 import subprocess as _sp   # country-year holiday pages: links on /public-holidays/, then the pages (before the menu and SEO pass)
 _hy = __import__('json').loads((ROOT / 'dev' / 'holiday-pages.json').read_text())['pages']
 _f = ROOT / 'public-holidays' / 'index.html'; _t = _f.read_text(); assert _t.count('<!--hy-links-->') == 1
@@ -1203,6 +1204,9 @@ for tid in WS_IDS:
     assert f'data-tool="{tid}"' in h and '<h1>' in h and 'rwsabout' in h, slug
     (d / 'index.html').write_text(h)
 print('workspace:', len(WS_IDS), 'PDF tool addresses open the PDF workspace')
+# Dilia Scan replaces the workspace page at /scan-to-pdf/ (owner, 25 Dec 2026)
+import importlib.util as _scu
+_scs = _scu.spec_from_file_location('make_scan', str(ROOT / 'dev' / 'make_scan.py')); _scm = _scu.module_from_spec(_scs); _scs.loader.exec_module(_scm); _scm.write(_play)
 
 # Home (PDF first): the quick launcher and the full PDF tool grid come from the same list, so they never drift
 TICON = {m.group(1): m.group(2) for m in re.finditer(r"\{ id: '([^']+)'[^}]*?icon: '([^']+)'", _TJS)}

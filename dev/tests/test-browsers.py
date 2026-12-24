@@ -19,5 +19,19 @@ with sync_playwright() as p:
     ck(f'{name}: a PDF opens and a page is drawn', pg.locator('canvas').count() > 0 and not errs, errs)
     errs.clear(); pg.goto(B + 'compress-image/'); pg.wait_for_timeout(500)
     ck(f'{name}: image tool page ready', not errs, errs)
+    # Dilia Scan: photos to clean pages to a PDF, in this engine (Safari's engine is the one every iPhone browser uses)
+    errs.clear(); pg.goto(B + 'scan-to-pdf/'); pg.set_input_files('#scFile', [str(FX / f'scan-{i}.jpg') for i in (1, 2, 3)]); busy = 'window.__scan.pages.length===3&&window.__scan.pages.every(p=>!p.busy)'
+    for _ in range(600):
+        if pg.evaluate(busy): break
+        pg.wait_for_timeout(100)
+    st = pg.evaluate("window.__scan.pages.map(p=>p.paper+(p.sure?'':'?')).join()"); ck(f'{name}: three photos become three straight pages', st == 'A4,Letter,A4', st)
+    if pg.evaluate(busy):
+        pg.click('#scGrid li:nth-child(1) button'); pg.click('[data-look=bw]'); pg.wait_for_timeout(2500); pg.click('#eX'); pg.click('#scOut')
+        for _ in range(300):
+            if not pg.is_disabled('#oSave'): break
+            pg.wait_for_timeout(100)
+        ck(f'{name}: the scan PDF is made', pg.evaluate("(async()=>{const b=new TextDecoder('latin1').decode(await window.__scan.made[0].arrayBuffer());return b.startsWith('%PDF-1.4')&&b.includes('/Count 3')&&b.length>60000})()"), pg.inner_text('#oS'))
+        pg.click('#dOut [data-close]'); pg.reload(); pg.wait_for_timeout(900); ck(f'{name}: the scan is kept after a reload', '3 pages' in pg.inner_text('#scan'), '')
+    ck(f'{name}: scan page has no script errors', not errs, errs)
     br.close()
 print('ALL PASS' if not fails else 'FAILED: ' + '; '.join(fails)); sys.exit(1 if fails else 0)
