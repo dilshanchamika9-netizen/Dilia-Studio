@@ -106,6 +106,15 @@ async def main():
         ck('a PDF dropped on an image tool opens in the PDF workspace', await until(pg, "window.__reader && __reader.tabs.length === 1", 600))
         await ctx.close()
 
+        # a text file dropped on a text tool stays in that tool (it used to jump to the Word counter)
+        for slug, tid in (('text-to-excel/', 'txexcel'), ('text-cleaner/', 'txclean')):
+            ctx, pg = await page(br, slug)
+            await pg.evaluate("""() => { const f = new File(['a\\tb\\n1\\t2'], 'notes.txt', { type: 'text/plain' }); const dt = new DataTransfer(); dt.items.add(f);
+                const t = document.querySelector('.twmain'); t.dispatchEvent(new DragEvent('dragenter', { dataTransfer: dt, bubbles: true })); t.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })); }""")
+            ok = await until(pg, "(document.querySelector('.twpane:not([hidden]) #tIn')||{}).value === 'a\\tb\\n1\\t2'", 600)
+            ck('a .txt dropped on %s stays in that tool and fills its box' % tid, ok and await pg.evaluate("__tws.state.active") == tid, await pg.evaluate("__tws.state.active"))
+            await ctx.close()
+
         # toolkit page, phone, dark
         ctx, pg = await page(br, 'qr/')
         ck('toolkit page shows the toolkit home with one H1', await pg.is_visible('.twhome') and await pg.locator('h1').count() == 1 and await pg.locator('.twhome .twt').count() == 18)

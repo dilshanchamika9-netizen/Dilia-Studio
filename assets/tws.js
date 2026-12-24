@@ -340,8 +340,9 @@
     depth = 0; shell.classList.remove('dropping');
     if (!hasFiles(e)) return;
     const fs = [...e.dataTransfer.files]; if (!fs.length) return;
-    const root = st.active ? paneRoot(st.active) : null, pick = root && root.querySelector('#pick');
+    const root = st.active ? paneRoot(st.active) : null, pick = root && root.querySelector('#pick'), tfile = root && root.querySelector('#tFile');
     if (pick && (!pick.accept || fs.every(f => accepts(pick.accept, f)))) return;          // the open tool takes them: its own drop handling runs
+    if (!pick && tfile && tfile.accept && fs.every(f => !/pdf$/i.test(f.type) && !/\.pdf$/i.test(f.name) && accepts(tfile.accept, f))) return;   // a text tool reads text files itself (PDFs still go to the PDF workspace)
     e.preventDefault(); e.stopImmediatePropagation();
     const f = fs[0];
     if (/pdf$/i.test(f.type) || /\.pdf$/i.test(f.name)) { if (window.DiliaHandoff) { await DiliaHandoff.put(fs.filter(x => /pdf$/i.test(x.type) || /\.pdf$/i.test(x.name))); location.href = ROOT + 'edit-pdf/'; } return; }
