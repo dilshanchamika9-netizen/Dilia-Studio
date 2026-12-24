@@ -47,7 +47,7 @@
 .ped{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);border-radius:32px;overflow:hidden;background:#0b1220;color:#dfe4ee}
 :root[data-theme=dark] .ped{background:#161f38}
 .ped[hidden]{display:none}
-.ped .pimg{min-width:0;background:#0b1220}.ped .pgfx{height:100%;aspect-ratio:auto;object-fit:cover;min-height:260px}
+.ped .pimg{min-width:0;background:#0b1220}.ped .pgfx{height:100%;aspect-ratio:1200/630;object-fit:cover;min-height:260px}
 .pedp{display:flex;flex-direction:column;gap:14px;padding:clamp(20px,2.6vw,36px);min-width:0}
 .phub .pedt{font-size:17px;line-height:1.3;font-weight:650;color:#dfe4ee}
 .psteps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
@@ -152,3 +152,8 @@
 @font-face{font-family:"ArchivoText";src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Roboto"),local("Roboto-Regular");font-weight:100 900;size-adjust:98%}
 .pmast{--font:"Archivo","ArchivoText",system-ui,sans-serif;font-family:var(--font)}.pword{font-family:"Archivo","ArchivoWide",system-ui,sans-serif}
 :root[data-theme=dark] .pmast .ptag{background:none;box-shadow:none;color:#ffffffd9}
+/* Stand-ins while Archivo loads, scaled to its measured width (24 Dec 2026), so lines wrap the same way and the page does not jump, whatever the device's own font is. */
+@font-face{font-family:"HubText";src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Roboto"),local("Roboto-Regular");font-weight:100 599;size-adjust:98.3%}
+@font-face{font-family:"HubText";src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold"),local("Roboto-Bold");font-weight:600 900;size-adjust:99.2%}
+@font-face{font-family:"HubHead";src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold"),local("Roboto-Bold");font-weight:100 900;size-adjust:103.1%}
+.phub{--font:"Archivo","HubText",system-ui,sans-serif;font-family:var(--font)}.phub h1,.phub .pwk>h2,.phub .pendb h2,.phub .pbb{font-family:"Archivo","HubHead",system-ui,sans-serif}

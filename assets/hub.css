@@ -1,6 +1,11 @@
 /* The Life and Play main pages (owner picks of 24 Dec 2026: Life A "Living Earth", Play A "Six puzzles, one line"). Light is the base; the dark theme is at the end of each block. */
 body.stage:has(.hb),:root:not([data-theme=dark]) body.stage:has(.hb){background:#fff}
 :root[data-theme=dark] body.stage:has(.hb){background:#060914}
+/* Stand-ins while Archivo loads, scaled to its measured width (24 Dec 2026), so lines wrap the same way and the page does not jump, whatever the device's own font is. */
+@font-face{font-family:"HubText";src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Roboto"),local("Roboto-Regular");font-weight:100 599;size-adjust:98.3%}
+@font-face{font-family:"HubText";src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold"),local("Roboto-Bold");font-weight:600 900;size-adjust:99.2%}
+@font-face{font-family:"HubHead";src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold"),local("Roboto-Bold");font-weight:100 900;size-adjust:103.1%}
+.hb{font-family:"Archivo","HubText",system-ui,sans-serif}.hb h1,.hb h2,#lifehub .hbcity .tm{font-family:"Archivo","HubHead",system-ui,sans-serif}
 .hb{--hi:#0b1220;--ht:#3a4252;--hm:#4b5362;--hs:#f1f3f7;--hc:#fff;--hl:#0b122026;--hp:#fde8f3;--hv:#ece8ff;--hb:#e2f4fc;--ho:#fff1ea;--hg:#d3d8e2;color:var(--ht);font-size:17px;line-height:1.5}
 :root[data-theme=dark] .hb{--hi:#fff;--ht:#cbd3e6;--hm:#a9b3c9;--hs:#131b30;--hc:#131b30;--hl:#ffffff2e;--hp:#3a1230;--hv:#231d4d;--hb:#0d2f45;--ho:#3a2318;--hg:#34405c}
 .hb h1,.hb h2,.hb h3,.hb p,.hb dl,.hb dd,.hb ul{margin:0}

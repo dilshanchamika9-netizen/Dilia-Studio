@@ -36,6 +36,13 @@ async def main():
                 ctx = await br.new_context(viewport={'width': w, 'height': h}, is_mobile=w < 500, has_touch=w < 500, timezone_id='America/New_York', locale='en-US'); g = await ctx.new_page(); cd = await ctx.new_cdp_session(g)
                 await cd.send('Network.enable'); await cd.send('Network.emulateNetworkConditions', {'offline': False, 'latency': 150, 'downloadThroughput': 2e5, 'uploadThroughput': 93750})
                 await g.add_init_script(CLS); await g.goto(B + u + '/'); await g.wait_for_timeout(1200); c = await g.evaluate('window.__c'); ck(f'/{u}/ {w}px: does not jump while loading', c <= .1, round(c, 3)); await ctx.close()
+        # worst case for the big headlines: the site font arrives late and the device's own font is a wide one (as on the release server)
+        async def late(r): await asyncio.sleep(1); await r.continue_()
+        async def wide(r): q = await r.fetch(); await r.fulfill(response=q, body=(await q.text()).replace('system-ui', '"DejaVu Sans"'))
+        for u in ('life', 'play', 'news'):
+            for w in (390, 1024, 1440, 1920):
+                ctx = await br.new_context(viewport={'width': w, 'height': 900}, timezone_id='America/New_York', locale='en-US'); g = await ctx.new_page()
+                await g.route('**/*.woff2', late); await g.route('**/*.css', wide); await g.add_init_script(CLS); await g.goto(B + u + '/'); await g.wait_for_timeout(1800); c = await g.evaluate('window.__c'); ck(f'/{u}/ {w}px: does not jump when the font is late', c <= .1, round(c, 3)); await ctx.close()
         await br.close()
     print('ALL PASS' if not bad else f'{len(bad)} FAILED'); sys.exit(1 if bad else 0)
 asyncio.run(main())
