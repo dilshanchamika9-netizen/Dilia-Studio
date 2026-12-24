@@ -80,3 +80,15 @@
   b.textContent = 'Pulse is not updated daily. The newest story is ' + days + ' days old, so the stories and market figures below are an archive: check the date on each one.';
   const bar = l.closest('.pmast'); if (bar) bar.after(b);
 })();
+
+// Guess first: move the slider, then see the real figure next to your guess. Nothing is stored or sent.
+(() => {
+  const s = document.querySelector('.pgs'); if (!s) return; s.hidden = false;
+  const r = s.querySelector('input'), o = s.querySelector('output'), b = s.querySelector('.pgb'), a = s.querySelector('.pga'), m = s.querySelector('.pgm'), D = s.dataset, f = v => D.pre + Number(v).toFixed(+D.d) + D.post, real = +D.a;
+  r.addEventListener('input', () => { o.textContent = f(r.value); r.setAttribute('aria-valuetext', f(r.value)); });
+  b.addEventListener('click', () => {
+    const v = +r.value, span = r.max - r.min, off = Math.abs(v - real) / span, w = off < .5 * r.step / span ? 'Exactly right.' : off < .06 ? 'Very close.' : off < .2 ? 'Not far off.' : v > real ? 'Too high.' : 'Too low.';
+    r.setAttribute('inert', ''); b.hidden = true; m.hidden = false; m.style.left = (real - r.min) / span * 100 + '%'; s.classList.add('shown');
+    a.textContent = w + ' You said ' + f(v) + '. The real figure is ' + f(real) + ' (' + a.dataset.s + '). ' + a.dataset.x;
+  });
+})();

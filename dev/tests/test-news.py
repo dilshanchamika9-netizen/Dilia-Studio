@@ -71,6 +71,22 @@ async def main():
         ok(await pg.locator('.pfig svg[role=img][aria-label]').count() == 1, 'graphic has a text label')
         ok(await pg.get_attribute('.ptab.on', 'href') == '../#' + p['topic'].lower(), 'section tab on story page')
         await pg.click('.pcrumb a:has-text("Pulse")'); await pg.wait_for_timeout(200); ok(pg.url.endswith('/news/'), 'crumb back to front page'); ok(not errs, f'story errors {errs[:3]}'); await ctx.close()
+        for w in (390, 1366):   # receipts and guess first
+            for p in [q for q in POSTS if q.get('receipts')]:
+                ctx, pg, errs = await mk(br, w); await pg.goto(B + f'news/{p["slug"]}/'); await pg.wait_for_timeout(200); t = f'[{w}] {p["slug"][:18]}'
+                ok(await pg.locator('.prc').count() == len(p['receipts']) and await pg.locator('.prcp:visible').count() == 0, t + ' receipts closed at the start')
+                for k, (txt, n, what) in enumerate(p['receipts']):
+                    await pg.click(f'[popovertarget=rc{k}].prc'); box = pg.locator(f'#rc{k}'); ok(await box.is_visible() and txt in await box.inner_text() and what in await box.inner_text() and await box.locator('a').get_attribute('href') == p['sources'][n - 1][1], f'{t} receipt {txt}')
+                    if k % 2: await pg.keyboard.press('Escape')
+                    else: await box.locator('.prcx').click()
+                    ok(not await box.is_visible(), f'{t} receipt {txt} closes')
+                g = p.get('guess')
+                if g:
+                    ok(await pg.is_visible('.pgs') and (await pg.inner_text('.pga')) == '', t + ' guess waits'); await pg.fill('#pgr', str(g['hi'])); await pg.click('.pgb'); a = await pg.inner_text('.pga'); real = f'{g["pre"]}{g["answer"]}{g["post"]}'
+                    ok('Too high' in a and real in a and not await pg.is_visible('.pgb'), f'{t} guess {a}')
+                    pos = await pg.evaluate("(()=>{const m=document.querySelector('.pgm').getBoundingClientRect(),i=document.querySelector('#pgr').getBoundingClientRect();return (m.x+1-i.x)/i.width})()"); ok(abs(pos - (g['answer'] - g['lo']) / (g['hi'] - g['lo'])) < .01, f'{t} marker {pos}')
+                ok(await pg.evaluate('document.documentElement.scrollWidth') <= w, t + ' sideways scroll'); ok(not errs, f'{t} {errs[:2]}'); await ctx.close()
+        ctx = await br.new_context(java_script_enabled=False); pg = await ctx.new_page(); await pg.goto(B + f'news/{next(q for q in POSTS if q.get("guess"))["slug"]}/'); ok(not await pg.is_visible('.pgs'), 'no guess box without scripts'); await ctx.close()
         an = next(q for q in POSTS if q.get('note')); ctx, pg, errs = await mk(br); await pg.goto(B + f'news/{an["slug"]}/'); ok(await pg.locator('.pnt').count() == 1, 'extra note shown'); await ctx.close()
         for th in ('dark', 'light'):
             for url in ('news/', f'news/{POSTS[0]["slug"]}/'):

@@ -37,6 +37,17 @@ expect('invented beat number caught', bt(1, ('The change', '12%', 'is how much s
 expect('beat too long caught', bt(1, ('The change', '10%', 'word ' * 27 + 'end.')), 'beat size'); expect('big word too long caught', bt(2, ('Why', 'Extraordinary', 'Acme said customers ordered more parts.')), 'beat size')
 expect('beat order caught', bt(4, ('Outlook', 'Orders', 'The company did not say how orders look now.')), 'What to watch'); expect('advice in a beat caught', bt(3, ('Who', 'Acme', 'Investors should buy now, one person said.')), 'investment-advice')
 _f, C.BEATS_FROM = C.BEATS_FROM, '2026-11-01'; expect('missing beats caught on a new story', good, 'needs beats'); C.BEATS_FROM = _f
+# receipts and guess first (from 26 Dec 2026)
+rg = copy.deepcopy(gb); rg['title'] = 'Acme reports results'; rg['desc'] = 'Acme sold more parts.'; rg['facts'] = ['Acme sold more parts.']; rg['body'] = ['Acme said revenue was $5.0 billion, up 10% on the year.', 'It has 250 shops.']
+rg['receipts'] = [('$5.0 billion', 1, 'Revenue in the quarter.'), ('up 10%', 1, 'Growth over the year.'), ('250 shops', 1, 'All shops at the end of the quarter.')]
+rg['guess'] = dict(q='How many shops does Acme have?', lo=0, hi=500, step=10, answer=250, pre='', post=' shops', source=1, after='That is where its parts are sold.'); expect('good receipts and guess pass', rg, None)
+def rr(i, x): q = copy.deepcopy(rg); q['receipts'][i] = x; return q
+def gg(**k): q = copy.deepcopy(rg); q['guess'].update(k); return q
+expect('receipt words not in the story caught', rr(0, ('$6.0 billion', 1, 'Revenue in the quarter.')), 'not in the story'); expect('receipt with a missing source caught', rr(0, ('$5.0 billion', 9, 'Revenue in the quarter.')), 'receipt must be')
+expect('invented number in a receipt caught', rr(0, ('$5.0 billion', 1, 'Revenue, against 4 last year.')), 'receipt number 4'); expect('receipt without a figure caught', rr(0, ('Acme said', 1, 'Who said it, in the release.')), 'no figure')
+expect('overlapping receipts caught', rr(1, ('was $5.0 billion', 1, 'Revenue in the quarter.')), 'overlap'); p = copy.deepcopy(rg); p['receipts'] = p['receipts'][:2]; expect('two receipts caught', p, '3 to 10')
+expect('guess answer not in the story caught', gg(answer=260), 'not in the story'); expect('guess that the slider cannot reach caught', gg(step=30, lo=0), 'cannot reach'); p = copy.deepcopy(rg); p['facts'] = ['Acme has 250 shops.']; expect('guess already told in the key facts caught', p, 'already in')
+_f, C.RECEIPTS_FROM = C.RECEIPTS_FROM, '2026-11-01'; expect('missing receipts caught on a new story', gb, 'needs receipts'); C.RECEIPTS_FROM = _f
 # source tiers (rules 2026-12-02)
 V0 = C.SRC['version']
 good2 = copy.deepcopy(good); good2['date'] = '2026-12-03'; good2['rules_ack'] = V0

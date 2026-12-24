@@ -152,9 +152,31 @@ RFC = lambda s: email.utils.format_datetime(dt.datetime.combine(dt.date.fromisof
 (d / 'index.html').write_text(h + hub + t)
 
 # ---------- story pages ----------
+def receipts(p, body):
+    """The first mention of each checked figure becomes a button that opens its receipt: what it is, which source, its date, a link."""
+    pops = []
+    for k, (txt, n, what) in enumerate(p.get('receipts') or []):
+        lab, url = p['sources'][n - 1]; day = re.search(r',? (?:filed )?(\d{1,2} \w{3,9} \d{4})$', lab); name = lab[:day.start()] if day else lab
+        parts, dep, hit = re.split(r'(<[^>]+>)', body), 0, False
+        for i, x in enumerate(parts):
+            if x.startswith('<'): dep += (x.startswith(('<a ', '<h2', '<button'))) - (x in ('</a>', '</h2>', '</button>')); continue
+            if not dep and E(txt) in x:
+                parts[i] = x.replace(E(txt), f'<button type="button" class="prc" popovertarget="rc{k}">{E(txt)}</button>', 1); hit = True; break
+        assert hit, f'{p["slug"]}: receipt text not in the story: {txt}'
+        body = ''.join(parts)
+        pops.append(f'<div class="prcp" id="rc{k}" popover><p class="prch">Receipt</p><p class="prcb">{E(txt)}</p><p>{E(what)}</p><dl><dt>Source</dt><dd>{E(name)}</dd>' + (f'<dt>Dated</dt><dd>{E(day.group(1))}</dd>' if day else '') + f'</dl><a href="{EA(url)}" rel="noopener noreferrer" target="_blank">Open the original</a><button type="button" class="prcx" popovertarget="rc{k}" popovertargetaction="hide">Close</button></div>')
+    hint = f'<p class="prcn">Tap an underlined figure to see where it comes from.</p>' if pops else ''
+    return hint + body + ''.join(pops)
+def guess(p):
+    g = p.get('guess')
+    if not g: return ''
+    mid = g['lo'] + round((g['hi'] - g['lo']) / 2 / g['step']) * g['step']; dec = len(str(g['step']).split('.')[1]) if '.' in str(g['step']) else 0; f = lambda v: f'{g["pre"]}{v:.{dec}f}{g["post"]}'
+    return (f'<section class="pgs" hidden data-a="{g["answer"]}" data-d="{dec}" data-pre="{EA(g["pre"])}" data-post="{EA(g["post"])}"><h2>Guess first</h2><label for="pgr">{E(g["q"])}</label>'
+            f'<div class="pgt"><i class="pgm" hidden></i><input type="range" id="pgr" min="{g["lo"]}" max="{g["hi"]}" step="{g["step"]}" value="{mid:.{dec}f}" aria-valuetext="{EA(f(mid))}"></div><p class="pge"><span>{E(f(g["lo"]))}</span><output for="pgr">{E(f(mid))}</output><span>{E(f(g["hi"]))}</span></p>'
+            f'<button type="button" class="pgb">Show the real figure</button><p class="pga" role="status" data-x="{EA(g["after"])}" data-s="{EA(p["sources"][g["source"] - 1][0].split(":")[0])}"></p></section>')
 for p in POSTS:
     h, t = shell(2, f'{p["title"]} | Dilia Pulse', p['desc'])
-    body = ''.join(linked_body(p))
+    body = guess(p) + receipts(p, ''.join(linked_body(p)))
     src = ''.join(f'<li><a href="{EA(u)}" rel="noopener noreferrer" target="_blank">{E(l)}</a></li>' for l, u in p['sources'])
     facts = ''.join(f'<li>{E(f)}</li>' for f in p['facts'])
     more = recommended(p)

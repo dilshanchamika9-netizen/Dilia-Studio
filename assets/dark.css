@@ -199,6 +199,12 @@
 :root[data-theme=dark] .psi::placeholder{color:var(--muted)}
 :root[data-theme=dark] .psgo{color:var(--ink)}
 :root[data-theme=dark] .pstale{background:#ffbb0026;color:#ffce66}
+:root[data-theme=dark] .prcn{color:var(--muted)}
+:root[data-theme=dark] .prcp{background:#131b30;color:var(--ink);box-shadow:0 24px 70px #00000055}
+:root[data-theme=dark] .prcp .prch{color:var(--muted)}
+:root[data-theme=dark] .prcp dt{color:var(--muted)}
+:root[data-theme=dark] .prcp .prcx{background:#0044ff26;color:var(--ink)}
+:root[data-theme=dark] .pgm{background:#131b30}
 :root[data-theme=dark] .lib-hero .veil{background:linear-gradient(180deg,#131b3000 0%,#131b30 92%),linear-gradient(90deg,#131b30f0 0%,#131b30b3 45%,#131b3026 100%)}
 :root[data-theme=dark] .search{background:#131b30}
 :root[data-theme=dark] .chips a:hover{background:#ff008626}

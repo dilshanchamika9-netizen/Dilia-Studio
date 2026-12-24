@@ -196,6 +196,38 @@ def beat_errors(p):
     return errs
 
 
+RECEIPTS_FROM = '2026-12-26'   # stories from this date carry receipts: tap a figure, see its source
+
+
+def extra_errors(p):
+    """receipts: (exact words from the body, source number, one plain sentence), only for figures read in that source.
+    guess: one slider question whose answer is in the body but not in the headline, the summary or the key facts."""
+    errs, r, g, body = [], p.get('receipts'), p.get('guess'), [x for x in p['body'] if not x.startswith('## ')]
+    if r is None and p['date'] >= RECEIPTS_FROM:
+        errs.append('story needs receipts: at least 3 figures with their source')
+    if r is not None:
+        if not 3 <= len(r) <= 10: errs.append('receipts: 3 to 10 per story')
+        for x in r:
+            if len(x) != 3 or not isinstance(x[1], int) or not 1 <= x[1] <= len(p['sources']): errs.append(f'receipt must be (words, source number, sentence): {x}'); continue
+            if not any(x[0] in t for t in body): errs.append(f'receipt words are not in the story: "{x[0]}"')
+            if not re.search(r'\d', x[0]): errs.append(f'receipt has no figure: "{x[0]}"')
+            if len(x[0]) > 24 or not 15 <= len(x[2]) <= 110: errs.append(f'receipt size: words up to 24 (the figure and its unit), sentence 15 to 110 characters: "{x[0]}"')
+            for n in sorted(nums(x[2]) - nums(' '.join(p['body']))): errs.append(f'receipt number {n} is not in the story: "{x[2]}"')
+        if len({x[0] for x in r}) != len(r): errs.append('receipt words repeat')
+        for a in r:
+            for b in r:
+                if a is not b and a[0] in b[0]: errs.append(f'receipts overlap: "{a[0]}" and "{b[0]}"')
+    if g is not None:
+        if set(g) != {'q', 'lo', 'hi', 'step', 'answer', 'pre', 'post', 'source', 'after'}: return errs + ['guess needs q, lo, hi, step, answer, pre, post, source, after']
+        ans = str(g['answer'])
+        if not g['lo'] < g['answer'] < g['hi'] or not 1 <= g['source'] <= len(p['sources']): errs.append('guess: answer must be between lo and hi, source must exist')
+        if abs(round((g['answer'] - g['lo']) / g['step']) * g['step'] + g['lo'] - g['answer']) > 1e-9: errs.append('guess: the slider cannot reach the answer')
+        if ans not in nums(' '.join(p['body'])): errs.append(f'guess answer {ans} is not in the story')
+        if ans in nums(' '.join([p['title'], p['desc'], g['q']] + list(p['facts']))): errs.append(f'guess answer {ans} is already in the headline, summary, key facts or question')
+        if len(g['q']) > 130 or not g['q'].endswith('?') or len(g['after']) > 110: errs.append('guess: question up to 130 characters ending with "?", after up to 110')
+    return errs
+
+
 def load_posts():
     s = importlib.util.spec_from_file_location('np', os.path.join(ROOT, 'dev', 'news-posts.py'))
     m = importlib.util.module_from_spec(s)
@@ -204,7 +236,7 @@ def load_posts():
 
 
 def texts(p):
-    return [p['title'], p['desc'], p.get('note', '')] + list(p['facts']) + list(p['body']) + [x[2] for x in p.get('beats', []) if len(x) == 3]
+    return [p['title'], p['desc'], p.get('note', '')] + list(p['facts']) + list(p['body']) + [x[2] for x in p.get('beats', []) if len(x) == 3] + [x[2] for x in p.get('receipts') or [] if len(x) == 3] + ([p['guess'].get('q', ''), p['guess'].get('after', '')] if p.get('guess') else [])
 
 
 def check(p):
@@ -244,6 +276,7 @@ def check(p):
             errs.append(f'source name of {len(label)} characters (limit 140): a source name is only publisher, document and date')
     errs += info_errors(p)
     errs += beat_errors(p)
+    errs += extra_errors(p)
     errs += image_errors(p)
     ack = p.get('rules_ack')
     if ack is not None and ack != SRC['version']:
