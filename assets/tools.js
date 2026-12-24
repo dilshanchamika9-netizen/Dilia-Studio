@@ -163,6 +163,7 @@ window.DILIA_TOOLS = [
     { id: 'txfind', slug: 'find-and-replace-text', name: 'Find and replace', desc: 'Replace words in a text.', ready: 1, icon: 'M5 7V5h14v2M12 5v14M9 19h6' },
     { id: 'txdiff', slug: 'compare-text', name: 'Compare two texts', desc: 'See what was added or removed.', ready: 1, icon: 'M5 7V5h14v2M12 5v14M9 19h6' },
     { id: 'txlorem', slug: 'lorem-ipsum-generator', name: 'Lorem ipsum generator', desc: 'Placeholder text.', ready: 1, icon: 'M5 7V5h14v2M12 5v14M9 19h6' },
+    { id: 'txexcel', slug: 'text-to-excel', name: 'Text to Excel', desc: 'Split text into columns and save as Excel.', ready: 1, icon: 'M4 5h16v14H4zM4 10h16M10 5v14' },
     { id: 'txext', slug: 'text-extractor', name: 'Extract from text', desc: 'Emails, links, numbers, hashtags.', ready: 1, icon: 'M5 7V5h14v2M12 5v14M9 19h6' },
     { id: 'txmail', slug: 'extract-emails', name: 'Extract email addresses', desc: 'List every email in a text.', ready: 1, v: 1, icon: 'M5 7V5h14v2M12 5v14M9 19h6' },
     { id: 'txurl', slug: 'extract-urls', name: 'Extract links', desc: 'List every web link in a text.', ready: 1, v: 1, icon: 'M5 7V5h14v2M12 5v14M9 19h6' },
@@ -254,7 +255,8 @@ window.DILIA_LINES = [
     ['Change case', ['txcase'], ['txupper', 'txlower', 'txtitle', 'txsent', 'txcamel', 'txsnake']],
     ['Clean up and sort', ['txclean', 'txlist'], ['txspaces', 'txbreaks', 'txempty', 'txaccent', 'txslug', 'txrev', 'txsort', 'txdedupe', 'txshuf', 'txnum', 'txpre']],
     ['Find and compare', ['txfind', 'txdiff']],
-    ['Make and extract', ['txlorem', 'txext'], ['txmail', 'txurl', 'txnums', 'txtag']]
+    ['Make and extract', ['txlorem', 'txext'], ['txmail', 'txurl', 'txnums', 'txtag']],
+    ['Make a spreadsheet', ['txexcel']]
   ] },
   { id: 'calc', name: 'Calc', title: 'Dilia Calc', kind: 'Calculators', href: 'calc/', blurb: 'Percentages, VAT, loans and savings.', cats: [
     ['Money', ['cinv', 'cloan', 'ccomp', 'cvat']],

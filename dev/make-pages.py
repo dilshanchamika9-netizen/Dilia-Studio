@@ -609,7 +609,7 @@ QRS = [
 # ---------------- Dilia Text ----------------
 import importlib.util as _iu
 _sp = _iu.spec_from_file_location('txdata', str(ROOT / 'dev' / 'txdata.py')); _m = _iu.module_from_spec(_sp); _sp.loader.exec_module(_m)
-TXTS = [dict(id=i, name=n, crumb=n, kind='txt', mode=mode, preset=pre, lead=lead, desc=seo, defname='text') for i, s, n, d, main, mode, pre, lead, seo in _m.TX]
+TXTS = [dict(id=i, name=n, crumb=n, kind='txt', mode=mode, preset=pre, lead=lead, desc=seo, defname='table' if mode == 'sheet' else 'text') for i, s, n, d, main, mode, pre, lead, seo in _m.TX]
 def txt_main(t):
     mode = t['mode']
     head = '<div class="ws-head wrap"><div><p class="crumb"><a href="tools.html">Tools</a><span>/</span>' + t['crumb'] + '</p><h1>' + t['name'] + '</h1><p class="lead">' + t['lead'] + '</p></div></div>'
@@ -619,6 +619,8 @@ def txt_main(t):
         return '<label class="lbl" for="' + i + '">' + label + '</label><textarea id="' + i + '" rows="' + str(rows) + '" spellcheck="false" placeholder="' + ph + '"></textarea>'
     tools = ('<div class="tact"><button class="btn ghost sm" type="button" id="tPaste">Paste</button><button class="btn ghost sm" type="button" id="tSample">Try an example</button>'
              '<label class="btn ghost sm" for="tFile">Open TXT, DOCX or PDF</label><input class="vh" id="tFile" type="file" accept=".txt,.md,.csv,.docx,.pdf,text/plain,application/pdf"><button class="btn ghost sm" type="button" id="tClear">Clear</button></div>')
+    if mode == 'sheet':
+        tools = tools.replace('Open TXT, DOCX or PDF', 'Open TXT or CSV').replace('.txt,.md,.csv,.docx,.pdf,text/plain,application/pdf', '.txt,.csv,.tsv,.log,text/plain,text/csv')
     if mode == 'diff':
         left = ('<section class="tcard" aria-label="Texts"><div class="tpair"><div>' + ta('tIn', 'Original', 12, 'Paste the original here') + '</div><div>' + ta('tIn2', 'Changed', 12, 'Paste the changed text here') + '</div></div>'
                 '<div id="tOpts"></div><div class="tact"><button class="btn ghost sm" type="button" id="tClear">Clear both</button><button class="btn ghost sm" type="button" id="tSample">Try an example</button></div>' + safe + '</section>')
@@ -627,7 +629,7 @@ def txt_main(t):
         body = '<div class="tx wrap"><section class="tcard" aria-label="Options"><div id="tOpts"></div>' + safe + '</section><section class="tcard" aria-label="Result" id="tOut" aria-live="polite"></section></div>'
     else:
         dl = '' if mode == 'count' else name_field
-        ph = {'find': 'Paste the text to change', 'list': 'One item per line'}.get(mode, 'Type or paste your text here')
+        ph = {'find': 'Paste the text to change', 'list': 'One item per line', 'sheet': 'Paste rows here, one row per line. Columns can be split by tabs, commas, semicolons or spaces.'}.get(mode, 'Type or paste your text here')
         body = ('<div class="tx wrap"><section class="tcard" aria-label="Your text">' + ta('tIn', 'Your text', 14, ph) + tools + '<div id="tOpts"></div>' + safe + '</section>'
                 '<section class="tcard" aria-label="Result"><div id="tOut" aria-live="polite"></div>' + dl + '</section></div>')
     return '<main class="ws-page" data-txt-page>\n  ' + head + '\n  ' + body + '\n</main>'
