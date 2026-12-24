@@ -136,7 +136,7 @@ h3{font-size:20px;font-weight:700;letter-spacing:-.015em;line-height:1.2}
 .nav .links a,.nav .mbtn{opacity:1;color:#4b5563;padding:6px 0}
 .nav .links a:hover,.nav .mbtn:hover,.nav .mbtn[aria-expanded=true]{color:var(--ink)}
 .nav .links a[aria-current=page],.nav .mbtn[data-current]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc,#e5007d)}
-.nav .links a.area-l{--acc:#0a8ccc}.nav .links a.area-p{--acc:#6a4cf0}.nav .links a.area-r{--acc:#d69200}
+.nav .links a.area-l{--acc:#0a8ccc}.nav .links a.area-p{--acc:#6a4cf0}.nav .links a.area-r{--acc:#d69200}.nav .links a.area-c{--acc:#0b1220}
 .nav .sbtn{margin-left:auto}
 header.nav .wrap>.sbtn,header.nav .wrap>.themebtn{width:42px;height:42px;min-width:0;padding:0;justify-content:center;border-radius:50%;background:#fff;border:1px solid var(--line);box-shadow:none;color:var(--ink)}
 .nav .sbtn .sl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;min-width:0}
@@ -159,3 +159,11 @@ header.nav .wrap>.themebtn{margin-left:-30px}
 .qa details{border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}
 .qa summary{cursor:pointer;padding:12px 0;font-weight:700;list-style-position:inside}
 .qa details p{margin:0 0 14px;line-height:1.55}
+
+/* Small phones: five menu items do not fit next to the logo and the two buttons, so the menu gets its own line (25 Dec 2026). */
+@media(max-width:480px){
+  html:not(.twfx) header.nav .wrap{flex-wrap:wrap;height:100px;align-content:flex-start;row-gap:0;padding-top:9px}
+  html:not(.twfx) header.nav .wrap>.links{order:9;flex:0 0 100%;justify-content:space-between;gap:0;height:46px;align-items:center;font-size:15px}
+  html:not(.twfx) header.nav .links a,html:not(.twfx) header.nav .mbtn{min-height:40px;padding:0 2px;display:inline-flex;align-items:center;font-size:15px}
+  html:not(.twfx) header.nav .brand svg{width:29px;height:29px}html:not(.twfx) header.nav .wm .w{font-size:21px}
+}

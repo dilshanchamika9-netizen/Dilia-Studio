@@ -104,7 +104,7 @@ with sync_playwright() as p:
     import re as _re
     R = pathlib.Path(__file__).resolve().parents[2]
     ok('rel="canonical" href="https://getdilia.com/merge-pdf/"' in (R / 'merge-pdf' / 'index.html').read_text(), 'domain: canonical not on getdilia.com')
-    ok(all(f'sitemap-{x}.xml' in (R / 'sitemap.xml').read_text() for x in ('tools', 'life', 'play', 'pulse', 'guides', 'main')), 'sitemap index misses an area (lockup not recognised)')
+    ok(all(f'sitemap-{x}.xml' in (R / 'sitemap.xml').read_text() for x in ('tools', 'life', 'play', 'pulse', 'check', 'guides', 'main')), 'sitemap index misses an area (lockup not recognised)')
     ok('"name":"PDF"' in (R / 'merge-pdf' / 'index.html').read_text(), 'breadcrumb: PDF hub missing on a tool page')
     ok(not any('github.io' in (R / f).read_text() for f in ('index.html', 'robots.txt', 'sitemap.xml', 'sitemap-tools.xml', 'tools.html')), 'old GitHub address still in site files')
     ok((R / '_redirects').read_text().count('getdilia.com') >= 2 and 'https://www.getdilia.com/*' in (R / '_redirects').read_text(), 'www redirect missing')

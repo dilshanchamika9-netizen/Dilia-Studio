@@ -179,6 +179,17 @@ window.DILIA_TOOLS = [
     { id: 'redact', slug: 'redact-pdf', name: 'Redact', desc: 'Remove sensitive text for good.', ready: 1, icon: 'M6 3h9l4 4v14H6zM8 9h8v3H8zM8 15h6v2H8z' },
     { id: 'crop', slug: 'crop-pdf', name: 'Crop', desc: 'Trim margins or cut a page to an area.', ready: 1, icon: 'M6 2v16h16M2 6h16v16' }
   ]],
+  ['Check', [
+    { id: 'ck0', slug: 'check', name: 'Device check', desc: 'Test your keyboard, screen, sound and camera in one place.', ready: 1, icon: 'M4 5h16v11H4zM2 20h20M8.5 10.500l2.500 2.500 4.500-4.500' },
+    { id: 'ck1', slug: 'keyboard-test', name: 'Keyboard test', desc: 'See which keys work and which do not.', ready: 1, icon: 'M3 7h18v10H3zM7 10.500h.01M11 10.500h.01M15 10.500h.01M8 14h8' },
+    { id: 'ck2', slug: 'mouse-test', name: 'Mouse test', desc: 'Buttons, wheel and double click faults.', ready: 1, icon: 'M12 3a6 6 0 0 1 6 6v6a6 6 0 0 1-12 0V9a6 6 0 0 1 6-6zM12 7v3' },
+    { id: 'ck3', slug: 'screen-test', name: 'Screen test', desc: 'Find dead pixels and see the refresh rate.', ready: 1, icon: 'M3 5h18v12H3zM9 21h6' },
+    { id: 'ck4', slug: 'touch-screen-test', name: 'Touch screen test', desc: 'Find areas that do not answer to a finger.', ready: 1, icon: 'M7 3h10v18H7zM11 18h2' },
+    { id: 'ck5', slug: 'speaker-test', name: 'Speaker test', desc: 'Left, right and a tone from low to high.', ready: 1, icon: 'M4 9.500v5h4l5 4v-13l-5 4zM17 9a4 4 0 0 1 0 6' },
+    { id: 'ck6', slug: 'webcam-test', name: 'Webcam test', desc: 'See your picture before a call.', ready: 1, icon: 'M3 7h12v10H3zM15 11l6-3v8l-6-3' },
+    { id: 'ck7', slug: 'microphone-test', name: 'Microphone test', desc: 'Check the level, record and listen back.', ready: 1, icon: 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4' },
+    { id: 'ck8', slug: 'gamepad-test', name: 'Gamepad test', desc: 'Buttons, sticks, drift and vibration.', ready: 1, icon: 'M7 7h10a4 4 0 0 1 4 4l1 5a2.500 2.500 0 0 1-4.500 1.500L15.500 15h-7l-2 2.500A2.500 2.500 0 0 1 2 16l1-5a4 4 0 0 1 4-4zM8 10v3M6.500 11.500h3' }
+  ]],
   ['Play', [
     { id: 'gpath', slug: 'daily-path', name: 'Daily path', desc: 'Draw one line through every square. New every day.', ready: 1, icon: 'M5 5h5v5H5zM14 14h5v5h-5zM7.5 10v6.5h6.5M16.5 14V7.5H10' },
     { id: 'gwhere', slug: 'where-is-it-now', name: 'Where is it now?', desc: 'Guess the city from its time, sun and holidays. New every day.', ready: 1, icon: 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.800 12 21 12 21zM12 6.500v3.500l2 1.500' },

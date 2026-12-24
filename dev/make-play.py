@@ -7,6 +7,8 @@ SPRITE = re.search(r'<svg class="sprite".*?</svg>\n', src, re.S).group(0)
 HEADER_LIFE = re.search(r'<header class="nav">.*?</header>\n', src, re.S).group(0)
 HEADER = re.search(r'<header class="nav">.*?</header>\n', src, re.S).group(0).replace('<span class="l">Life</span>', '<span class="l">Play</span>').replace('aria-label="Dilia home"', 'aria-label="Dilia Play home"', 1)
 
+HEADER_CHECK = HEADER.replace('<span class="l">Play</span>', '<span class="l">Check</span>').replace('Dilia Play home', 'Dilia Check home')
+
 def shell(title, desc, body, scripts, robots='', mode=''):
     return f'''<!doctype html>
 <html lang="en">
@@ -23,9 +25,9 @@ def shell(title, desc, body, scripts, robots='', mode=''):
 <link rel="stylesheet" href="../assets/play.css">
 <link rel="stylesheet" href="../assets/play-light.css">
 </head>
-<body class="stage {'area-life' if mode == 'life' else 'area-play'}"{(' data-mode="' + mode + '"') if mode else ''}>
+<body class="stage {'area-life' if mode == 'life' else 'area-check' if mode == 'check' else 'area-play'}"{(' data-mode="' + mode + '"') if mode else ''}>
 {SPRITE}
-{HEADER_LIFE if mode == 'life' else HEADER}
+{HEADER_LIFE if mode == 'life' else HEADER_CHECK if mode == 'check' else HEADER}
 <main>
 {body}
 </main>
@@ -1343,6 +1345,10 @@ more('merge', 'How to reach 2048', ['Pick a corner for your biggest tile and kee
      [('Does the game stop at 2048?', 'No, you can keep going for a higher score.'), ('Which board size is easiest?', 'The bigger ones. A 5 × 5 or 6 × 6 board gives you more room for mistakes.'), ('Is it luck or skill?', 'Mostly skill. New tiles land at random, but a steady corner plan gets far more often to the end.')])
 for _s, _h in MORE.items():
     _p = list(PAGES[_s]); _i = _p[2].rindex('</section>'); _p[2] = _p[2][:_i] + _h + '\n' + _p[2][_i:]; PAGES[_s] = tuple(_p)
+# ---- Dilia Check (owner approved the name and the microphone page on 25 Dec 2026) ----
+import importlib.util as _cu
+_cs = _cu.spec_from_file_location('make_check', str(ROOT / 'dev' / 'make_check.py')); _cm = _cu.module_from_spec(_cs); _cs.loader.exec_module(_cm)
+for _s, _v in _cm.PAGES.items(): PAGES[_s] = _v + ('check',)
 for slug, (t, d, body, js, *mode) in PAGES.items():
     dd = ROOT / slug; dd.mkdir(exist_ok=True)
     (dd / 'index.html').write_text(shell(t, d, body, js, mode=(mode[0] if mode else 'daily' if slug == 'daily-path' else '')))

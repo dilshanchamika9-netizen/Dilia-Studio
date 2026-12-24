@@ -23,12 +23,13 @@ LINES = {
     'Calc': ('Tools', 'tools.html', 'Calculators', 'calc/', 'tools', 'tools'),
     'Convert': ('Tools', 'tools.html', 'Converters', 'convert/', 'tools', 'tools'),
     'Life': ('Life', 'life/', None, None, 'life', 'life'), 'Play': ('Play', 'play/', None, None, 'play', 'play'),
+    'Check': ('Check', 'check/', None, None, 'check', 'check'),
     'Pulse': ('Pulse', 'news/', None, None, 'pulse', 'pulse'), 'Guides': ('Guides', 'blog/', None, None, 'guides', 'guides'),
 }
 # Cloudflare Pages serves tools.html at /tools and redirects /tools.html there, so the public address is /tools
 PUBLIC = {'tools.html': 'tools'}
 pub = lambda u: PUBLIC.get(u, u)
-HUBS = {'tools.html', 'pdf/', 'image/', 'text/', 'qr/', 'calc/', 'convert/', 'life/', 'play/', 'news/', 'blog/'}
+HUBS = {'tools.html', 'pdf/', 'image/', 'text/', 'qr/', 'calc/', 'convert/', 'life/', 'play/', 'news/', 'blog/', 'check/'}
 E = lambda s: html.escape(s, quote=True)
 U = lambda s: html.unescape(re.sub(r'<[^>]+>', '', s)).strip()
 

@@ -4,6 +4,7 @@ body.rapp{background:#f4f5f8}
 .rpage{display:block}
 .rd{position:relative;height:calc(100dvh - 72px);display:flex;flex-direction:column;background:#f4f5f8;border-bottom:1px solid var(--line)}
 @media(max-width:860px){.rd{height:calc(100dvh - 64px)}}
+@media(max-width:480px){.rd{height:calc(100dvh - 100px)}}
 body.standalone .nav{display:none}
 body.standalone .rd{height:100dvh}
 body.standalone .rabout,body.standalone footer{display:none}

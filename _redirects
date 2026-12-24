@@ -7,6 +7,15 @@ https://www.getdilia.com/* https://getdilia.com/:splat 301
 /bates.html /bates-numbering-pdf/ 301
 /booklet.html /pdf-booklet-maker/ 301
 /bookmarks.html /add-bookmarks-to-pdf/ 301
+/ck0.html /check/ 301
+/ck1.html /keyboard-test/ 301
+/ck2.html /mouse-test/ 301
+/ck3.html /screen-test/ 301
+/ck4.html /touch-screen-test/ 301
+/ck5.html /speaker-test/ 301
+/ck6.html /webcam-test/ 301
+/ck7.html /microphone-test/ 301
+/ck8.html /gamepad-test/ 301
 /cleaner.html /clean-pdf-hidden-data/ 301
 /compare.html /compare-pdf/ 301
 /compress.html /compress-pdf/ 301
