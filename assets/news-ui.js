@@ -1,10 +1,10 @@
 // Dilia Pulse front page: section tabs filter the story grid (Top stories shows everything). The section can come from the address, e.g. news/#ai.
 (() => {
   const tabs = [...document.querySelectorAll('.psec .ptab[data-sec]')]; if (!tabs.length) return;
-  const grid = document.getElementById('pgrid'), head = document.getElementById('pgh'), empty = document.getElementById('pempty');
-  const hide = [...document.querySelectorAll('.phero')];
+  const grid = document.getElementById('pgrid'), head = document.getElementById('pgh'), empty = document.getElementById('pempty'), box0 = document.getElementById('parch'), cnt = document.getElementById('pcnt');
+  const hide = [document.getElementById('pedition')];
   const ok = new Set(tabs.map(t => t.dataset.sec));
-  const box = document.querySelector('.psi'); let query = '';
+  const box = document.querySelector('.psi'); let query = '', was = false;
   const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
   const show = (sec, push) => {
     if (!ok.has(sec)) sec = 'all';
@@ -12,11 +12,12 @@
     tabs.forEach(t => t.setAttribute('aria-pressed', t.dataset.sec === sec ? 'true' : 'false'));
     let n = 0;
     grid.querySelectorAll('.pcd').forEach(c => {
-      const on = words.length ? words.every(w => (c.dataset.q || '').includes(w)) : (sec === 'all' ? !c.classList.contains('ptop') : c.dataset.sec === sec);
+      const on = words.length ? words.every(w => (c.dataset.q || '').includes(w)) : (sec === 'all' || c.dataset.sec === sec);
       c.hidden = !on; if (on) n++;
     });
     hide.forEach(h => { h.hidden = words.length > 0 || sec !== 'all'; });
-    head.textContent = words.length ? 'Search results (' + n + ')' : (sec === 'all' ? 'Latest' : tabs.find(t => t.dataset.sec === sec).textContent);
+    head.textContent = words.length ? 'Search results' : (sec === 'all' ? 'Every story so far' : tabs.find(t => t.dataset.sec === sec).textContent); cnt.textContent = n;
+    const sub = words.length > 0 || sec !== 'all'; if (sub) box0.open = true; else if (was) box0.open = false; was = sub;
     empty.textContent = words.length ? 'No stories match your search.' : 'No stories in this section yet.';
     empty.hidden = n > 0;
     if (push) { try { history.replaceState(null, '', sec === 'all' ? location.pathname : '#' + sec); } catch (e) { /* file:// or blocked */ } }
@@ -29,6 +30,30 @@
     box.addEventListener('input', () => { query = box.value.slice(0, 80); fromHash(); });
   }
   fromHash();
+})();
+// The edition: five beats per story, then the next story. Buttons, arrow keys and a sideways swipe.
+(() => {
+  const eds = [...document.querySelectorAll('.ped')], picks = [...document.querySelectorAll('.ppk')], say = document.getElementById('psay'); if (!eds.length) return;
+  let i = 0, b = 0;
+  const show = (speak, focus) => {
+    eds.forEach((e, k) => { e.hidden = k !== i; }); picks.forEach((p, k) => p.setAttribute('aria-pressed', k === i ? 'true' : 'false'));
+    const e = eds[i]; e.querySelectorAll('.pbt').forEach((x, k) => x.classList.toggle('on', k === b));
+    e.querySelectorAll('.psteps button').forEach((x, k) => { x.classList.toggle('on', k <= b); if (k === b) x.setAttribute('aria-current', 'step'); else x.removeAttribute('aria-current'); });
+    e.querySelector('.pnx').textContent = b < 4 ? 'Next' : i < eds.length - 1 ? 'Next story' : 'Start again'; e.querySelector('.pbk').disabled = !i && !b;
+    if (focus) e.querySelector(focus === 'back' && !e.querySelector('.pbk').disabled ? '.pbk' : '.pnx').focus({ preventScroll: true });
+    if (speak) { const t = e.querySelector('.pbt.on'); say.textContent = [...t.children].map(x => x.textContent).join('. '); }
+  };
+  const next = f => { if (b < 4) b++; else { i = (i + 1) % eds.length; b = 0; } show(true, f); }, back = f => { if (b) b--; else if (i) { i--; b = 4; } else return; show(true, f); };
+  eds.forEach(e => {
+    e.addEventListener('click', v => { const t = v.target.closest('button'); if (!t) return; if (t.classList.contains('pnx')) next('next'); else if (t.classList.contains('pbk')) back('back'); else if (t.dataset.b) { b = +t.dataset.b; show(true); } });
+    e.addEventListener('keydown', v => { if (v.key === 'ArrowRight') { v.preventDefault(); next('next'); } else if (v.key === 'ArrowLeft') { v.preventDefault(); back('back'); } });
+    let x = 0, y = 0; e.addEventListener('touchstart', v => { x = v.changedTouches[0].clientX; y = v.changedTouches[0].clientY; }, { passive: true });
+    e.addEventListener('touchend', v => { const dx = v.changedTouches[0].clientX - x, dy = v.changedTouches[0].clientY - y; if (Math.abs(dx) > 48 && Math.abs(dx) > 2 * Math.abs(dy)) { if (dx < 0) next(); else back(); } }, { passive: true });
+  });
+  picks.forEach((p, k) => p.addEventListener('click', () => { i = k; b = 0; show(true); const r = eds[k].getBoundingClientRect(); if (r.top < 0) eds[k].scrollIntoView({ block: 'start' }); }));
+  show(false);
+  const rss = document.getElementById('prss'), m = document.getElementById('prssm');
+  rss.addEventListener('click', () => { const u = rss.dataset.u; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { m.textContent = 'Copied.'; }, () => { m.textContent = u; }); });
 })();
 // The magnifier in the site header opens the tools palette elsewhere. On Pulse it takes the reader to the Pulse search box instead.
 (() => {
@@ -50,8 +75,8 @@
   const l = document.querySelector('.plive[data-d]'); if (!l) return;
   const d = new Date(l.dataset.d + 'T12:00:00Z'), days = Math.floor((Date.now() - d) / 864e5);
   if (!(days > 4)) return;
-  l.textContent = 'LAST UPDATE · ' + d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  l.textContent = 'Last update: ' + d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
   const b = document.createElement('p'); b.className = 'pstale'; b.setAttribute('role', 'note');
   b.textContent = 'Pulse is not updated daily. The newest story is ' + days + ' days old, so the stories and market figures below are an archive: check the date on each one.';
-  const bar = l.closest('.ptick'); if (bar) bar.after(b);
+  const bar = l.closest('.pmast'); if (bar) bar.after(b);
 })();

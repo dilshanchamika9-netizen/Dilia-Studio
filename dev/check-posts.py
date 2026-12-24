@@ -172,6 +172,30 @@ def info_errors(p):
     return errs
 
 
+BEATS_FROM = '2026-12-21'      # stories from this date carry five beats: the edition on the Pulse front page is made of them
+
+
+def beat_errors(p):
+    """Five short beats per story: (label, big word or number, one plain sentence). Every number must be in the story text."""
+    b = p.get('beats')
+    if b is None:
+        return ['story needs beats: five (label, big, text) steps for the edition'] if p['date'] >= BEATS_FROM else []
+    if len(b) != 5 or any(len(x) != 3 or not all(isinstance(t, str) and t.strip() == t and t for t in x) for x in b):
+        return ['beats must be exactly 5 steps of (label, big, text)']
+    errs = []
+    have = nums(' '.join([p['title'], p['desc']] + list(p['facts']) + list(p['body'])))
+    for lab, big, text in b:
+        if len(lab) > 22 or len(big) > 9 or not 20 <= len(text) <= 130:
+            errs.append(f'beat size: label up to 22, big up to 9, text 20 to 130 characters ("{lab}": {len(lab)}, {len(big)}, {len(text)})')
+        for n in sorted(nums(big + ' ' + text) - have):
+            errs.append(f'beat number {n} ("{lab}") is not in the story text')
+    if len({x[0] for x in b}) != 5:
+        errs.append('beat labels repeat')
+    if b[0][0] != 'What happened' or b[4][0] != 'What to watch':
+        errs.append('beats start with "What happened" and end with "What to watch"')
+    return errs
+
+
 def load_posts():
     s = importlib.util.spec_from_file_location('np', os.path.join(ROOT, 'dev', 'news-posts.py'))
     m = importlib.util.module_from_spec(s)
@@ -180,7 +204,7 @@ def load_posts():
 
 
 def texts(p):
-    return [p['title'], p['desc'], p.get('note', '')] + list(p['facts']) + list(p['body'])
+    return [p['title'], p['desc'], p.get('note', '')] + list(p['facts']) + list(p['body']) + [x[2] for x in p.get('beats', []) if len(x) == 3]
 
 
 def check(p):
@@ -215,7 +239,11 @@ def check(p):
     # conflict note for the maker of the writing tool
     if MAKER.search(' '.join([p['title'], p['desc']])) and not re.search(r'anthropic', p.get('note', ''), re.I):
         errs.append('story about Anthropic/Claude needs a note that Dilia writes with Claude (made by Anthropic)')
+    for label, _ in srcs:
+        if len(label) > 140:
+            errs.append(f'source name of {len(label)} characters (limit 140): a source name is only publisher, document and date')
     errs += info_errors(p)
+    errs += beat_errors(p)
     errs += image_errors(p)
     ack = p.get('rules_ack')
     if ack is not None and ack != SRC['version']:

@@ -27,6 +27,16 @@ p = copy.deepcopy(good); p['body'] = ['Investors should buy now.']; expect('advi
 p = copy.deepcopy(good); p['body'] = ['Best Buy now expects growth.']; expect('Best Buy not flagged', p, None)
 p = copy.deepcopy(good); p['title'] = 'Anthropic launches a tool'; expect('maker note required', p, 'Anthropic/Claude')
 p = copy.deepcopy(good); p['title'] = 'Anthropic launches a tool'; p['note'] = 'Dilia writes with Claude, made by Anthropic.'; expect('maker note passes', p, None)
+p = copy.deepcopy(good); p['sources'] = [('Acme: results, 20 Nov 2026 ' + 'Acme also said that ' * 8, 'https://investors.acme.com/q3')]; expect('story text pasted into a source name caught', p, 'source name of')
+# five beats (from 21 Dec 2026): right number, right size, only numbers from the story
+BT = [('What happened', '$5.0B', 'is what Acme sold in the quarter.'), ('The change', '10%', 'is how much sales grew over the year.'), ('Why', 'Demand', 'Acme said customers ordered more parts.'), ('Who', 'Acme', 'is a maker of parts for other companies.'), ('What to watch', 'Orders', 'The company did not say how orders look now.')]
+gb = copy.deepcopy(good); gb['beats'] = BT; gb['body'] = ['Acme said revenue was $5.0 billion, up 10% on the year.']; expect('good beats pass', gb, None)
+def bt(i, x): q = copy.deepcopy(gb); q['beats'][i] = x; return q
+p = copy.deepcopy(gb); p['beats'] = BT[:4]; expect('four beats caught', p, 'exactly 5')
+expect('invented beat number caught', bt(1, ('The change', '12%', 'is how much sales grew over the year.')), 'beat number 12')
+expect('beat too long caught', bt(1, ('The change', '10%', 'word ' * 27 + 'end.')), 'beat size'); expect('big word too long caught', bt(2, ('Why', 'Extraordinary', 'Acme said customers ordered more parts.')), 'beat size')
+expect('beat order caught', bt(4, ('Outlook', 'Orders', 'The company did not say how orders look now.')), 'What to watch'); expect('advice in a beat caught', bt(3, ('Who', 'Acme', 'Investors should buy now, one person said.')), 'investment-advice')
+_f, C.BEATS_FROM = C.BEATS_FROM, '2026-11-01'; expect('missing beats caught on a new story', good, 'needs beats'); C.BEATS_FROM = _f
 # source tiers (rules 2026-12-02)
 V0 = C.SRC['version']
 good2 = copy.deepcopy(good); good2['date'] = '2026-12-03'; good2['rules_ack'] = V0

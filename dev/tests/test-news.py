@@ -25,24 +25,43 @@ async def main():
         ok(all(u.startswith('https://') for _, u in p['sources']) and len(p['sources']) >= 1, f'{p["slug"]}: https sources')
     async with async_playwright() as pw:
         br = await pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
-        ctx, pg, errs = await mk(br); await pg.goto(B + 'news/'); await pg.wait_for_timeout(300)
-        ok(await pg.locator('.phero .pcd').count() == 4, 'hero: lead + 3 side stories')
-        tops = await pg.locator('.phero .pcd').evaluate_all('a => a.map(x => x.dataset.sec)'); ok(len(set(tops)) == min(4, len({p['topic'] for p in POSTS})), f'hero sections differ {tops}')
-        ok(await pg.locator('#pgrid .pcd').count() == N, f'grid has all {N} stories'); ok(await pg.locator('#pgrid .pcd:visible').count() == N - 4, 'top stories not repeated in Latest')
-        ok(await pg.locator('.pnm').count() == 4, 'four numbers'); ok(await pg.locator('.pbrief li').count() == 6, 'briefing list')
-        ok(await pg.locator('.pmove a[aria-hidden=true]').count() == await pg.locator('.pmove a:not([aria-hidden])').count(), 'ticker copy hidden from screen readers')
-        tabs = await pg.locator('.ptab[data-sec]').evaluate_all('a => a.map(x => x.dataset.sec)'); have = {p['topic'].lower() for p in POSTS}
-        ok(all(t == 'all' or t in have for t in tabs) and all(t in tabs for t in have), f'section tabs = sections that have stories {tabs}')
-        await pg.click('.ptab[data-sec=ai]'); await pg.wait_for_timeout(200)
-        n_ai = sum(p['topic'] == 'AI' for p in POSTS)
-        ok(await pg.locator('#pgrid .pcd:visible').count() == n_ai and await pg.locator('.phero').is_hidden(), f'AI tab shows {n_ai} AI stories and hides top band')
-        ok((await pg.inner_text('#pgh')).upper() == 'AI' and pg.url.endswith('#ai') and await pg.get_attribute('.ptab[data-sec=ai]', 'aria-pressed') == 'true', 'AI tab state + address')
-        await pg.click('.ptab[data-sec=all]'); await pg.wait_for_timeout(200); ok(await pg.locator('.phero').is_visible() and await pg.locator('#pgrid .pcd:visible').count() == N - 4, 'back to top stories')
-        ok(await pg.locator('nav.links a.opt:has-text("Pulse")').get_attribute('href') == '../news/', 'menu Pulse points to news'); ok(not errs, f'errors {errs[:3]}'); await ctx.close()
+        dates = sorted({p['date'] for p in POSTS}, reverse=True); ED = [p for p in POSTS if p['date'] == dates[0]]; W = 'Zero One Two Three Four Five Six Seven Eight'.split()
+        for w in (1366, 390):
+            ctx, pg, errs = await mk(br, w); await pg.goto(B + 'news/'); await pg.wait_for_timeout(300); t = f'[{w}]'
+            ok((await pg.inner_text('h1')).startswith(W[len(ED)] + (' story.' if len(ED) == 1 else ' stories.')), f'{t} headline counts the edition: {await pg.inner_text("h1")!r}')
+            ok(await pg.locator('.ped').count() == len(ED) == await pg.locator('.ppk').count(), f'{t} the edition is every story of the newest date'); order = await pg.locator('.pedt').evaluate_all('a => a.map(x => x.textContent)'); ok(sorted(order) == sorted(p['title'] for p in ED), f'{t} edition titles')
+            by = {p['title']: p for p in ED}; ok(await pg.locator('.pbk:visible').is_disabled(), f'{t} Back is off at the start')
+            for i, ti in enumerate(order):                                  # Next walks through every beat of every story, in order
+                for k, (lab, big, text) in enumerate(by[ti]['beats']):
+                    ok(await pg.locator('.ped:visible').count() == 1 and await pg.locator('.pbt:visible').count() == 1, f'{t} one story and one beat on screen')
+                    got = await pg.locator('.pbt:visible p').all_inner_texts(); ok(got == [lab, big, text] and await pg.inner_text('.ped:visible .pedt') == ti, f'{t} story {i + 1} beat {k + 1}: {got}')
+                    ok(await pg.locator('.ped:visible .psteps .on').count() == k + 1 and await pg.locator('.ppk[aria-pressed=true]').count() == 1 and await pg.get_attribute(f'.ppk >> nth={i}', 'aria-pressed') == 'true', f'{t} progress bar and story button')
+                    ok(await pg.evaluate("(() => { const p = document.querySelector('.ped:not([hidden]) .pedp').getBoundingClientRect(); return [...document.querySelectorAll('.ped:not([hidden]) .pbt.on p')].every(e => { const g = document.createRange(); g.selectNodeContents(e); const r = g.getBoundingClientRect(); return r.right <= p.right && r.bottom <= p.bottom; }); })()"), f'{t} beat text stays inside the panel')
+                    last = k == 4 and i == len(order) - 1; ok(await pg.inner_text('.pnx:visible') == ('Start again' if last else 'Next story' if k == 4 else 'Next'), f'{t} button words'); await pg.click('.pnx:visible')
+            ok(await pg.inner_text('.ped:visible .pedt') == order[0] and await pg.locator('.pbt:visible').get_attribute('data-b') == '0', f'{t} Start again goes to the first story')
+            await pg.focus('.pnx:visible'); await pg.keyboard.press('ArrowRight'); ok(await pg.locator('.pbt:visible').get_attribute('data-b') == '1' and by[order[0]]['beats'][1][2] in await pg.text_content('#psay'), f'{t} arrow key, and the beat is read out'); await pg.keyboard.press('ArrowLeft'); ok(await pg.locator('.pbt:visible').get_attribute('data-b') == '0', f'{t} arrow back')
+            if len(ED) > 1: await pg.click('.ppk >> nth=1'); ok(await pg.inner_text('.ped:visible .pedt') == order[1], f'{t} story button'); await pg.click('.pbk:visible'); ok(await pg.inner_text('.ped:visible .pedt') == order[0] and await pg.locator('.pbt:visible').get_attribute('data-b') == '4', f'{t} Back returns to the story before')
+            await pg.click('.ped:visible .psteps button >> nth=2'); ok(await pg.locator('.pbt:visible').get_attribute('data-b') == '2', f'{t} step button'); href = await pg.get_attribute('.ped:visible .pedb a', 'href'); ok(href == by[order[0]]['slug'] + '/', f'{t} full story link')
+            ok(await pg.evaluate("[...document.querySelectorAll('.pday')].map(d => d.querySelector('time').getAttribute('datetime')).join()") == ','.join(reversed(dates[:3])) and await pg.locator('.pdc').count() == sum(p['date'] in dates[:3] for p in POSTS), f'{t} last three editions on the line')
+            ok(await pg.locator('.pimgf').count() == 0 or await pg.evaluate("[...document.querySelectorAll('.pimgf')].every(i => i.alt.length >= 20 && i.parentNode.querySelector('.pai'))"), f'{t} every AI picture on the front page is labelled')
+            # archive: closed at first, a section or a search opens it and hides the edition
+            ok(not await pg.evaluate("document.getElementById('parch').open") and await pg.locator('#pgrid .pcd').count() == N, f'{t} archive holds all {N} stories, closed')
+            tabs = await pg.locator('.ptab[data-sec]').evaluate_all('a => a.map(x => x.dataset.sec)'); have = {p['topic'].lower() for p in POSTS}
+            ok(all(x == 'all' or x in have for x in tabs) and all(x in tabs for x in have), f'{t} section tabs = sections that have stories {tabs}')
+            await pg.click('.ptab[data-sec=ai]'); await pg.wait_for_timeout(200); n_ai = sum(p['topic'] == 'AI' for p in POSTS)
+            ok(await pg.locator('#pgrid .pcd:visible').count() == n_ai and await pg.locator('#pedition').is_hidden() and await pg.inner_text('#pcnt') == str(n_ai), f'{t} AI tab shows {n_ai} AI stories only')
+            ok(await pg.inner_text('#pgh') == 'AI' and pg.url.endswith('#ai') and await pg.get_attribute('.ptab[data-sec=ai]', 'aria-pressed') == 'true', f'{t} AI tab state + address')
+            await pg.click('.ptab[data-sec=all]'); await pg.wait_for_timeout(200); ok(await pg.locator('#pedition').is_visible() and not await pg.evaluate("document.getElementById('parch').open"), f'{t} back to the edition')
+            await pg.fill('.psi', 'micron'); await pg.wait_for_timeout(150); m = await pg.locator('#pgrid .pcd:visible').count(); ok(m >= 1 and await pg.inner_text('#pgh') == 'Search results' and await pg.locator('#pedition').is_hidden(), f'{t} search'); await pg.fill('.psi', 'zzzz'); await pg.wait_for_timeout(100); ok(await pg.is_visible('#pempty'), f'{t} empty search says so'); await pg.fill('.psi', ''); await pg.wait_for_timeout(100); ok(await pg.locator('#pedition').is_visible(), f'{t} search cleared')
+            await pg.evaluate("Object.defineProperty(navigator, 'clipboard', { value: { writeText: t => { window.__c = t; return Promise.resolve(); } }, configurable: true })"); await pg.click('#prss'); await pg.wait_for_timeout(100); ok(await pg.evaluate('window.__c') == 'https://getdilia.com/news/feed.xml' and await pg.inner_text('#prssm') == 'Copied.', f'{t} RSS link copied')
+            ok(await pg.locator('nav.links a.opt:has-text("Pulse")').get_attribute('href') == '../news/', f'{t} menu Pulse points to news'); ok(not errs, f'{t} errors {errs[:3]}'); await ctx.close()
+        ctx = await br.new_context(java_script_enabled=False); pg = await ctx.new_page(); await pg.goto(B + 'news/'); ok(await pg.locator('.ped:visible').count() == 1 and await pg.locator('.pdc').count() >= 3 and await pg.locator('.pbt:visible').count() == 1, 'front page is readable without scripts'); await ctx.close()
+        import xml.etree.ElementTree as ET
+        f = ET.parse(ROOT / 'news' / 'feed.xml').getroot().find('channel').findall('item'); ok(len(f) == min(20, N) and all((ROOT / 'news' / x.find('link').text.rstrip('/').split('/')[-1] / 'index.html').exists() for x in f) and f[0].find('title').text in order, 'RSS feed: valid, newest first, every link has a page')
         ctx, pg, errs = await mk(br); await pg.goto(B + 'news/#policy'); await pg.wait_for_timeout(300)
         ok(await pg.locator('#pgrid .pcd:visible').count() == sum(p['topic'] == 'Policy' for p in POSTS), 'opens on #policy'); await ctx.close()
         ctx, pg, errs = await mk(br); await pg.goto(B + 'news/#nonsense<b>'); await pg.wait_for_timeout(300)
-        ok(await pg.locator('.phero').is_visible() and (await pg.inner_text('#pgh')).lower() == 'latest', 'unknown hash falls back to top stories'); ok(not errs, f'hash errors {errs[:2]}'); await ctx.close()
+        ok(await pg.locator('#pedition').is_visible(), 'unknown hash falls back to the edition'); ok(not errs, f'hash errors {errs[:2]}'); await ctx.close()
         # story page
         p = POSTS[1]; ctx, pg, errs = await mk(br); await pg.goto(B + f'news/{p["slug"]}/'); await pg.wait_for_timeout(300)
         ok(await pg.inner_text('h1') == p['title'], 'story title'); ok(await pg.locator('.pfacts li').count() == len(p['facts']), 'key facts')
@@ -58,7 +77,7 @@ async def main():
                 ctx, pg, errs = await mk(br, 390, th); await pg.goto(B + url); await pg.wait_for_timeout(300)
                 ok(await pg.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), f'[{th} 390 {url}] no sideways scroll'); ok(not errs, f'[{th}] errors {errs[:2]}')
                 if th == 'dark':
-                    ok(await pg.evaluate("[getComputedStyle(document.querySelector('.ptab[aria-pressed=true], .ptab.on')).backgroundColor, getComputedStyle(document.querySelector('.ptab[aria-pressed=true], .ptab.on')).color]") == ['rgb(255, 255, 255)', 'rgb(11, 18, 32)'], f'[dark {url}] active tab readable')
+                    ok(await pg.evaluate("(() => { const L = c => { const a = c.match(/[\\d.]+/g).slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * a[0] + .7152 * a[1] + .0722 * a[2]; }, t = L(getComputedStyle(document.querySelector('.ptab')).color), b = L(getComputedStyle(document.querySelector('.pmast')).backgroundColor); return (t + .05) / (b + .05); })()") > 7, f'[dark {url}] sections readable')
                     ok(await pg.evaluate("getComputedStyle(document.querySelector('.ptitle, h1')).color") != 'rgb(11, 18, 32)', f'[dark {url}] text is light')
                 await ctx.close()
         await br.close()
