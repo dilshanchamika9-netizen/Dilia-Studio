@@ -60,7 +60,7 @@ ${br ? `<h2>Best days to take leave</h2><p class="lnote">Most days off for the f
 <p class="lnote hysrc">Checked against the <a href="${P.source[1]}" rel="noopener">${P.source[0]}</a> list on ${CFG.checked}. Governments can add or move a day at short notice.</p>
 </div></section>
 <div class="wrap"><section class="gtext"><h2>Questions</h2>${faq.map(([q, a]) => `<details class="hyq" open><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
-<p><a href="../../" data-hash="c=${P.cc}&amp;y=${y}">See other countries and years</a></p></section></div>
+<h2>More for ${P.name}</h2><ul class="hylinks"><li><a href="../../../country-card/" data-hash="c=${P.cc}">Time, money and phone code</a></li><li><a href="../../../holiday-planner/" data-hash="c=${P.cc}&amp;y=${y}&amp;l=10&amp;s=2">Best breaks from your leave</a></li><li><a href="../../../trip-planner/">Plan a trip</a></li><li><a href="../../../public-holidays-today/">Holidays around the world today</a></li><li><a href="../../" data-hash="c=${P.cc}&amp;y=${y}">Other countries and years</a></li></ul></section></div>
 </main>`;
   let s = fs.readFileSync(path.join(ROOT, 'public-holidays/index.html'), 'utf8');
   const head = s.slice(0, s.indexOf('<main>')), tail = s.slice(s.indexOf('</main>') + 7);

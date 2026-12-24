@@ -515,7 +515,7 @@ a.daily:hover{transform:translateY(-4px);border-color:#a08bff88;box-shadow:0 30p
 /* Stand-in for Archivo while the font loads: the system font scaled to the same width, so lines wrap the same way and nothing jumps. */
 @font-face{font-family:"ArchivoWide";src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold"),local("Roboto-Bold");font-weight:100 900;size-adjust:127%;ascent-override:80%;descent-override:20%;line-gap-override:0%}
 @font-face{font-family:"ArchivoText";src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Roboto"),local("Roboto-Regular");font-weight:100 900;size-adjust:98%}
-.gwrap{--font:"Archivo","ArchivoText",system-ui,sans-serif;font-family:var(--font)}.ghead h1{font-family:"Archivo","ArchivoWide",system-ui,sans-serif}
+.gwrap,.grp{--font:"Archivo","ArchivoText",system-ui,sans-serif;font-family:var(--font)}.ghead h1{font-family:"Archivo","ArchivoWide",system-ui,sans-serif}
 @media(max-width:699px),(min-width:1200px){.cchips:has(#srtext:empty){min-height:82px}}
 #psize:empty:before{content:"5 × 5"}
 @media(max-width:520px){.ghead:has(#psize)>div:first-child{flex:1 1 100%}}
@@ -531,6 +531,6 @@ a.daily:hover{transform:translateY(-4px);border-color:#a08bff88;box-shadow:0 30p
 .gr-b i{display:block;height:100%;width:0;border-radius:99px;background:#a08bff;transition:width .18s linear}
 .gr-r.you .gr-b i{background:#e5007d}
 .gr-m{margin:10px 0 0;font-size:14.5px;font-weight:650;color:#fff;min-height:1.4em}
-.grp{max-width:720px;padding-top:18px}.grp .gr{margin:22px 0;max-width:none}.grp .gbtns{justify-content:flex-start}
+.grp{max-width:720px;padding-top:18px}.grp .gr{margin:22px 0;max-width:none;min-height:177px;box-sizing:border-box}.grp .gbtns{justify-content:flex-start}
 .gtext ol{margin:0 0 14px;padding-left:22px;color:var(--pt);line-height:1.6}
 @media(prefers-reduced-motion:reduce){.gr-b i{transition:none}}

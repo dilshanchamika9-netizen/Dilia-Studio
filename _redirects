@@ -24,6 +24,7 @@ https://www.getdilia.com/* https://getdilia.com/:splat 301
 /grayscale.html /pdf-to-grayscale/ 301
 /headfoot.html /add-header-footer-to-pdf/ 301
 /html2pdf.html /html-to-pdf/ 301
+/htoday.html /public-holidays-today/ 301
 /img2pdf.html /jpg-to-pdf/ 301
 /insert.html /insert-pdf-pages/ 301
 /linearize.html /fast-web-view-pdf/ 301

@@ -77,6 +77,7 @@ fstep "Daily puzzles: one answer, 400 days" node dev/tests/test-playgen.js
 fstep "Merge rules" node dev/tests/test-merge.js
 fstep "Play: hub and daily games played through" python3 dev/tests/test-play.py
 fstep "Ghost Race: both games raced, bad links refused" python3 dev/tests/test-ghost.py
+fstep "Holidays today, sitemap dates, news tags" python3 dev/tests/test-today.py
 fstep "Where is it now?: clues for every city, won and lost" python3 dev/tests/test-where.py
 fstep "Arcade rules: snake, typing score, word lists" node dev/tests/test-arcade.js
 fstep "Arcade: snake, reaction time, typing test" python3 dev/tests/test-arcade.py

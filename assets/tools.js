@@ -131,6 +131,7 @@ window.DILIA_TOOLS = [
     { id: 'dwk', slug: 'day-of-the-week-calculator', name: 'Day of the week', desc: 'What weekday is any date?', ready: 1, v: 1, icon: 'M7 3v3M17 3v3M4 8h16M5 5h14v15H5z' },
     { id: 'dwork', slug: 'working-days-calculator', name: 'Working days calculator', desc: 'Count working days between two dates.', ready: 1, v: 1, icon: 'M7 3v3M17 3v3M4 8h16M5 5h14v15H5z' },
     { id: 'dtz', slug: 'time-zone-converter', name: 'Time zone converter', desc: 'Convert a time between cities, plan a meeting.', ready: 1, v: 1, icon: 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18' },
+    { id: 'htoday', slug: 'public-holidays-today', name: 'Public holidays today', desc: 'Which countries have a day off today and this week.', ready: 1, icon: 'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4M9 15l2 2 4-4' },
     { id: 'dhol', slug: 'public-holidays', name: 'Public holidays', desc: 'Public holidays for a country and year.', ready: 1, v: 1, icon: 'M7 3v3M17 3v3M4 8h16M5 5h14v15H5z' },
     { id: 'dgrat', slug: 'uae-gratuity-calculator', name: 'UAE gratuity calculator', desc: 'End of service gratuity, UAE private sector.', ready: 1, v: 1, icon: 'M7 3v3M17 3v3M4 8h16M5 5h14v15H5z' }
   ]],

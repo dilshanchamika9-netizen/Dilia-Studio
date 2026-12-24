@@ -282,7 +282,23 @@ def not_found():
     return s
 
 
+# Last-changed dates for the sitemaps. A page's date moves only when the words inside <main> change (menus, styles and scripts do not
+# count), so the dates stay true. dev/lastmod.json keeps {address: [fingerprint, date]}; a page without a date has not changed since
+# this began (24 Dec 2026) and gets no date. Pulse uses the story dates; Home is left out because it shows the latest story.
+LASTMOD = ROOT / 'dev' / 'lastmod.json'
+def words_mark(s):
+    import hashlib
+    m = re.search(r'<main\b.*?</main>', s, re.S); t = re.sub(r'<(script|style|svg)\b.*?</\1>', ' ', m.group(0) if m else s, flags=re.S)
+    return hashlib.sha1(' '.join(re.sub(r'<[^>]+>', ' ', t).split()).encode()).hexdigest()[:12]
+def story_date(s):
+    m = re.search(r'<time datetime="(\d{4}-\d{2}-\d{2})"', s); return m.group(1) if m else ''
+
+
 def run():
+    import datetime
+    try: seen = json.loads(LASTMOD.read_text())
+    except FileNotFoundError: seen = {}
+    now, dates, stories = {}, {}, {}
     changed, maps, redirects = guide_links() + qa_blocks(), {}, [('/dilia-pdf-windows/', '/free-pdf-editor-for-windows/'), ('/daily-word/', '/play/')]
     for f, rel in pages():
         s = f.read_text(); url = url_of(rel)
@@ -308,10 +324,25 @@ def run():
         t = re.sub(r'(<meta name="description" content="[^"]*">\n?)', lambda m: m.group(1).rstrip('\n') + '\n' + block, t, count=1)
         if t != s: f.write_text(t); changed += 1
         maps.setdefault(smap, []).append(url)
+        if smap == 'pulse':
+            d = story_date(t) if url != 'news/' else ''
+            if d: dates[url] = d; h = re.search(r'<h1[^>]*>(.*?)</h1>', t, re.S); stories[url] = (d, re.sub(r'<[^>]+>', '', h.group(1)).strip() if h else title)
+        elif url:
+            k = words_mark(t); old = seen.get(url); now[url] = old if old and old[0] == k else [k, str(datetime.date.today())]
+            if now[url][1]: dates[url] = now[url][1]
+    if stories: dates['news/'] = max(d for d, _ in stories.values())
+    js = '{\n' + ',\n'.join(f'{json.dumps(u)}: {json.dumps(now[u])}' for u in sorted(now)) + '\n}\n'
+    if not LASTMOD.exists() or LASTMOD.read_text() != js: LASTMOD.write_text(js); changed += 1
+    # Google News tags: only stories from the newest two days, as Google asks. Counted from the newest story, not the clock, so a rebuild gives the same file.
+    fresh = {u for u, (d, _) in stories.items() if (datetime.date.fromisoformat(dates['news/']) - datetime.date.fromisoformat(d)).days <= 1}
+    def entry(u):
+        x = f'<url><loc>{E(SITE_URL + pub(u))}</loc>' + (f'<lastmod>{dates[u]}</lastmod>' if dates.get(u) else '')
+        if u in fresh: x += f'<news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>{stories[u][0]}</news:publication_date><news:title>{stories[u][1]}</news:title></news:news>'
+        return x + '</url>\n'
     files = {}
     for name, urls in sorted(maps.items()):
-        body = ''.join(f'<url><loc>{E(SITE_URL + pub(u))}</loc></url>\n' for u in sorted(urls))
-        files[f'sitemap-{name}.xml'] = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}</urlset>\n'
+        body, ns = ''.join(entry(u) for u in sorted(urls)), ' xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"' if name == 'pulse' else ''
+        files[f'sitemap-{name}.xml'] = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"{ns}>\n{body}</urlset>\n'
     files['sitemap.xml'] = ('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                             + ''.join(f'<sitemap><loc>{SITE_URL}sitemap-{n}.xml</loc></sitemap>\n' for n in sorted(maps)) + '</sitemapindex>\n')
     files['robots.txt'] = 'User-agent: *\nAllow: /\nDisallow: /dev/\n\nSitemap: ' + SITE_URL + 'sitemap.xml\n'
