@@ -222,6 +222,7 @@ def extra_errors(p):
         ans = str(g['answer'])
         if not g['lo'] < g['answer'] < g['hi'] or not 1 <= g['source'] <= len(p['sources']): errs.append('guess: answer must be between lo and hi, source must exist')
         if abs(round((g['answer'] - g['lo']) / g['step']) * g['step'] + g['lo'] - g['answer']) > 1e-9: errs.append('guess: the slider cannot reach the answer')
+        if abs(g['answer'] - (g['lo'] + g['hi']) / 2) < .08 * (g['hi'] - g['lo']): errs.append('guess: the answer is where the slider starts (the middle); change lo or hi')
         if ans not in nums(' '.join(p['body'])): errs.append(f'guess answer {ans} is not in the story')
         if ans in nums(' '.join([p['title'], p['desc'], g['q']] + list(p['facts']))): errs.append(f'guess answer {ans} is already in the headline, summary, key facts or question')
         if len(g['q']) > 130 or not g['q'].endswith('?') or len(g['after']) > 110: errs.append('guess: question up to 130 characters ending with "?", after up to 110')
