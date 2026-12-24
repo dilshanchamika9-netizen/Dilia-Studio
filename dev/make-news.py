@@ -37,7 +37,7 @@ def art(p, big=False, up=''):
     if p.get('image'):                                                      # AI-generated illustration (a WebP in news/img/, checked by check-posts.py)
         chip = '' if big else '<span class="pai">AI illustration</span>'
         return (f'<img class="pgfx pimgf" src="{up}img/{p["image"]}" width="1200" height="630" alt="{EA(p["image_alt"])}" '
-                f'loading="{"eager" if big else "lazy"}" decoding="async">{chip}')
+                f'{"fetchpriority=" + chr(34) + "high" + chr(34) if big else "loading=" + chr(34) + "lazy" + chr(34)} decoding="async">{chip}')
     _N[0] += 1; uid = 'g' + hashlib.sha1(p['slug'].encode()).hexdigest()[:6] + str(_N[0])
     if p.get('info') and p['scene'] != 'typo' and _FIRST[p['scene']] == p['slug']:
         return PA.rich(p['topic'], p['scene'], uid, p['info'], p['title'] + '. ' + ' '.join(f'{v} {l}.' for v, l in p['info']['callouts']) + ' ' + ' '.join(f'{w}: {t}.' for w, t in p['info']['timeline']))
