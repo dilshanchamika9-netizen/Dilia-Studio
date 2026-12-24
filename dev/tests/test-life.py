@@ -8,7 +8,7 @@ def ok(c, m):
     if c: n_ok += 1
     else: fails.append(m); print('FAIL', m)
 async def ctx_page(br, w, theme):
-    ctx = await br.new_context(viewport={'width': w, 'height': 1000}, reduced_motion='reduce', accept_downloads=True, locale='en-AE'); errs = []
+    ctx = await br.new_context(viewport={'width': w, 'height': 1000}, reduced_motion='reduce', accept_downloads=True, locale='en-AE', timezone_id='Asia/Dubai'); errs = []
     await ctx.add_init_script(f"try{{if(!localStorage.getItem('dilia-theme'))localStorage.setItem('dilia-theme','{theme}')}}catch(e){{}}")
     pg = await ctx.new_page()
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' or 'Content Security' in m.text else None)
