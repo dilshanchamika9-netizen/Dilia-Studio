@@ -56,7 +56,7 @@
   }
   function solved() {
     over = true; const clean = tries === 0 && !hinted;
-    if (mode === 'daily' && st.last !== key) { const y = P.addDays(key, -1); st.streak = st.last === y ? st.streak + 1 : 1; st.best = Math.max(st.best, st.streak); st.solved++; st.last = key; M.wr('dilia-cpuz-stats', st); }
+    if (mode === 'daily' && st.last !== key) { const y = P.addDays(key, -1); st.streak = st.last === y ? st.streak + 1 : 1; st.best = Math.max(st.best, st.streak); st.solved++; st.last = key; M.wr('dilia-cpuz-stats', st); P.record('chess', key, { tries: tries + 1 }); }
     $('cpstreak').textContent = st.streak;
     panel.show('Checkmate', tries === 0 ? 'First try' : (tries + 1) + ' tries', mode === 'daily' ? 'Puzzle #' + no + ' solved' + (hinted ? ' with a hint' : '') + '. Streak: ' + st.streak + '.' : 'Practice puzzle solved.', { title: 'Daily chess puzzle #' + no, line: 'Solved chess puzzle #' + no + (clean ? ' on the first try' : ' in ' + (tries + 1) + ' tries'), big: tries === 0 ? 'First try' : (tries + 1) + ' tries', lines: ['Mate in two'] });
     $('dagain').textContent = 'Another puzzle';

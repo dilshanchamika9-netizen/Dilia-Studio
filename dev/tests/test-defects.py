@@ -84,11 +84,11 @@ with sync_playwright() as p:
     ok(pg.locator('#hint, .hint, .side p').filter(has_text='to start').count() >= 1, 'D10: no reason next to the disabled button')
     # D11, D12 Play
     pg.goto(B + 'play/', wait_until='load'); pg.wait_for_timeout(400)
-    tops = pg.evaluate("[...document.querySelectorAll('.dailies.rail > .daily')].map(e=>Math.round(e.getBoundingClientRect().top))")
-    ok(len(tops) == 5 and len(set(tops)) == 1, f'D11: Today cards not in one row: {tops}')
+    tops = pg.evaluate("[...document.querySelectorAll('.hbdays > .hbday')].map(e=>Math.round(e.getBoundingClientRect().top))")
+    ok(len(tops) == 6 and len(set(tops)) == 1, f'D11: Today cards not in one row: {tops}')
     ok(pg.evaluate("[...document.querySelectorAll('#s-sudoku .chip')].map(e=>e.getBoundingClientRect().top).every((t,i,a)=>Math.abs(t-a[0])<2)"), 'D11: sudoku chips stacked')
-    arts = pg.evaluate("[...document.querySelectorAll('.daily .art')].map(a=>{const s=getComputedStyle(a);return [a.getBoundingClientRect().width,s.backgroundColor]})")
-    ok(len(arts) > 40 and len({a[0] for a in arts}) == 1 and all(a[1] not in ('rgba(0, 0, 0, 0)', 'transparent') for a in arts), 'D12: game pictures not in one frame system')
+    arts = pg.evaluate("[...document.querySelectorAll('.hbgame canvas')].map(a=>{const s=getComputedStyle(a);return [Math.round(a.getBoundingClientRect().width),getComputedStyle(a.parentNode).backgroundColor]})")
+    ok(len(arts) == 30 and len({a[0] for a in arts}) == 1 and all(a[1] not in ('rgba(0, 0, 0, 0)', 'transparent') for a in arts), 'D12: game pictures not in one frame system')
     # D18 404
     r = pg.goto(B + 'Dilia-Studio/this/does/not/exist/', wait_until='load'); pg.wait_for_timeout(300)
     ok(r.status == 404 and 'This page moved or never existed.' in pg.inner_text('h1'), 'D18: no custom 404 page')

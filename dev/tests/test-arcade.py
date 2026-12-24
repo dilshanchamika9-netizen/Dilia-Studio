@@ -191,7 +191,7 @@ async def typing_tests(br, w):
 async def hub_tests(br, w):
     ctx, pg, errs = await page(br, w)
     await pg.goto(B + 'play/'); await pg.wait_for_timeout(300)
-    for href in ('snake/', 'typing-test/', 'reaction-time/'): ok(await pg.locator(f'.dailies a[href="../{href}"]').count() == 1, f'[{w}] hub card {href}')
+    for href in ('snake/', 'typing-test/', 'reaction-time/'): ok(await pg.locator(f'#playhub a[href="../{href}"]').count() == 1, f'[{w}] hub card {href}')
     soon = await pg.inner_text('#h-soon + .pgrid') if await pg.locator('#h-soon + .pgrid').count() else ''
     ok('Snake' not in soon and 'Typing test' not in soon and 'Reaction' not in soon, f'[{w}] built games still listed as coming: {soon!r}')
     ok(await pg.evaluate('document.documentElement.scrollWidth') <= w, f'[{w}] sideways scroll on hub')
