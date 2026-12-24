@@ -11,6 +11,7 @@ https://www.getdilia.com/* https://getdilia.com/:splat 301
 /compare.html /compare-pdf/ 301
 /compress.html /compress-pdf/ 301
 /crop.html /crop-pdf/ 301
+/daily-word/ /play/ 301
 /delete.html /delete-pdf-pages/ 301
 /deskew.html /straighten-scanned-pdf/ 301
 /dilia-pdf-windows/ /free-pdf-editor-for-windows/ 301

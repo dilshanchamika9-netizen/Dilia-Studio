@@ -477,14 +477,8 @@ a.daily:hover{transform:translateY(-4px);border-color:#a08bff88;box-shadow:0 30p
 .bghit{fill:transparent;cursor:pointer}.bgck{stroke:#0006;stroke-width:1.5;cursor:pointer}.bgck.p0{fill:#e5007d}.bgck.p1{fill:#4aa3ff}.bgck.can{stroke:#f2c200;stroke-width:3}.bgck.sel{stroke:#fefefd;stroke-width:4}
 .bgoff.p0{fill:#e5007d}.bgoff.p1{fill:#4aa3ff}.bgdot{fill:#0b1220;opacity:.55;pointer-events:none}.bgnum{fill:#fefefd;font:700 18px Archivo,sans-serif;pointer-events:none}.bgidx{fill:#8ea0c8;font:600 10px Archivo,sans-serif;pointer-events:none}
 .bgbar2{display:flex;gap:14px;align-items:center;justify-content:center;margin:12px 0}.bgdice{display:flex;gap:8px;min-height:44px}.bgd{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:#fefefd;color:#121213;font:800 22px Archivo,sans-serif;box-shadow:0 4px 12px -6px #000a}.bgd.none{opacity:.4}
-/* daily word */
+/* shared */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.wgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:340px;margin:0 auto 16px}
-.wc{aspect-ratio:1;display:grid;place-items:center;border:2px solid #4a557c;border-radius:8px;font:800 clamp(22px,7vw,32px) Archivo,sans-serif;color:var(--ink)}
-.wc.t{border-color:#8ea0c8}.wc.s0{background:#4a557c;border-color:#4a557c;color:#fefefd}.wc.s1{background:#c9a400;border-color:#c9a400;color:#121213}.wc.s2{background:#2fa84f;border-color:#2fa84f;color:#fefefd}
-.wkb{max-width:520px;margin:0 auto}.wkr{display:flex;gap:5px;justify-content:center;margin-bottom:6px}
-.wk{display:grid;place-items:center;flex:1;min-width:0;max-width:44px;height:52px;border:0;border-radius:8px;background:#e3e6f2;color:#121213;font:700 15px Archivo,sans-serif;cursor:pointer;padding:0}.wk.wide{max-width:66px;font-size:12px}
-.wk.s0{background:#4a557c;color:#fefefd}.wk.s1{background:#c9a400;color:#121213}.wk.s2{background:#2fa84f;color:#fefefd}
 /* crossword */
 .cwgrid{display:flex;justify-content:center;margin:6px 0 14px;overflow-x:auto}.cwb{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:2px;width:min(100%,calc(var(--cols)*44px))}
 .cwx{aspect-ratio:1}.cwc{position:relative;aspect-ratio:1;border:1px solid #4a557c;border-radius:4px;background:#fefefd;color:#121213;font:800 clamp(14px,4.4vw,22px) Archivo,sans-serif;padding:0;cursor:pointer}

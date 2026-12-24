@@ -207,7 +207,6 @@ window.DILIA_TOOLS = [
     { id: 'gdash', slug: 'dash', name: 'Dash', desc: 'Tap to jump. Run as far as you can.', ready: 1, icon: 'M3 19h18M6 15h5v4H6zM15 12h3v7h-3z' },
     { id: 'ghop', slug: 'hop', name: 'Hop', desc: 'Tap to flap through the gaps.', ready: 1, icon: 'M16 3v6M16 15v6M8 12a3 3 0 1 0 .01 0' },
     { id: 'gbackgammon', slug: 'backgammon', name: 'Backgammon', desc: 'Against the computer at four levels, or two players.', ready: 1, icon: 'M4 4l4 8-4 8M20 4l-4 8 4 8M10 6v12M14 6v12' },
-    { id: 'gdailyword', slug: 'daily-word', name: 'Daily word', desc: 'Guess the five-letter word in six tries.', ready: 1, icon: 'M4 6h4v4H4zM10 6h4v4h-4zM16 6h4v4h-4zM4 14h16' },
     { id: 'gcrossword', slug: 'crossword', name: 'Crossword', desc: 'Our own clues, three sizes.', ready: 1, icon: 'M4 4h16v16H4zM4 10h16M10 4v16' },
     { id: 'gspeedread', slug: 'speed-reading', name: 'Speed reading', desc: 'Words flash one at a time. Then three questions.', ready: 1, icon: 'M4 6h16M4 12h10M4 18h6' },
     { id: 'gcpuzzle', slug: 'daily-chess-puzzle', name: 'Daily chess puzzle', desc: 'Mate in two. A new puzzle every day.', ready: 1, icon: 'M8 21h8M9 17h6l-1-4h-4zM12 3v5M10 5h4' },

@@ -8,7 +8,7 @@ FOLDERS = ('blog/', 'news/', 'public-holidays/')
 PAGES = {'tools.html'} | {f'{d}/index.html' for d in '''privacy pdf image text qr calc convert life play
  day-night-map festival-calendar stopwatch
  aim-trainer backgammon bingo-caller brick-breaker checkers chess coin-flip connect-four crossword daily-chess-puzzle daily-merge
- daily-minesweeper daily-solitaire daily-word dash freecell hop ludo mahjong memory-game merge nonogram
+ daily-minesweeper daily-solitaire dash freecell hop ludo mahjong memory-game merge nonogram
  pong pyramid reaction-time reversi sliding-puzzle snake solitaire spider stack tripeaks word-search'''.split()}
 TAG = re.compile(r'<script src="[./]*assets/analytics\.js" defer></script>\n')
 def allowed(rel): return rel in PAGES or (rel.startswith(FOLDERS) and rel.endswith('index.html'))

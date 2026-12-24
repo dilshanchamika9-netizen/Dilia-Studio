@@ -32,6 +32,7 @@ async def main():
             return [...document.querySelectorAll('.lhp i')].filter(e=>1.05/(L(getComputedStyle(e).color.match(/[\\d.]+/g).map(Number).slice(0,3))+.05)<4.5).length}""")
         ck('Life hub: every Open label is readable on white (4.5:1)', low == 0, low); await ctx.close()
         news = (R / 'news/index.html').read_text(); ck('Pulse does not claim a person checks each story', 'checked by a person' not in news and 'A person does not read every story first' in news)
+        gone = [f.name for f in (R / 'daily-word', R / 'assets/word-game.js') if f.exists()]; ck('Daily word is removed (Wordle look, owner decision 24 Dec) and its address goes to Play', not gone and '/daily-word/ /play/ 301' in (R / '_redirects').read_text() and 'daily-word' not in (R / 'play/index.html').read_text(), gone)
         for u in ('world-clock', 'stack', 'crossword', 'todays-date-calendars', 'country-card', 'daily-path', 'daily-sudoku', 'minesweeper', 'chess', 'age-calculator', 'life', 'news'):
             for w, h in ((390, 844), (1440, 900)):
                 ctx = await br.new_context(viewport={'width': w, 'height': h}, is_mobile=w < 500, has_touch=w < 500, timezone_id='America/New_York', locale='en-US'); g = await ctx.new_page(); cd = await ctx.new_cdp_session(g)

@@ -90,7 +90,7 @@ fstep "Checkers and reversi: pages" python3 dev/tests/test-boards.py
 fstep "Ludo: rules and computer" node dev/tests/test-ludo.js
 fstep "Ludo: page" python3 dev/tests/test-ludo.py
 fstep "Backgammon: rules and computer" node dev/tests/test-backgammon.js
-fstep "Word and crossword engines" bash -c "node dev/tests/test-word.js && node dev/tests/test-crossword.js"
+fstep "Crossword engine" node dev/tests/test-crossword.js
 fstep "Chess puzzles verified" node dev/tests/test-chess-puzzles.js
 fstep "Holiday planner: engine" node dev/tests/test-holplan.js
 fstep "Holiday planner: page" python3 dev/tests/test-holplan.py

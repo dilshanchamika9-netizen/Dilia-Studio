@@ -282,7 +282,7 @@ def not_found():
 
 
 def run():
-    changed, maps, redirects = guide_links() + qa_blocks(), {}, [('/dilia-pdf-windows/', '/free-pdf-editor-for-windows/')]
+    changed, maps, redirects = guide_links() + qa_blocks(), {}, [('/dilia-pdf-windows/', '/free-pdf-editor-for-windows/'), ('/daily-word/', '/play/')]
     for f, rel in pages():
         s = f.read_text(); url = url_of(rel)
         if is_redirect(s):
