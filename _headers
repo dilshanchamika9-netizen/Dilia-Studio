@@ -8,6 +8,10 @@
   X-Content-Type-Options: nosniff
   Cross-Origin-Opener-Policy: same-origin
 # Cloudflare Web Analytics: the two hosts above are used only by the pages in dev/analytics.py; every other page blocks them in its own meta policy.
+# The microphone is open on ONE page only: the microphone test (owner, 25 Dec 2026). "!" removes the site-wide line first, so only this one counts here.
+/microphone-test/*
+  ! Permissions-Policy
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=(), payment=(), usb=(), interest-cohort=()
 # Code under these folders gets the strict policy as well (Cloudflare joins both headers, so the stricter one applies).
 /assets/*
   Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' data: blob:; manifest-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'; object-src 'none'

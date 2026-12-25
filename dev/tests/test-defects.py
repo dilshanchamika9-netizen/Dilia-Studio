@@ -23,7 +23,8 @@ ok(re.search(r'<h1[ >]', R('news/index.html')) is not None, 'D7: Pulse hub has n
 # D13: every story has its own picture (scene drawings are not shared)
 seen = {}
 for f in sorted((ROOT / 'news').glob('*/index.html')):
-    m = re.search(r'<svg class="pgfx".*?</svg>', f.read_text(), re.S)
+    fig = re.search(r'<figure class="pfig">.*?</figure>', f.read_text(), re.S)          # the story's own picture; image stories (<img>) have no drawn scene to compare
+    m = re.search(r'<svg class="pgfx".*?</svg>', fig.group(0), re.S) if fig else None
     if not m: continue
     key = re.sub(r'\b(id|aria-label)="[^"]*"|url\(#[^)]*\)', '', m.group(0))
     ok(key not in seen, f'D13: {f.parent.name} reuses the picture of {seen.get(key)}'); seen.setdefault(key, f.parent.name)
@@ -59,7 +60,7 @@ with sync_playwright() as p:
     vis = pg.evaluate("[...document.querySelectorAll('input[type=text],input[type=search]')].filter(i=>i.offsetParent).length")
     ok(vis == 1, f'D1: Home shows {vis} search boxes')
     ok(pg.evaluate("(()=>{const b=document.querySelector('header .sbtn');return b.classList.contains('only') && b.querySelector('.sl').offsetWidth===0})()"), 'D1: Home header search is not icon-only')
-    ok(pg.inner_text('h1').startswith('Every PDF tool.'), 'D2: Home headline is not the PDF-first one (owner 5 Dec 2026)')
+    ok(pg.inner_text('h1') == 'Paper in.\nPDF out.' and pg.inner_text('#h-pdf').startswith('Every PDF tool.'), 'D2: Home opens with Dilia Scan, the PDF workspace comes second (owner 25 Dec 2026)')
     ok(pg.locator('.planet').count() == 0 and 'Point at a planet' not in pg.content(), 'D3: planets still on Home')
     ok(pg.locator('.ed-demo').is_visible(), 'D2: live demo missing at 1440')
     dt = pg.inner_text('#t-date'); ok('AH' not in dt and 'Jumada' not in dt and 'Day ' not in dt, f'D5: date line for an en-US visitor: {dt}')
@@ -83,11 +84,11 @@ with sync_playwright() as p:
     ok(pg.locator('#hint, .hint, .side p').filter(has_text='to start').count() >= 1, 'D10: no reason next to the disabled button')
     # D11, D12 Play
     pg.goto(B + 'play/', wait_until='load'); pg.wait_for_timeout(400)
-    tops = pg.evaluate("[...document.querySelectorAll('.dailies.rail > .daily')].map(e=>Math.round(e.getBoundingClientRect().top))")
-    ok(len(tops) == 5 and len(set(tops)) == 1, f'D11: Today cards not in one row: {tops}')
+    tops = pg.evaluate("[...document.querySelectorAll('.hbdays > .hbday')].map(e=>Math.round(e.getBoundingClientRect().top))")
+    ok(len(tops) == 6 and len(set(tops)) == 1, f'D11: Today cards not in one row: {tops}')
     ok(pg.evaluate("[...document.querySelectorAll('#s-sudoku .chip')].map(e=>e.getBoundingClientRect().top).every((t,i,a)=>Math.abs(t-a[0])<2)"), 'D11: sudoku chips stacked')
-    arts = pg.evaluate("[...document.querySelectorAll('.daily .art')].map(a=>{const s=getComputedStyle(a);return [a.getBoundingClientRect().width,s.backgroundColor]})")
-    ok(len(arts) > 40 and len({a[0] for a in arts}) == 1 and all(a[1] not in ('rgba(0, 0, 0, 0)', 'transparent') for a in arts), 'D12: game pictures not in one frame system')
+    arts = pg.evaluate("[...document.querySelectorAll('.hbgame canvas')].map(a=>{const s=getComputedStyle(a);return [Math.round(a.getBoundingClientRect().width),getComputedStyle(a.parentNode).backgroundColor]})")
+    ok(len(arts) == 30 and len({a[0] for a in arts}) == 1 and all(a[1] not in ('rgba(0, 0, 0, 0)', 'transparent') for a in arts), 'D12: game pictures not in one frame system')
     # D18 404
     r = pg.goto(B + 'Dilia-Studio/this/does/not/exist/', wait_until='load'); pg.wait_for_timeout(300)
     ok(r.status == 404 and 'This page moved or never existed.' in pg.inner_text('h1'), 'D18: no custom 404 page')
@@ -103,7 +104,7 @@ with sync_playwright() as p:
     import re as _re
     R = pathlib.Path(__file__).resolve().parents[2]
     ok('rel="canonical" href="https://getdilia.com/merge-pdf/"' in (R / 'merge-pdf' / 'index.html').read_text(), 'domain: canonical not on getdilia.com')
-    ok(all(f'sitemap-{x}.xml' in (R / 'sitemap.xml').read_text() for x in ('tools', 'life', 'play', 'pulse', 'guides', 'main')), 'sitemap index misses an area (lockup not recognised)')
+    ok(all(f'sitemap-{x}.xml' in (R / 'sitemap.xml').read_text() for x in ('tools', 'life', 'play', 'pulse', 'check', 'guides', 'main')), 'sitemap index misses an area (lockup not recognised)')
     ok('"name":"PDF"' in (R / 'merge-pdf' / 'index.html').read_text(), 'breadcrumb: PDF hub missing on a tool page')
     ok(not any('github.io' in (R / f).read_text() for f in ('index.html', 'robots.txt', 'sitemap.xml', 'sitemap-tools.xml', 'tools.html')), 'old GitHub address still in site files')
     ok((R / '_redirects').read_text().count('getdilia.com') >= 2 and 'https://www.getdilia.com/*' in (R / '_redirects').read_text(), 'www redirect missing')

@@ -7,7 +7,7 @@ Site files: robots.txt, sitemap.xml (index) + sitemap-<area>.xml, _redirects (30
 the site moves to Cloudflare in Phase 2, GitHub Pages ignores it).
 
 SITE_URL is https://getdilia.com/ (domain live since 28 Nov 2026; the old GitHub address only redirects to it)."""
-import html, json, pathlib, re
+import html, json, os, pathlib, re
 
 GUIDES_UPDATED = '2026-12-10'   # change only when the guides' content is actually reviewed or edited
 SITE_URL = 'https://getdilia.com/'
@@ -22,13 +22,15 @@ LINES = {
     'Text': ('Tools', 'tools.html', 'Text', 'text/', 'tools', 'tools'), 'QR': ('Tools', 'tools.html', 'QR codes', 'qr/', 'tools', 'tools'),
     'Calc': ('Tools', 'tools.html', 'Calculators', 'calc/', 'tools', 'tools'),
     'Convert': ('Tools', 'tools.html', 'Converters', 'convert/', 'tools', 'tools'),
+    'Scan': ('Tools', 'tools.html', 'PDF', 'pdf/', 'tools', 'tools'),
     'Life': ('Life', 'life/', None, None, 'life', 'life'), 'Play': ('Play', 'play/', None, None, 'play', 'play'),
+    'Check': ('Check', 'check/', None, None, 'check', 'check'),
     'Pulse': ('Pulse', 'news/', None, None, 'pulse', 'pulse'), 'Guides': ('Guides', 'blog/', None, None, 'guides', 'guides'),
 }
 # Cloudflare Pages serves tools.html at /tools and redirects /tools.html there, so the public address is /tools
 PUBLIC = {'tools.html': 'tools'}
 pub = lambda u: PUBLIC.get(u, u)
-HUBS = {'tools.html', 'pdf/', 'image/', 'text/', 'qr/', 'calc/', 'convert/', 'life/', 'play/', 'news/', 'blog/'}
+HUBS = {'tools.html', 'pdf/', 'image/', 'text/', 'qr/', 'calc/', 'convert/', 'life/', 'play/', 'news/', 'blog/', 'check/'}
 E = lambda s: html.escape(s, quote=True)
 U = lambda s: html.unescape(re.sub(r'<[^>]+>', '', s)).strip()
 
@@ -58,6 +60,73 @@ def guide_links():
         s = f.read_text(); t = GUIDE.sub('', s)
         blk = f'{GUIDE_START}<p class="guidelink" style="text-align:center;margin:18px auto;font-size:15px">Need help? Read the guide: <a href="../blog/{p["slug"]}/">{E(p["title"])}</a></p>{GUIDE_END}\n'
         if '</main>' in t: t = t.replace('</main>', blk + '</main>', 1)
+        if t != s: f.write_text(t); n += 1
+    return n
+
+
+# ---- Questions block (traffic plan move 1, 19 Dec 2026): short questions people type, a direct answer, one checkable privacy answer.
+# Answers come from the page's own guide FAQ (already reviewed) or from sentences the page itself already states; nothing new is claimed.
+QA_START, QA_END = '<!-- qa -->', '<!-- /qa -->'
+QA_RE = re.compile(re.escape(QA_START) + r'.*?' + re.escape(QA_END) + r'\n?', re.S)
+PRIV_LINK = '<a href="../how-privacy-works/">How privacy works</a>'
+QA_FILE = [("Is my file uploaded to a server?", "No. The file is opened and processed inside your browser, and Dilia does not upload its contents or its name. You can check it yourself: open your browser's developer tools (F12), choose the Network tab, run the tool, and you will see only plain downloads of this site's own files. Details and the automated test: " + PRIV_LINK + "."),
+           ("Does it work without an internet connection?", "Once the page has finished loading, yes. Turn off your connection and the tool still works. The first visit needs the internet to load the page."),
+           ("Is it free, and do I need an account?", "It is free and needs no account or sign-up.")]
+QA_FREE = ("Is it free, and do I need an account?", "It is free and needs no account or sign-up.")
+QA_STD = {
+    'file': QA_FILE,
+    'qr': [("Is anything I type uploaded?", "No. The code is made in this tab. Nothing is uploaded or stored."), QA_FREE],
+    'text': [("Is the text I paste uploaded?", "No. Your text stays in this tab. Nothing is uploaded or stored."), QA_FREE],
+    'data': [("Is what I enter uploaded?", "No. Nothing you enter is uploaded."), QA_FREE],
+    'life': [("Is anything I type sent anywhere?", "No. Everything is worked out in your browser. Nothing you type is sent anywhere."), QA_FREE],
+    'play': [("Is anything I enter uploaded?", "No. Nothing you enter is uploaded."), QA_FREE],
+}
+# page -> (kind, own questions or None to use the page's guide FAQ, max guide questions)
+QA_PAGES = {
+    'compress-pdf': 'file', 'rotate-pdf': 'file', 'merge-pdf': 'file', 'edit-pdf': 'file', 'split-pdf': 'file', 'pdf-to-word': 'file',
+    'protect-pdf': 'file', 'unlock-pdf': 'file', 'sign-pdf': 'file', 'jpg-to-pdf': 'file', 'compress-image': 'file',
+    'qr-code-generator': 'qr', 'wifi-qr-code-generator': 'qr', 'case-converter': 'text',
+    'quiz-maker': 'play', 'crossword': 'play', 'working-days-calculator': 'life', 'date-difference-calculator': 'life',
+    'invoice-generator': 'data', 'resume-builder': 'data',
+}
+QA_OWN = {
+    'date-difference-calculator': [("Is the first day counted?", "The result counts the days after the first date up to and including the second, so 1 January to 2 January is one day."),
+                                   ("What if the first date is later than the second?", "The dates are swapped."),
+                                   ("How are months counted?", "Months are counted on the calendar, so 31 January to 28 February is 28 days.")],
+    'invoice-generator': [("Can I save the invoice as a PDF?", "Yes. Print it and choose to save as PDF, or print it on paper."),
+                          ("Can I make a quote or a receipt, not only an invoice?", "Yes. The page makes an invoice, a quote or a receipt, using the tax rules of your country.")],
+    'resume-builder': [("Can I save the resume as a PDF?", "Yes. Print it and choose to save as PDF, or print it on paper."),
+                       ("Can I add my photo and choose my colours?", "Yes. There are 6 templates, and you can add your photo and pick your colours.")],
+}
+QA_MAX = 5
+
+
+def qa_blocks():
+    ns = {}; exec((ROOT / 'dev' / 'blog-posts.py').read_text(), ns)
+    faq_by = {}
+    for p in ns['POSTS']:
+        if p.get('tool') and p.get('faq') and p['tool'] not in faq_by: faq_by[p['tool']] = p['faq']
+    n = 0
+    for slug, kind in QA_PAGES.items():
+        f = ROOT / slug / 'index.html'
+        if not f.exists(): continue
+        s = f.read_text(); t = QA_RE.sub('', s)
+        ws = 'rwsabout' in t   # PDF workspace pages: the screen is the app; the block goes inside the hidden about section (crawlable text, no FAQPage markup)
+        own = QA_OWN.get(slug) or [tuple(x) for x in faq_by.get(slug, [])][:QA_MAX]
+        std = QA_STD[kind]
+        if any('uploaded' in q for q, _ in std): own = [(q, a) for q, a in own if 'uploaded' not in q]   # the standard answer is the fuller one
+        items = own + std
+        seen, rows = set(), []
+        for q, a in items:
+            if q in seen: continue
+            seen.add(q); rows.append(f'<details><summary>{E(q)}</summary><p>{a if "<a " in a else E(a)}</p></details>')
+        blk = QA_START + '<section class="qa wrap" aria-label="Questions"><h2>Questions people ask</h2>' + ''.join(rows) + '</section>' + QA_END + '\n'
+        if ws:
+            j = t.find('</section>', t.find('rwsabout'))
+            t = t[:j] + blk.replace('<section class="qa wrap"', '<div class="qa"').replace('</section>' + QA_END, '</div>' + QA_END) + t[j:]
+        else:
+            i = t.find(GUIDE_START)
+            t = t[:i] + blk + t[i:] if i >= 0 else t.replace('</main>', blk + '</main>', 1)
         if t != s: f.write_text(t); n += 1
     return n
 
@@ -103,7 +172,9 @@ def short_desc(d):
 
 
 def faq(s):
+    if 'rwsabout' in s: return None   # hidden on screen: no FAQ markup
     main = s.split('<main', 1)[-1].split('</main>', 1)[0]
+    if QA_START in main: main = main.split(QA_START, 1)[1].split(QA_END, 1)[0]
     qa = re.findall(r'<details[^>]*>\s*<summary>(.*?)</summary>\s*(.*?)</details>', main, re.S)
     qa = [(U(q), U(a)) for q, a in qa if U(q) and U(a)]
     if len(qa) < 2: return None
@@ -133,6 +204,9 @@ def build(s, url):
     line = area_of(s, url)
     L = LINES.get(line)
     image = SITE_URL + 'assets/share/' + (L[5] if L else 'home') + '.jpg'
+    if os.path.exists(os.path.join(ROOT, 'assets', 'share', url.strip('/') + '.jpg')) and url.count('/') == 1: image = SITE_URL + 'assets/share/' + url.strip('/') + '.jpg'   # a feature with its own share picture
+    _m = re.match(r'news/([a-z0-9-]+)/$', url)                       # Pulse story with its own AI illustration: share it as the link preview
+    if _m and os.path.exists(os.path.join(ROOT, 'news', 'img', _m.group(1) + '.jpg')): image = SITE_URL + 'news/img/' + _m.group(1) + '.jpg'
     name = h1_text(s) or title.split(' | ')[0].split(' - ')[0]
     graph = []
     if url == '':
@@ -176,6 +250,7 @@ def build(s, url):
     ogtype = 'article' if line in ('Pulse', 'Guides') and url not in HUBS else 'website'
     block = '\n'.join([START,
         f'<link rel="canonical" href="{E(SITE_URL + pub(url))}">',
+        '<meta name="robots" content="max-image-preview:large">',   # lets Google show the large 1200x630 picture (needed for Discover)
         f'<meta property="og:type" content="{ogtype}">', '<meta property="og:site_name" content="Dilia">',
         f'<meta property="og:title" content="{E(title)}">', f'<meta property="og:description" content="{E(desc)}">',
         f'<meta property="og:url" content="{E(SITE_URL + pub(url))}">', f'<meta property="og:image" content="{E(image)}">',
@@ -209,8 +284,25 @@ def not_found():
     return s
 
 
+# Last-changed dates for the sitemaps. A page's date moves only when the words inside <main> change (menus, styles and scripts do not
+# count), so the dates stay true. dev/lastmod.json keeps {address: [fingerprint, date]}; a page without a date has not changed since
+# this began (24 Dec 2026) and gets no date. Pulse uses the story dates; Home is left out because it shows the latest story.
+LASTMOD = ROOT / 'dev' / 'lastmod.json'
+def words_mark(s):
+    import hashlib
+    m = re.search(r'<main\b.*?</main>', s, re.S); t = re.sub(r'<(script|style|svg)\b.*?</\1>', ' ', m.group(0) if m else s, flags=re.S)
+    return int(hashlib.sha1(' '.join(re.sub(r'<[^>]+>', ' ', t).split()).encode()).hexdigest()[:12], 16)   # a plain number: as text the secret scan takes it for a password
+def story_date(s):
+    m = re.search(r'<time datetime="(\d{4}-\d{2}-\d{2})"', s); return m.group(1) if m else ''
+
+
 def run():
-    changed, maps, redirects = guide_links(), {}, [('/dilia-pdf-windows/', '/free-pdf-editor-for-windows/')]
+    import datetime
+    try: seen = json.loads(LASTMOD.read_text())
+    except FileNotFoundError: seen = {}
+    now, dates, stories = {}, {}, {}
+    last = os.environ.get('DILIA_LAST_PASS') == '1'   # set by make-news.py, the last script. Before that pages are half built, so no date moves
+    changed, maps, redirects = guide_links() + qa_blocks(), {}, [('/dilia-pdf-windows/', '/free-pdf-editor-for-windows/'), ('/daily-word/', '/play/')]
     for f, rel in pages():
         s = f.read_text(); url = url_of(rel)
         if is_redirect(s):
@@ -235,10 +327,25 @@ def run():
         t = re.sub(r'(<meta name="description" content="[^"]*">\n?)', lambda m: m.group(1).rstrip('\n') + '\n' + block, t, count=1)
         if t != s: f.write_text(t); changed += 1
         maps.setdefault(smap, []).append(url)
+        if smap == 'pulse':
+            d = story_date(t) if url != 'news/' else ''
+            if d: dates[url] = d; h = re.search(r'<h1[^>]*>(.*?)</h1>', t, re.S); stories[url] = (d, re.sub(r'<[^>]+>', '', h.group(1)).strip() if h else title)
+        elif url:
+            k = words_mark(t); old = seen.get(url); now[url] = old if old and (old[0] == k or not last) else [k, str(datetime.date.today())]
+            if now[url][1]: dates[url] = now[url][1]
+    if stories: dates['news/'] = max(d for d, _ in stories.values())
+    js = '{\n' + ',\n'.join(f'{json.dumps(u)}: {json.dumps(now[u])}' for u in sorted(now)) + '\n}\n'
+    if last and (not LASTMOD.exists() or LASTMOD.read_text() != js): LASTMOD.write_text(js); changed += 1
+    # Google News tags: only stories from the newest two days, as Google asks. Counted from the newest story, not the clock, so a rebuild gives the same file.
+    fresh = {u for u, (d, _) in stories.items() if (datetime.date.fromisoformat(dates['news/']) - datetime.date.fromisoformat(d)).days <= 1}
+    def entry(u):
+        x = f'<url><loc>{E(SITE_URL + pub(u))}</loc>' + (f'<lastmod>{dates[u]}</lastmod>' if dates.get(u) else '')
+        if u in fresh: x += f'<news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>{stories[u][0]}</news:publication_date><news:title>{stories[u][1]}</news:title></news:news>'
+        return x + '</url>\n'
     files = {}
     for name, urls in sorted(maps.items()):
-        body = ''.join(f'<url><loc>{E(SITE_URL + pub(u))}</loc></url>\n' for u in sorted(urls))
-        files[f'sitemap-{name}.xml'] = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}</urlset>\n'
+        body, ns = ''.join(entry(u) for u in sorted(urls)), ' xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"' if name == 'pulse' else ''
+        files[f'sitemap-{name}.xml'] = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"{ns}>\n{body}</urlset>\n'
     files['sitemap.xml'] = ('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                             + ''.join(f'<sitemap><loc>{SITE_URL}sitemap-{n}.xml</loc></sitemap>\n' for n in sorted(maps)) + '</sitemapindex>\n')
     files['robots.txt'] = 'User-agent: *\nAllow: /\nDisallow: /dev/\n\nSitemap: ' + SITE_URL + 'sitemap.xml\n'

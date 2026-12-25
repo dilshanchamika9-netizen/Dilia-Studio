@@ -9,6 +9,7 @@
 <meta name="description" content="Draw one line through every square and pass the numbers in order. A new puzzle every day, the same for everyone. Free, no ads, no sign-up.">
 <!-- seo -->
 <link rel="canonical" href="https://getdilia.com/daily-path/">
+<meta name="robots" content="max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dilia">
 <meta property="og:title" content="Daily Path Puzzle - Free, New Every Day | Dilia Play">
@@ -41,9 +42,11 @@
     <a class="brand" href="../"><svg><use href="#mark"/></svg><span class="wm"><span class="w">Dilia</span> <span class="l">Play</span></span></a>
     <nav class="links" aria-label="Main">
       <button type="button" class="mbtn" data-menu aria-expanded="false" aria-controls="mega"><i class="adot t"></i>Tools<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <a class="opt area-s" href="../scan-to-pdf/"><i class="adot s"></i>Scan</a>
       <a class="opt area-l" href="../life/"><i class="adot l"></i>Life</a>
       <a class="opt area-p" href="../play/" aria-current="page"><i class="adot p"></i>Play</a>
       <a class="opt area-r" href="../news/"><i class="adot r"></i>Pulse</a>
+      <a class="opt area-c" href="../check/"><i class="adot c"></i>Check</a>
     </nav>
     <button type="button" class="sbtn" data-palette aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="sl">Search tools</span><span class="k" data-mod aria-hidden="true">Ctrl</span><span class="k" aria-hidden="true">K</span></button>
   </div>
@@ -58,13 +61,14 @@
   </div>
   <div>
     <p class="crumbp"><a href="../">Dilia</a> › <a href="../play/">Play</a> › <b>Daily path</b></p>
-    <div class="ghead"><div><h1>Daily path</h1><p class="sub"><span id="psize"></span> · same board for everyone on this date</p></div>
+    <div class="ghead"><div><h1>Daily path</h1><p class="sub"><span id="psize"></span> · <span id="psub2">same board for everyone on this date</span></p></div>
       <div class="meter"><div><small>TIME</small><b id="ptime">0:00</b></div><div><small>FILLED</small><b id="pfill">0</b></div></div></div>
+    <div id="race" hidden></div>
     <div class="gbox"><div class="board" id="board" tabindex="0" role="application" aria-label="Path board. Start on 1, then use the arrow keys or drag."></div></div>
     <p class="msg" id="msg" role="status" aria-live="polite"></p>
     <div class="gbtns"><button type="button" class="pbtn" id="undo">Undo</button><button type="button" class="pbtn" id="reset">Clear</button></div>
     <div class="done" id="done"><p class="eyeb">Solved</p><div class="t" id="dtime"></div><p id="dline"></p>
-      <div class="gbtns"><button type="button" class="pbtn go" id="share">Share result</button><button type="button" class="pbtn" id="saveimg">Save image</button><a class="pbtn" href="../path-puzzle/">More paths</a><a class="pbtn" href="../daily-sudoku/">Daily sudoku</a></div></div>
+      <div class="gbtns"><button type="button" class="pbtn go" id="chal" hidden>Challenge a friend</button><button type="button" class="pbtn" id="share">Share result</button><button type="button" class="pbtn" id="saveimg">Save image</button><a class="pbtn" href="../path-puzzle/">More paths</a><a class="pbtn" href="../daily-sudoku/">Daily sudoku</a></div></div>
   </div>
   <div class="gside">
     <div class="gcard"><p class="eyeb">How to play</p><ul class="small"><li>Start on 1. Drag through the squares, or use the arrow keys.</li><li>Go through every square once.</li><li>Pass the numbers in order and finish on the last one.</li><li>Drag back, or press Undo, to fix a step.</li></ul></div>
@@ -75,11 +79,13 @@
   <h2>About the daily path</h2>
   <p>A new board arrives every day at midnight where you are. Everyone in the world gets the same board on the same date, so you can compare times with friends. Boards grow through the week: 5 × 5 on Monday and Tuesday, 6 × 6 midweek and 7 × 7 at the weekend.</p>
   <p>Every board has exactly one answer. Your line, time and streak are kept in this browser only. Nothing you enter is uploaded.</p>
+  <h3>Race a friend</h3>
+  <p>When you finish, press Challenge a friend. The link plays the same board against a ghost of your run: a bar that fills at the speed you filled the squares. It never shows which squares. <a href="../ghost-race/">How Ghost Race works</a>.</p>
 </section>
 </div>
 </main>
 
-<footer class="sfoot"><div class="wrap"><div class="cols"><div><a class="brand" href="../"><svg><use href="#mark"/></svg><span class="wm"><span class="w">Dilia</span></span></a><p>Everyday tools that work on your device. Free, no sign-up.</p></div><div><h2>PDF</h2><ul><li><a href="../merge-pdf/">Merge PDF</a></li><li><a href="../compress-pdf/">Compress PDF</a></li><li><a href="../split-pdf/">Split PDF</a></li><li><a href="../sign-pdf/">Sign PDF</a></li><li><a href="../pdf-to-jpg/">PDF to JPG</a></li><li><a href="../pdf/">All PDF tools</a></li></ul></div><div><h2>Image</h2><ul><li><a href="../compress-image/">Compress image</a></li><li><a href="../resize-image/">Resize image</a></li><li><a href="../heic-to-jpg/">HEIC to JPG</a></li><li><a href="../crop-image/">Crop image</a></li><li><a href="../image/">All image tools</a></li></ul></div><div><h2>Life</h2><ul><li><a href="../public-holidays/">Public holidays</a></li><li><a href="../world-clock/">World clock</a></li><li><a href="../holiday-planner/">Holiday planner</a></li><li><a href="../trip-planner/">Trip planner</a></li><li><a href="../life/">All of Life</a></li></ul></div><div><h2>Play</h2><ul><li><a href="../daily-path/">Daily path</a></li><li><a href="../daily-sudoku/">Daily sudoku</a></li><li><a href="../solitaire/">Solitaire</a></li><li><a href="../chess/">Chess</a></li><li><a href="../play/">All games</a></li></ul></div><div><h2>Dilia</h2><ul><li><a href="../tools.html">All tools</a></li><li><a href="../news/">Pulse</a></li><li><a href="../blog/">Guides</a></li><li><a href="../changelog/">What's new</a></li><li><a href="../dilia-pdf/">Dilia PDF</a></li><li><a href="../free-pdf-editor/">Free PDF editor</a></li><li><a href="../free-pdf-editor-for-windows/">Windows app</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../privacy/">Privacy</a></li><li><a href="../terms/">Terms</a></li><li><a href="../your-data/">Your data</a></li><li><a href="../accessibility/">Accessibility</a></li><li><a href="../contact/">Contact</a></li></ul></div></div><div class="bot"><span>&copy; <span data-year></span> Dilia</span><span>Your files are processed in your browser.</span></div></div></footer>
+<footer class="sfoot"><div class="wrap"><div class="cols"><div><a class="brand" href="../"><svg><use href="#mark"/></svg><span class="wm"><span class="w">Dilia</span></span></a><p>Everyday tools that work on your device. Free, no sign-up.</p></div><div><h2>PDF</h2><ul><li><a href="../merge-pdf/">Merge PDF</a></li><li><a href="../compress-pdf/">Compress PDF</a></li><li><a href="../split-pdf/">Split PDF</a></li><li><a href="../sign-pdf/">Sign PDF</a></li><li><a href="../pdf-to-jpg/">PDF to JPG</a></li><li><a href="../pdf/">All PDF tools</a></li></ul></div><div><h2>Image</h2><ul><li><a href="../compress-image/">Compress image</a></li><li><a href="../resize-image/">Resize image</a></li><li><a href="../heic-to-jpg/">HEIC to JPG</a></li><li><a href="../crop-image/">Crop image</a></li><li><a href="../image/">All image tools</a></li></ul></div><div><h2>Life</h2><ul><li><a href="../public-holidays/">Public holidays</a></li><li><a href="../world-clock/">World clock</a></li><li><a href="../holiday-planner/">Holiday planner</a></li><li><a href="../trip-planner/">Trip planner</a></li><li><a href="../life/">All of Life</a></li></ul></div><div><h2>Play</h2><ul><li><a href="../daily-path/">Daily path</a></li><li><a href="../daily-sudoku/">Daily sudoku</a></li><li><a href="../solitaire/">Solitaire</a></li><li><a href="../chess/">Chess</a></li><li><a href="../play/">All games</a></li></ul></div><div><h2>Dilia</h2><ul><li><a href="../tools.html">All tools</a></li><li><a href="../news/">Pulse</a></li><li><a href="../scan-to-pdf/">Document scanner</a></li><li><a href="../check/">Device check</a></li><li><a href="../blog/">Guides</a></li><li><a href="../changelog/">What's new</a></li><li><a href="../dilia-pdf/">Dilia PDF</a></li><li><a href="../free-pdf-editor/">Free PDF editor</a></li><li><a href="../free-pdf-editor-for-windows/">Windows app</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../privacy/">Privacy</a></li><li><a href="../terms/">Terms</a></li><li><a href="../your-data/">Your data</a></li><li><a href="../accessibility/">Accessibility</a></li><li><a href="../contact/">Contact</a></li></ul></div></div><div class="bot"><span>&copy; <span data-year></span> Dilia</span><span>Your files are processed in your browser.</span></div></div></footer>
 
 <script src="../assets/tools.js"></script>
 <script src="../assets/palette.js"></script>
@@ -88,6 +94,6 @@
 <script src="../assets/celebrate.js"></script>
 <script src="../assets/playgen.js"></script>
 <script src="../assets/playkit.js"></script>
-<script src="../assets/daily-path.js"></script>
+<script src="../assets/ghost.js"></script><script src="../assets/daily-path.js"></script>
 </body>
 </html>

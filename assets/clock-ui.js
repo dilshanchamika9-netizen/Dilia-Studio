@@ -3,9 +3,9 @@
   const CM = CalcMath, K = LifeKit, $ = id => document.getElementById(id), esc = K.esc, C = DiliaCities, MODE = document.querySelector('[data-lc]').dataset.lc;
   const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], pad = n => String(n).padStart(2, '0');
   const byName = n => C.find(c => c[0].toLowerCase() === String(n).toLowerCase());
-  let myZone = 'Asia/Dubai'; try { const z = Intl.DateTimeFormat().resolvedOptions().timeZone; if (z && z !== 'UTC') myZone = z; } catch (e) {}
+  const myZone = K.zone();
   const home = C.find(c => c[1] === myZone);
-  let cities = ['Dubai', 'Colombo', 'London', 'New York', 'Tokyo'];
+  let cities = ['New York', 'London', 'Tokyo', 'Sydney'];
   try { const s = JSON.parse(localStorage.getItem('dilia-clock-cities') || 'null'); if (Array.isArray(s) && s.length) cities = s.filter(byName); } catch (e) {}
   const fromHash = new URLSearchParams(location.hash.slice(1)).get('c'); if (fromHash) { const l = fromHash.split('|').filter(byName); if (l.length) cities = l; }
   if (home && !cities.includes(home[0]) && !fromHash) cities.unshift(home[0]);

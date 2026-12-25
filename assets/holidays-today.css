@@ -1,0 +1,7 @@
+.htnav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 14px}.htnav button,.htnav input{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid #8e97ad;background:#fff;color:#0b1220;font:650 15.5px/1 var(--font);cursor:pointer}.htnav button:disabled{opacity:.4;cursor:default}
+:root[data-theme=dark] .htnav button,:root[data-theme=dark] .htnav input{background:#1c2740;color:#fff;color-scheme:dark}.htnav [hidden]{display:none}
+.htnav :focus-visible,.htweek button:focus-visible{outline:3px solid #7a5cff;outline-offset:2px}
+#htlist:empty{min-height:100vh}.htg .hylinks{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}.htg .hylinks a{display:block;height:100%;border-radius:12px;box-sizing:border-box}.htg{margin-top:26px}.htg h2{margin:0 0 2px}
+.htweek button{padding:6px 0;min-height:32px;border:0;background:none;color:inherit;font:700 15.5px/1.3 var(--font);text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* stand-in fonts with Archivo's widths, so nothing moves when Archivo arrives late */
+.htd{--font:"Archivo","ArchivoText",system-ui,sans-serif;font-family:var(--font)}.htd h1,.htd h2,.htd .lhero .n{font-family:"Archivo","ArchivoText",system-ui,sans-serif}

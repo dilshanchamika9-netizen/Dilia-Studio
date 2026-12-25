@@ -23,6 +23,7 @@ for (const P of PAGES) {
     rows = [...by.values()].map(r => ({ name: r.act === undefined && r.obs === n - 1 ? r.name + ' ' + (y + 1) : r.name, off: r.obs ?? r.act, act: r.act, moved: r.obs !== undefined }));
   } else rows = data[y].map(([md, name]) => ({ name: name.replace(/; /g, ', '), off: idx(md), moved: false }));
   rows.sort((a, b) => a.off - b.off);
+  const count = H.countHolidays(data[y]);
   const weekendDay = i => WKND.includes(A.wd[i]), work = rows.filter(r => !weekendDay(r.off)), onWknd = rows.filter(r => weekendDay(r.off));
   const runs = []; for (let i = 0, s = -1; i <= off.length; i++) { const f = i < off.length && off[i] !== 0; if (f && s < 0) s = i; if (!f && s >= 0) { if (s < n && i - s >= 3) { const hs = work.filter(r => r.off >= s && r.off < i); if (hs.length) runs.push({ a: s, b: i - 1, len: i - s, names: hs.map(r => r.name) }); } s = -1; } }
   // leave ideas: every "1 day off, 4 days" window, then up to 4 long breaks (9+ days for 4 leave days or fewer). Each must include a listed holiday.
@@ -35,7 +36,7 @@ for (const P of PAGES) {
   const first = rows[0], wkMoved = rows.filter(r => r.moved), list = a => a.map(r => r.name).join(', ');
   const kind = P.merge ? 'US federal' : 'public', where = P.merge ? '' : ` in ${P.the}`;
   const faq = [
-    [`How many ${kind} holidays are there${where} in ${y}?`, P.merge ? `${rows.length} days off fall in ${y} for a Monday to Friday schedule, including New Year's Day ${y + 1}, which is observed on 31 December ${y}.` : `This list has ${rows.length} holidays. ${work.length} fall on a Monday to Friday and ${onWknd.length} on a Saturday or Sunday.`],
+    [`How many ${kind} holidays are there${where} in ${y}?`, P.merge ? `${rows.length} days off fall in ${y} for a Monday to Friday schedule, including New Year's Day ${y + 1}, which is observed on 31 December ${y}.` : `This list has ${count} holidays${rows.length > count ? ` and ${rows.length - count} replacement days off` : ''}. ${work.length} of the dates fall on a Monday to Friday and ${onWknd.length} on a Saturday or Sunday.`],
     [`What is the first holiday of ${y}?`, `${first.name}, ${long(first.off)}.`],
     [`How many long weekends are there in ${y}?`, `${runs.length} breaks of three or more days need no leave: ${runs.map(r => short(r.a) + ' to ' + short(r.b)).join('; ')}.`],
     [`What happens when a holiday falls on a weekend?`, P.merge ? `For federal employees on a Monday to Friday schedule, a Saturday holiday is usually observed on the Friday before and a Sunday holiday on the Monday after. In ${y} this moves ${list(wkMoved)}.` : (onWknd.length ? `In ${y} these fall on a Saturday or Sunday: ${list(onWknd)}. ` : '') + P.weekend]];
@@ -48,7 +49,7 @@ for (const P of PAGES) {
 <link rel="stylesheet" href="../../../assets/dark.css"><link rel="stylesheet" href="../../../assets/holiday-year.css">
 <section class="lx hy"><div class="wrap">
 <p class="crumbp"><a href="../../../">Dilia</a> › <a href="../../../life/">Life</a> › <a href="../../">Public holidays</a> › <b>${esc(P.name)} ${y}</b></p>
-<h1>${h1}</h1><p class="lsub">${P.merge ? rows.length + ' days off' : rows.length + ' holidays, ' + work.length + ' on weekdays'}, ${runs.length} long weekends without using any leave.</p>
+<h1>${h1}</h1><p class="lsub">${P.merge ? rows.length + ' days off' : count + ' holidays, ' + work.length + ' days off on weekdays'}, ${runs.length} long weekends without using any leave.</p>
 <div class="lhero" aria-live="polite"><div class="k" id="hyk">FIRST HOLIDAY OF ${y}</div><div class="n" id="hyn">${esc(first.name)}</div><div class="d" id="hyd">${long(first.off)}</div><div class="lcd" id="hycd"></div></div>
 <h2>All holidays in ${y}</h2><p class="lnote">${P.scope}</p>
 <div class="lglass hyt"><table><thead><tr><th scope="col">${P.merge ? 'Day off' : 'Date'}</th><th scope="col">Holiday</th></tr></thead><tbody id="hyrows">${table}</tbody></table></div>
@@ -59,7 +60,7 @@ ${br ? `<h2>Best days to take leave</h2><p class="lnote">Most days off for the f
 <p class="lnote hysrc">Checked against the <a href="${P.source[1]}" rel="noopener">${P.source[0]}</a> list on ${CFG.checked}. Governments can add or move a day at short notice.</p>
 </div></section>
 <div class="wrap"><section class="gtext"><h2>Questions</h2>${faq.map(([q, a]) => `<details class="hyq" open><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
-<p><a href="../../" data-hash="c=${P.cc}&amp;y=${y}">See other countries and years</a></p></section></div>
+<h2>More for ${P.name}</h2><ul class="hylinks"><li><a href="../../../country-card/" data-hash="c=${P.cc}">Time, money and phone code</a></li><li><a href="../../../holiday-planner/" data-hash="c=${P.cc}&amp;y=${y}&amp;l=10&amp;s=2">Best breaks from your leave</a></li><li><a href="../../../trip-planner/">Plan a trip</a></li><li><a href="../../../public-holidays-today/">Holidays around the world today</a></li><li><a href="../../" data-hash="c=${P.cc}&amp;y=${y}">Other countries and years</a></li></ul></section></div>
 </main>`;
   let s = fs.readFileSync(path.join(ROOT, 'public-holidays/index.html'), 'utf8');
   const head = s.slice(0, s.indexOf('<main>')), tail = s.slice(s.indexOf('</main>') + 7);

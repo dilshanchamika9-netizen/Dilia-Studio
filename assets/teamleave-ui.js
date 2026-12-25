@@ -5,7 +5,7 @@
   const FS = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
   const fd = s => FS.format(new Date(T.dayNo(s) * 864e5));
   const thisYear = new Date().getFullYear();
-  let S = { c: 'AE', y: thisYear, min: 1, people: [], next: 1 }, data = null, idx = null, seq = 0, res = null;
+  let S = { c: '', y: thisYear, min: 1, people: [], next: 1 }, data = null, idx = null, seq = 0, res = null;
   try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && Array.isArray(v.people)) { S = Object.assign(S, v); S.people = S.people.filter(p => p && typeof p.name === 'string').slice(0, 60).map(p => ({ id: +p.id || 0, name: p.name.slice(0, 40), leave: (Array.isArray(p.leave) ? p.leave : []).filter(r => Array.isArray(r) && r.length === 2).slice(0, 200).map(r => [String(r[0]), String(r[1])]) })); S.people.forEach((p, i) => { if (!p.id) p.id = i + 1; }); S.next = Math.max(S.next | 0, ...S.people.map(p => p.id + 1), 1); } } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { msg('Could not save in this browser (storage is blocked).'); } };
   const msg = t => { $('tlmsg').textContent = t || ''; };
@@ -76,7 +76,7 @@
   $('tlprint').addEventListener('click', () => window.print());
   let armed = 0; $('tlclear').addEventListener('click', e => { if (!armed) { armed = setTimeout(() => { armed = 0; e.target.textContent = 'Clear everything'; }, 4000); e.target.textContent = 'Click again to clear'; return; } clearTimeout(armed); armed = 0; e.target.textContent = 'Clear everything'; S.people = []; save(); msg('Cleared.'); recompute(); });
   K.index().then(ix => {
-    idx = ix; K.fillCountries($('tlc'), ix.countries); if (!ix.countries.includes(S.c)) S.c = K.guess(ix.countries, 'AE'); $('tlc').value = S.c;
+    idx = ix; K.fillCountries($('tlc'), ix.countries); if (!ix.countries.includes(S.c)) S.c = K.guess(ix.countries, 'US'); $('tlc').value = S.c;
     const ys = []; for (let y = ix.years[0]; y <= ix.years[1]; y++) ys.push(y); if (!ys.includes(S.y)) S.y = Math.min(ix.years[1], Math.max(ix.years[0], S.y));
     $('tly').innerHTML = ys.map(y => `<option>${y}</option>`).join(''); $('tly').value = S.y; $('tlmin').value = S.min; recompute();
   }).catch(() => msg('Holiday data could not be loaded.'));

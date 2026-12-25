@@ -3,7 +3,7 @@
   const K = LifeKit, H = DiliaHolPlan, $ = id => document.getElementById(id), esc = K.esc, KEY = 'dilia-yearplan-v1';
   const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], DAY = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
   const FS = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
-  let S = { c: 'AE', y: new Date().getFullYear(), ws: 1, wn: false, sz: 'a4', or: 'land', t: '', marks: [] }, seq = 0;
+  let S = { c: '', y: new Date().getFullYear(), ws: 1, wn: false, sz: 'a4', or: 'land', t: '', marks: [] }, seq = 0;
   try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && typeof v === 'object') { S = Object.assign(S, v); S.marks = (Array.isArray(v.marks) ? v.marks : []).filter(m => m && /^\d{4}-\d{2}-\d{2}$/.test(m.d) && typeof m.l === 'string').slice(0, 100).map(m => ({ d: m.d, l: m.l.slice(0, 40) })); S.ws = [0, 1, 6].includes(+S.ws) ? +S.ws : 1; S.sz = S.sz === 'letter' ? 'letter' : 'a4'; S.or = S.or === 'port' ? 'port' : 'land'; S.t = String(S.t || '').slice(0, 60); } } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { $('ypmsg').textContent = 'Could not save in this browser (storage is blocked).'; } };
   const isoWeek = (y, m, d) => { const t = new Date(Date.UTC(y, m, d)), n = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - n); const y0 = Date.UTC(t.getUTCFullYear(), 0, 1); return Math.ceil(((t - y0) / 864e5 + 1) / 7); };
@@ -50,7 +50,7 @@
   $('ypmarks').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (!b) return; S.marks.splice(+b.dataset.k, 1); ch(); });
   $('ypprint').addEventListener('click', () => window.print());
   K.index().then(ix => {
-    K.fillCountries($('ypc'), ix.countries); if (!ix.countries.includes(S.c)) S.c = K.guess(ix.countries, 'AE'); $('ypc').value = S.c;
+    K.fillCountries($('ypc'), ix.countries); if (!ix.countries.includes(S.c)) S.c = K.guess(ix.countries, 'US'); $('ypc').value = S.c;
     const ys = []; for (let y = ix.years[0]; y <= ix.years[1]; y++) ys.push(y); S.y = Math.min(ix.years[1], Math.max(ix.years[0], S.y)); $('ypy').innerHTML = ys.map(y => `<option>${y}</option>`).join(''); $('ypy').value = S.y;
     $('ypws').value = S.ws; $('ypwn').checked = S.wn; $('ypsz').value = S.sz; $('ypor').value = S.or; $('ypt').value = S.t; render();
   }).catch(() => { $('ypmsg').textContent = 'Holiday data could not be loaded.'; });

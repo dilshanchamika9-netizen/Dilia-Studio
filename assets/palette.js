@@ -10,7 +10,7 @@
     pdf2word: 'docx doc office convert editable', pdf2ppt: 'pptx slides presentation convert', pdf2png: 'picture image convert', ai2pdf: 'adobe illustrator artwork vector convert'
   };
   const isDeep = location.pathname.split('/').filter(Boolean).length > 1;
-  const all = () => (window.DILIA_TOOLS || []).flatMap(([g, list]) => list.map(t => ({ ...t, group: g, line: g === 'Play' ? 'Dilia Play' : g === 'Image' ? 'Dilia Image' : g === 'QR' ? 'Dilia QR' : g === 'Text' ? 'Dilia Text' : g === 'Calc' ? (/^d/.test(t.id) ? 'Dilia Life' : 'Dilia Calc') : t.id === 'ai2pdf' ? 'Dilia Convert' : 'Dilia PDF', hay: (t.name + ' ' + t.desc + ' ' + g + ' ' + (KEYS[t.id] || '') + ' ' + (t.slug || '').replace(/-/g, ' ')).toLowerCase(), sl: ' ' + (t.slug || '').replace(/-/g, ' ') + ' ' })));
+  const all = () => (window.DILIA_TOOLS || []).flatMap(([g, list]) => list.map(t => ({ ...t, group: g, line: g === 'Play' ? 'Dilia Play' : g === 'Check' ? 'Dilia Check' : g === 'Image' ? 'Dilia Image' : g === 'QR' ? 'Dilia QR' : g === 'Text' ? 'Dilia Text' : g === 'Calc' ? (/^d/.test(t.id) ? 'Dilia Life' : 'Dilia Calc') : t.id === 'ai2pdf' ? 'Dilia Convert' : 'Dilia PDF', hay: (t.name + ' ' + t.desc + ' ' + g + ' ' + (KEYS[t.id] || '') + ' ' + (t.slug || '').replace(/-/g, ' ')).toLowerCase(), sl: ' ' + (t.slug || '').replace(/-/g, ' ') + ' ' })));
   const score = (t, q) => {
     const w = q.toLowerCase().split(/\s+/).filter(Boolean); if (!w.length) return 1;
     let s = 0; const n = t.name.toLowerCase();

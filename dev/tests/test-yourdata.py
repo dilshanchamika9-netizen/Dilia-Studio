@@ -20,9 +20,15 @@ async def main():
         left = await pg.evaluate("()=>({k:Object.keys(localStorage).filter(k=>k.startsWith('dilia-')).length,o:localStorage.getItem('other')})")
         ck('all dilia- keys erased, other keys untouched', left['k'] == 0 and left['o'] == 'keep', left)
         ck('status says done', 'erased' in (await pg.inner_text('#yd-status')))
-        # Pulse stale notice: newest story is more than 2 days old
-        await pg.goto(B + 'news/'); await pg.wait_for_timeout(500)
-        ck('Pulse shows the stale notice and no "LATEST" label', await pg.locator('.pstale').count() == 1 and 'LAST UPDATE' in await pg.inner_text('.plive'), await pg.inner_text('.plive'))
+        # Pulse stale notice: tested against a fixed clock relative to the newest story, so it does not depend on today's date
+        await pg.goto(B + 'news/'); await pg.wait_for_timeout(300)
+        newest = await pg.evaluate("()=>document.querySelector('.plive').dataset.d")
+        for label, hours, stale in (('fresh (1 day old)', 24, False), ('one quiet run (4 days old)', 96, False), ('stale (5 days old)', 120, True)):
+            await pg.add_init_script("(()=>{const t=Date.parse('%sT12:00:00Z')+%d*3600000;Date.now=()=>t;})()" % (newest, hours))
+            await pg.goto(B + 'news/'); await pg.wait_for_timeout(500)
+            txt = await pg.inner_text('.plive'); n = await pg.locator('.pstale').count()
+            if stale: ck('Pulse %s: stale notice shown and LAST UPDATE label' % label, n == 1 and 'Last update' in txt, txt)
+            else: ck('Pulse %s: no stale notice and LATEST label' % label, n == 0 and 'Latest' in txt, txt)
         await pg.goto(B + 'privacy/'); await pg.keyboard.press('Tab')
         ck('first Tab offers Skip to content', (await pg.evaluate("document.activeElement.textContent")) == 'Skip to content')
         await pg.keyboard.press('Enter'); await pg.wait_for_timeout(200)

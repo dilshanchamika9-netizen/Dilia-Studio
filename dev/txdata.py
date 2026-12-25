@@ -33,4 +33,5 @@ TX = [
 ('txurl','extract-urls','Extract links','List every web link in a text.',0,'extract','urls','Pull every web link out of a text.','Extract URLs from text online. Free and private.'),
 ('txnums','extract-numbers','Extract numbers','List every number in a text.',0,'extract','numbers','Pull every number out of a text.','Extract numbers from text online. Free and private.'),
 ('txtag','extract-hashtags','Extract hashtags','List every hashtag in a text.',0,'extract','hashtags','Pull every hashtag out of a text.','Extract hashtags from text online. Free and private.'),
+('txexcel','text-to-excel','Text to Excel','Split text into columns and save as Excel.',1,'sheet','','Paste text or open a TXT or CSV file, choose how to split it into columns, and download an Excel file (.xlsx) or CSV. Nothing is uploaded.','Free TXT to Excel converter: split text by tab, comma, semicolon or spaces and download .xlsx or CSV. Private, in your browser.'),
 ]

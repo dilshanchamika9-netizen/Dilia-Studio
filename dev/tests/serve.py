@@ -22,10 +22,14 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 class Strict(Quiet):
     def end_headers(self):
         path = self.path.split('?')[0]
+        out = []
         for pat, H in RULES:
             if path.startswith(pat[:-1]) if pat.endswith('*') else path == pat:
-                for k, v in H:
-                    if k != 'Strict-Transport-Security': self.send_header(k, v)
+                for h in H:                                   # "! Name" removes what an earlier block set, like Cloudflare
+                    if h[0].startswith('! '): out = [x for x in out if x[0] != h[0][2:]]
+                for h in H:
+                    if len(h) == 2 and h[0] != 'Strict-Transport-Security': out.append(h)
+        for k, v in out: self.send_header(k, v)
         super().end_headers()
 socketserver.ThreadingTCPServer.allow_reuse_address = True
 def serve(port, cls): socketserver.ThreadingTCPServer(('127.0.0.1', port), functools.partial(cls, directory=str(ROOT))).serve_forever()

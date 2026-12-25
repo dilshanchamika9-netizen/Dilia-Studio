@@ -50,10 +50,15 @@ async def main():
                     # Microsoft Store (owner 28 Nov 2026): shown to everyone, every Store link goes to the real listing in a new tab
                     st = await pg.evaluate("[...document.querySelectorAll('a[href*=\"apps.microsoft.com\"]')].map(a=>[a.href,a.target,a.rel])")
                     ok(len(st) == 2 and all(h == 'https://apps.microsoft.com/detail/9P8PSN4PBZ5H' and t == '_blank' and 'noopener' in r for h,t,r in st), f'store links {st}')
-                    # owner 6 Dec 2026: the Store card sits beside the drop zone on the first screen, no pill above the heading
-                    sb = await pg.evaluate("document.querySelector('.st-ms').getBoundingClientRect().bottom")
-                    ok(await pg.locator('.st-ms').is_visible() and sb < 900 and await pg.locator('.st-pill').count() == 0, f'store card not on the first screen ({sb})')
-                    ok(await pg.evaluate("document.querySelector('#pl-drop').getBoundingClientRect().bottom") < 900, 'drop zone not on the first screen')
+                    # owner 25 Dec 2026: Dilia Scan opens the page, Check has a live panel, the Store sits further down
+                    ok(await pg.inner_text('h1') == 'Paper in.\nPDF out.' and await pg.get_attribute('.fx-main', 'href') == 'scan-to-pdf/#scCam', 'scan is not first')
+                    ok(await pg.evaluate("document.querySelector('.fx-main').getBoundingClientRect().bottom") < 800, 'scan button not on the first screen')
+                    ok(await pg.evaluate("[...document.querySelectorAll('header .links>*')].map(a=>a.textContent.trim()).join()") == 'Tools,Scan,Life,Play,Pulse,Check', 'menu order')
+                    y = await pg.evaluate("['.fx-hero','#pl-drop','.fx-check','#h-today','.st-ms'].map(q=>document.querySelector(q).getBoundingClientRect().top)"); ok(y == sorted(y) and y[4] > 3000, f'order of the page {y}')
+                    ok(await pg.locator('.fx-inst a').count() == 8 and await pg.locator('.fx-doors a').count() == 9, 'eight checks, nine doors')
+                    await pg.wait_for_timeout(5600); ok(await pg.input_value('#fx-r') == '100', 'the paper finishes as a scan'); await pg.evaluate("()=>{const r=document.getElementById('fx-r');r.value=0;r.dispatchEvent(new Event('input'))}"); ok('100%' in await pg.evaluate("document.getElementById('fx-clean').style.clipPath"), 'the slider goes back to the photo')
+                    await pg.keyboard.press('g'); ok(await pg.inner_text('#iv-key') == 'G' and 'works' in await pg.inner_text('#cv-key'), 'the Check panel answers to a key')
+                    await pg.focus('#q'); await pg.keyboard.press('z'); ok(await pg.inner_text('#iv-key') == 'G', 'typing in the search box is not a key check'); await pg.fill('#q', ''); await pg.evaluate("document.activeElement.blur()")
                     ok(await pg.evaluate('document.documentElement.scrollWidth') <= w, 'page scrolls sideways')
                     ok('Emily Carter' in await pg.inner_html('.st-sig'), 'signature name')
                     # Today: life card shows a holiday (UAE time zone in this test), read card is a real guide

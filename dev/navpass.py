@@ -1,4 +1,4 @@
-"""Gives every page the same main menu (Tools, Life, Play, Pulse) and the same Dilia footer links. Idempotent: run after any page generator."""
+"""Gives every page the same main menu (Tools, Scan, Life, Play, Pulse, Check) and the same Dilia footer links. Idempotent: run after any page generator."""
 import pathlib, re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
@@ -9,15 +9,17 @@ def nav(p, area=''):
     cur = lambda a: ' aria-current="page"' if a == area else ''
     return ('<nav class="links" aria-label="Main">\n'
       '      <button type="button" class="mbtn" data-menu aria-expanded="false" aria-controls="mega"' + (' data-current' if area == 'tools' else '') + '><i class="adot t"></i>Tools' + CHEV + '</button>\n'
+      f'      <a class="opt area-s" href="{p}scan-to-pdf/"{cur("scan")}><i class="adot s"></i>Scan</a>\n'
       f'      <a class="opt area-l" href="{p}life/"{cur("life")}><i class="adot l"></i>Life</a>\n'
       f'      <a class="opt area-p" href="{p}play/"{cur("play")}><i class="adot p"></i>Play</a>\n'
       f'      <a class="opt area-r" href="{p}news/"{cur("pulse")}><i class="adot r"></i>Pulse</a>\n'
+      f'      <a class="opt area-c" href="{p}check/"{cur("check")}><i class="adot c"></i>Check</a>\n'
       '    </nav>')
 
 def area_of(t):
     m = re.search(r'<span class="wm"><span class="w">Dilia</span> ?<span class="l">([^<]*)</span>', t)
     line = m.group(1) if m else ''
-    return {'Life': 'life', 'Play': 'play', 'Pulse': 'pulse', 'Guides': ''}.get(line, 'tools' if line else '')
+    return {'Scan': 'scan', 'Life': 'life', 'Play': 'play', 'Pulse': 'pulse', 'Check': 'check', 'Guides': ''}.get(line, 'tools' if line else '')
 
 # Tool pages (concept C): a 3-step progress line under the title. CSS lights the steps from the workspace state.
 STEPS = '<ol class="steps" aria-label="Steps"><li class="s1"><i>1</i><span>Add your file</span></li><li class="s2"><i>2</i><span>Set it up</span></li><li class="s3"><i>3</i><span>Download</span></li></ol>'
@@ -36,7 +38,7 @@ FCOLS = [('PDF', [('Merge PDF', 'merge-pdf/'), ('Compress PDF', 'compress-pdf/')
          ('Image', [('Compress image', 'compress-image/'), ('Resize image', 'resize-image/'), ('HEIC to JPG', 'heic-to-jpg/'), ('Crop image', 'crop-image/'), ('All image tools', 'image/')]),
          ('Life', [('Public holidays', 'public-holidays/'), ('World clock', 'world-clock/'), ('Holiday planner', 'holiday-planner/'), ('Trip planner', 'trip-planner/'), ('All of Life', 'life/')]),
          ('Play', [('Daily path', 'daily-path/'), ('Daily sudoku', 'daily-sudoku/'), ('Solitaire', 'solitaire/'), ('Chess', 'chess/'), ('All games', 'play/')]),
-         ('Dilia', [('All tools', 'tools.html'), ('Pulse', 'news/'), ('Guides', 'blog/'), ("What's new", 'changelog/'), ('Dilia PDF', 'dilia-pdf/'), ('Free PDF editor', 'free-pdf-editor/'), ('Windows app', 'free-pdf-editor-for-windows/'), ('Roadmap', 'roadmap/'), ('Privacy', 'privacy/'), ('Terms', 'terms/'), ('Your data', 'your-data/'), ('Accessibility', 'accessibility/'), ('Contact', 'contact/')])]
+         ('Dilia', [('All tools', 'tools.html'), ('Pulse', 'news/'), ('Document scanner', 'scan-to-pdf/'), ('Device check', 'check/'), ('Guides', 'blog/'), ("What's new", 'changelog/'), ('Dilia PDF', 'dilia-pdf/'), ('Free PDF editor', 'free-pdf-editor/'), ('Windows app', 'free-pdf-editor-for-windows/'), ('Roadmap', 'roadmap/'), ('Privacy', 'privacy/'), ('Terms', 'terms/'), ('Your data', 'your-data/'), ('Accessibility', 'accessibility/'), ('Contact', 'contact/')])]
 FOOT = re.compile(r'<footer class="(?:foot|sfoot)">.*?</footer>', re.S)
 def footer(p):
     cols = ''.join(f'<div><h2>{h}</h2><ul>' + ''.join(f'<li><a href="{p}{u}">{n}</a></li>' for n, u in l) + '</ul></div>' for h, l in FCOLS)

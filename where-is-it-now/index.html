@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' data: blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Where Is It Now? Daily City Guessing Game | Dilia Play</title>
+<meta name="description" content="Guess the mystery city from its local time, sunrise, weekend and next holiday. Five guesses, a new city every day. Free, no ads, no sign-up.">
+<!-- seo -->
+<link rel="canonical" href="https://getdilia.com/where-is-it-now/">
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dilia">
+<meta property="og:title" content="Where Is It Now? Daily City Guessing Game | Dilia Play">
+<meta property="og:description" content="Guess the mystery city from its local time, sunrise, weekend and next holiday. Five guesses, a new city every day. Free, no ads, no sign-up.">
+<meta property="og:url" content="https://getdilia.com/where-is-it-now/">
+<meta property="og:image" content="https://getdilia.com/assets/share/where-is-it-now.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Where Is It Now? Daily City Guessing Game | Dilia Play">
+<meta name="twitter:description" content="Guess the mystery city from its local time, sunrise, weekend and next holiday. Five guesses, a new city every day. Free, no ads, no sign-up.">
+<meta name="twitter:image" content="https://getdilia.com/assets/share/where-is-it-now.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Where is it now?","url":"https://getdilia.com/where-is-it-now/","description":"Guess the mystery city from its local time, sunrise, weekend and next holiday. Five guesses, a new city every day. Free, no ads, no sign-up.","applicationCategory":"GameApplication","operatingSystem":"Any (runs in the web browser)","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://getdilia.com/"},{"@type":"ListItem","position":2,"name":"Play","item":"https://getdilia.com/play/"},{"@type":"ListItem","position":3,"name":"Where is it now?","item":"https://getdilia.com/where-is-it-now/"}]}]}</script>
+<!-- /seo -->
+<meta name="theme-color" content="#0b1220">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/palette.css">
+<link rel="stylesheet" href="../assets/play.css">
+<link rel="stylesheet" href="../assets/play-light.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body class="stage area-play">
+<svg class="sprite" aria-hidden="true"><defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e5007d"/><stop offset=".55" stop-color="#7a5cff"/><stop offset="1" stop-color="#009fe3"/></linearGradient><symbol id="mark" viewBox="0 0 48 48"><path fill-rule="evenodd" d="M8 6h19l13 13v5A18 18 0 0 1 22 42H8zM16 14v20h6a10 10 0 0 0 10-10v-3l-7-7z" fill="url(#dg)"/><path d="M27 6v13h13z" fill="var(--fold,#0b1220)"/></symbol></defs></svg>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="../"><svg><use href="#mark"/></svg><span class="wm"><span class="w">Dilia</span> <span class="l">Play</span></span></a>
+    <nav class="links" aria-label="Main">
+      <button type="button" class="mbtn" data-menu aria-expanded="false" aria-controls="mega"><i class="adot t"></i>Tools<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <a class="opt area-s" href="../scan-to-pdf/"><i class="adot s"></i>Scan</a>
+      <a class="opt area-l" href="../life/"><i class="adot l"></i>Life</a>
+      <a class="opt area-p" href="../play/" aria-current="page"><i class="adot p"></i>Play</a>
+      <a class="opt area-r" href="../news/"><i class="adot r"></i>Pulse</a>
+      <a class="opt area-c" href="../check/"><i class="adot c"></i>Check</a>
+    </nav>
+    <button type="button" class="sbtn" data-palette aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="sl">Search tools</span><span class="k" data-mod aria-hidden="true">Ctrl</span><span class="k" aria-hidden="true">K</span></button>
+  </div>
+</header>
+
+<main>
+<link rel="stylesheet" href="../assets/where.css">
+<link rel="stylesheet" href="../assets/dark.css"><div class="wrap">
+<div class="gwrap">
+  <div class="gside">
+    <div class="gcard"><p class="eyeb">Today</p><span class="big" id="wno">#1</span><span class="small" id="wdate"></span></div>
+    <div class="gcard"><p class="eyeb">Streak</p><span class="big" id="streak">0</span><span class="small">Cities found: <b id="wsolved">0</b></span></div>
+  </div>
+  <div>
+    <p class="crumbp"><a href="../">Dilia</a> › <a href="../play/">Play</a> › <b>Where is it now?</b></p>
+    <div class="ghead"><div><h1>Where is it now?</h1><p class="sub">One mystery city a day. Find it from its clock, its sun and its calendar.</p></div><div class="meter"><div><small>GUESSES LEFT</small><b id="wleft">5</b></div></div></div>
+    <canvas id="wmap" class="wmap" role="img" aria-label="World map. No guesses yet."></canvas>
+    <p class="small wnote">The dark part is night at noon in London today.</p>
+    <ol class="wclues" id="wclues"><li class="new"><b>The clock</b><span>Reading today's clues…</span></li><li class="shut"><b>The sun</b><span>Opens after your next guess</span></li><li class="shut"><b>The weekend</b><span>Opens after 2 more guesses</span></li><li class="shut"><b>The calendar</b><span>Opens after 3 more guesses</span></li><li class="shut"><b>The phone book</b><span>Opens after 4 more guesses</span></li></ol>
+    <ol class="wguess" id="wguess" aria-label="Your guesses"></ol>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    <div id="wpick"><label class="wlab" for="wq">Which city is it?</label><input id="wq" class="wq" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type a city or a country">
+      <div class="wcity" id="wcity" role="group" aria-label="Cities"></div><button type="button" class="pbtn go" id="wgo" disabled>Choose a city</button></div>
+    <div class="done" id="done"><p class="eyeb" id="deb">Solved</p><div class="t wt" id="dtime"></div><p id="dline"></p>
+      <div class="gbtns"><button type="button" class="pbtn go" id="share">Share result</button><button type="button" class="pbtn" id="saveimg">Save image</button><a class="pbtn" id="dcard" href="../country-card/">Country card</a></div></div>
+  </div>
+  <div class="gside">
+    <div class="gcard"><p class="eyeb">How to play</p><ul class="small"><li>Read the first clue and guess a city.</li><li>A wrong guess tells you how far away you are and which way to go.</li><li>Each wrong guess opens the next clue.</li><li>You have five guesses.</li></ul></div>
+    <div class="gcard"><p class="eyeb">Useful in Life</p><span class="small"><a href="../world-clock/">World clock</a> · <a href="../day-night-map/">Day and night map</a> · <a href="../public-holidays/">Public holidays</a></span></div>
+  </div>
+</div>
+<section class="gtext">
+  <h2>How the clues work</h2>
+  <p>Every clue is worked out from real data for today's date. The clock clue compares the city with London at noon, so it stays the same all day and everyone in the world sees the same clues. Sunrise and sunset are calculated for the city itself. The calendar clue is the next local public holiday that is not shared by half the world, such as Christmas or New Year's Day.</p>
+  <h2>How to find the city faster</h2>
+  <p>Start with the clock. Each hour is about 15 degrees of the globe, so 19:00 there at noon in London points to Southeast Asia. Then use the sun: a long day in December means the south, a short one means the north, and close to twelve hours means near the equator. A Friday and Saturday weekend narrows it to a few countries.</p>
+  <h2>Questions</h2>
+  <h3>Which cities can come up?</h3>
+  <p>79 large cities from every inhabited continent. None comes back until all of them have been used.</p>
+  <h3>What do the colours on the map mean?</h3>
+  <p>Pink is within 1,500 km of the answer, violet is within 5,000 km, and blue is further away. The distance is also written next to each guess.</p>
+  <h3>Is anything I enter uploaded?</h3>
+  <p>No. Your guesses and streak are kept in this browser only.</p>
+</section>
+</div>
+</main>
+
+<footer class="sfoot"><div class="wrap"><div class="cols"><div><a class="brand" href="../"><svg><use href="#mark"/></svg><span class="wm"><span class="w">Dilia</span></span></a><p>Everyday tools that work on your device. Free, no sign-up.</p></div><div><h2>PDF</h2><ul><li><a href="../merge-pdf/">Merge PDF</a></li><li><a href="../compress-pdf/">Compress PDF</a></li><li><a href="../split-pdf/">Split PDF</a></li><li><a href="../sign-pdf/">Sign PDF</a></li><li><a href="../pdf-to-jpg/">PDF to JPG</a></li><li><a href="../pdf/">All PDF tools</a></li></ul></div><div><h2>Image</h2><ul><li><a href="../compress-image/">Compress image</a></li><li><a href="../resize-image/">Resize image</a></li><li><a href="../heic-to-jpg/">HEIC to JPG</a></li><li><a href="../crop-image/">Crop image</a></li><li><a href="../image/">All image tools</a></li></ul></div><div><h2>Life</h2><ul><li><a href="../public-holidays/">Public holidays</a></li><li><a href="../world-clock/">World clock</a></li><li><a href="../holiday-planner/">Holiday planner</a></li><li><a href="../trip-planner/">Trip planner</a></li><li><a href="../life/">All of Life</a></li></ul></div><div><h2>Play</h2><ul><li><a href="../daily-path/">Daily path</a></li><li><a href="../daily-sudoku/">Daily sudoku</a></li><li><a href="../solitaire/">Solitaire</a></li><li><a href="../chess/">Chess</a></li><li><a href="../play/">All games</a></li></ul></div><div><h2>Dilia</h2><ul><li><a href="../tools.html">All tools</a></li><li><a href="../news/">Pulse</a></li><li><a href="../scan-to-pdf/">Document scanner</a></li><li><a href="../check/">Device check</a></li><li><a href="../blog/">Guides</a></li><li><a href="../changelog/">What's new</a></li><li><a href="../dilia-pdf/">Dilia PDF</a></li><li><a href="../free-pdf-editor/">Free PDF editor</a></li><li><a href="../free-pdf-editor-for-windows/">Windows app</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../privacy/">Privacy</a></li><li><a href="../terms/">Terms</a></li><li><a href="../your-data/">Your data</a></li><li><a href="../accessibility/">Accessibility</a></li><li><a href="../contact/">Contact</a></li></ul></div></div><div class="bot"><span>&copy; <span data-year></span> Dilia</span><span>Your files are processed in your browser.</span></div></div></footer>
+
+<script src="../assets/tools.js"></script>
+<script src="../assets/palette.js"></script>
+<script src="../assets/menu.js"></script>
+<script src="../assets/common.js"></script>
+<script src="../assets/celebrate.js"></script>
+<script src="../assets/playgen.js"></script>
+<script src="../assets/playkit.js"></script>
+<script src="../assets/cities.js"></script><script src="../assets/citygeo.js"></script><script src="../assets/sunmath.js"></script><script src="../assets/where-game.js"></script>
+</body>
+</html>

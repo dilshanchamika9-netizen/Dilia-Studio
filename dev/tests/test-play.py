@@ -2,7 +2,7 @@
 Checks: same board as the Node generator, rules (start on 1, numbers in order), drag and keyboard, undo, resume after reload,
 win, result saved, streak, hub status, sudoku levels/notes/hints/mistakes, other dates (clock moved), phone width, no errors.
 Run: python3 dev/tests/serve.py &  then  python3 dev/tests/test-play.py"""
-import asyncio, json, pathlib, subprocess, sys, datetime
+import re, asyncio, json, pathlib, subprocess, sys, datetime
 from playwright.async_api import async_playwright
 ROOT = pathlib.Path(__file__).resolve().parents[2]; B = 'http://127.0.0.1:8766/'
 fails = []; n_ok = 0
@@ -88,7 +88,9 @@ async def path_tests(br, w, when, key):
     ok('Solved in' in await pg.inner_text('#s-path'), f'[{w}] hub path status: {await pg.inner_text("#s-path")}')
     ok((await pg.inner_text('#hstreak')).startswith('1 day'), f'[{w}] hub streak')
     ok(await pg.evaluate('document.documentElement.scrollWidth') <= w, f'[{w}] sideways scroll on hub')
-    ok(await pg.evaluate("(()=>{let bad=[];document.querySelectorAll('.daily').forEach(c=>{const a=c.querySelector('.art'),p=c.querySelector('p');if(!a||!p)return;const ar=a.getBoundingClientRect(),pr=p.getBoundingClientRect(),br=(c.querySelector('b')||p).getBoundingClientRect();if(pr.bottom>ar.top+1||br.bottom>ar.top+1)bad.push(c.querySelector('b').textContent)});return bad.length?bad.join(','):''})()") == '', f'[{w}] hub card pictures do not overlap text')
+    ok(await pg.evaluate("[...document.querySelectorAll('.hbday')].every(c=>{const a=c.querySelector('canvas').getBoundingClientRect(),b=c.querySelector('b').getBoundingClientRect(),s=c.querySelector('.st').getBoundingClientRect(),r=c.getBoundingClientRect();return a.bottom<=b.top+1&&b.bottom<=s.top+1&&s.bottom<=r.bottom+1&&s.right<=r.right+1})"), f'[{w}] hub cards: picture, name and status do not overlap')
+    ok(await pg.inner_text('#hjoin') == '1 of 6 joined' and await pg.evaluate("document.getElementById('c-path').classList.contains('on')") and await pg.get_attribute('#hgo', 'href') == '../daily-sudoku/', f'[{w}] line: path joined, sudoku is next')
+    await pg.wait_for_timeout(1000); ok(abs(await pg.evaluate("parseFloat(getComputedStyle(document.querySelector('#hbar i')).clipPath.split(' ')[1])") - 83.33) < .1, f'[{w}] line filled one sixth')
     ok(await pg.evaluate("(()=>{const s=[...document.querySelectorAll('#hweek span')];if(s.length!==7)return false;const t=s.map(e=>Math.round(e.getBoundingClientRect().top));const x=s.map(e=>e.getBoundingClientRect().left);return Math.max(...t)-Math.min(...t)<=2&&x.every((v,i)=>!i||v>x[i-1])})()"), f'[{w}] hub week strip lies in one row')
     await pg.goto(B); await pg.wait_for_timeout(300)
     ok(await pg.inner_text('#t-pz') == f'Daily path #{Bd["no"]}', f'[{w}] home strip: {await pg.inner_text("#t-pz")}')
@@ -429,6 +431,44 @@ async def sudoku_tests(br, w, when, key):
     await ctx.close()
     ok(not errs, f'[{w}] sudoku errors: {errs[:3]}')
 
+async def hub_tests(br, w, theme):
+    """The Play main page: six dailies on one line, share, moods, moving pictures, the small wheel."""
+    errs = []; ctx, pg = await page(br, w, datetime.datetime.fromisoformat('2026-12-24T12:00:00'), errs)
+    await pg.goto(B + 'play/'); await pg.evaluate("t => localStorage.setItem('dilia-theme', t)", theme)
+    ok(await pg.inner_text('#hjoin') == '0 of 6 joined' and await pg.is_visible('#hgo') and not await pg.is_visible('#hshare'), f'[{w}] fresh hub')
+    key = '2026-12-24'; six = {'path': {'t': 61}, 'sudoku-hard': {'t': 400}, 'merge': {'s': 1234, 't': 90}, 'mines': {'t': 200}, 'solitaire': {'t': 300}, 'chess': {'tries': 1}}
+    for n in (3, 6):
+        await pg.evaluate("([k, d]) => localStorage.setItem('dilia-play-v1', JSON.stringify({ days: { [k]: d } }))", [key, dict(list(six.items())[:n])]); await pg.reload(); await pg.wait_for_timeout(1300)
+        ok(await pg.locator('.hbday.on').count() == n, f'[{w}] {n} cards joined'); full = await pg.evaluate("getComputedStyle(document.querySelector('#hbar i')).clipPath"); ok(abs(float(re.search(r'inset\(0px ([\d.]+)', full).group(1)) - (6 - n) / 6 * 100) < .1, f'[{w}] line shows {n} of 6: {full}')
+        ok(await pg.is_visible('#hgo') == (n < 6) and await pg.is_visible('#hshare') == (n == 6), f'[{w}] next or share at {n}')
+        if n == 3: ok(await pg.get_attribute('#hgo', 'href') == '../daily-minesweeper/', f'[{w}] next unsolved puzzle')
+    ok(await pg.inner_text('#hjoin') == 'All six joined' and (await pg.inner_text('#hstreak')) == '1 day', f'[{w}] all six')
+    await pg.evaluate("navigator.share = undefined; navigator.canShare = undefined; Object.defineProperty(navigator, 'clipboard', { value: { writeText: t => { window.__c = t; return Promise.resolve(); } }, configurable: true })"); await pg.click('#hshare'); await pg.wait_for_timeout(200)
+    c = await pg.evaluate('window.__c || ""'); ok('Dilia Play #' in c and c.endswith('/play/') and 'copied' in await pg.inner_text('#hmsg'), f'[{w}] share text {c!r}')
+    # the daily chess puzzle joins the line and the streak like the other five
+    await pg.evaluate("localStorage.removeItem('dilia-play-v1')"); await pg.goto(B + 'daily-chess-puzzle/'); await pg.wait_for_timeout(400); await pg.evaluate('DiliaChessPuzzle.solveFirst()'); await pg.wait_for_timeout(1400)
+    u = await pg.evaluate('DiliaChessPuzzle.mateUci()'); await pg.evaluate("u => { const S = q => (q.charCodeAt(1) - 49) * 16 + q.charCodeAt(0) - 97; DiliaChessPuzzle.tap(S(u.slice(0, 2))); DiliaChessPuzzle.tap(S(u.slice(2, 4))); }", u); await pg.wait_for_timeout(1000)
+    ok(await pg.evaluate('DiliaChessPuzzle.state().over'), f'[{w}] chess puzzle solved ({u})'); await pg.goto(B + 'play/'); await pg.wait_for_timeout(400)
+    ok('Checkmate' in await pg.inner_text('#s-chess') and await pg.inner_text('#hjoin') == '1 of 6 joined' and await pg.inner_text('#hstreak') == '1 day', f'[{w}] chess joins the line and the streak')
+    # moods: every game is in at least one, the filter shows exactly those
+    tot = await pg.locator('.hbgame').count(); ok(tot == 30, f'[{w}] 30 games ({tot})'); seen = 0
+    for m in ('q', 't', 'f', 'c', ''):
+        await pg.click(f'#hmood [data-m="{m}"]'); vis = await pg.locator('.hbgame:visible').count(); want = await pg.evaluate("m => [...document.querySelectorAll('.hbgame')].filter(g => g.dataset.m.includes(m)).length", m); ok(vis == want and vis >= 6 and str(vis) + ' games' in await pg.inner_text('#hcount'), f'[{w}] mood {m or "all"}: {vis}')
+    ok(await pg.evaluate("[...document.querySelectorAll('.hbgame')].every(g => /^[qtfc]+$/.test(g.dataset.m)) && [...document.querySelectorAll('canvas[data-g]')].every(c => DiliaPlayShow.names.includes(c.dataset.g))"), f'[{w}] every game has a mood and a picture')
+    ok(await pg.evaluate("[...document.querySelectorAll('canvas[data-g]')].filter(c => !c.getContext('2d').getImageData(0, 0, 300, 300).data.some(v => v)).length") == 0, f'[{w}] no empty picture')
+    ok(await pg.evaluate("[...document.querySelectorAll('.hbgame')].every(g => { const r = g.getBoundingClientRect(); return [...g.children].every(e => e.getBoundingClientRect().right <= r.right + 1 && getComputedStyle(g).position === 'static'); })"), f'[{w}] game cards sit in the grid, nothing sticks out')
+    for h in await pg.eval_on_selector_all('#playhub a[href]', 'a => [...new Set(a.map(x => x.getAttribute("href")))]'): ok((await pg.request.get(B + 'play/' + h)).status == 200, f'[{w}] link {h}')
+    # the wheel stops on the name it says
+    for _ in range(3): await pg.click('#hspin'); await pg.wait_for_timeout(3250); i = round(await pg.evaluate('PlayHub.wheel()')) % 6; ok(await pg.inner_text('#hwin') == ['Ana', 'Ben', 'Chloe', 'Dev', 'Ema', 'Finn'][i] + ' wins.', f'[{w}] wheel: {await pg.inner_text("#hwin")} at {i}')
+    ok(await pg.evaluate('document.documentElement.scrollWidth') <= w, f'[{w}] hub sideways scroll'); ok(not errs, f'[{w}] hub errors {errs[:3]}'); await ctx.close()
+
+async def motion(br):
+    for calm in (True, False):
+        ctx = await br.new_context(viewport={'width': 1280, 'height': 900}, reduced_motion='reduce' if calm else 'no-preference'); pg = await ctx.new_page(); await pg.goto(B + 'play/'); await pg.wait_for_timeout(500); s = await pg.evaluate('PlayHub.show.state()')
+        ok(s['running'] != calm, f'pictures {"rest" if calm else "move"} with reduced motion {calm}')
+        if not calm: ok(0 < s['live'] < s['all'], f'only pictures on screen move: {s}'); await pg.evaluate('scrollTo(0, document.body.scrollHeight)'); await pg.wait_for_timeout(400); ok(not (await pg.evaluate('PlayHub.show.state()'))['running'], 'pictures stop off screen')
+        await ctx.close()
+
 async def main():
     async with async_playwright() as p:
         br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
@@ -439,6 +479,7 @@ async def main():
         for when in ('2026-11-23T09:00:00', '2026-11-24T09:00:00', '2026-11-26T09:00:00', '2026-11-29T09:00:00'):
             await order_rule(br, datetime.datetime.fromisoformat(when), when[:10])
         await early_end(br)
+        await hub_tests(br, 1280, 'dark'); await hub_tests(br, 390, 'light'); await motion(br)
         await sol_tests(br, 1280); await sol_tests(br, 390)
         await mines_tests(br, 1280); await mines_tests(br, 390)
         await merge_tests(br, 1280); await merge_tests(br, 390)

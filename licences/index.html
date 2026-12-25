@@ -9,6 +9,7 @@
 <meta name="description" content="The open-source libraries, fonts and data files used by Dilia, with their versions and licences.">
 <!-- seo -->
 <link rel="canonical" href="https://getdilia.com/licences/">
+<meta name="robots" content="max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dilia">
 <meta property="og:title" content="Open-source licences | Dilia">
@@ -40,9 +41,11 @@
     <a class="brand" href="../"><svg><use href="#mark"/></svg><span class="wm"><span class="w">Dilia</span></span></a>
     <nav class="links" aria-label="Main">
       <button type="button" class="mbtn" data-menu aria-expanded="false" aria-controls="mega"><i class="adot t"></i>Tools<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <a class="opt area-s" href="../scan-to-pdf/"><i class="adot s"></i>Scan</a>
       <a class="opt area-l" href="../life/"><i class="adot l"></i>Life</a>
       <a class="opt area-p" href="../play/"><i class="adot p"></i>Play</a>
       <a class="opt area-r" href="../news/"><i class="adot r"></i>Pulse</a>
+      <a class="opt area-c" href="../check/"><i class="adot c"></i>Check</a>
     </nav>
     <button type="button" class="sbtn" data-palette aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="sl">Search tools</span><span class="k" data-mod aria-hidden="true">Ctrl</span><span class="k" aria-hidden="true">K</span></button>
     <a class="btn sm" href="../merge-pdf/">Merge PDFs</a>
@@ -65,6 +68,7 @@
 <p>Dilia is built with the open-source components below. Each one keeps its own licence, and its licence text is shipped with the site in <code>assets/vendor</code> and <code>assets/fonts</code>. Versions are the ones in use on 3 December 2026.</p>
 <ul>
 <li><b>pdf-lib</b> 1.17.1: Builds and changes PDF files. Licence: MIT. <a href="https://github.com/Hopding/pdf-lib" rel="noopener noreferrer">Source</a></li>
+<li><b>Scanic ML, with the DocCornerNet model</b> 0.3.0: Gives the first guess of where the paper lies in a photo (Dilia Scan). Licence: MIT. <a href="https://github.com/marquaye/scanic" rel="noopener noreferrer">Source</a></li>
 <li><b>PDF.js</b> 6.5.438: Shows PDF pages and reads their text. Licence: Apache-2.0. <a href="https://github.com/mozilla/pdf.js" rel="noopener noreferrer">Source</a></li>
 <li><b>qpdf (WebAssembly build)</b> qpdf 12.2.0 in qpdf-wasm 0.3.1: Repairs, protects and unlocks PDFs. Licence: Apache-2.0 (qpdf), ISC (wrapper). <a href="https://github.com/qpdf/qpdf" rel="noopener noreferrer">Source</a></li>
 <li><b>pako</b> 2.1.0: Compression used inside PDF and PNG files. Licence: MIT and Zlib. <a href="https://github.com/nodeca/pako" rel="noopener noreferrer">Source</a></li>
@@ -80,6 +84,7 @@
 <li><b>jSquash (AVIF and WebP)</b> avif 2.1.1, webp 1.5.0: Writes AVIF and WebP pictures. Licence: Apache-2.0; codecs libavif, libaom (BSD-2), libwebp (BSD-3). <a href="https://github.com/jamsinclair/jSquash" rel="noopener noreferrer">Source</a></li>
 <li><b>SVGO</b> 4.1.0: Makes SVG files smaller. Licence: MIT. <a href="https://github.com/svg/svgo" rel="noopener noreferrer">Source</a></li>
 <li><b>libheif-js</b> 1.23.7 (libheif 1.23): Opens HEIC (iPhone) pictures, in a separate worker. Licence: LGPL-3.0. <a href="https://github.com/strukturag/libheif" rel="noopener noreferrer">Source</a></li>
+<li><b>Natural Earth land outlines (world-atlas 2.0.2)</b> bundled: The globe on the Life page. Licence: Public domain (data), ISC (package). <a href="https://github.com/topojson/world-atlas" rel="noopener noreferrer">Source</a></li>
 <li><b>Archivo (font)</b> bundled: Page headings and text. Licence: SIL Open Font License 1.1. <a href="https://github.com/Omnibus-Type/Archivo" rel="noopener noreferrer">Source</a></li>
 <li><b>Dancing Script (font)</b> bundled: Signature style in Sign PDF. Licence: SIL Open Font License 1.1. <a href="https://github.com/impallari/DancingScript" rel="noopener noreferrer">Source</a></li>
 </ul>
@@ -93,7 +98,7 @@
 <p>Licence questions: <a href="../contact/">contact page</a>.</p>
 </main>
 
-<footer class="sfoot"><div class="wrap"><div class="cols"><div><a class="brand" href="../"><svg><use href="#mark"/></svg><span class="wm"><span class="w">Dilia</span></span></a><p>Everyday tools that work on your device. Free, no sign-up.</p></div><div><h2>PDF</h2><ul><li><a href="../merge-pdf/">Merge PDF</a></li><li><a href="../compress-pdf/">Compress PDF</a></li><li><a href="../split-pdf/">Split PDF</a></li><li><a href="../sign-pdf/">Sign PDF</a></li><li><a href="../pdf-to-jpg/">PDF to JPG</a></li><li><a href="../pdf/">All PDF tools</a></li></ul></div><div><h2>Image</h2><ul><li><a href="../compress-image/">Compress image</a></li><li><a href="../resize-image/">Resize image</a></li><li><a href="../heic-to-jpg/">HEIC to JPG</a></li><li><a href="../crop-image/">Crop image</a></li><li><a href="../image/">All image tools</a></li></ul></div><div><h2>Life</h2><ul><li><a href="../public-holidays/">Public holidays</a></li><li><a href="../world-clock/">World clock</a></li><li><a href="../holiday-planner/">Holiday planner</a></li><li><a href="../trip-planner/">Trip planner</a></li><li><a href="../life/">All of Life</a></li></ul></div><div><h2>Play</h2><ul><li><a href="../daily-path/">Daily path</a></li><li><a href="../daily-sudoku/">Daily sudoku</a></li><li><a href="../solitaire/">Solitaire</a></li><li><a href="../chess/">Chess</a></li><li><a href="../play/">All games</a></li></ul></div><div><h2>Dilia</h2><ul><li><a href="../tools.html">All tools</a></li><li><a href="../news/">Pulse</a></li><li><a href="../blog/">Guides</a></li><li><a href="../changelog/">What's new</a></li><li><a href="../dilia-pdf/">Dilia PDF</a></li><li><a href="../free-pdf-editor/">Free PDF editor</a></li><li><a href="../free-pdf-editor-for-windows/">Windows app</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../privacy/">Privacy</a></li><li><a href="../terms/">Terms</a></li><li><a href="../your-data/">Your data</a></li><li><a href="../accessibility/">Accessibility</a></li><li><a href="../contact/">Contact</a></li></ul></div></div><div class="bot"><span>&copy; <span data-year></span> Dilia</span><span>Your files are processed in your browser.</span></div></div></footer>
+<footer class="sfoot"><div class="wrap"><div class="cols"><div><a class="brand" href="../"><svg><use href="#mark"/></svg><span class="wm"><span class="w">Dilia</span></span></a><p>Everyday tools that work on your device. Free, no sign-up.</p></div><div><h2>PDF</h2><ul><li><a href="../merge-pdf/">Merge PDF</a></li><li><a href="../compress-pdf/">Compress PDF</a></li><li><a href="../split-pdf/">Split PDF</a></li><li><a href="../sign-pdf/">Sign PDF</a></li><li><a href="../pdf-to-jpg/">PDF to JPG</a></li><li><a href="../pdf/">All PDF tools</a></li></ul></div><div><h2>Image</h2><ul><li><a href="../compress-image/">Compress image</a></li><li><a href="../resize-image/">Resize image</a></li><li><a href="../heic-to-jpg/">HEIC to JPG</a></li><li><a href="../crop-image/">Crop image</a></li><li><a href="../image/">All image tools</a></li></ul></div><div><h2>Life</h2><ul><li><a href="../public-holidays/">Public holidays</a></li><li><a href="../world-clock/">World clock</a></li><li><a href="../holiday-planner/">Holiday planner</a></li><li><a href="../trip-planner/">Trip planner</a></li><li><a href="../life/">All of Life</a></li></ul></div><div><h2>Play</h2><ul><li><a href="../daily-path/">Daily path</a></li><li><a href="../daily-sudoku/">Daily sudoku</a></li><li><a href="../solitaire/">Solitaire</a></li><li><a href="../chess/">Chess</a></li><li><a href="../play/">All games</a></li></ul></div><div><h2>Dilia</h2><ul><li><a href="../tools.html">All tools</a></li><li><a href="../news/">Pulse</a></li><li><a href="../scan-to-pdf/">Document scanner</a></li><li><a href="../check/">Device check</a></li><li><a href="../blog/">Guides</a></li><li><a href="../changelog/">What's new</a></li><li><a href="../dilia-pdf/">Dilia PDF</a></li><li><a href="../free-pdf-editor/">Free PDF editor</a></li><li><a href="../free-pdf-editor-for-windows/">Windows app</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../privacy/">Privacy</a></li><li><a href="../terms/">Terms</a></li><li><a href="../your-data/">Your data</a></li><li><a href="../accessibility/">Accessibility</a></li><li><a href="../contact/">Contact</a></li></ul></div></div><div class="bot"><span>&copy; <span data-year></span> Dilia</span><span>Your files are processed in your browser.</span></div></div></footer>
 
 <script src="../assets/tools.js"></script>
 <script src="../assets/wave.js"></script>

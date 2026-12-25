@@ -12,6 +12,7 @@ AREAS = {
     'life': ('Life', 'Time, holidays and trips.', 'Public holidays for 246 countries and territories, time zones, planners and date calculators.'),
     'play': ('Play', 'New puzzles every day.', 'Daily path, sudoku, solitaire and 40+ games. No sign-up, no download.'),
     'pulse': ('Pulse', 'Tech and business news, from the source.', 'Every story written from filings and official releases, every source listed.'),
+    'check': ('Check', 'Is it working?', 'Test your keyboard, mouse, screen, sound, camera and gamepad.'),
     'guides': ('Guides', 'Short, clear how-to guides.', 'Step-by-step help for PDF, image, QR and text tasks.'),
 }
 CSS = f'''@font-face{{font-family:A;src:url({FONT})}}*{{margin:0;box-sizing:border-box}}body{{width:1200px;height:630px;font-family:A,sans-serif;background:#f5f6fb;color:#0b1220;
@@ -19,12 +20,32 @@ position:relative;overflow:hidden}}.g{{position:absolute;inset:0;background:radi
 .in{{position:absolute;left:80px;top:72px;right:80px}}.lk{{display:flex;align-items:center;gap:18px}}.w{{font-weight:800;font-size:58px;font-variation-settings:"wdth" 125;letter-spacing:-.025em}}
 .l{{font-weight:650;font-size:28px;color:#4b5563;align-self:flex-end;margin-bottom:10px}}h1{{margin-top:92px;font-weight:900;font-size:72px;line-height:1.02;letter-spacing:-.045em;font-variation-settings:"wdth" 112;max-width:1000px}}
 p{{margin-top:26px;font-size:30px;line-height:1.35;color:#4b5563;max-width:960px}}.bar{{position:absolute;left:0;right:0;bottom:0;height:12px;background:linear-gradient(90deg,#e5007d,#7a5cff,#009fe3)}}'''
+
+CSS2 = f'''@font-face{{font-family:A;src:url({FONT})}}*{{margin:0;box-sizing:border-box}}body{{width:1200px;height:630px;font-family:A,sans-serif;background:#f5f6fb;color:#0b1220;position:relative;overflow:hidden}}
+.g{{position:absolute;inset:0;background:radial-gradient(560px 420px at 88% 8%,#7a5cff38,transparent 70%),radial-gradient(520px 380px at 6% 98%,#e5007d2e,transparent 70%),radial-gradient(480px 340px at 74% 112%,#009fe32e,transparent 70%)}}
+.c{{position:absolute;inset:0 0 12px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}}
+.m{{filter:drop-shadow(0 18px 30px #7a5cff40)}}.w{{font-weight:800;font-size:132px;line-height:1;font-variation-settings:"wdth" 125;letter-spacing:-.03em;margin-top:6px}}
+.l{{margin-top:18px;font-weight:650;font-size:34px;letter-spacing:.16em;text-transform:uppercase;color:#4b5563}}
+.bar{{position:absolute;left:0;right:0;bottom:0;height:12px;background:linear-gradient(90deg,#e5007d,#7a5cff,#009fe3)}}'''
+LINES = {'home': 'Your files stay with you', 'tools': 'Tools', 'life': 'Life', 'play': 'Play', 'pulse': 'Pulse', 'check': 'Check', 'guides': 'Guides'}
+# features with their own picture: file name = page address. (heading, sub, drawing)
+BARS = '<div class="bars"><span>You</span><i style="width:74%;background:#e5007d"></i><span>Ghost</span><i style="width:61%;background:#7a5cff"></i></div>'
+FEATURES = {
+    'where-is-it-now': ('Where is it now?', 'One mystery city a day. Find it from its clock, its sun and its calendar.', '<div class="bars" style="grid-template-columns:auto auto;justify-content:start;gap:14px 40px"><span>Noon in London</span><span style="color:#d1006f">19:00 there</span><span>Sunrise</span><span style="color:#d1006f">06:36</span></div>'),
+    'ghost-race': ('Ghost Race', 'Same puzzle. Your friend races a ghost of your run.', BARS),
+}
+CSS3 = CSS + '''h1{margin-top:64px;font-size:104px}.bars{display:grid;grid-template-columns:120px 860px;gap:22px 20px;align-items:center;margin-top:56px;font-size:30px;font-weight:700}.bars i{display:block;height:34px;border-radius:99px}'''
+import sys
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome')
     pg = b.new_page(viewport={'width': 1200, 'height': 630})
     out = ROOT / 'assets/share'; out.mkdir(exist_ok=True)
+    for k, (h, sub, art) in FEATURES.items():
+        pg.set_content(f'<style>{CSS3}</style><div class="g"></div><div class="in"><div class="lk">{MARK.format(s=64)}<span class="w">Dilia</span></div><h1>{h}</h1><p>{sub}</p>{art}</div><div class="bar"></div>')
+        pg.wait_for_timeout(400); pg.evaluate('document.fonts.ready'); pg.screenshot(path=str(out / f'{k}.jpg'), type='jpeg', quality=88)
+    if '--features' in sys.argv: print('feature pictures written'); raise SystemExit
     for k, (line, h, sub) in AREAS.items():
-        pg.set_content(f'<style>{CSS}</style><div class="g"></div><div class="in"><div class="lk">{MARK.format(s=72)}<span class="w">Dilia</span>{f"<span class=l>{line}</span>" if line else ""}</div><h1>{h}</h1><p>{sub}</p></div><div class="bar"></div>')
+        pg.set_content(f'<style>{CSS2}</style><div class="g"></div><div class="c"><div class="m">{MARK.format(s=230)}</div><div class="w">Dilia</div><div class="l">{LINES[k]}</div></div><div class="bar"></div>')
         pg.wait_for_timeout(400); pg.evaluate('document.fonts.ready'); pg.screenshot(path=str(out / f'{k}.jpg'), type='jpeg', quality=88)
     pg.set_viewport_size({'width': 512, 'height': 512})
     pg.set_content(f'<style>body{{margin:0;width:512px;height:512px;display:grid;place-items:center;background:#fff}}</style>{MARK.format(s=400)}')

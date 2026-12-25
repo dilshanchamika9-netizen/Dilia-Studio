@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' data: blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Screen Test - Dead Pixels, Refresh Rate | Dilia Check</title>
+<meta name="description" content="Find dead and stuck pixels with full-screen colours, and see your resolution and refresh rate. Free, no install.">
+<!-- seo -->
+<link rel="canonical" href="https://getdilia.com/screen-test/">
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dilia">
+<meta property="og:title" content="Screen Test - Dead Pixels, Refresh Rate | Dilia Check">
+<meta property="og:description" content="Find dead and stuck pixels with full-screen colours, and see your resolution and refresh rate. Free, no install.">
+<meta property="og:url" content="https://getdilia.com/screen-test/">
+<meta property="og:image" content="https://getdilia.com/assets/share/check.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Screen Test - Dead Pixels, Refresh Rate | Dilia Check">
+<meta name="twitter:description" content="Find dead and stuck pixels with full-screen colours, and see your resolution and refresh rate. Free, no install.">
+<meta name="twitter:image" content="https://getdilia.com/assets/share/check.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Screen test","url":"https://getdilia.com/screen-test/","description":"Find dead and stuck pixels with full-screen colours, and see your resolution and refresh rate. Free, no install.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (runs in the web browser)","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://getdilia.com/"},{"@type":"ListItem","position":2,"name":"Check","item":"https://getdilia.com/check/"},{"@type":"ListItem","position":3,"name":"Screen test","item":"https://getdilia.com/screen-test/"}]}]}</script>
+<!-- /seo -->
+<meta name="theme-color" content="#0b1220">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/palette.css">
+<link rel="stylesheet" href="../assets/play.css">
+<link rel="stylesheet" href="../assets/play-light.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body class="stage area-check" data-mode="check">
+<svg class="sprite" aria-hidden="true"><defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e5007d"/><stop offset=".55" stop-color="#7a5cff"/><stop offset="1" stop-color="#009fe3"/></linearGradient><symbol id="mark" viewBox="0 0 48 48"><path fill-rule="evenodd" d="M8 6h19l13 13v5A18 18 0 0 1 22 42H8zM16 14v20h6a10 10 0 0 0 10-10v-3l-7-7z" fill="url(#dg)"/><path d="M27 6v13h13z" fill="var(--fold,#0b1220)"/></symbol></defs></svg>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="../"><svg><use href="#mark"/></svg><span class="wm"><span class="w">Dilia</span> <span class="l">Check</span></span></a>
+    <nav class="links" aria-label="Main">
+      <button type="button" class="mbtn" data-menu aria-expanded="false" aria-controls="mega"><i class="adot t"></i>Tools<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <a class="opt area-s" href="../scan-to-pdf/"><i class="adot s"></i>Scan</a>
+      <a class="opt area-l" href="../life/"><i class="adot l"></i>Life</a>
+      <a class="opt area-p" href="../play/"><i class="adot p"></i>Play</a>
+      <a class="opt area-r" href="../news/"><i class="adot r"></i>Pulse</a>
+      <a class="opt area-c" href="../check/" aria-current="page"><i class="adot c"></i>Check</a>
+    </nav>
+    <button type="button" class="sbtn" data-palette aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="sl">Search tools</span><span class="k" data-mod aria-hidden="true">Ctrl</span><span class="k" aria-hidden="true">K</span></button>
+  </div>
+</header>
+
+<main>
+<link rel="stylesheet" href="../assets/hub.css"><link rel="stylesheet" href="../assets/check.css">
+<link rel="stylesheet" href="../assets/dark.css"><div class="hb ck">
+<div class="wrap">
+<p class="ckcr"><a href="../">Dilia</a> › <a href="../check/">Check</a> › <b>Screen test</b></p>
+<h1>Screen test</h1><p class="hblead">Fill the screen with one colour at a time and look for dots that do not match.</p>
+
+<div class="ckscr"><button type="button" class="hbgo" id="sgo">Start full screen</button><div class="cksw" role="group" aria-label="Start with a colour"><button type="button" data-sc="0" class="sw0"><i></i>White</button><button type="button" data-sc="1" class="sw1"><i></i>Black</button><button type="button" data-sc="2" class="sw2"><i></i>Red</button><button type="button" data-sc="3" class="sw3"><i></i>Green</button><button type="button" data-sc="4" class="sw4"><i></i>Blue</button><button type="button" data-sc="5" class="sw5"><i></i>Grey</button><button type="button" data-sc="6" class="sw6"><i></i>Fade</button><button type="button" data-sc="7" class="sw7"><i></i>Fine lines</button></div></div>
+<dl class="ckfacts wide"><div><dt>Resolution</dt><dd id="sres">Reading…</dd></div><div><dt>Refresh rate</dt><dd id="shz">Measuring…</dd></div><div><dt>Display scale</dt><dd id="sdpr">Reading…</dd></div><div><dt>Size after scaling</dt><dd id="slog">Reading…</dd></div><div><dt>Browser window</dt><dd id="swin">Reading…</dd></div><div><dt>Colour depth</dt><dd id="sdep">Reading…</dd></div><div><dt>Colour range</dt><dd id="sgam">Reading…</dd></div></dl>
+<div id="sfull" tabindex="-1" role="dialog" aria-modal="true" aria-label="Full screen colour test" hidden><div id="stip"><b id="sname" aria-live="polite"></b><span>Click or press → for the next. Esc ends the test.</span><button type="button" id="sx">End test</button></div></div>
+<section class="ckv" id="ckv" data-id="screen"><div><h2>Does it work?</h2><p>Your answer goes into <a href="../check/">your report</a>, on this device only.</p></div><div class="ckvb"><button type="button" data-s="ok" aria-pressed="false">It works</button><button type="button" data-s="bad" aria-pressed="false">It has a problem</button><a id="ckvn" href="../check/">Next check</a></div><p id="ckvs" role="status"></p></section>
+<section class="cktext"><h2>How to find a dead pixel</h2><ol><li>Wipe the screen first. Dust looks like a dead pixel.</li><li>Start the test and look at every colour from close by.</li><li>On white, look for black dots. On black, look for bright dots and light coming through at the edges.</li><li>On grey, look for darker patches and for the shadow of old pictures.</li></ol><p>A dead pixel stays black on every colour. A stuck pixel shows one colour, usually red, green or blue, and is easiest to see on black.</p><h2>Questions</h2><h3>Can a stuck pixel be repaired?</h3><p>Sometimes a stuck pixel comes back by itself. A dead one almost never does. Many makers only replace a screen above a set number of faulty pixels, so check your warranty.</p><h3>Why is the refresh rate not exactly 60?</h3><p>The page measures it from the drawing speed of the browser, so it can be off by one or two. Battery saving can also lower it.</p><h3>Why does the resolution differ from my settings?</h3><p>If the page is zoomed in or out, the browser reports a different scale. Set the zoom to 100% and reload.</p><h3>Is this test safe for people sensitive to flashing?</h3><p>The colours change only when you press or click. Nothing flashes by itself.</p></section>
+<nav class="cknav" aria-label="All checks"><a href="../keyboard-test/">Keyboard</a><a href="../mouse-test/">Mouse or trackpad</a><a href="../screen-test/" aria-current="page">Screen</a><a href="../touch-screen-test/">Touch screen</a><a href="../speaker-test/">Speakers</a><a href="../webcam-test/">Webcam</a><a href="../microphone-test/">Microphone</a><a href="../gamepad-test/">Gamepad</a></nav>
+</div></div>
+</main>
+
+<footer class="sfoot"><div class="wrap"><div class="cols"><div><a class="brand" href="../"><svg><use href="#mark"/></svg><span class="wm"><span class="w">Dilia</span></span></a><p>Everyday tools that work on your device. Free, no sign-up.</p></div><div><h2>PDF</h2><ul><li><a href="../merge-pdf/">Merge PDF</a></li><li><a href="../compress-pdf/">Compress PDF</a></li><li><a href="../split-pdf/">Split PDF</a></li><li><a href="../sign-pdf/">Sign PDF</a></li><li><a href="../pdf-to-jpg/">PDF to JPG</a></li><li><a href="../pdf/">All PDF tools</a></li></ul></div><div><h2>Image</h2><ul><li><a href="../compress-image/">Compress image</a></li><li><a href="../resize-image/">Resize image</a></li><li><a href="../heic-to-jpg/">HEIC to JPG</a></li><li><a href="../crop-image/">Crop image</a></li><li><a href="../image/">All image tools</a></li></ul></div><div><h2>Life</h2><ul><li><a href="../public-holidays/">Public holidays</a></li><li><a href="../world-clock/">World clock</a></li><li><a href="../holiday-planner/">Holiday planner</a></li><li><a href="../trip-planner/">Trip planner</a></li><li><a href="../life/">All of Life</a></li></ul></div><div><h2>Play</h2><ul><li><a href="../daily-path/">Daily path</a></li><li><a href="../daily-sudoku/">Daily sudoku</a></li><li><a href="../solitaire/">Solitaire</a></li><li><a href="../chess/">Chess</a></li><li><a href="../play/">All games</a></li></ul></div><div><h2>Dilia</h2><ul><li><a href="../tools.html">All tools</a></li><li><a href="../news/">Pulse</a></li><li><a href="../scan-to-pdf/">Document scanner</a></li><li><a href="../check/">Device check</a></li><li><a href="../blog/">Guides</a></li><li><a href="../changelog/">What's new</a></li><li><a href="../dilia-pdf/">Dilia PDF</a></li><li><a href="../free-pdf-editor/">Free PDF editor</a></li><li><a href="../free-pdf-editor-for-windows/">Windows app</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../privacy/">Privacy</a></li><li><a href="../terms/">Terms</a></li><li><a href="../your-data/">Your data</a></li><li><a href="../accessibility/">Accessibility</a></li><li><a href="../contact/">Contact</a></li></ul></div></div><div class="bot"><span>&copy; <span data-year></span> Dilia</span><span>Your files are processed in your browser.</span></div></div></footer>
+
+<script src="../assets/tools.js"></script>
+<script src="../assets/palette.js"></script>
+<script src="../assets/menu.js"></script>
+<script src="../assets/common.js"></script>
+
+<script src="../assets/check.js"></script><script src="../assets/check-screen.js"></script>
+</body>
+</html>

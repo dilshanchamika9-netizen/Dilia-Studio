@@ -189,6 +189,122 @@ function resultBox(label, rows) {
 }
 const stat = (a, b, hint) => { const d = el('div', 'tst'); d.append(el('b', '', a), el('span', '', b)); if (hint) d.title = hint; return d; };
 
+/* ---------- text to spreadsheet ---------- */
+const SEPS = [['auto', 'Detect automatically'], ['\t', 'Tab'], [',', 'Comma'], [';', 'Semicolon'], ['|', 'Pipe ( | )'], ['gap', 'Two or more spaces'], ['space', 'Any spaces'], ['custom', 'Custom']];
+const SEP_NAME = { '\t': 'tabs', ',': 'commas', ';': 'semicolons', '|': 'pipes', gap: 'two or more spaces', space: 'spaces', none: 'nothing (one column)' };
+const XL_ROWS = 1048576, XL_COLS = 16384, XL_CELL = 32767;
+let sheet = null;
+const lineList = t => t.split(/\r\n|\n|\r/);
+function parseDelim(t, d, quotes) {                // comma-style parsing with "quoted ""cells""" that may hold line breaks
+  const rows = [], n = t.length, dl = d.length; let row = [], cell = '', i = 0;
+  while (i < n) {
+    const c = t[i];
+    if (quotes && c === '"' && cell === '') {
+      i++; let s = '';
+      for (; i < n;) { if (t[i] === '"') { if (t[i + 1] === '"') { s += '"'; i += 2; continue; } i++; break; } s += t[i++]; }
+      cell = s; continue;
+    }
+    if (t.startsWith(d, i)) { row.push(cell); cell = ''; i += dl; continue; }
+    if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; i++; row.push(cell); rows.push(row); row = []; cell = ''; continue; }
+    cell += c; i++;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+const GAP = /\t| {2,}/;
+function splitRows(t, sep, quotes) {
+  if (sep === 'none') return lineList(t).map(l => [l]);
+  if (sep === 'gap') return lineList(t).map(l => l.trim().split(GAP));
+  if (sep === 'space') return lineList(t).map(l => l.trim().split(/\s+/));
+  return parseDelim(t, sep, quotes);
+}
+function detectSep(t) {
+  const lines = lineList(t.slice(0, 200000)).filter(l => l.trim()).slice(0, 40); if (!lines.length) return 'none';
+  let best = 'none', bestScore = 0.6;
+  for (const c of ['\t', ';', '|', ',', 'gap', 'space']) {
+    const cnt = lines.map(l => c === 'gap' ? l.trim().split(GAP).length - 1 : c === 'space' ? l.trim().split(/\s+/).length - 1 : l.split(c).length - 1), freq = new Map();
+    cnt.forEach(k => { if (k > 0) freq.set(k, (freq.get(k) || 0) + 1); });
+    let top = 0; freq.forEach(v => { if (v > top) top = v; });
+    const score = top / lines.length; if (c === 'space' && lines.length < 2) continue;
+    if (c === 'space' && score < 0.999) continue;           // plain spaces: only when every line has the same number of words
+    if (score > bestScore + 1e-9) { best = c; bestScore = score; }
+  }
+  return best;
+}
+const NUM = /^-?(?:0|[1-9]\d*)(?:\.\d+)?$/;
+const isNum = s => NUM.test(s) && s.replace(/[^\d]/g, '').length <= 15;
+const xmlText = s => s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const colLetters = n => { let s = ''; for (n++; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + (n - 1) % 26) + s; return s; };
+function makeXlsx(rows, nc, header, nums) {
+  const enc = s => new TextEncoder().encode(s), head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', decs = new Map();   // decimals -> style index
+  const style = d => { if (!decs.has(d)) decs.set(d, 3 + decs.size); return decs.get(d); };
+  const body = rows.map((r, y) => {
+    let x = '';
+    r.forEach((v, k) => {
+      if (v === '') return; const ref = colLetters(k) + (y + 1), h = header && y === 0;
+      if (nums && !h && isNum(v)) { const d = (v.split('.')[1] || '').length; x += `<c r="${ref}"${d ? ` s="${style(d)}"` : ''}><v>${v}</v></c>`; }
+      else x += `<c r="${ref}"${h ? ' s="1"' : v.includes('\n') ? ' s="2"' : ''} t="inlineStr"><is><t xml:space="preserve">${xmlText(v)}</t></is></c>`;
+    });
+    return `<row r="${y + 1}">${x}</row>`;
+  }).join('');
+  const widths = Array(nc).fill(8); rows.slice(0, 1000).forEach(r => r.forEach((v, k) => { const w = Math.min(60, v.split('\n').reduce((a, l) => Math.max(a, l.length), 0) + 2); if (w > widths[k]) widths[k] = w; }));
+  const sheetXml = head + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' + `<dimension ref="A1:${colLetters(Math.max(0, nc - 1))}${Math.max(1, rows.length)}"/>`
+    + `<sheetViews><sheetView workbookViewId="0">${header ? '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>' : ''}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>`
+    + '<cols>' + widths.map((w, k) => `<col min="${k + 1}" max="${k + 1}" width="${w}" customWidth="1"/>`).join('') + '</cols>' + `<sheetData>${body}</sheetData></worksheet>`;
+  const dl = [...decs].sort((a, b) => a[1] - b[1]);
+  const styles = head + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' + (dl.length ? `<numFmts count="${dl.length}">${dl.map(([d]) => `<numFmt numFmtId="${163 + d}" formatCode="0.${'0'.repeat(d)}"/>`).join('')}</numFmts>` : '')
+    + '<fonts count="2"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><name val="Calibri"/><family val="2"/></font></fonts>'
+    + '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
+    + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+    + `<cellXfs count="${3 + dl.length}"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>`
+    + dl.map(([d]) => `<xf numFmtId="${163 + d}" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>`).join('') + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', P = 'http://schemas.openxmlformats.org/package/2006/relationships', M = 'application/vnd.openxmlformats-officedocument.spreadsheetml';
+  return Kit.zip([
+    { name: '[Content_Types].xml', data: enc(head + `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${M}.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${M}.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${M}.styles+xml"/></Types>`) },
+    { name: '_rels/.rels', data: enc(head + `<Relationships xmlns="${P}"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`) },
+    { name: 'xl/workbook.xml', data: enc(head + `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${R}"><sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>`) },
+    { name: 'xl/_rels/workbook.xml.rels', data: enc(head + `<Relationships xmlns="${P}"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${R}/styles" Target="styles.xml"/></Relationships>`) },
+    { name: 'xl/styles.xml', data: enc(styles) },
+    { name: 'xl/worksheets/sheet1.xml', data: enc(sheetXml) }
+  ]);
+}
+const csvCell = v => /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+const tsvCell = v => /[\t"\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+function runSheet(t) {
+  OUT.textContent = ''; sheet = null;
+  if (!/\S/.test(t)) { OUT.append(el('p', 'tstat', 'Paste text on the left, or open a file. A preview of the columns appears here.')); return; }
+  let sep = val('sep'), custom = val('custom').replace(/\\t/g, '\t');
+  if (sep === 'custom' && !custom) { OUT.append(el('p', 'tnote bad', 'Type the separator you want in the "Custom separator" box.')); return; }
+  if (sep === 'auto') sep = detectSep(t); else if (sep === 'custom') sep = custom;
+  let rows = splitRows(t, sep, val('quotes'));
+  if (val('trim')) rows = rows.map(r => r.map(c => c.trim()));
+  if (val('skip')) rows = rows.filter(r => r.some(c => c.trim() !== ''));
+  const warn = [];
+  if (rows.length > XL_ROWS) { rows = rows.slice(0, XL_ROWS); warn.push('Excel holds at most 1,048,576 rows. Only the first rows are in the file.'); }
+  let nc = 0; rows.forEach(r => { if (r.length > nc) nc = r.length; });
+  if (nc > XL_COLS) { rows = rows.map(r => r.slice(0, XL_COLS)); nc = XL_COLS; warn.push('Excel holds at most 16,384 columns. Only the first columns are in the file.'); }
+  let cut = 0; rows = rows.map(r => r.map(c => { if (c.length > XL_CELL) { cut++; return c.slice(0, XL_CELL); } return c; }));
+  if (cut) warn.push(cut + ' cell' + (cut > 1 ? 's were' : ' was') + ' cut to the 32,767 characters Excel allows.');
+  rows = rows.map(r => { if (r.length < nc) r = r.concat(Array(nc - r.length).fill('')); return r; });
+  if (!rows.length || !nc) { OUT.append(el('p', 'tstat', 'No rows found.')); return; }
+  const header = val('header'), nums = val('nums'), used = SEP_NAME[sep] || '"' + sep + '"';
+  sheet = { rows, nc, header, nums };
+  OUT.append(el('p', 'tstat', `${plural(rows.length, 'row')}, ${plural(nc, 'column')}. ` + (sep === 'none' ? 'No separator found, so each line is one cell. Pick one under "Split into columns at".' : `Split by ${val('sep') === 'auto' ? 'detected ' : ''}${used}.`))); OUT.lastChild.id = 'tStat';
+  warn.forEach(w => OUT.append(el('p', 'tnote bad', w)));
+  const wrap = el('div', 'tsheet'); wrap.tabIndex = 0; wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', 'Preview of the first rows');
+  const tb = el('table'), PR = 50, PC = 30, pr = Math.min(rows.length, PR), pc = Math.min(nc, PC);
+  const hr = el('tr'); hr.append(el('th', 'corner', '')); for (let k = 0; k < pc; k++) hr.append(el('th', 'col', colLetters(k))); tb.append(hr);
+  for (let y = 0; y < pr; y++) { const tr = el('tr'); tr.append(el('th', 'row', String(y + 1))); for (let k = 0; k < pc; k++) { const c = rows[y][k]; const td = el('td', header && y === 0 ? 'hd' : (nums && isNum(c) ? 'nm' : ''), c.length > 200 ? c.slice(0, 200) + '…' : c); tr.append(td); } tb.append(tr); }
+  wrap.append(tb); OUT.append(wrap);
+  if (rows.length > pr || nc > pc) OUT.append(el('p', 'tip', `The preview shows the first ${pr} rows and ${pc} columns. The file has all of them.`));
+  const bar = el('div', 'tact'), mk = (txt, id, cls) => { const b = el('button', 'btn ' + (cls || 'ghost') + ' sm', txt); b.type = 'button'; b.id = id; bar.append(b); return b; };
+  const dl = (blob, ext) => { const u = URL.createObjectURL(blob); save(u, cleanName(($('#outName') || {}).value, 'table', ext)); setTimeout(() => URL.revokeObjectURL(u), 4000); };
+  mk('Download Excel (.xlsx)', 'tXlsx', 'go').onclick = () => { try { dl(makeXlsx(sheet.rows, sheet.nc, sheet.header, sheet.nums), 'xlsx'); } catch (e) { toast('Could not make the Excel file: ' + e.message, true); } };
+  mk('Download CSV', 'tCsv').onclick = () => dl(new Blob(['\ufeff' + sheet.rows.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' }), 'csv');
+  mk('Copy for Excel', 'tCopy').onclick = () => copyText(sheet.rows.map(r => r.map(tsvCell).join('\t')).join('\n')).then(() => toast('Copied. Click a cell in Excel and press Ctrl+V.'), () => toast('Copy was blocked by the browser. Use the download buttons instead.', true));
+  OUT.append(bar);
+}
+
 /* ---------- per-mode setup ---------- */
 const optsBox = $('#tOpts');
 function build() {
@@ -227,6 +343,11 @@ function build() {
     const row = el('div', 'tgrid'); optsBox.append(row);
     select(row, 'kind', 'Make', [['para', 'Paragraphs'], ['sent', 'Sentences'], ['words', 'Words']], 'para'); number(row, 'count', 'How many', 3, 1, 5000); check(row, 'classic', 'Start with "Lorem ipsum dolor sit amet"', true);
     const b = el('button', 'btn ghost sm', 'Make new text'); b.type = 'button'; b.onclick = run; row.append(b);
+  } else if (MODE === 'sheet') {
+    const row = el('div', 'tgrid'); optsBox.append(row);
+    select(row, 'sep', 'Split into columns at', SEPS, 'auto'); text(row, 'custom', 'Custom separator', '', 'for example ## (\\t is a tab)');
+    check(row, 'header', 'First row is a header (bold, stays on top)', true); check(row, 'trim', 'Trim spaces around each cell', true);
+    check(row, 'skip', 'Skip empty lines', true); check(row, 'nums', 'Save numbers as numbers (not text)', true); check(row, 'quotes', 'Keep text in "quotes" together in one cell', true);
   } else if (MODE === 'extract') {
     const row = el('div', 'tgrid'); optsBox.append(row);
     select(row, 'what', 'Find', [['emails', 'Email addresses'], ['urls', 'Web links'], ['numbers', 'Numbers'], ['hashtags', 'Hashtags'], ['phones', 'Phone-like numbers']], ({ emails: 'emails', urls: 'urls', numbers: 'numbers', hashtags: 'hashtags' })[PRESET] || 'emails');
@@ -242,6 +363,7 @@ function run() {
   if (MODE === 'diff') return runDiff();
   if (IN && over(t)) return;
   if (MODE === 'count') return runCount(t);
+  if (MODE === 'sheet') return runSheet(t);
   if (MODE === 'lorem') { outText = lorem(val('kind'), num(val('count'), 3), val('classic')); return resultBox('Lorem ipsum', plural(wordsOf(outText).length, 'word') + ' made.'); }
   if (MODE === 'case') { document.querySelectorAll('.tcase').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === caseKey ? 'true' : 'false')); outText = t ? CASES[caseKey](t) : ''; return resultBox('Converted text', t ? plural(graphemes(outText), 'character') : 'Type or paste text on the left.'); }
   if (MODE === 'clean') { const o = {}; ['spaces', 'trim', 'empty', 'blanks', 'breaks', 'keepParas', 'tabs', 'nbsp', 'invisible', 'quotes', 'accents', 'special', 'emoji', 'slug', 'rev'].forEach(k => { o[k] = val(k); }); o.tabn = num(val('tabn'), 4); outText = t ? clean(t, o) : ''; return resultBox('Cleaned text', t ? `Before ${plural(graphemes(t), 'character')}, after ${plural(graphemes(outText), 'character')}.` : 'Type or paste text on the left.'); }
@@ -295,7 +417,7 @@ const loadJs = src => new Promise((ok, no) => { const s = el('script'); s.src = 
 async function fileText(f) {
   if (f.size > 60 * 1048576) throw new Error('That file is over 60 MB.');
   const n = f.name.toLowerCase();
-  if (/\.(txt|md|csv|log|json|html?|xml|rtf)$/.test(n) || /^text\//.test(f.type)) return f.text();
+  if (/\.(txt|md|csv|tsv|log|json|html?|xml|rtf)$/.test(n) || /^text\//.test(f.type)) return f.text();
   if (n.endsWith('.docx')) return docxText(new Uint8Array(await f.arrayBuffer()));
   if (n.endsWith('.pdf')) { await loadJs('assets/vendor/pdfjs/pdf.js'); const pdf = await pdfjsLib.getDocument({ isEvalSupported: false, data: new Uint8Array(await f.arrayBuffer()) }).promise; const out = []; for (let i = 1; i <= pdf.numPages; i++) { const p = await (await pdf.getPage(i)).getTextContent(); let line = ''; p.items.forEach(it => { line += it.str; if (it.hasEOL) line += '\n'; else line += ' '; }); out.push(line.replace(/[ ]+\n/g, '\n').trim()); } return out.join('\n\n'); }
   throw new Error('Use a TXT, DOCX or PDF file.');
@@ -318,6 +440,7 @@ async function docxText(u) {
 /* ---------- wiring ---------- */
 build();
 const SAMPLE = { count: 'The quick brown fox jumps over the lazy dog. It was a bright, cold day in April, and the clocks were striking thirteen. Short words help. Long, winding sentences with many clauses, however well meant, can tire a reader before the point arrives.', list: 'banana\nApple\ncherry\napple\nBanana\n\ndate', clean: '  Hello   world!  \n\n\nThis    text has   extra spaces.  \n', find: 'The cat sat on the mat. The cat is happy.', case: 'the quick brown fox jumps over the lazy dog', extract: 'Write to ann@example.com or visit https://dilia.example/tools. Call +971 4 123 4567 #free #tools' };
+SAMPLE.sheet = 'Item\tQty\tPrice\nPens\t12\t1.50\nNotebooks\t5\t3.25\nStaplers\t2\t8.90\n"Paper, A4"\t10\t4.00';
 if (IN) IN.addEventListener('input', debounce(run));
 if (IN2) IN2.addEventListener('input', debounce(run));
 if (MODE === 'diff') { const row = $('#tOpts'); const g = el('div', 'tgrid'); row.append(g); select(g, 'dmode', 'Compare', [['line', 'By line'], ['word', 'By word'], ['char', 'By character']], 'line'); check(g, 'dcase', 'Ignore capital letters', false); check(g, 'dspace', 'Ignore extra spaces', false); }

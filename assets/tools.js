@@ -33,7 +33,7 @@ window.DILIA_TOOLS = [
     { id: 'overlay', slug: 'overlay-pdf-letterhead', name: 'Letterhead', desc: 'Put a letterhead or stamp on every page.', ready: 1, icon: 'M4 4h16v16H4zM8 9h8M8 13h5' },
     { id: 'rename', slug: 'rename-pdf-files', name: 'Rename by text', desc: 'Name files after text on their pages.', ready: 1, icon: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4' },
     { id: 'batch', slug: 'batch-process-pdf', name: 'Batch', desc: 'Apply one action to many PDFs.', ready: 1, icon: 'M7 7h13v13H7zM4 4h13v2M4 4v13h2' },
-    { id: 'scan', slug: 'scan-to-pdf', name: 'Scan to PDF', desc: 'Photograph pages and make a clean PDF.', ready: 1, icon: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10' },
+    { id: 'scan', slug: 'scan-to-pdf', name: 'Scan to PDF', desc: 'Scan papers with your camera. The sides adjust by themselves.', ready: 1, icon: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10' },
     { id: 'cleaner', slug: 'clean-pdf-hidden-data', name: 'PDF cleaner', gname: 'Clean up', gdesc: 'Flatten, remove comments, hidden data and properties, make grayscale or web-fast.', desc: 'Strip scripts, attachments and hidden data.', ready: 1, icon: 'M4 20h16M7 20l3-12 4 1-1 11M12 4l2 4' },
     { id: 'grayscale', slug: 'pdf-to-grayscale', name: 'Grayscale', desc: 'Make a PDF black, white and grey.', ready: 1, icon: 'M12 3a9 9 0 1 0 0 18zM12 3v18' },
     { id: 'deskew', slug: 'straighten-scanned-pdf', name: 'Straighten scans', desc: 'Fix crooked scanned pages.', ready: 1, icon: 'M5 8l14-3M5 13l14-3M5 18l14-3' },
@@ -131,6 +131,7 @@ window.DILIA_TOOLS = [
     { id: 'dwk', slug: 'day-of-the-week-calculator', name: 'Day of the week', desc: 'What weekday is any date?', ready: 1, v: 1, icon: 'M7 3v3M17 3v3M4 8h16M5 5h14v15H5z' },
     { id: 'dwork', slug: 'working-days-calculator', name: 'Working days calculator', desc: 'Count working days between two dates.', ready: 1, v: 1, icon: 'M7 3v3M17 3v3M4 8h16M5 5h14v15H5z' },
     { id: 'dtz', slug: 'time-zone-converter', name: 'Time zone converter', desc: 'Convert a time between cities, plan a meeting.', ready: 1, v: 1, icon: 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18' },
+    { id: 'htoday', slug: 'public-holidays-today', name: 'Public holidays today', desc: 'Which countries have a day off today and this week.', ready: 1, icon: 'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4M9 15l2 2 4-4' },
     { id: 'dhol', slug: 'public-holidays', name: 'Public holidays', desc: 'Public holidays for a country and year.', ready: 1, v: 1, icon: 'M7 3v3M17 3v3M4 8h16M5 5h14v15H5z' },
     { id: 'dgrat', slug: 'uae-gratuity-calculator', name: 'UAE gratuity calculator', desc: 'End of service gratuity, UAE private sector.', ready: 1, v: 1, icon: 'M7 3v3M17 3v3M4 8h16M5 5h14v15H5z' }
   ]],
@@ -163,6 +164,7 @@ window.DILIA_TOOLS = [
     { id: 'txfind', slug: 'find-and-replace-text', name: 'Find and replace', desc: 'Replace words in a text.', ready: 1, icon: 'M5 7V5h14v2M12 5v14M9 19h6' },
     { id: 'txdiff', slug: 'compare-text', name: 'Compare two texts', desc: 'See what was added or removed.', ready: 1, icon: 'M5 7V5h14v2M12 5v14M9 19h6' },
     { id: 'txlorem', slug: 'lorem-ipsum-generator', name: 'Lorem ipsum generator', desc: 'Placeholder text.', ready: 1, icon: 'M5 7V5h14v2M12 5v14M9 19h6' },
+    { id: 'txexcel', slug: 'text-to-excel', name: 'Text to Excel', desc: 'Split text into columns and save as Excel.', ready: 1, icon: 'M4 5h16v14H4zM4 10h16M10 5v14' },
     { id: 'txext', slug: 'text-extractor', name: 'Extract from text', desc: 'Emails, links, numbers, hashtags.', ready: 1, icon: 'M5 7V5h14v2M12 5v14M9 19h6' },
     { id: 'txmail', slug: 'extract-emails', name: 'Extract email addresses', desc: 'List every email in a text.', ready: 1, v: 1, icon: 'M5 7V5h14v2M12 5v14M9 19h6' },
     { id: 'txurl', slug: 'extract-urls', name: 'Extract links', desc: 'List every web link in a text.', ready: 1, v: 1, icon: 'M5 7V5h14v2M12 5v14M9 19h6' },
@@ -177,8 +179,21 @@ window.DILIA_TOOLS = [
     { id: 'redact', slug: 'redact-pdf', name: 'Redact', desc: 'Remove sensitive text for good.', ready: 1, icon: 'M6 3h9l4 4v14H6zM8 9h8v3H8zM8 15h6v2H8z' },
     { id: 'crop', slug: 'crop-pdf', name: 'Crop', desc: 'Trim margins or cut a page to an area.', ready: 1, icon: 'M6 2v16h16M2 6h16v16' }
   ]],
+  ['Check', [
+    { id: 'ck0', slug: 'check', name: 'Device check', desc: 'Test your keyboard, screen, sound and camera in one place.', ready: 1, icon: 'M4 5h16v11H4zM2 20h20M8.5 10.500l2.500 2.500 4.500-4.500' },
+    { id: 'ck1', slug: 'keyboard-test', name: 'Keyboard test', desc: 'See which keys work and which do not.', ready: 1, icon: 'M3 7h18v10H3zM7 10.500h.01M11 10.500h.01M15 10.500h.01M8 14h8' },
+    { id: 'ck2', slug: 'mouse-test', name: 'Mouse test', desc: 'Buttons, wheel and double click faults.', ready: 1, icon: 'M12 3a6 6 0 0 1 6 6v6a6 6 0 0 1-12 0V9a6 6 0 0 1 6-6zM12 7v3' },
+    { id: 'ck3', slug: 'screen-test', name: 'Screen test', desc: 'Find dead pixels and see the refresh rate.', ready: 1, icon: 'M3 5h18v12H3zM9 21h6' },
+    { id: 'ck4', slug: 'touch-screen-test', name: 'Touch screen test', desc: 'Find areas that do not answer to a finger.', ready: 1, icon: 'M7 3h10v18H7zM11 18h2' },
+    { id: 'ck5', slug: 'speaker-test', name: 'Speaker test', desc: 'Left, right and a tone from low to high.', ready: 1, icon: 'M4 9.500v5h4l5 4v-13l-5 4zM17 9a4 4 0 0 1 0 6' },
+    { id: 'ck6', slug: 'webcam-test', name: 'Webcam test', desc: 'See your picture before a call.', ready: 1, icon: 'M3 7h12v10H3zM15 11l6-3v8l-6-3' },
+    { id: 'ck7', slug: 'microphone-test', name: 'Microphone test', desc: 'Check the level, record and listen back.', ready: 1, icon: 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4' },
+    { id: 'ck8', slug: 'gamepad-test', name: 'Gamepad test', desc: 'Buttons, sticks, drift and vibration.', ready: 1, icon: 'M7 7h10a4 4 0 0 1 4 4l1 5a2.500 2.500 0 0 1-4.500 1.500L15.500 15h-7l-2 2.500A2.500 2.500 0 0 1 2 16l1-5a4 4 0 0 1 4-4zM8 10v3M6.500 11.500h3' }
+  ]],
   ['Play', [
     { id: 'gpath', slug: 'daily-path', name: 'Daily path', desc: 'Draw one line through every square. New every day.', ready: 1, icon: 'M5 5h5v5H5zM14 14h5v5h-5zM7.5 10v6.5h6.5M16.5 14V7.5H10' },
+    { id: 'gwhere', slug: 'where-is-it-now', name: 'Where is it now?', desc: 'Guess the city from its time, sun and holidays. New every day.', ready: 1, icon: 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.800 12 21 12 21zM12 6.500v3.500l2 1.500' },
+    { id: 'gghost', slug: 'ghost-race', name: 'Ghost Race', desc: 'Send a link: a friend races your run on the same puzzle.', ready: 1, icon: 'M5 20V10a7 7 0 0 1 14 0v10l-2.5-2-2.2 2-2.3-2-2.3 2-2.2-2zM9.5 10v1M14.5 10v1' },
     { id: 'gpathlv', slug: 'path-puzzle', name: 'Path puzzle', desc: 'Endless path levels, 5×5 up to 8×8.', ready: 1, icon: 'M5 5h5v5H5zM14 14h5v5h-5zM7.5 10v6.5h6.5M16.5 14V7.5H10' },
     { id: 'gmerge', slug: 'merge', name: 'Merge', desc: 'Slide and join tiles to reach 2048. 4×4 to 6×6.', ready: 1, icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },
     { id: 'gdmerge', slug: 'daily-merge', name: 'Daily merge', desc: 'One merge game a day, same tiles for everyone.', ready: 1, icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.5 13v7M13 16.5h7' },
@@ -206,7 +221,6 @@ window.DILIA_TOOLS = [
     { id: 'gdash', slug: 'dash', name: 'Dash', desc: 'Tap to jump. Run as far as you can.', ready: 1, icon: 'M3 19h18M6 15h5v4H6zM15 12h3v7h-3z' },
     { id: 'ghop', slug: 'hop', name: 'Hop', desc: 'Tap to flap through the gaps.', ready: 1, icon: 'M16 3v6M16 15v6M8 12a3 3 0 1 0 .01 0' },
     { id: 'gbackgammon', slug: 'backgammon', name: 'Backgammon', desc: 'Against the computer at four levels, or two players.', ready: 1, icon: 'M4 4l4 8-4 8M20 4l-4 8 4 8M10 6v12M14 6v12' },
-    { id: 'gdailyword', slug: 'daily-word', name: 'Daily word', desc: 'Guess the five-letter word in six tries.', ready: 1, icon: 'M4 6h4v4H4zM10 6h4v4h-4zM16 6h4v4h-4zM4 14h16' },
     { id: 'gcrossword', slug: 'crossword', name: 'Crossword', desc: 'Our own clues, three sizes.', ready: 1, icon: 'M4 4h16v16H4zM4 10h16M10 4v16' },
     { id: 'gspeedread', slug: 'speed-reading', name: 'Speed reading', desc: 'Words flash one at a time. Then three questions.', ready: 1, icon: 'M4 6h16M4 12h10M4 18h6' },
     { id: 'gcpuzzle', slug: 'daily-chess-puzzle', name: 'Daily chess puzzle', desc: 'Mate in two. A new puzzle every day.', ready: 1, icon: 'M8 21h8M9 17h6l-1-4h-4zM12 3v5M10 5h4' },
@@ -254,7 +268,8 @@ window.DILIA_LINES = [
     ['Change case', ['txcase'], ['txupper', 'txlower', 'txtitle', 'txsent', 'txcamel', 'txsnake']],
     ['Clean up and sort', ['txclean', 'txlist'], ['txspaces', 'txbreaks', 'txempty', 'txaccent', 'txslug', 'txrev', 'txsort', 'txdedupe', 'txshuf', 'txnum', 'txpre']],
     ['Find and compare', ['txfind', 'txdiff']],
-    ['Make and extract', ['txlorem', 'txext'], ['txmail', 'txurl', 'txnums', 'txtag']]
+    ['Make and extract', ['txlorem', 'txext'], ['txmail', 'txurl', 'txnums', 'txtag']],
+    ['Make a spreadsheet', ['txexcel']]
   ] },
   { id: 'calc', name: 'Calc', title: 'Dilia Calc', kind: 'Calculators', href: 'calc/', blurb: 'Percentages, VAT, loans and savings.', cats: [
     ['Money', ['cinv', 'cloan', 'ccomp', 'cvat']],

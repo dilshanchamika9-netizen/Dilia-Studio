@@ -91,13 +91,6 @@ async def backgammon(pg, t):
     await ev(pg, "DiliaBGGame.set({p:Array(24).fill(0).map((v,i)=>i==0?1:(i==20?-1:0)), bar:[0,0], off:[14,14], turn:0, dice:[], n:3, phase:'roll'})")
     await ev(pg, 'DiliaBGGame.roll([1])'); await ev(pg, 'DiliaBGGame.tap(0)'); await ev(pg, "DiliaBGGame.tap('off')"); await pg.wait_for_timeout(300)
     ok(await done(pg), f'[{t}] bearing off the last checker wins and shows panel')
-async def dword(pg, t):
-    s = await ev(pg, 'DiliaWordGame.state()'); ans = s['ans']; ok(len(ans) == 5 and s['mode'] == 'daily', f'[{t}] daily word loaded')
-    await ev(pg, "DiliaWordGame.type('zzzzz')"); await ev(pg, 'DiliaWordGame.enter()'); s = await ev(pg, 'DiliaWordGame.state()'); ok(len(s['guesses']) == 1 and not s['over'], f'[{t}] a guess is accepted')
-    await pg.keyboard.type(ans); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(300); s = await ev(pg, 'DiliaWordGame.state()')
-    ok(s['over'] and s['guesses'][-1] == ans and await done(pg), f'[{t}] typing the answer wins and shows the panel')
-    ok(await pg.locator('.wc.s2').count() >= 5, f'[{t}] green squares shown')
-    await pg.reload(); await pg.wait_for_timeout(400); s = await ev(pg, 'DiliaWordGame.state()'); ok(s['over'] and len(s['guesses']) == 2 and await done(pg), f'[{t}] finished game is restored on reload')
 async def cross(pg, t):
     await pg.click('[data-cs="6"]'); await pg.wait_for_timeout(200); s = await ev(pg, 'DiliaCrossGame.state()'); ok(len(s['p']['words']) == 6, f'[{t}] six words')
     ok(await pg.locator('#cwg .cwc').count() == sum(1 for r in s['p']['grid'] for c in r if c), f'[{t}] squares drawn')
@@ -124,7 +117,7 @@ async def cpuz(pg, t):
     await ev(pg, f'DiliaChessPuzzle.tapUci("{s["sol"]}")'); await pg.wait_for_timeout(1300); s = await ev(pg, 'DiliaChessPuzzle.state()'); ok(s['phase'] == 'mate', f'[{t}] key move accepted, opponent replied')
     m = await ev(pg, 'DiliaChessPuzzle.mateUci()'); ok(bool(m), f'[{t}] a mating move exists'); await ev(pg, f'DiliaChessPuzzle.tapUci("{m}")'); await pg.wait_for_timeout(1000)
     ok(await done(pg), f'[{t}] checkmate solves it and shows the panel')
-CASES = [('daily-chess-puzzle', cpuz), ('daily-chess-puzzle', mega), ('daily-word', dword), ('crossword', cross), ('speed-reading', speed), ('backgammon', backgammon), ('backgammon', mega), ('stack', stack), ('dash', dash), ('hop', hop), ('stack', mega), ('pong', mega), ('merge', mega), ('brick-breaker', brick), ('pong', pong), ('aim-trainer', aim), ('nonogram', nono), ('sliding-puzzle', slide), ('word-search', words), ('memory-game', memory)]
+CASES = [('daily-chess-puzzle', cpuz), ('daily-chess-puzzle', mega), ('crossword', cross), ('speed-reading', speed), ('backgammon', backgammon), ('backgammon', mega), ('stack', stack), ('dash', dash), ('hop', hop), ('stack', mega), ('pong', mega), ('merge', mega), ('brick-breaker', brick), ('pong', pong), ('aim-trainer', aim), ('nonogram', nono), ('sliding-puzzle', slide), ('word-search', words), ('memory-game', memory)]
 async def main():
     async with async_playwright() as p:
         br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])

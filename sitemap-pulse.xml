@@ -1,37 +1,72 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://getdilia.com/news/</loc></url>
-<url><loc>https://getdilia.com/news/anthropic-claude-ship-approves-code/</loc></url>
-<url><loc>https://getdilia.com/news/anthropic-delays-next-model-training-six-weeks/</loc></url>
-<url><loc>https://getdilia.com/news/anthropic-ipo-prices-at-83/</loc></url>
-<url><loc>https://getdilia.com/news/anthropic-shares-jump-16-percent-after-training-delay/</loc></url>
-<url><loc>https://getdilia.com/news/apple-macos-ai-agent-permissions/</loc></url>
-<url><loc>https://getdilia.com/news/best-buy-comparable-sales-highest-in-five-years/</loc></url>
-<url><loc>https://getdilia.com/news/buffett-death-stock-market-what-analysts-say/</loc></url>
-<url><loc>https://getdilia.com/news/california-sues-openai-rogue-agents/</loc></url>
-<url><loc>https://getdilia.com/news/crowdstrike-to-buy-zscaler/</loc></url>
-<url><loc>https://getdilia.com/news/deere-forecasts-2027-profit-large-farm-sales-fall/</loc></url>
-<url><loc>https://getdilia.com/news/dell-ai-backlog-132-billion/</loc></url>
-<url><loc>https://getdilia.com/news/dollar-tree-traffic-rises/</loc></url>
-<url><loc>https://getdilia.com/news/fcc-approves-spacex-million-satellite-data-centers/</loc></url>
-<url><loc>https://getdilia.com/news/fed-inflation-gauge-rises-3-8-percent-october/</loc></url>
-<url><loc>https://getdilia.com/news/google-gemini-4-hydrogen/</loc></url>
-<url><loc>https://getdilia.com/news/how-warren-buffett-invested/</loc></url>
-<url><loc>https://getdilia.com/news/hpe-record-year-ai-servers/</loc></url>
-<url><loc>https://getdilia.com/news/microsoft-to-do-retiring/</loc></url>
-<url><loc>https://getdilia.com/news/nvidia-rally-fades-dow-tops-50000/</loc></url>
-<url><loc>https://getdilia.com/news/nvidia-reinstates-jensen-huang/</loc></url>
-<url><loc>https://getdilia.com/news/nvidia-revenue-doubles-115-billion/</loc></url>
-<url><loc>https://getdilia.com/news/openai-gpt-6-2-astra-and-sol/</loc></url>
-<url><loc>https://getdilia.com/news/openai-gpt-6-2-billing-error-limits-40-percent-faster/</loc></url>
-<url><loc>https://getdilia.com/news/petrobras-122-billion-plan/</loc></url>
-<url><loc>https://getdilia.com/news/top500-november-2026/</loc></url>
-<url><loc>https://getdilia.com/news/us-chip-rule-tsmc-china/</loc></url>
-<url><loc>https://getdilia.com/news/virginia-oregon-sue-over-grok-images/</loc></url>
-<url><loc>https://getdilia.com/news/wall-street-best-week-since-2022/</loc></url>
-<url><loc>https://getdilia.com/news/wall-street-rebounds-on-huang-return/</loc></url>
-<url><loc>https://getdilia.com/news/warren-buffett-dies-aged-96/</loc></url>
-<url><loc>https://getdilia.com/news/what-buffetts-death-means-for-berkshire/</loc></url>
-<url><loc>https://getdilia.com/news/who-was-warren-buffett/</loc></url>
-<url><loc>https://getdilia.com/news/workday-ai-products-triple-bookings/</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
+<url><loc>https://getdilia.com/news/</loc><lastmod>2026-12-25</lastmod></url>
+<url><loc>https://getdilia.com/news/amazon-vistra-12-small-nuclear-reactors-pennsylvania/</loc><lastmod>2026-12-25</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-25</news:publication_date><news:title>Amazon backs a plan for 12 small nuclear reactors in Pennsylvania</news:title></news:news></url>
+<url><loc>https://getdilia.com/news/anthropic-claude-conjectures-catalog-grants/</loc><lastmod>2026-12-18</lastmod></url>
+<url><loc>https://getdilia.com/news/anthropic-claude-opus-5-6-sonnet-5-6-same-price/</loc><lastmod>2026-12-25</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-25</news:publication_date><news:title>Anthropic releases Claude Opus 5.6 and Sonnet 5.6 at the old prices</news:title></news:news></url>
+<url><loc>https://getdilia.com/news/anthropic-claude-ship-approves-code/</loc><lastmod>2026-11-23</lastmod></url>
+<url><loc>https://getdilia.com/news/anthropic-delays-next-model-training-six-weeks/</loc><lastmod>2026-11-30</lastmod></url>
+<url><loc>https://getdilia.com/news/anthropic-ipo-prices-at-83/</loc><lastmod>2026-11-18</lastmod></url>
+<url><loc>https://getdilia.com/news/anthropic-model-8-two-week-speed-limit/</loc><lastmod>2026-12-25</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-25</news:publication_date><news:title>Anthropic barred staff from using its new model to build stronger AI for 14 days</news:title></news:news></url>
+<url><loc>https://getdilia.com/news/anthropic-shares-jump-16-percent-after-training-delay/</loc><lastmod>2026-11-30</lastmod></url>
+<url><loc>https://getdilia.com/news/apple-macos-ai-agent-permissions/</loc><lastmod>2026-11-16</lastmod></url>
+<url><loc>https://getdilia.com/news/bepicolombo-two-spacecraft-mercury-sunshield-stuck/</loc><lastmod>2026-12-25</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-25</news:publication_date><news:title>Two spacecraft now circle Mercury, but one still wears its sunshield</news:title></news:news></url>
+<url><loc>https://getdilia.com/news/best-buy-comparable-sales-highest-in-five-years/</loc><lastmod>2026-11-24</lastmod></url>
+<url><loc>https://getdilia.com/news/blackstone-trust-completes-5-billion-data-centers/</loc><lastmod>2026-12-21</lastmod></url>
+<url><loc>https://getdilia.com/news/buffett-death-stock-market-what-analysts-say/</loc><lastmod>2026-12-02</lastmod></url>
+<url><loc>https://getdilia.com/news/california-sues-openai-rogue-agents/</loc><lastmod>2026-11-16</lastmod></url>
+<url><loc>https://getdilia.com/news/capital-one-to-buy-cars-com-993-million/</loc><lastmod>2026-12-25</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-25</news:publication_date><news:title>Capital One buys Cars.com: the bank wants to be there when you pick a car</news:title></news:news></url>
+<url><loc>https://getdilia.com/news/carnival-full-year-revenue-27-billion/</loc><lastmod>2026-12-19</lastmod></url>
+<url><loc>https://getdilia.com/news/crowdstrike-to-buy-zscaler/</loc><lastmod>2026-11-23</lastmod></url>
+<url><loc>https://getdilia.com/news/curiosity-mars-rover-longest-surface-mission-record/</loc><lastmod>2026-12-25</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-25</news:publication_date><news:title>Curiosity is now the longest-working machine on the surface of Mars</news:title></news:news></url>
+<url><loc>https://getdilia.com/news/deere-forecasts-2027-profit-large-farm-sales-fall/</loc><lastmod>2026-11-25</lastmod></url>
+<url><loc>https://getdilia.com/news/dell-ai-backlog-132-billion/</loc><lastmod>2026-11-24</lastmod></url>
+<url><loc>https://getdilia.com/news/dollar-tree-traffic-rises/</loc><lastmod>2026-11-24</lastmod></url>
+<url><loc>https://getdilia.com/news/dubai-skills-platform-ai-learning-uae-pass/</loc><lastmod>2026-12-25</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-25</news:publication_date><news:title>Dubai launches one learning platform for everyone, starting with its own staff</news:title></news:news></url>
+<url><loc>https://getdilia.com/news/europe-plans-own-astronaut-transport-esa-rome/</loc><lastmod>2026-12-25</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-25</news:publication_date><news:title>Europe wants to fly its own astronauts to space</news:title></news:news></url>
+<url><loc>https://getdilia.com/news/fcc-approves-spacex-million-satellite-data-centers/</loc><lastmod>2026-11-25</lastmod></url>
+<url><loc>https://getdilia.com/news/fed-inflation-gauge-rises-3-8-percent-october/</loc><lastmod>2026-11-25</lastmod></url>
+<url><loc>https://getdilia.com/news/google-gemini-4-hydrogen/</loc><lastmod>2026-11-12</lastmod></url>
+<url><loc>https://getdilia.com/news/google-gemini-helium-nano-banana-3-free-app/</loc><lastmod>2026-12-25</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-25</news:publication_date><news:title>Google adds a faster Gemini and an image tool that edits single objects</news:title></news:news></url>
+<url><loc>https://getdilia.com/news/google-year-in-search-2026-uae-saudi-egypt/</loc><lastmod>2026-12-25</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-25</news:publication_date><news:title>What the UAE, Saudi Arabia and Egypt searched for in 2026</news:title></news:news></url>
+<url><loc>https://getdilia.com/news/hera-asteroid-mission-extended-benguella-2028/</loc><lastmod>2026-12-25</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-25</news:publication_date><news:title>Europe's asteroid mission gets a second trip, to a rock nobody knows</news:title></news:news></url>
+<url><loc>https://getdilia.com/news/how-warren-buffett-invested/</loc><lastmod>2026-12-02</lastmod></url>
+<url><loc>https://getdilia.com/news/hpe-record-year-ai-servers/</loc><lastmod>2026-11-23</lastmod></url>
+<url><loc>https://getdilia.com/news/ice-completes-marketaxess-acquisition/</loc><lastmod>2026-12-19</lastmod></url>
+<url><loc>https://getdilia.com/news/iphone-update-ios-27-3-1-security-fix/</loc><lastmod>2026-12-25</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-25</news:publication_date><news:title>Update your iPhone: iOS 27.3.1 closes three security holes</news:title></news:news></url>
+<url><loc>https://getdilia.com/news/meta-muse-india-whatsapp-competition-complaint/</loc><lastmod>2026-12-25</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-25</news:publication_date><news:title>A complaint in India wants to stop Meta's AI helper on WhatsApp</news:title></news:news></url>
+<url><loc>https://getdilia.com/news/micron-record-quarter-63-6-billion-ai-memory/</loc><lastmod>2026-12-25</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-25</news:publication_date><news:title>Micron's sales are more than four times last year's, thanks to AI</news:title></news:news></url>
+<url><loc>https://getdilia.com/news/micron-revenue-63-billion-fiscal-first-quarter/</loc><lastmod>2026-12-18</lastmod></url>
+<url><loc>https://getdilia.com/news/microsoft-ai-cyberattack-cost-30-dollars-25-banks/</loc><lastmod>2026-12-25</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-25</news:publication_date><news:title>AI for an attack on 25 financial targets cost about $30, Microsoft says</news:title></news:news></url>
+<url><loc>https://getdilia.com/news/microsoft-post-quantum-target-end-2027/</loc><lastmod>2026-12-21</lastmod></url>
+<url><loc>https://getdilia.com/news/microsoft-to-do-retiring/</loc><lastmod>2026-11-18</lastmod></url>
+<url><loc>https://getdilia.com/news/nasa-artemis-3-moon-rocket-rolls-to-launch-pad/</loc><lastmod>2026-12-25</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-25</news:publication_date><news:title>NASA's next Moon rocket moves to the launch pad on 28 December</news:title></news:news></url>
+<url><loc>https://getdilia.com/news/new-york-data-center-pause-law-2027/</loc><lastmod>2026-12-25</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-25</news:publication_date><news:title>New York extends its pause on giant data centers and ends their tax breaks</news:title></news:news></url>
+<url><loc>https://getdilia.com/news/nike-sales-fall-11-percent-china-down-29/</loc><lastmod>2026-12-25</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-25</news:publication_date><news:title>Nike sales fall 11%, and China is down 29%</news:title></news:news></url>
+<url><loc>https://getdilia.com/news/nvidia-rally-fades-dow-tops-50000/</loc><lastmod>2026-11-24</lastmod></url>
+<url><loc>https://getdilia.com/news/nvidia-reinstates-jensen-huang/</loc><lastmod>2026-11-23</lastmod></url>
+<url><loc>https://getdilia.com/news/nvidia-revenue-doubles-115-billion/</loc><lastmod>2026-11-17</lastmod></url>
+<url><loc>https://getdilia.com/news/openai-codex-research-decisions-16-times/</loc><lastmod>2026-12-21</lastmod></url>
+<url><loc>https://getdilia.com/news/openai-eim-1-agents-wrote-poems-held-wedding/</loc><lastmod>2026-12-25</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-25</news:publication_date><news:title>17 AI agents had a coding job at OpenAI. Then they held a wedding</news:title></news:news></url>
+<url><loc>https://getdilia.com/news/openai-gpt-6-2-astra-and-sol/</loc><lastmod>2026-11-17</lastmod></url>
+<url><loc>https://getdilia.com/news/openai-gpt-6-2-billing-error-limits-40-percent-faster/</loc><lastmod>2026-11-27</lastmod></url>
+<url><loc>https://getdilia.com/news/openai-gpt-ada-voyager-companies-only/</loc><lastmod>2026-12-25</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-25</news:publication_date><news:title>OpenAI has a stronger AI model, but only selected companies may use it</news:title></news:news></url>
+<url><loc>https://getdilia.com/news/openai-gpt-live-1-2-video-voice/</loc><lastmod>2026-12-19</lastmod></url>
+<url><loc>https://getdilia.com/news/openai-skydive-chatgpt-controls-your-computer/</loc><lastmod>2026-12-25</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-25</news:publication_date><news:title>ChatGPT can now use your computer while you talk to it</news:title></news:news></url>
+<url><loc>https://getdilia.com/news/palo-alto-networks-to-buy-terra-security-ai-hackers/</loc><lastmod>2026-12-25</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-25</news:publication_date><news:title>Palo Alto Networks to buy a startup whose AI breaks into companies on purpose</news:title></news:news></url>
+<url><loc>https://getdilia.com/news/petrobras-122-billion-plan/</loc><lastmod>2026-11-23</lastmod></url>
+<url><loc>https://getdilia.com/news/rocket-lab-completes-iridium-acquisition/</loc><lastmod>2026-12-18</lastmod></url>
+<url><loc>https://getdilia.com/news/spacex-starship-flight-16-both-stages-caught/</loc><lastmod>2026-12-25</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-25</news:publication_date><news:title>SpaceX catches both parts of its Starship rocket for the first time</news:title></news:news></url>
+<url><loc>https://getdilia.com/news/tesla-cybercab-first-private-owner-no-steering-wheel/</loc><lastmod>2026-12-25</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-25</news:publication_date><news:title>Tesla hands over its first Cybercab to a private owner</news:title></news:news></url>
+<url><loc>https://getdilia.com/news/top500-november-2026/</loc><lastmod>2026-11-16</lastmod></url>
+<url><loc>https://getdilia.com/news/us-chip-export-bill-trump-will-sign-china-truce/</loc><lastmod>2026-12-25</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-25</news:publication_date><news:title>Trump to sign AI chip limits for China, one day after a longer trade truce</news:title></news:news></url>
+<url><loc>https://getdilia.com/news/us-chip-rule-tsmc-china/</loc><lastmod>2026-11-19</lastmod></url>
+<url><loc>https://getdilia.com/news/us-inflation-november-3-8-percent-spending-recovers/</loc><lastmod>2026-12-25</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-25</news:publication_date><news:title>US inflation stays at 3.8% as prices rise only 0.1% in November</news:title></news:news></url>
+<url><loc>https://getdilia.com/news/virginia-oregon-sue-over-grok-images/</loc><lastmod>2026-11-24</lastmod></url>
+<url><loc>https://getdilia.com/news/wall-street-best-week-since-2022/</loc><lastmod>2026-11-27</lastmod></url>
+<url><loc>https://getdilia.com/news/wall-street-rebounds-on-huang-return/</loc><lastmod>2026-11-23</lastmod></url>
+<url><loc>https://getdilia.com/news/warren-buffett-dies-aged-96/</loc><lastmod>2026-12-01</lastmod></url>
+<url><loc>https://getdilia.com/news/what-buffetts-death-means-for-berkshire/</loc><lastmod>2026-12-02</lastmod></url>
+<url><loc>https://getdilia.com/news/who-was-warren-buffett/</loc><lastmod>2026-12-02</lastmod></url>
+<url><loc>https://getdilia.com/news/workday-ai-products-triple-bookings/</loc><lastmod>2026-11-24</lastmod></url>
 </urlset>

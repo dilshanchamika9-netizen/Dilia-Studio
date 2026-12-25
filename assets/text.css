@@ -46,3 +46,12 @@
 .dinline ins{background:#b7ebc6;text-decoration:none}.dinline del{background:#f9c4bd}
 @media(max-width:900px){.tx{grid-template-columns:1fr}.tpair{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.tcase{transition:none}}
+.tsheet{overflow:auto;max-height:340px;margin:0 0 12px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line);background:#fff}
+.tsheet:focus-visible{outline:2px solid var(--magenta);outline-offset:2px}
+.tsheet table{border-collapse:collapse;font:500 13px/1.35 var(--font);color:var(--ink);min-width:100%}
+.tsheet th,.tsheet td{padding:6px 10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-align:left;white-space:pre;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.tsheet th{background:#f8f9fb;color:var(--muted);font-weight:600;position:sticky;top:0;z-index:1}
+.tsheet th.row,.tsheet th.corner{position:sticky;left:0;text-align:center;min-width:38px}
+.tsheet th.corner{z-index:2}
+.tsheet td.hd{font-weight:800;background:#f8f9fb}
+.tsheet td.nm{text-align:right}

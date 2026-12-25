@@ -38,6 +38,16 @@
   }
   // free breaks: runs of 3 or more days off in a row that need no leave and contain at least one public holiday
   function freeBreaks(off, minLen) { const out = []; let s = -1; for (let i = 0; i <= off.length; i++) { const f = i < off.length && off[i] !== 0; if (f && s < 0) s = i; if (!f && s >= 0) { let h = false; for (let k = s; k < i; k++) if (off[k] === 2) h = true; if (i - s >= (minLen || 3) && h) out.push({ a: s, b: i - 1, len: i - s }); s = -1; } } return out; }
+  // How many holidays a list has. A day off given because the holiday fell on a weekend ("observed", "in lieu", "substitute day")
+  // is the same holiday, not another one: it is counted once when the real date is within five days of it.
+  function countHolidays(hols) {
+    const MOVED = /\s*\((?:observed|in lieu|substitute day)[^)]*\)/, num = md => { const [m, d] = md.split('-').map(Number); return Date.UTC(2027, m - 1, d) / 864e5; };
+    const days = new Set((hols || []).map(h => h[0])), real = [], moved = [];
+    (hols || []).forEach(h => h[1].split('; ').forEach(n => (MOVED.test(n) ? moved : real).push([num(h[0]), n.replace(MOVED, '')])));
+    let same = 0; const used = new Set();
+    moved.forEach(m => { const i = real.findIndex((r, k) => !used.has(k) && r[1] === m[1] && Math.abs(r[0] - m[0]) <= 5); if (i >= 0) { used.add(i); same++; } });
+    return days.size - same;
+  }
   function stats(off, wins) { let base = 0; off.forEach(x => { if (x) base++; }); const leave = wins.reduce((s, w) => s + w.cost, 0); let longest = 0; const all = off.slice(); wins.forEach(w => w.leave.forEach(k => { all[k] = 3; })); for (const r of runsOf(all, 0, all.length - 1)) longest = Math.max(longest, r); return { base, leave, total: base + leave, longest }; }
   // calendar file with one all-day event per break (end date is exclusive in iCalendar)
   function ics(y, wins, title) {
@@ -45,5 +55,5 @@
     wins.forEach((w, k) => { L.push('BEGIN:VEVENT', 'UID:dilia-break-' + y + '-' + k + '@dilia', 'DTSTAMP:' + f(0) + 'T000000Z', 'DTSTART;VALUE=DATE:' + f(w.a), 'DTEND;VALUE=DATE:' + nx(w.b), 'SUMMARY:' + (title || 'Break') + ': ' + w.len + ' days off' + (w.cost ? ' (' + w.cost + ' leave)' : ''), w.cost ? 'DESCRIPTION:Take leave on ' + w.leave.map(i => iso(y, i)).join(', ') : 'DESCRIPTION:No leave needed', 'TRANSP:TRANSPARENT', 'END:VEVENT'); });
     L.push('END:VCALENDAR'); return L.join('\r\n') + '\r\n';
   }
-  root.DiliaHolPlan = { buildYear, plan, bestBreaks, freeBreaks, stats, ics, iso, leap, dim, runsOf };
+  root.DiliaHolPlan = { buildYear, plan, bestBreaks, freeBreaks, stats, countHolidays, ics, iso, leap, dim, runsOf };
 })(typeof window !== 'undefined' ? window : globalThis);

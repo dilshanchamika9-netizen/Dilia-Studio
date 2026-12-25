@@ -42,7 +42,7 @@ async def main():
         h = (R / slugs[i] / 'index.html').read_text()
         if '<main class="ws-page"' in h: ws += 1; ck(f'{slugs[i]}: workspace added', 'data-tws' in h and 'assets/tws.js' in h and 'assets/tws.css' in h and h.count('<h1') == 1)
         else: life += 1; ck(f'{slugs[i]}: own look kept', 'assets/tws.js' not in h)
-    ck('105 tools in the four toolkits', len(ids) == 105, len(ids))
+    ck('106 tools in the four toolkits', len(ids) == 106, len(ids))
     for k in ('image', 'qr', 'text', 'calc'):
         h = (R / k / 'index.html').read_text(); ck(f'/{k}/: toolkit page has the workspace', 'data-tws-hub="%s"' % k in h and 'assets/tws.js' in h)
 
@@ -52,7 +52,7 @@ async def main():
         ck('PDF-workspace layout: slim top bar, tool rail, no deck, tabs or right panel', await pg.is_visible('.twfrail') and await pg.is_visible('.twfkits') and not await pg.is_visible('.twdeck') and not await pg.is_visible('.twflow') and not await pg.is_visible('.twtabs'))
         ck('top bar: the four toolkits and PDF', await pg.evaluate("[...document.querySelectorAll('.twfkits .twfk')].map(e=>e.textContent).join(',')") == 'Image,QR,Calc,Text,PDF')
         ck('rail: this tool is lit', await pg.evaluate("document.querySelector('.twfrail .twft.on').dataset.tool") == 'pxcompress')
-        await pg.click('.twfrail .twfall'); ck('All tools drawer lists every tool of every toolkit', await pg.is_visible('.twfsheet') and await pg.locator('.twfsheet .twft').count() == 105)
+        await pg.click('.twfrail .twfall'); ck('All tools drawer lists every tool of every toolkit', await pg.is_visible('.twfsheet') and await pg.locator('.twfsheet .twft').count() == 106)
         await pg.keyboard.press('Escape'); ck('drawer closes with Esc', not await pg.is_visible('.twfsheet'))
         ck('heading: first word in the toolkit colour', await pg.locator('.twpane .ws-head h1 .twgrad').count() == 1)
         ck('no step labels in the workspace', not await pg.is_visible('.twpane .steps'))
@@ -105,6 +105,15 @@ async def main():
         await pg.wait_for_url('**/edit-pdf/', timeout=15000)
         ck('a PDF dropped on an image tool opens in the PDF workspace', await until(pg, "window.__reader && __reader.tabs.length === 1", 600))
         await ctx.close()
+
+        # a text file dropped on a text tool stays in that tool (it used to jump to the Word counter)
+        for slug, tid in (('text-to-excel/', 'txexcel'), ('text-cleaner/', 'txclean')):
+            ctx, pg = await page(br, slug)
+            await pg.evaluate("""() => { const f = new File(['a\\tb\\n1\\t2'], 'notes.txt', { type: 'text/plain' }); const dt = new DataTransfer(); dt.items.add(f);
+                const t = document.querySelector('.twmain'); t.dispatchEvent(new DragEvent('dragenter', { dataTransfer: dt, bubbles: true })); t.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })); }""")
+            ok = await until(pg, "(document.querySelector('.twpane:not([hidden]) #tIn')||{}).value === 'a\\tb\\n1\\t2'", 600)
+            ck('a .txt dropped on %s stays in that tool and fills its box' % tid, ok and await pg.evaluate("__tws.state.active") == tid, await pg.evaluate("__tws.state.active"))
+            await ctx.close()
 
         # toolkit page, phone, dark
         ctx, pg = await page(br, 'qr/')

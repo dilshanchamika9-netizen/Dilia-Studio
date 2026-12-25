@@ -1,5 +1,5 @@
 """Life pages in the future look, in a real browser under the real _headers (port 8766)."""
-import asyncio, sys
+import asyncio, json, re, sys
 from playwright.async_api import async_playwright
 B = 'http://127.0.0.1:8766/'
 fails = []; n_ok = 0
@@ -8,7 +8,7 @@ def ok(c, m):
     if c: n_ok += 1
     else: fails.append(m); print('FAIL', m)
 async def ctx_page(br, w, theme):
-    ctx = await br.new_context(viewport={'width': w, 'height': 1000}, reduced_motion='reduce', accept_downloads=True, locale='en-AE'); errs = []
+    ctx = await br.new_context(viewport={'width': w, 'height': 1000}, reduced_motion='reduce', accept_downloads=True, locale='en-AE', timezone_id='Asia/Dubai'); errs = []
     await ctx.add_init_script(f"try{{if(!localStorage.getItem('dilia-theme'))localStorage.setItem('dilia-theme','{theme}')}}catch(e){{}}")
     pg = await ctx.new_page()
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' or 'Content Security' in m.text else None)
@@ -40,24 +40,58 @@ async def holidays(br, w, theme):
     if len(sys.argv) > 1: await pg.goto(B + 'public-holidays/#c=AE&y=2026'); await pg.wait_for_timeout(700); await pg.screenshot(path=f'/tmp/ph-{w}.png', full_page=True)
     ok(not errs, f'[{t}] errors {errs[:3]}'); await ctx.close()
 async def hub(br, w, theme):
-    ctx, pg, errs = await ctx_page(br, w, theme); t = f'hub {w}'
-    await pg.goto(B + 'life/'); await pg.wait_for_timeout(900)
+    ctx, pg, errs = await ctx_page(br, w, theme); t = f'hub {w}'; st = lambda: pg.evaluate('LifeHub.state()')
+    await pg.goto(B + 'life/'); await pg.wait_for_function('window.LifeHub && LifeHub.state().land'); await pg.wait_for_timeout(700)
     ok(await pg.evaluate('document.documentElement.scrollWidth') <= w, f'[{t}] no sideways scroll')
-    a = await pg.inner_text('#lhtime'); await pg.wait_for_timeout(1100); ok(a != await pg.inner_text('#lhtime') and ':' in a, f'[{t}] clock ticks')
-    ok('Week' in await pg.inner_text('#lhmeta') and '%' in await pg.inner_text('#lhpct'), f'[{t}] year progress')
+    # the chosen city: time, part of the day and holiday agree with the clock and the sun
+    ok(await pg.locator('#lhchips button').count() == 8 and await pg.locator('#lhchips [aria-pressed=true]').count() == 1, f'[{t}] eight cities, one chosen')
+    for c, z in (('Tokyo', 'Asia/Tokyo'), ('London', 'Europe/London'), ('Sydney', 'Australia/Sydney')):
+        await pg.click(f'#lhchips [data-c="{c}"]'); await pg.wait_for_timeout(350)
+        want = await pg.evaluate("z => new Intl.DateTimeFormat('en-US',{timeZone:z,hour:'numeric',minute:'2-digit'}).format(Date.now())", z); was = await pg.evaluate("z => new Intl.DateTimeFormat('en-US',{timeZone:z,hour:'numeric',minute:'2-digit'}).format(Date.now() - 60000)", z)   # the minute may turn between two readings
+        ok(await pg.inner_text('#lhcity') == c and await pg.inner_text('#lhtime') in (want, was), f'[{t}] {c} time {await pg.inner_text("#lhtime")} want {want}')
+        alt = await pg.evaluate("c => SunMath.altitude(Date.now(), ...DiliaCityGeo[c])", c); ph = await pg.inner_text('#lhphase')
+        ok(ph.startswith('Daytime' if alt > 6 else 'Low sun' if alt > -.833 else 'Twilight' if alt > -12 else 'Night'), f'[{t}] {c} {ph} at sun height {alt:.1f}')
+        ok(re.search(r'(\d+ [A-Z][a-z]{2}|today)', await pg.inner_text('#lhcityhol')), f'[{t}] {c} next holiday {await pg.inner_text("#lhcityhol")}')
+        ok(abs((await st())['lon'] - (await pg.evaluate('c => DiliaCityGeo[c][1]', c))) < .5, f'[{t}] globe faces {c}')
+    # tap a dot on the globe that has no neighbour close by
+    d = (await st())['dots']; lone = [q for q in d if q[0] != 'Sydney' and all(q is r or ((q[1] - r[1]) ** 2 + (q[2] - r[2]) ** 2) ** .5 > 50 for r in d)][0]
+    bx = await pg.locator('#lhglobe').bounding_box(); await pg.mouse.click(bx['x'] + lone[1], bx['y'] + lone[2]); await pg.wait_for_timeout(200); ok((await st())['sel'] == lone[0], f'[{t}] tapping {lone[0]} on the globe chooses it')
+    a = (await st())['lon']; bx = await pg.locator('#lhglobe').bounding_box(); await pg.mouse.move(bx['x'] + bx['width'] / 2, bx['y'] + bx['height'] / 2); await pg.mouse.down(); await pg.mouse.move(bx['x'] + bx['width'] / 2 + 60, bx['y'] + bx['height'] / 2, steps=4); await pg.mouse.up(); ok((await st())['lon'] < a - 5, f'[{t}] dragging turns the globe')
+    await pg.select_option('#lhmore', 'Colombo'); await pg.wait_for_timeout(150); ok(await pg.inner_text('#lhcity') == 'Colombo' and await pg.locator('#lhchips [aria-pressed=true]').count() == 0, f'[{t}] more cities')
+    now = await pg.inner_text('#lhtime'); await sv(pg, 'lhshift', '-90'); ok(await pg.inner_text('#lhshiftl') == '1 h 30 min ago' and await pg.inner_text('#lhtime') != now, f'[{t}] time slider'); await pg.click('#lhback'); ok(await pg.inner_text('#lhshiftl') == 'Live now' and await pg.input_value('#lhshift') == '0', f'[{t}] back to now')
+    ok(not (await st())['running'], f'[{t}] reduced motion: the globe does not turn by itself')
+    # the year line
     ok(await pg.evaluate("document.getElementById('lhc').value") == 'AE', f'[{t}] country from locale (en-AE)')
     ok('Loading' not in await pg.inner_text('#lhhn') and len(await pg.inner_text('#lhcd')) > 0, f'[{t}] next holiday countdown')
-    await pg.select_option('#lhc', 'US'); await pg.wait_for_timeout(500); ok('c=US' in await pg.get_attribute('#lhall', 'href'), f'[{t}] country change updates link')
+    ok(re.search(r'day \d+ of 36[56] in \d{4}, week \d+', await pg.inner_text('#lhmeta')), f'[{t}] day of the year')
+    await pg.select_option('#lhc', 'US'); await pg.wait_for_timeout(500)
+    for b in range(2):
+        await pg.locator('#lhyrs button').nth(b).click(); await pg.wait_for_timeout(250); y = await pg.locator('#lhyrs button').nth(b).inner_text()
+        ok(await pg.get_attribute('#lhall', 'href') == f'../public-holidays/#c=US&y={y}' and await pg.inner_text('#lhy') == y, f'[{t}] {y}: link and heading')
+        n = await pg.evaluate("y => fetch('../assets/holidays/US.json').then(r => r.json()).then(d => new Set(d[y].map(h => h[0])).size)", y)
+        got = await pg.evaluate("[...document.querySelectorAll('#lhline .bh')].reduce((s, p) => s + (p.getAttribute('d').match(/V18/g) || []).length, 0)"); ok(got == n, f'[{t}] {y}: {got} pink lines for {n} holiday dates')
+    # every ticket: the days off need exactly the leave it says
+    bad = await pg.evaluate("""async () => { const y = +document.getElementById('lhy').textContent, d = await (await fetch('../assets/holidays/US.json')).json(), Y = DiliaHolPlan.buildYear(y, [6, 0], d[y]), M = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '), day = (n, m) => Math.round((Date.UTC(y, M.indexOf(m), +n) - Date.UTC(y, 0, 1)) / 864e5);
+        return [...document.querySelectorAll('#lhtix a')].filter(a => { const p = a.querySelector('small').textContent.match(/^(\\d+)(?: (\\w+))? to (\\d+) (\\w+)$/), A = day(p[1], p[2] || p[4]), B = day(p[3], p[4]), len = +a.querySelector('span:last-child b').textContent, leave = +a.querySelector('em').textContent.match(/\\d+/)[0]; return len !== B - A + 1 || leave !== Y.off.slice(A, B + 1).filter(o => !o).length; }).length; }""")
+    ok(bad == 0 and await pg.locator('#lhtix a').count() == 3, f'[{t}] three breaks with true dates and leave days')
+    bx = await pg.locator('#lhline').bounding_box(); await pg.evaluate("(() => { const e = document.getElementById('lhline'), b = e.getBoundingClientRect(); e.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: b.left + b.width * (4 + 185 * 3.2438) / 1192, clientY: b.top + 20 })); })()"); ok('Independence Day' in await pg.inner_text('#lhpick'), f'[{t}] tapping the line names the holiday: {await pg.inner_text("#lhpick")}')
     await pg.reload(); await pg.wait_for_timeout(800); ok(await pg.evaluate("document.getElementById('lhc').value") == 'US', f'[{t}] country remembered')
-    hs = await pg.eval_on_selector_all('.lhportals a', 'a => a.map(x => x.getAttribute("href"))'); ok(len(hs) == 24, f'[{t}] 24 tool portals')
-    for h in hs: r = await pg.request.get(B + 'life/' + h); ok(r.status == 200, f'[{t}] portal {h} -> {r.status}')
+    # a life in weeks
+    await sv(pg, 'lhborn', '2000'); import datetime; T = datetime.date.today(); w0 = int((T - datetime.date(2000, 7, 1)).days / 7); got = int(re.sub(r'\D', '', await pg.inner_text('#lhlived'))); ok(abs(got - w0) <= 2, f'[{t}] weeks lived {got}, calendar says {w0}')
+    async with pg.expect_download() as dl: await pg.click('#lhsave')
+    f = await dl.value; raw = open(await f.path(), 'rb').read(); ok(f.suggested_filename == 'Dilia-life-in-weeks.png' and raw[:4] == b'\x89PNG' and len(raw) > 20000, f'[{t}] picture saved'); ok('2000' not in json.dumps(await pg.evaluate('({...localStorage})')), f'[{t}] birth year is not stored')
+    hs = await pg.eval_on_selector_all('.hbdoors a', 'a => a.map(x => x.getAttribute("href"))'); ok(len(set(hs)) == 24, f'[{t}] 24 tools behind the doors')
+    for h in hs: r = await pg.request.get(B + 'life/' + h); ok(r.status == 200, f'[{t}] door {h} -> {r.status}')
     ok(await pg.locator('.lroad li').count() == 0, f'[{t}] no public roadmap (DR-02 D14)')
-    lb = (await pg.evaluate("getComputedStyle(document.querySelector('.lx')).getPropertyValue('--lb')")).strip()
-    ok(lb == ('#05070f' if theme == 'dark' else '#f4f6fc'), f'[{t}] Life band follows the {theme} theme ({lb})')
-    await pg.evaluate("document.querySelector('.themebtn').click()"); await pg.wait_for_timeout(200)
-    lb2 = (await pg.evaluate("getComputedStyle(document.querySelector('.lx')).getPropertyValue('--lb')")).strip(); ok(lb2 != lb, f'[{t}] theme switch changes the Life band')
-    if len(sys.argv) > 1: await pg.screenshot(path=f'/tmp/lh-{w}.png', full_page=True)
+    bg = "getComputedStyle(document.body).backgroundColor"; one = await pg.evaluate(bg); ok(one == ('rgb(6, 9, 20)' if theme == 'dark' else 'rgb(255, 255, 255)'), f'[{t}] page follows the {theme} theme ({one})')
+    await pg.evaluate("document.querySelector('.themebtn').click()"); await pg.wait_for_timeout(200); ok(await pg.evaluate(bg) != one, f'[{t}] theme switch changes the page')
     ok(not errs, f'[{t}] errors {errs[:3]}'); await ctx.close()
+async def globe_motion(br):
+    ctx = await br.new_context(viewport={'width': 1200, 'height': 900}, reduced_motion='no-preference', locale='en-US'); pg = await ctx.new_page(); st = lambda: pg.evaluate('LifeHub.state()')
+    await pg.goto(B + 'life/'); await pg.wait_for_function('window.LifeHub && LifeHub.state().land'); a = (await st())['lon']; await pg.wait_for_timeout(1200); ok((await st())['lon'] > a + 1, '[globe] turns slowly by itself')
+    await pg.evaluate('scrollTo(0, 2400)'); await pg.wait_for_timeout(400); a = await st(); await pg.wait_for_timeout(500); ok(not a['running'] and (await st())['lon'] == a['lon'], '[globe] stops off screen')
+    await pg.evaluate('scrollTo(0, 0)'); await pg.wait_for_timeout(400); ok((await st())['running'], '[globe] starts again on screen')
+    await pg.click('#lhchips [data-c="Tokyo"]'); await pg.wait_for_timeout(2500); a = await st(); await pg.wait_for_timeout(500); ok(abs(a['lon'] - 139.7) < .5 and not a['running'] and (await st())['lon'] == a['lon'], '[globe] goes to the city and stays there'); await ctx.close()
 async def sv(pg, i, v):
     await pg.evaluate("([i,v])=>{const e=document.getElementById(i);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))}", [i, v]); await pg.wait_for_timeout(120)
 async def res(pg): return (await pg.inner_text('#lcres')).replace('\xa0', ' ')
@@ -185,6 +219,6 @@ async def main():
     async with async_playwright() as p:
         br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         for fn in CASES: await fn(br, 1280, 'dark'); await fn(br, 390, 'light')
-        await br.close()
+        await globe_motion(br); await br.close()
     print('FAILS', fails, 'ok', n_ok); sys.exit(1 if fails else 0)
 asyncio.run(main())

@@ -609,7 +609,7 @@ QRS = [
 # ---------------- Dilia Text ----------------
 import importlib.util as _iu
 _sp = _iu.spec_from_file_location('txdata', str(ROOT / 'dev' / 'txdata.py')); _m = _iu.module_from_spec(_sp); _sp.loader.exec_module(_m)
-TXTS = [dict(id=i, name=n, crumb=n, kind='txt', mode=mode, preset=pre, lead=lead, desc=seo, defname='text') for i, s, n, d, main, mode, pre, lead, seo in _m.TX]
+TXTS = [dict(id=i, name=n, crumb=n, kind='txt', mode=mode, preset=pre, lead=lead, desc=seo, defname='table' if mode == 'sheet' else 'text') for i, s, n, d, main, mode, pre, lead, seo in _m.TX]
 def txt_main(t):
     mode = t['mode']
     head = '<div class="ws-head wrap"><div><p class="crumb"><a href="tools.html">Tools</a><span>/</span>' + t['crumb'] + '</p><h1>' + t['name'] + '</h1><p class="lead">' + t['lead'] + '</p></div></div>'
@@ -619,6 +619,8 @@ def txt_main(t):
         return '<label class="lbl" for="' + i + '">' + label + '</label><textarea id="' + i + '" rows="' + str(rows) + '" spellcheck="false" placeholder="' + ph + '"></textarea>'
     tools = ('<div class="tact"><button class="btn ghost sm" type="button" id="tPaste">Paste</button><button class="btn ghost sm" type="button" id="tSample">Try an example</button>'
              '<label class="btn ghost sm" for="tFile">Open TXT, DOCX or PDF</label><input class="vh" id="tFile" type="file" accept=".txt,.md,.csv,.docx,.pdf,text/plain,application/pdf"><button class="btn ghost sm" type="button" id="tClear">Clear</button></div>')
+    if mode == 'sheet':
+        tools = tools.replace('Open TXT, DOCX or PDF', 'Open TXT or CSV').replace('.txt,.md,.csv,.docx,.pdf,text/plain,application/pdf', '.txt,.csv,.tsv,.log,text/plain,text/csv')
     if mode == 'diff':
         left = ('<section class="tcard" aria-label="Texts"><div class="tpair"><div>' + ta('tIn', 'Original', 12, 'Paste the original here') + '</div><div>' + ta('tIn2', 'Changed', 12, 'Paste the changed text here') + '</div></div>'
                 '<div id="tOpts"></div><div class="tact"><button class="btn ghost sm" type="button" id="tClear">Clear both</button><button class="btn ghost sm" type="button" id="tSample">Try an example</button></div>' + safe + '</section>')
@@ -627,7 +629,7 @@ def txt_main(t):
         body = '<div class="tx wrap"><section class="tcard" aria-label="Options"><div id="tOpts"></div>' + safe + '</section><section class="tcard" aria-label="Result" id="tOut" aria-live="polite"></section></div>'
     else:
         dl = '' if mode == 'count' else name_field
-        ph = {'find': 'Paste the text to change', 'list': 'One item per line'}.get(mode, 'Type or paste your text here')
+        ph = {'find': 'Paste the text to change', 'list': 'One item per line', 'sheet': 'Paste rows here, one row per line. Columns can be split by tabs, commas, semicolons or spaces.'}.get(mode, 'Type or paste your text here')
         body = ('<div class="tx wrap"><section class="tcard" aria-label="Your text">' + ta('tIn', 'Your text', 14, ph) + tools + '<div id="tOpts"></div>' + safe + '</section>'
                 '<section class="tcard" aria-label="Result"><div id="tOut" aria-live="polite"></div>' + dl + '</section></div>')
     return '<main class="ws-page" data-txt-page>\n  ' + head + '\n  ' + body + '\n</main>'
@@ -1039,7 +1041,7 @@ LINES = {
     'convert': dict(name='Convert', title='File Converters - Free Online | Dilia Convert', h1='Dilia Convert', kick='File converters', sub='Turn PDF, Illustrator, picture and web files into other formats. Everything runs in your browser.', cta=('PDF to Word', '../pdf-to-word/')),
     'text': dict(name='Text', title='Text Tools - Free Online | Dilia Text', h1='Dilia Text', kick='Text tools', sub='Count words, change case, clean up, sort and compare text. Everything runs in your browser.', cta=('Count words', '../word-counter/')),
 }
-base = (ROOT / 'tools.html').read_text()
+base = re.sub(r'<!--static-links-->.*?<!--/static-links-->', '', (ROOT / 'tools.html').read_text(), flags=re.S)  # the static link list belongs to the library pages only (_static_hub_links)
 for lid, c in LINES.items():
     h = base
     h = h.replace('<title>All Tools - Free Online | Dilia</title>', '<title>' + c['title'] + '</title>')
@@ -1079,7 +1081,7 @@ PRIVACY_MAIN = """<main class="lib wrap legal-doc" id="lib">
 <p><b>Links.</b> If a PDF contains a web link and you click it, the link opens in your normal browser. Dilia PDF does not load it.</p>
 <p><b>Uninstalling.</b> Removing Dilia PDF from Windows Settings removes the app and the data listed above. Your PDF files are never deleted.</p>
 <h2>The Dilia website</h2>
-<p>The tools on the website also run in your browser tab, so your files are not uploaded. The site has no accounts and no ads. It is hosted on Cloudflare Pages, and Cloudflare may keep ordinary server logs (such as your IP address) under its own privacy policy. Preferences are kept in your browser's own storage and can be cleared in your browser settings. While you work in the PDF workspace, the PDFs you have open are also held in your browser's storage on your device, so a page refresh brings them back. They are removed when you close the PDF, when you close the tab and visit again, or after one hour. They are never uploaded.</p>
+<p>The tools on the website also run in your browser tab, so your files are not uploaded. The site has no accounts and no ads. It is hosted on Cloudflare Pages, and Cloudflare may keep ordinary server logs (such as your IP address) under its own privacy policy. Preferences are kept in your browser's own storage and can be cleared in your browser settings. While you work in the PDF workspace, the PDFs you have open are also held in your browser's storage on your device, so a page refresh brings them back. They are removed when you close the PDF, when you close the tab and visit again, or after one hour. They are never uploaded. Dilia Scan keeps your scanned pages in the same storage until you delete them. The camera picture and the scans never leave your device unless you share them yourself.</p>
 <p><b>Visit counting.</b> Some website pages use Cloudflare Web Analytics: guides, Pulse, public holiday pages, many games, some Life pages, the section lists and this page. On those pages your browser loads a small script from Cloudflare and sends it details of the visit, such as the page address, the page you came from, your browser and device type and how fast the page loaded; Cloudflare also works out the country. Cloudflare says it uses no cookies or browser storage for this and does not fingerprint visitors. The Home page, the file, text, QR code and calculator tools, and the Dilia PDF app do not load it.</p>
 <h2>Children, health and money</h2>
 <p>Dilia does not ask for personal information from anyone, including children. It does not ask for health or financial details. If a PDF you open contains such details, they stay on your device.</p>
@@ -1096,7 +1098,7 @@ _pv = base
 _pv = _pv.replace('<title>All Tools - Free Online | Dilia</title>', '<title>Privacy policy | Dilia</title>')
 _pv = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="What Dilia and the Dilia PDF Windows app do with your files and data. Short answer: your files are processed on your device and not uploaded.">', _pv, count=1)
 _pv = _pv.replace('<p class="kicker">All Dilia tools</p>', '<p class="kicker">Privacy policy</p>').replace('<h1>Pick a tool.</h1>', '<h1>Your files are processed on your device.</h1>')
-_pv = _pv.replace('<p class="sub">Every tool runs in your browser. Tap what you want to do, or search.</p>', '<p class="sub">Last updated 3 December 2026. This page covers the Dilia website and the Dilia PDF app for Windows.</p>')
+_pv = _pv.replace('<p class="sub">Every tool runs in your browser. Tap what you want to do, or search.</p>', '<p class="sub">Last updated 25 December 2026. This page covers the Dilia website and the Dilia PDF app for Windows.</p>')
 _pv = re.sub(r'\s*<label class="search".*?</label>', '', _pv, flags=re.S)
 _pv = _pv.replace('<section class="goals wrap" id="goals" aria-labelledby="gh"></section>\n', '')
 _pv = _pv.replace('<main class="lib wrap" id="lib"></main>', PRIVACY_MAIN)
@@ -1141,7 +1143,8 @@ for old, new, label in (('studio', 'pdf', 'Dilia PDF'), ('pixel', 'image', 'Dili
     print('wrote redirect', old + '/')
 
 exec(compile((ROOT / 'dev' / 'make-lifelight.py').read_text(), 'make-lifelight.py', 'exec'), {'__file__': str(ROOT / 'dev' / 'make-lifelight.py'), '__name__': 'lifelight'})
-exec(compile((ROOT / 'dev' / 'make-play.py').read_text(), 'make-play.py', 'exec'), {'__file__': str(ROOT / 'dev' / 'make-play.py')})
+_play = {'__file__': str(ROOT / 'dev' / 'make-play.py')}
+exec(compile((ROOT / 'dev' / 'make-play.py').read_text(), 'make-play.py', 'exec'), _play)
 import subprocess as _sp   # country-year holiday pages: links on /public-holidays/, then the pages (before the menu and SEO pass)
 _hy = __import__('json').loads((ROOT / 'dev' / 'holiday-pages.json').read_text())['pages']
 _f = ROOT / 'public-holidays' / 'index.html'; _t = _f.read_text(); assert _t.count('<!--hy-links-->') == 1
@@ -1201,6 +1204,9 @@ for tid in WS_IDS:
     assert f'data-tool="{tid}"' in h and '<h1>' in h and 'rwsabout' in h, slug
     (d / 'index.html').write_text(h)
 print('workspace:', len(WS_IDS), 'PDF tool addresses open the PDF workspace')
+# Dilia Scan replaces the workspace page at /scan-to-pdf/ (owner, 25 Dec 2026)
+import importlib.util as _scu
+_scs = _scu.spec_from_file_location('make_scan', str(ROOT / 'dev' / 'make_scan.py')); _scm = _scu.module_from_spec(_scs); _scs.loader.exec_module(_scm); _scm.write(_play)
 
 # Home (PDF first): the quick launcher and the full PDF tool grid come from the same list, so they never drift
 TICON = {m.group(1): m.group(2) for m in re.finditer(r"\{ id: '([^']+)'[^}]*?icon: '([^']+)'", _TJS)}
@@ -1218,6 +1224,17 @@ _hp.write_text(_hs)
 import importlib.util as _nu
 _s = _nu.spec_from_file_location('navpass', str(ROOT / 'dev' / 'navpass.py')); _n = _nu.module_from_spec(_s); _s.loader.exec_module(_n)
 print('menu updated on', _n.run(), 'pages')
+# Search titles and descriptions for pages people look for by task (dev/seo-meta.json: slug -> [title, description]); the page's own words replace the generic "<Name> - Free Online" ones everywhere they appear
+import json as _js, html as _hh
+for _slug, (_nt, _nd) in _js.loads((ROOT / 'dev' / 'seo-meta.json').read_text()).items():
+    _p = ROOT / _slug / 'index.html'
+    if not _p.exists(): continue
+    _h = _p.read_text(); _o = _h
+    _t0 = re.search(r'<title>(.*?)</title>', _h, re.S).group(1); _d0 = re.search(r'<meta name="description" content="(.*?)"', _h, re.S).group(1)
+    _nt, _nd = _hh.escape(_nt, quote=True), _hh.escape(_nd, quote=True)
+    if _t0 != _nt: _h = _h.replace(_t0, _nt)
+    if _d0 != _nd: _h = _h.replace(_d0, _nd)
+    if _h != _o: _p.write_text(_h)
 _sd = _nu.spec_from_file_location('makedark', str(ROOT / 'dev' / 'make-dark.py')); _d = _nu.module_from_spec(_sd); _sd.loader.exec_module(_d); print('dark.css', _d.main(), 'bytes')
 _sm = _nu.spec_from_file_location('makemods', str(ROOT / 'dev' / 'make-mods.py')); _m = _nu.module_from_spec(_sm); _sm.loader.exec_module(_m); _m.main()   # tool engines wrapped for the workspace (assets/mod)
 
@@ -1252,3 +1269,39 @@ def _tws_pass():
         if p.exists(): add(p, k)
     print('tools workspace on', len(pages), 'tool pages and', len(hubs), 'toolkit pages;', len(ext), 'pages keep their own look')
 _tws_pass()
+
+def _static_hub_links():
+    """The tool library on tools.html and on each toolkit page (pdf, image, qr, text, calc, convert) is drawn by assets/tools-page.js,
+    so the HTML itself held no links to most tools and search engines found them only through the sitemap. This writes a plain list
+    of every ready tool, grouped like the library, into the empty <main id="lib">. The script replaces it on load. Idempotent."""
+    tj = (ROOT / 'assets' / 'tools.js').read_text(encoding='utf-8')
+    tools = {}
+    for m in re.finditer(r"\{ id: '([^']+)', slug: '([^']+)', name: '((?:[^'\\]|\\.)*)'([^\n]*)", tj):
+        if 'ready: 1' in m.group(4): tools[m.group(1)] = (m.group(2), m.group(3).replace("\\'", "'"))
+    lines = []
+    for blk in tj.split('window.DILIA_LINES', 1)[1].split("\n  { id: '")[1:]:
+        lid = blk.split("'", 1)[0]
+        if 'soon: 1' in blk.split('\n', 1)[0] or 'cats:' not in blk: continue
+        href = re.search(r"href: '([^']+)'", blk).group(1)
+        cats = []
+        for cm in re.finditer(r"\['([^']+)', \[([^\]]*)\](?:, \[([^\]]*)\])?\]", blk.split('cats:', 1)[1].split('] },', 1)[0]):
+            ids = re.findall(r"'([a-z0-9]+)'", cm.group(2) + ',' + (cm.group(3) or ''))
+            cats.append((cm.group(1), [i for i in ids if i in tools]))
+        lines.append((lid, href, cats))
+    def block(pref, which):
+        out = []
+        for lid, href, cats in lines:
+            if which and lid != which: continue
+            sec = ''.join('<section class="grp"><h3>%s</h3><div><p class="chips">%s</p></div></section>' % (n.replace('&', '&amp;'), ''.join('<a href="%s%s/">%s</a>' % (pref, tools[i][0], tools[i][1].replace('&', '&amp;')) for i in ids)) for n, ids in cats if ids)
+            out.append('<div class="line" id="%s-static">%s</div>' % (lid, sec))
+        return '<main class="lib wrap" id="lib"><!--static-links-->' + ''.join(out) + '<!--/static-links--></main>'
+    n = 0
+    targets = [(ROOT / 'tools.html', './', None)] + [(ROOT / k / 'index.html', '../', k) for k in ('pdf', 'image', 'qr', 'text', 'calc', 'convert')]
+    for p, pref, which in targets:
+        if not p.exists(): continue
+        h = p.read_text(encoding='utf-8')
+        new = re.sub(r'<main class="lib wrap" id="lib">(?:<!--static-links-->.*?<!--/static-links-->)?</main>', lambda m: block(pref, which), h, count=1, flags=re.S)
+        if new != h: p.write_text(new, encoding='utf-8')
+        n += new.count('<!--static-links-->')
+    print('static tool links on', n, 'library pages')
+_static_hub_links()

@@ -1,0 +1,22 @@
+/* Where is it now? */
+.wmap{display:block;width:100%;aspect-ratio:1/.46;border-radius:18px;background:#141d33}:root:not([data-theme=dark]) .wmap{background:#e8edf8}
+.wnote{margin:6px 0 12px}
+.wclues{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.wclues li{display:grid;grid-template-columns:128px 1fr;gap:4px 14px;padding:12px 16px;border-radius:14px;background:#1c2740;color:#fff;font-size:15.5px;line-height:1.45}
+.wclues b{font-weight:750}.wclues li.new{background:#e5007d}
+.wclues li.shut{background:none;box-shadow:inset 0 0 0 1px #ffffff24;color:#aab3c8}
+:root:not([data-theme=dark]) .wclues li{background:#e6eaf5;color:#0b1220}:root:not([data-theme=dark]) .wclues li.new{background:#d1006f;color:#fff}:root:not([data-theme=dark]) .wclues li.shut{background:none;box-shadow:inset 0 0 0 1px #0b122022;color:#4b5563}
+.wguess{list-style:none;margin:10px 0 0;padding:0;counter-reset:g}
+.wguess li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:8px 4px;font-size:15px;border-bottom:1px solid #8e97ad44;counter-increment:g}
+.wguess li::before{content:counter(g);font-weight:750;min-width:1ch}.wguess i{width:12px;height:12px;border-radius:50%;flex:none}.wguess span{margin-left:auto}.wguess .hit{font-weight:750}
+.wguess li{color:#dfe4ee}:root:not([data-theme=dark]) .wguess li{color:#0b1220}
+.wlab{display:block;font-weight:700;font-size:16px;margin:6px 0 8px;color:#fff}:root:not([data-theme=dark]) .wlab{color:#0b1220}
+.wq{width:100%;min-height:48px;padding:0 16px;border-radius:14px;border:1.5px solid #6b7690;background:#0f172a;color:#fff;font:600 16px/1 var(--font)}:root:not([data-theme=dark]) .wq{background:#fff;color:#0b1220}
+.wq::placeholder{color:#8e97ad}:root:not([data-theme=dark]) .wq::placeholder{color:#5b6475}
+.wq:focus-visible,.wcity button:focus-visible{outline:3px solid #7a5cff;outline-offset:2px}
+.wcity{display:flex;flex-wrap:wrap;gap:8px;max-height:212px;overflow:auto;padding:10px 3px;margin:4px 0 10px}
+.wcity button{min-height:40px;padding:0 14px;border-radius:99px;border:0;background:#1c2740;color:#fff;font:600 14.5px/1 var(--font);cursor:pointer}.wcity button[aria-pressed=true]{background:#7a4cf0;color:#fff}.wcity button:disabled{opacity:.45;text-decoration:line-through;cursor:default}
+:root:not([data-theme=dark]) .wcity button:not([aria-pressed=true]){background:#e6eaf5;color:#0b1220}
+#wpick[hidden]{display:none}#wgo{width:100%;min-height:50px;font-size:16px}
+.done .wt{font-size:clamp(28px,5vw,40px);line-height:1.1}
+@media(max-width:520px){.wclues li{grid-template-columns:1fr}}
