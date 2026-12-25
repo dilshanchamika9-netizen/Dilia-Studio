@@ -157,6 +157,8 @@ RFC = lambda s: email.utils.format_datetime(dt.datetime.combine(dt.date.fromisof
     '<atom:link href="https://getdilia.com/news/feed.xml" rel="self" type="application/rss+xml"/>\n'
     + ''.join(f'<item><title>{E(p["title"])}</title><link>https://getdilia.com/news/{p["slug"]}/</link><guid isPermaLink="true">https://getdilia.com/news/{p["slug"]}/</guid><pubDate>{RFC(p["date"])}</pubDate><category>{E(p["topic"])}</category><description>{E(p["desc"])}</description></item>\n' for p in POSTS[:30]) + '</channel></rss>\n')
 (d / 'index.html').write_text(h + hub + t)
+# the same daily set for the big Pulse card on the home page (home.js reads this small file)
+(d / 'top.json').write_text(json.dumps({'day': DATES[0], 'top': TOP, 'set': [{'s': p['slug'], 't': p['title'], 'd': p['desc'], 'k': p['topic'], 'i': 1 if p.get('image') else 0} for p in EDITION]}, ensure_ascii=False, separators=(',', ':')) + '\n')
 
 # ---------- story pages ----------
 def receipts(p, body):
