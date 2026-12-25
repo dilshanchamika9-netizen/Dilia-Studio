@@ -1,0 +1,3 @@
+find.onnx, read.onnx, letters.txt: PP-OCRv6 tiny text detection and recognition models and character list, PaddleOCR, PaddlePaddle Authors: Apache License 2.0 (https://github.com/PaddlePaddle/PaddleOCR)
+ort.wasm.min.js, ort-wasm-simd-threaded.mjs, ort-wasm-simd-threaded.wasm: ONNX Runtime Web 1.31.1, Microsoft: MIT License (https://github.com/microsoft/onnxruntime)
+The empty font in assets/scan-office.js: pdf.ttf of Tesseract OCR: Apache License 2.0 (https://github.com/tesseract-ocr/tesseract)

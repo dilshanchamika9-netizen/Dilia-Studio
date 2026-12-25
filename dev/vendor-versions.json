@@ -17,7 +17,8 @@
   "tesseract.js": "7.0.0",
   "@neslinesli93/qpdf-wasm": "0.3.1",
   "libheif-js": "1.23.7",
-  "scanic-ml": "0.3.0"
+  "scanic-ml": "0.3.0",
+  "onnxruntime-web": "1.31.1"
  },
  "critical": [
   "libheif-js",

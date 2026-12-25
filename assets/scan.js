@@ -49,7 +49,7 @@ let doc = null, pages = [], job = Promise.resolve(), pending = 0;    // pages: f
 const urls = new Map(), url = (p, k) => { const id = p.id + k + (p.ver || 0); if (!urls.has(id)) { for (const o of [...urls.keys()]) if (o.startsWith(p.id + k)) { URL.revokeObjectURL(urls.get(o)); urls.delete(o); } urls.set(id, URL.createObjectURL(p[k])); } return urls.get(id); };
 const queue = f => (job = job.then(f, f));
 const saveDoc = () => { if (!doc) return Promise.resolve(); doc.updated = Date.now(); doc.pages = pages.map(p => p.id); return put('docs', { ...doc }); };
-const clean = p => { const { busy, ...r } = p; return r; };
+const clean = p => { const { busy, reading, tell, ...r } = p; return r; };
 async function start() { doc = { id: uid(), name: 'Scan ' + today(), created: Date.now(), updated: Date.now(), pages: [], look: 'auto' }; pages = []; const used = new Set((await all('docs')).map(d => d.name)); let n = 2, b = doc.name; while (used.has(doc.name)) doc.name = b + ' (' + n++ + ')'; $('#scName').value = doc.name; if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); }
 
 /* the paper runs out of the photo. A picture that is paper on all four sides was cropped before, so that is no mistake */
@@ -414,26 +414,59 @@ $$('[data-all]').forEach(b => b.addEventListener('click', () => { lk.close(); do
 
 /* ---------- share and save ---------- */
 const out = $('#dOut'), Q = { small: [1500, .6], normal: [2340, .74], best: [3300, .86] }; let made = null, making = 0, only = null;
-function share(p) { only = p || null; $('#oWw').hidden = !p || pages.length < 2; $('#oW').value = 'all'; if (p) { $('#oW').options[0].textContent = `All ${pages.length} pages`; $('#oW').options[1].textContent = `Only page ${pages.indexOf(p) + 1}`; } $('#oN').value = doc.name; $('#oK').value = ''; out.showModal(); make(); }
+function share(p, type) { if (type) $('#oF').value = type; only = p || null; $('#oWw').hidden = !p || pages.length < 2; $('#oW').value = 'all'; if (p) { $('#oW').options[0].textContent = `All ${pages.length} pages`; $('#oW').options[1].textContent = `Only page ${pages.indexOf(p) + 1}`; } $('#oN').value = doc.name; $('#oK').value = ''; out.showModal(); make(); }
 $('#scOut').addEventListener('click', () => share()); $('#eSh').addEventListener('click', () => share(cur));
-['oF', 'oP', 'oQ', 'oW'].forEach(i => $('#' + i).addEventListener('change', make)); $('#oN').addEventListener('change', make); let wait = 0; $('#oK').addEventListener('input', () => { making++; made = null; $('#oShare').disabled = $('#oSave').disabled = true; clearTimeout(wait); wait = setTimeout(() => { if (out.open) make(); }, 700); });
+['oF', 'oP', 'oQ', 'oW', 'oT'].forEach(i => $('#' + i).addEventListener('change', make)); $('#oN').addEventListener('change', make); let wait = 0; $('#oK').addEventListener('input', () => { making++; made = null; $('#oShare').disabled = $('#oSave').disabled = true; clearTimeout(wait); wait = setTimeout(() => { if (out.open) make(); }, 700); });
 async function make() {                                              // made before the button is pressed: phones only allow sharing straight after a tap
-  const n = ++making, type = $('#oF').value, mode = $('#oP').value, [side, q] = Q[$('#oQ').value], base = Kit.cleanName($('#oN').value, 'scan', 'pdf').replace(/\.pdf$/i, ''); $('#oPw').hidden = $('#oKw').hidden = type !== 'pdf'; const pw = type === 'pdf' ? $('#oK').value : ''; clearTimeout(wait); made = null; $('#oShare').disabled = $('#oSave').disabled = true; $('#oS').textContent = 'Making the file…';
+  const n = ++making, type = $('#oF').value, mode = $('#oP').value, [side, q] = Q[$('#oQ').value], base = Kit.cleanName($('#oN').value, 'scan', 'pdf').replace(/\.pdf$/i, ''); $('#oPw').hidden = $('#oKw').hidden = $('#oTw').hidden = type !== 'pdf'; $('#oQw').hidden = type !== 'pdf' && type !== 'jpg'; const office = { docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', txt: 'text/plain' }[type], see = office || (type === 'pdf' && $('#oT').checked); const pw = type === 'pdf' ? $('#oK').value : ''; clearTimeout(wait); made = null; $('#oShare').disabled = $('#oSave').disabled = true; $('#oS').textContent = 'Making the file…';
   try {
-    const list = only && $('#oW').value === 'one' ? [only] : [...pages], res = []; for (let i = 0; i < list.length; i++) {
+    const list = only && $('#oW').value === 'one' ? [only] : [...pages], res = []; let extra = '';
+    if (see) {
+      $('#oS').textContent = 'Starting the text reader…'; await script('office.js'); await script('scan-office.js'); if (n !== making) return; const none = [], side = [];
+      for (const p of list) { const at = pages.indexOf(p) + 1, r = await readPage(p, (k, v) => { if (n === making) $('#oS').textContent = k === 'load' ? words2(k, v) : `Reading page ${at}${list.length > 1 ? ` (${list.indexOf(p) + 1} of ${list.length})` : ''}: ${Math.round(v * 100)}%`; }); if (n !== making) return; if (r.turn) side.push(at); else if (!r.lines.length) none.push(at); }
+      const pg = a => (a.length > 1 ? 'Pages ' : 'Page ') + a.join(', '); if (side.length) extra += ` ${pg(side)} ${side.length > 1 ? 'are' : 'is'} not upright, so the text is missing. Turn ${side.length > 1 ? 'them' : 'it'} and try again.`; if (none.length) extra += ` No text was found on page${none.length > 1 ? 's' : ''} ${none.join(', ')}.`;
+      const full = list.filter(p => p.said.lines.length); if (office && !full.length) { $('#oS').textContent = extra.trim(); return; } if (office || full.length) extra = ' Check names and numbers before you use them.' + extra;
+      if (office) { const o = full.map(forOffice); res.push(type === 'docx' ? await ScanOffice.word(o) : type === 'xlsx' ? ScanOffice.excel(o) : new Blob(['\ufeff' + o.map(ScanOffice.text).join('\n\n\n').replace(/\n/g, '\r\n')])); if (n !== making) return; }
+    }
+    if (!office) for (let i = 0; i < list.length; i++) {
       const p = list[i]; if (list.length > 1) $('#oS').textContent = `Making page ${i + 1} of ${list.length}…`;
       const b = await createImageBitmap(p.out); if (n !== making) return; const c = scaled(b, b.width, b.height, p.kind ? side * 1.5 : side); if (b.close) b.close(); const w = c.width, h = c.height;
-      if (type === 'pdf' && p.look === 'bw' && !(p.marks || []).some(m => m.ink !== 'black') && !(p.draw || []).some(s => s.c !== INK.black) && ScanPDF.canPack()) res.push({ bytes: await ScanPDF.grey2(c.getContext('2d').getImageData(0, 0, w, h)), kind: 'grey2', w, h, paper: p.paper }); else { const j = await blobOf(c, 'image/jpeg', q); res.push(type === 'pdf' ? { bytes: new Uint8Array(await j.arrayBuffer()), kind: 'jpeg', w, h, paper: p.paper } : j); } c.width = 0; if (n !== making) return;
+      if (type === 'pdf' && p.look === 'bw' && !(p.marks || []).some(m => m.ink !== 'black') && !(p.draw || []).some(s => s.c !== INK.black) && ScanPDF.canPack()) res.push({ bytes: await ScanPDF.grey2(c.getContext('2d').getImageData(0, 0, w, h)), kind: 'grey2', w, h, paper: p.paper, lines: see ? p.said.lines : null }); else { const j = await blobOf(c, 'image/jpeg', q); res.push(type === 'pdf' ? { bytes: new Uint8Array(await j.arrayBuffer()), kind: 'jpeg', w, h, paper: p.paper, lines: see ? p.said.lines : null } : j); } c.width = 0; if (n !== making) return;
     }
-    const files = type === 'pdf' ? [new File([await lock(ScanPDF.write(res, base, mode), pw)], base + '.pdf', { type: 'application/pdf' })] : res.map((j, i) => new File([j], res.length > 1 ? `${base} ${i + 1}.jpg` : base + '.jpg', { type: 'image/jpeg' }));
-    if (n !== making) return; made = files; const total = files.reduce((a, f) => a + f.size, 0), can = !!(navigator.canShare && navigator.canShare({ files })); $('#oS').textContent = `${plural(list.length, 'page')}, ${kb(total)}${pw ? ', locked with your password' : ''}.` + (can ? '' : ' This browser has no share menu. Save the file, then send it.'); $('#oShare').hidden = !can; $('#oShare').disabled = !can; $('#oSave').disabled = false; $('#oSave').className = can ? 'sc2' : 'hbgo';
-  } catch (e) { if (n === making) $('#oS').textContent = 'The file could not be made. Choose a smaller quality and try again.'; }
+    const files = office ? [new File(res, base + '.' + type, { type: office })] : type === 'pdf' ? [new File([await lock(ScanPDF.write(res, base, mode), pw)], base + '.pdf', { type: 'application/pdf' })] : res.map((j, i) => new File([j], res.length > 1 ? `${base} ${i + 1}.jpg` : base + '.jpg', { type: 'image/jpeg' }));
+    if (n !== making) return; made = files; const total = files.reduce((a, f) => a + f.size, 0), can = !!(navigator.canShare && navigator.canShare({ files })); $('#oS').textContent = `${plural(list.length, 'page')}, ${kb(total)}${pw ? ', locked with your password' : ''}.` + extra + (can ? '' : navigator.canShare ? ' This browser cannot share this kind of file. Save it, then send it.' : ' This browser has no share menu. Save the file, then send it.'); $('#oShare').hidden = !can; $('#oShare').disabled = !can; $('#oSave').disabled = false; $('#oSave').className = can ? 'sc2' : 'hbgo';
+  } catch (e) { if (n === making) $('#oS').textContent = see && navigator.onLine === false ? 'The text reader needs the internet the first time. Connect and try again.' : see ? 'The text could not be read. Close this and try again.' : 'The file could not be made. Choose a smaller quality and try again.'; }
 }
 /* a password: 256-bit AES by the same engine as the Protect PDF tool, loaded only when it is used */
 let guard = null; async function lock(blob, pw) {
   if (!pw) return blob; if (!window.DiliaGuard) await (guard = guard || new Promise((ok, no) => { const s = document.createElement('script'); s.src = ROOT + 'guard.js'; s.onload = ok; s.onerror = () => { guard = null; s.remove(); no(new Error('engine')); }; document.head.append(s); }));
   const r = await DiliaGuard.qpdf(['/in.pdf', '--encrypt', pw, pw, '256', '--', '/out.pdf'], new Uint8Array(await blob.arrayBuffer())); if (!r.out || (r.code !== 0 && r.code !== 3)) throw new Error('lock'); return r.out;
 }
+/* ---------- read the text (scan-read.js) ---------- */
+let R = null, rseq = 0; const need = new Map(), script = f => need.get(f) || need.set(f, new Promise((ok, no) => { const s = document.createElement('script'); s.src = ROOT + f; s.onload = ok; s.onerror = () => { need.delete(f); s.remove(); no(new Error('engine')); }; document.head.append(s); })).get(f);
+const hasText = p => p.said && p.said.ver === p.ver;
+function readPage(p, tell) {                                         // the finished page is read, so covered and erased words are not in the text. One page after the other
+  if (hasText(p)) return Promise.resolve(p.said); if (p.reading) { p.tell = tell; return p.reading; } p.tell = tell; const ver = p.ver;
+  return p.reading = reads = reads.catch(() => {}).then(async () => {
+    const im = await pixels(p.out), id = ++rseq; if (!R) R = new Worker(ROOT + 'scan-read.js'); const w = R;
+    const r = await new Promise((ok, no) => { const end = f => e => { w.removeEventListener('message', on); w.removeEventListener('error', bad); f(e); }, on = e => { const d = e.data; if (d.id !== id) return; if (d.step) { if (p.tell) p.tell(d.step, d.part); } else end(d.error ? no : ok)(d.error ? new Error(d.error) : d); }, bad = end(() => { R = null; no(new Error('stopped')); }); w.addEventListener('message', on); w.addEventListener('error', bad); w.postMessage({ id, data: im.data, w: im.w, h: im.h }, [im.data]); });
+    const said = { ver, lines: r.lines, turn: r.turn }; if (p.ver === ver && !p.gone) { p.said = said; if (!p.busy) await put('pages', clean(p)); } return said;
+  }).finally(() => { delete p.reading; delete p.tell; });
+}
+let reads = Promise.resolve();
+const words2 = (k, v) => k === 'load' ? `Getting the text reader, only this once: ${Math.round(v * 100)}%` : `Reading: ${Math.round(v * 100)}%`;
+const forOffice = p => ({ w: p.w, h: p.h, paper: p.paper, lines: p.said.lines });
+const rd = $('#dRd'); let rp = null;
+async function openRead(p) {
+  rp = p; const t = $('#rT'), s = $('#rS'); t.value = ''; t.hidden = true; $('#rCopy').disabled = $('#rFile').disabled = true; s.textContent = 'Starting the text reader…'; rd.showModal();
+  try { await script('office.js'); await script('scan-office.js'); const r = await readPage(p, (k, v) => { if (rp === p) s.textContent = words2(k, v); }); if (rp !== p || !rd.open) return; if (r.turn || !r.lines.length) { s.textContent = r.turn === 180 ? 'This page is upside down. Turn it twice, then read it again.' : r.turn ? 'This page lies on its side. Turn it, then read it again.' : 'No text was found on this page.'; return; }
+    const weak = r.lines.filter(l => l.sure < .85).length; t.value = ScanOffice.text(forOffice(p)); t.hidden = false; $('#rCopy').disabled = $('#rFile').disabled = false; s.textContent = `Check names and numbers before you use them.${weak ? ` ${plural(weak, 'line')} ${weak === 1 ? 'was' : 'were'} hard to read.` : ''}`;
+  } catch (e) { if (rp === p) s.textContent = navigator.onLine === false ? 'The text reader needs the internet the first time. Connect and try again.' : 'The text could not be read. Close this and try again.'; }
+}
+$('#eRd').addEventListener('click', () => openRead(cur)); rd.addEventListener('close', () => { rp = null; });
+$('#rCopy').addEventListener('click', async () => { const t = $('#rT'); try { await navigator.clipboard.writeText(t.value); } catch (e) { t.select(); document.execCommand('copy'); } $('#rS').textContent = 'Copied.'; });
+$('#rFile').addEventListener('click', () => { const p = rp; rd.close(); share(p, 'docx'); });
+
 /* print: one page of paper for each page of the scan */
 $('#oPrint').addEventListener('click', async () => {
   const box = $('#scPrint'); document.body.append(box); const l = only && $('#oW').value === 'one' ? [only] : [...pages]; box.textContent = ''; $('#oPrint').disabled = true;

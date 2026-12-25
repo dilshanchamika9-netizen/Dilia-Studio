@@ -13,6 +13,8 @@ LIBS = [
  ('qpdf (WebAssembly build)', 'Repairs, protects and unlocks PDFs', 'qpdf 12.2.0 in qpdf-wasm 0.3.1', 'Apache-2.0 (qpdf), ISC (wrapper)', 'https://github.com/qpdf/qpdf'),
  ('pako', 'Compression used inside PDF and PNG files', '2.1.0', 'MIT and Zlib', 'https://github.com/nodeca/pako'),
  ('Tesseract.js and Tesseract OCR', 'Reads text from scanned pages (OCR)', 'tesseract.js 7.0.0, core 6.1.2', 'Apache-2.0', 'https://github.com/naptha/tesseract.js'),
+ ('PP-OCRv6 tiny (PaddleOCR)', 'Finds and reads text in Dilia Scan', 'official ONNX models', 'Apache-2.0', 'https://github.com/PaddlePaddle/PaddleOCR'),
+ ('ONNX Runtime Web', 'Runs the text models in the browser', '1.31.1', 'MIT', 'https://github.com/microsoft/onnxruntime'),
  ('Tesseract English language data (tessdata_best)', 'English text recognition model', 'eng.traineddata', 'Apache-2.0', 'https://github.com/tesseract-ocr/tessdata_best'),
  ('jsQR', 'Reads QR codes from pictures and the camera', '1.4.0', 'Apache-2.0', 'https://github.com/cozmo/jsQR'),
  ('qrcode-generator', 'Draws QR codes', '2.0.4', 'MIT', 'https://github.com/kazuhikoarase/qrcode-generator'),

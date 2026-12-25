@@ -144,6 +144,39 @@ async def tools(br):
     await pg.click('#eCrop'); await pg.wait_for_timeout(300); await pg.focus('[data-h="4"]'); await pg.keyboard.press('Shift+ArrowUp'); await pg.click('#sOk'); await pg.wait_for_timeout(200); await idle(pg); ok('Do them again' in await pg.inner_text('#toasts') and await pg.evaluate("(p=>p.rub.length+p.draw.length)(window.__scan.pages[0])") == 0 and await pg.evaluate("window.__scan.pages[0].marks.length") == 1, 'a new shape removes erased and drawn places, and says so')
     await pg.click('#eX'); await pg.set_input_files('#scFile', F[1:]); await idle(pg, 3); await pg.evaluate("()=>{window.print=()=>{window.__pr=(window.__pr||0)+1}}"); await pg.click('#scOut'); await ready(pg); await pg.click('#oPrint'); await pg.wait_for_timeout(500); pdf = pypdf.PdfReader(io.BytesIO(await pg.pdf(format='A4', prefer_css_page_size=True))); st = [sum(len(x.images) for x in pdf.pages), len(pdf.pages), await pg.evaluate('window.__pr')]; txt = ''.join(x.extract_text() for x in pdf.pages).strip(); ok(st == [3, 3, 1] and txt == '' and all(x.mediabox.width < x.mediabox.height for x in pdf.pages), f'print: three pages, nothing else {st} {txt[:60]!r}')
     await ctx.close(); ok(not e, f'tool errors {e[:3]}')
+async def made(pg):
+    import base64
+    return base64.b64decode(await pg.evaluate("async()=>{const u=new Uint8Array(await window.__scan.made[0].arrayBuffer());let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)}"))
+async def ready2(pg, n=900):
+    await pg.wait_for_timeout(150)
+    for _ in range(n):
+        if not await pg.is_disabled('#oSave') or 'could not' in await pg.inner_text('#oS'): return
+        await pg.wait_for_timeout(100)
+    ok(False, 'the text file was never ready')
+async def texts(br):
+    import io, json, pypdf, openpyxl, zipfile
+    inv = json.loads((FX / 'scan-invoice.json').read_text()); e = []; ctx, pg = await new(br, e=e); calls = []; pg.on('request', lambda r: 'vendor/read' in r.url and calls.append(r.url)); await go(pg); await pg.set_input_files('#scFile', [str(FX / 'scan-invoice.jpg'), F[0]]); await idle(pg, 2); await pg.click('#scGrid li:nth-child(1) button'); await pg.wait_for_timeout(300); ok(not calls, 'the text reader is not loaded before it is asked for')
+    await pg.click('#eRd')
+    for _ in range(900):
+        if not await pg.is_disabled('#rCopy'): break
+        await pg.wait_for_timeout(100)
+    t = await pg.input_value('#rT'); want = ['\t'.join(r) for r in inv]; hit = sum(w in t for w in want); ok(t.startswith('TAX INVOICE') and hit >= 17 and 'INV-20418' in t and 'Check names' in await pg.inner_text('#rS'), f'text of the page, {hit} of 18 rows exactly right'); await ctx.grant_permissions(['clipboard-read', 'clipboard-write']); await pg.click('#rCopy'); await pg.wait_for_timeout(100); ok((await pg.evaluate('navigator.clipboard.readText()')).replace('\r\n', '\n') == t, 'copied')
+    await pg.click('#rFile'); await pg.select_option('#oW', 'one'); await ready2(pg); d = await made(pg); z = zipfile.ZipFile(io.BytesIO(d)); x = z.read('word/document.xml').decode(); ok((await pg.evaluate('window.__scan.made[0].name')).endswith('.docx') and z.testzip() is None and x.count('<w:tr>') >= 19 and '124,944.48' in x and 'w:val="Heading' in x and not await pg.is_visible('#oQw'), f'Word file with the table {z.testzip()} {x.count("<w:tr>")} {"124,944.48" in x}')
+    await pg.select_option('#oF', 'xlsx'); await ready2(pg); w = openpyxl.load_workbook(io.BytesIO(await made(pg)))['Page 1']; rows = [[c.value for c in r] for r in w.iter_rows()]; good = sum(any(r[:5] == [int(a), b, int(c), float(p.replace(',', '')), float(s.replace(',', ''))] for r in rows) for a, b, c, p, s in inv); ok(good >= 17 and any('TRN 100000000000003' in r for r in rows), f'Excel: {good} of 18 rows, amounts are numbers, codes stay text')
+    await pg.select_option('#oF', 'pdf'); await ready2(pg); size = len(await made(pg)); await pg.check('#oT'); await ready2(pg); raw = await made(pg); q = pypdf.PdfReader(io.BytesIO(raw)); s = q.pages[0].extract_text(); ok('Total AED' in s and '1,456,700.37' in s and len(raw) - size < 40000, f'searchable PDF, {len(raw) - size} bytes more'); js = await pg.evaluate("ScanOffice.number('0042')===null&&ScanOffice.number('12.03.2026')===null&&ScanOffice.number('100000000000003')===null&&ScanOffice.number('(1,250.50)').v===-1250.5&&ScanOffice.number('7').v===7"); ok(js, 'only amounts become numbers')
+    await pg.click('#dOut [data-close]'); n = len(calls); await openw(pg, '#eDw'); await pg.click('[data-t=box]'); await stroke(pg, [(.02, .02), (.98, .24)]); await pg.click('#dOk'); await pg.wait_for_timeout(100); await idle(pg); await pg.click('#eSh'); await pg.select_option('#oW', 'one'); await ready2(pg); s = pypdf.PdfReader(io.BytesIO(await made(pg))).pages[0].extract_text(); ok('INVOICE' not in s and 'INV-20418' not in s and 'Total AED' in s and len(calls) == n, 'covered words are not in the hidden text')
+    await pg.fill('#oK', 'k1'); await ready2(pg); q = pypdf.PdfReader(io.BytesIO(await made(pg))); q.decrypt('k1'); ok('Total AED' in q.pages[0].extract_text(), 'searchable and locked'); await pg.click('#dOut [data-close]')
+    for k, say in (('#eR', 'on its side'), ('#eR', 'upside down')):
+        await pg.click(k); await idle(pg); await pg.click('#eRd')
+        for _ in range(900):
+            if 'Turn' in await pg.inner_text('#rS') or not await pg.is_disabled('#rCopy'): break
+            await pg.wait_for_timeout(100)
+        ok(say in await pg.inner_text('#rS'), f'a page that is {say} is noticed ({await pg.inner_text("#rS")})'); await pg.click('#dRd [data-close]')
+    await pg.click('#eX'); await pg.click('#scOut'); await pg.select_option('#oF', 'txt'); await pg.wait_for_timeout(500)
+    for _ in range(900):
+        if 'text' in (await pg.inner_text('#oS')) and 'reader' not in (await pg.inner_text('#oS')): break
+        await pg.wait_for_timeout(100)
+    ok('Page 1 is not upright' in await pg.inner_text('#oS'), f'several pages: the bad one is named ({await pg.inner_text("#oS")})'); await ctx.close(); ok(not e, f'text errors {e[:3]}')
 async def cardcam(p):
     (TMP / 'id.mjpeg').write_bytes(pathlib.Path(CARD[0]).read_bytes() * 3); br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', f'--use-file-for-fake-video-capture={TMP / "id.mjpeg"}']); e = []; ctx, pg = await new(br, e=e); await go(pg); await pg.click('#scId'); await pg.click('#kC')
     async def up():
@@ -181,6 +214,6 @@ async def site(br):
     await pg.goto(B + 'jpg-to-pdf/'); await pg.wait_for_timeout(800); await pg.evaluate("window.__reader.openTool('scan')"); await pg.wait_for_timeout(900); ok(pg.url == B + 'scan-to-pdf/', f'the PDF workspace leads here ({pg.url})'); await ctx.close()
 async def main():
     async with async_playwright() as p:
-        br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox']); await photos(br); await cards(br); await signature(br); await tools(br); await wrong(br); await sizes(br); await site(br); await br.close(); await camera(p); await cardcam(p)
+        br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox']); await photos(br); await cards(br); await signature(br); await tools(br); await texts(br); await wrong(br); await sizes(br); await site(br); await br.close(); await camera(p); await cardcam(p)
     print(f'{n_ok} ok' + (f', {len(bad)} FAILED' if bad else '')); sys.exit(1 if bad else 0)
 asyncio.run(main())

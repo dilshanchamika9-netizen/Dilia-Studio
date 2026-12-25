@@ -82,7 +82,7 @@ window.DiliaOffice = (() => {
   }
 
   /* items -> lines; each line is cut into segments where there is a wide gap (columns, table cells) */
-  function toLines(items) {
+  function toLines(items, wide = 1.4, least = 11) {                // wide, least: how large a gap starts a new column (a scan read by Dilia Scan has one item per column)
     const sorted = [...items].sort((a, b) => a.y - b.y || a.x - b.x), rows = [];
     for (const it of sorted) {
       let r = null;
@@ -98,7 +98,7 @@ window.DiliaOffice = (() => {
       for (const it of r.items) {
         const g = r.segs[r.segs.length - 1];
         const gap = g ? it.x - g.x1 : 0;
-        if (g && gap < Math.max(it.size * 1.4, 11)) { g.items.push(it); g.x1 = Math.max(g.x1, it.x + it.w); }
+        if (g && gap < Math.max(it.size * wide, least)) { g.items.push(it); g.x1 = Math.max(g.x1, it.x + it.w); }
         else r.segs.push({ x0: it.x, x1: it.x + it.w, items: [it] });
       }
       // a list marker followed by a wide gap is still one piece of text, not two cells
@@ -253,16 +253,18 @@ window.DiliaOffice = (() => {
       t.grid.map(row => '<w:tr>' + row.map((c, j) => `<w:tc><w:tcPr><w:tcW w:w="${w[j]}" w:type="dxa"/></w:tcPr>${paraXml({ runs: c.runs, rtl: t.rtl, align: c.right && !t.rtl ? 'right' : '' })}</w:tc>`).join('') + '</w:tr>').join('') + '</w:tbl>';
   }
 
-  async function toWord(js, sel, zip, onProgress) {
+  /* opt.read(k): the page as { w, h, items, turned, vlines, wide, least } when it does not come from a PDF */
+  async function toWord(js, sel, zip, onProgress, opt) {
     const pages = [], sizes = []; let chars = 0, empty = 0;
     for (let k = 0; k < sel.length; k++) {
-      const pg = await readPage(js, sel[k]);
-      const rows = toLines(pg.items), blocks = [];
+      const pg = opt ? await opt.read(sel[k]) : await readPage(js, sel[k]);
+      const rows = toLines(pg.items, pg.wide, pg.least), blocks = [];
       let L = pg.w, R = 0;
       if (rows.length) for (const flow of splitColumns(rows, pg.w)) {
         const b = blocksOf(flow, pg.w, pg.vlines); blocks.push(...b.blocks); L = Math.min(L, b.left); R = Math.max(R, b.right);
       }
       for (const t of toLines(pg.turned.map(i => ({ ...i })))) blocks.push({ type: 'p', runs: runsOf(t.items, t.rtl), rtl: t.rtl, align: '', before: 6, size: t.size, lines: 1 });
+      if (opt) for (const b of blocks) { if (b.type === 'p') { if (b.indent < 9) b.indent = 0; if (b.firstLine < 9) b.firstLine = 0; } else for (const r of b.grid) r.forEach((c, j) => { if (j && /^[-(]?\d[\d.,]*[)%]?$/.test(textOf(c.runs).trim())) c.right = true; }); }
       for (const b of blocks) { const runs = b.type === 'p' ? b.runs : b.grid.flat().flatMap(c => c.runs); for (const q of runs) { chars += q.t.trim().length; for (let i = 0; i < q.t.trim().length; i += 20) sizes.push(q.size); } }
       if (!blocks.length) empty++;
       const tops = rows.map(r => r.y - r.size), bots = rows.map(r => r.y + r.size * .3);
@@ -271,7 +273,7 @@ window.DiliaOffice = (() => {
     }
     if (!chars) throw new Error('no text found on the pages (text inside form fields and comments is not converted). If this is a scanned PDF, run "Recognise text (OCR)" on it first');
     const body = median(sizes) || 11;
-    for (const p of pages) for (const b of p.blocks) if (b.type === 'p' && b.lines <= 3 && textOf(b.runs).trim().length < 160) { if (b.size >= body * 1.6) b.head = 1; else if (b.size >= body * 1.22) b.head = 2; }
+    for (const p of pages) { const own = opt ? median(p.blocks.flatMap(b => b.type === 'p' ? b.runs : b.grid.flat().flatMap(c => c.runs)).map(q => q.size)) || body : body; for (const b of p.blocks) if (b.type === 'p' && b.lines <= 3 && textOf(b.runs).trim().length < 160) { if (b.size >= own * 1.6) b.head = 1; else if (b.size >= own * 1.22) b.head = 2; } }      // scans: receipts and letters differ in scale, so each page is compared with itself
 
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
     const sect = p => {
@@ -350,6 +352,12 @@ window.DiliaOffice = (() => {
     });
     return new Blob([zip(files)], { type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' });
   }
-  return { toWord, pptx };
+  /* paragraphs and tables of one page, for plain text and spreadsheets: [{ type: 'p', text } | { type: 'table', rows }] */
+  function layout(pg) {
+    const rows = toLines(pg.items, pg.wide, pg.least), out = []; if (!rows.length) return out;
+    for (const flow of splitColumns(rows, pg.w)) for (const b of blocksOf(flow, pg.w, pg.vlines).blocks) out.push(b.type === 'p' ? { type: 'p', text: textOf(b.runs).trim(), before: b.before } : { type: 'table', rows: b.grid.map(r => r.map(c => textOf(c.runs).trim())), before: b.before });
+    return out;
+  }
+  return { toWord, pptx, layout };
 })();
 };

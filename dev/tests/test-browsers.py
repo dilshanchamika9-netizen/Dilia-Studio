@@ -44,6 +44,11 @@ with sync_playwright() as p:
     pg.mouse.up(); pg.check('#gKeep'); pg.click('#gUse'); pg.wait_for_selector('#dPl[open] .mk'); pg.click('#pOk'); pg.wait_for_timeout(2500); st = pg.evaluate("window.__scan.pages[0].marks.length+','+!!window.__scan.pages[0].base+','+document.getElementById('eB').hidden"); ck(f'{name}: a drawn signature is on the page', st == '1,true,true', st)
     pg.click('#eEr'); pg.wait_for_selector('#dDw[open]'); pg.wait_for_timeout(500); b = pg.locator('#dC').bounding_box(); X, Y, W, H = b['x'], b['y'], b['width'], b['height']; pg.mouse.move(X + W * .32, Y + H * .3); pg.mouse.down(); pg.mouse.move(X + W * .68, Y + H * .3, steps=8); pg.mouse.up(); pg.wait_for_timeout(1500); pg.click('#dOk'); pg.wait_for_timeout(3000)
     pg.click('#eTx'); pg.fill('#xT', 'Paid'); pg.click('#xUse'); pg.wait_for_selector('#dPl[open] .mk'); pg.click('#pOk'); pg.wait_for_timeout(3000); st = pg.evaluate("(p=>p.rub.length+','+p.marks.length+','+document.getElementById('eB').hidden)(window.__scan.pages[0])"); ck(f'{name}: erase and text on a page', st == '1,2,true', st)
+    pg.click('#eRd')
+    for _ in range(900):
+        if not pg.is_disabled('#rCopy'): break
+        pg.wait_for_timeout(100)
+    ck(f'{name}: the text of a page is read', 'SPECIMEN' in pg.input_value('#rT'), pg.inner_text('#rS') + pg.input_value('#rT')[:200]); pg.click('#dRd [data-close]')
     pg.click('#eSh'); pg.fill('#oK', 'abc'); pg.wait_for_timeout(1500)
     for _ in range(150):
         if not pg.is_disabled('#oSave'): break
