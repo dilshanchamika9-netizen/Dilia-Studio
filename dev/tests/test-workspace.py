@@ -25,7 +25,9 @@ async def frame(pg):
         await pg.wait_for_timeout(150)
 async def main():
     # static: every address is a workspace page with its own words; every tool screen is noindex
-    for i in IDS:
+    sc = (R / 'scan-to-pdf' / 'index.html').read_text(); ck('scan-to-pdf: Dilia Scan has its own page, not the workspace', 'id="scCam"' in sc and 'data-tool=' not in sc and '<h1>Scan to PDF</h1>' in sc and 'href="https://getdilia.com/scan-to-pdf/"' in sc)
+    PAGES = [i for i in IDS if i != 'scan']; ck('every other tool opens in the workspace', len(PAGES) == len(IDS) - 1)
+    for i in PAGES:
         s = (R / SL[i] / 'index.html').read_text(); a = (R / SL[i] / 'app' / 'index.html').read_text()
         ck(f'{SL[i]}: workspace page', f'data-tool="{i}"' in s and '<h1>' in s and f'href="https://getdilia.com/{SL[i]}/"' in s and 'rwsabout' in s and 'manifest.webmanifest' not in s)
         ck(f'{SL[i]}: tool screen is noindex, no canonical', 'content="noindex"' in a and 'rel="canonical"' not in a and '"../../assets/' in a)
@@ -36,7 +38,7 @@ async def main():
         ctx = await br.new_context(viewport={'width': 1366, 'height': 860}); pg = await ctx.new_page()
         await ctx.add_init_script("try { localStorage.setItem('dilia-native', '%s'); } catch (e) {}" % ('1' if NATIVE else '0'))   # tools inside the workspace, or with "frame" the frame fallback
         pg.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
-        for i in IDS:                       # every address loads, shows its tool highlighted, no errors
+        for i in PAGES:                     # every address loads, shows its tool highlighted, no errors
             await pg.goto(B + SL[i] + '/'); await pg.wait_for_timeout(250)
             ok = await pg.evaluate(f"(()=>{{const b=[...document.querySelectorAll('.rdeck .rdt.wsf, .rrail .rdt.wsf')].filter(x=>x.offsetParent);return b.length>0&&b.every(x=>x.dataset.tool==='{i}')}})()")
             ck(f'{SL[i]}: tool highlighted in the rail', ok)

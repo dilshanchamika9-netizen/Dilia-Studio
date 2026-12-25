@@ -63,7 +63,7 @@ async def wrong(br):
 async def camera(p):
     import struct
     j = pathlib.Path(F[1]).read_bytes(); (TMP / 'cam.mjpeg').write_bytes(j * 3)
-    br = await p.chromium.launch(args=['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', f'--use-file-for-fake-video-capture={TMP / "cam.mjpeg"}']); e = []; ctx, pg = await new(br, e=e); await ctx.add_init_script(SHARE); await go(pg)
+    br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', f'--use-file-for-fake-video-capture={TMP / "cam.mjpeg"}']); e = []; ctx, pg = await new(br, e=e); await ctx.add_init_script(SHARE); await go(pg)
     await pg.evaluate("()=>{const g=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);window.__st=[];navigator.mediaDevices.getUserMedia=async c=>{window.__ask=JSON.stringify(c);const s=await g(c);window.__st.push(s);return s}}")
     await pg.click('#scCam')
     for _ in range(100):
@@ -91,6 +91,6 @@ async def site(br):
     await pg.goto(B + 'jpg-to-pdf/'); await pg.wait_for_timeout(800); await pg.evaluate("window.__reader.openTool('scan')"); await pg.wait_for_timeout(900); ok(pg.url == B + 'scan-to-pdf/', f'the PDF workspace leads here ({pg.url})'); await ctx.close()
 async def main():
     async with async_playwright() as p:
-        br = await p.chromium.launch(); await photos(br); await wrong(br); await sizes(br); await site(br); await br.close(); await camera(p)
+        br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox']); await photos(br); await wrong(br); await sizes(br); await site(br); await br.close(); await camera(p)
     print(f'{n_ok} ok' + (f', {len(bad)} FAILED' if bad else '')); sys.exit(1 if bad else 0)
 asyncio.run(main())
