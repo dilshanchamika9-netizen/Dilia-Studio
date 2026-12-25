@@ -131,7 +131,9 @@ function addTab(t) {
   b.addEventListener('keydown', e => { if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); moveTab(t, e.key === 'ArrowLeft' ? -1 : 1); return; } if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(t); } if (e.key === 'Delete') closeTab(t); });
   b.draggable = true;                                     // drag a tab to a new place; Alt+Left / Alt+Right does the same from the keyboard
   b.addEventListener('dragstart', e => { dragTab = t; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', t.name); } catch (x) { /* ignore */ } setTimeout(() => b.classList.add('dragging'), 0); });
-  b.addEventListener('dragend', () => { dragTab = null; clearDropMarks(); b.classList.remove('dragging'); });
+  b.addEventListener('dragend', e => { const own = dragTab === t; dragTab = null; clearDropMarks(); b.classList.remove('dragging');
+    if (DESK && own && (e.clientX < 0 || e.clientY < 0 || e.clientX > innerWidth || e.clientY > innerHeight)) detachTab(t, { x: e.screenX, y: e.screenY }); });   // app: let go outside the window
+  if (DESK) b.addEventListener('contextmenu', e => { e.preventDefault(); tabMenu(t, e); });
   b.append(nm, x); tabsEl.insertBefore(b, $('#rNewTab')); t.tabEl = b; t.dirty = false;
 }
 let dragTab = null;
@@ -157,6 +159,68 @@ tabsEl.addEventListener('drop', e => {
   if (tab && tab !== t.tabEl) { const r = tab.getBoundingClientRect(); placeTab(t, tab, e.clientX > r.left + r.width / 2); }
   else if (!tab) { const last = [...tabsEl.querySelectorAll('.rtab')].pop(); if (last && last !== t.tabEl) placeTab(t, last, true); }   // dropped in the empty strip: to the end
 });
+/* ---------- app: a tab in its own window (owner, 22 Dec 2026): drag it out of the strip, or right-click it ---------- */
+const canDetach = () => !!DESK && !!DESK.newWindow && tabs.length > 1;
+if (DESK) {                                               // let go anywhere below the strip (a cancelled drag never drops)
+  const out = e => dragTab && canDetach() && !(e.target.closest && e.target.closest('#rtabs')) && e.clientY > tabsEl.getBoundingClientRect().bottom + 24;
+  addEventListener('dragover', e => { const on = !!out(e); app.classList.toggle('tabout', on); if (on) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; } });
+  addEventListener('drop', e => { if (!out(e)) return; e.preventDefault(); const t = dragTab; dragTab = null; detachTab(t, { x: e.screenX, y: e.screenY }); });
+  addEventListener('dragend', () => app.classList.remove('tabout'));
+}
+let tabMenuEl = null;
+function closeTabMenu() { if (tabMenuEl) { tabMenuEl.remove(); tabMenuEl = null; } }
+function tabMenu(t, e) {
+  closeTabMenu();
+  const m = el('div', 'rtabm'); m.setAttribute('role', 'menu'); m.setAttribute('aria-label', t.name);
+  const item = (label, fn, off) => { const b = el('button', '', label); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.disabled = !!off; b.addEventListener('click', () => { closeTabMenu(); fn(); }); m.append(b); return b; };
+  item('Open in new window', () => detachTab(t), !canDetach()); item('Close tab', () => closeTab(t));
+  app.append(m); tabMenuEl = m; const r = t.tabEl.getBoundingClientRect(), x = e.clientX || r.left, y = e.clientY || r.bottom;
+  m.style.left = Math.min(x, innerWidth - m.offsetWidth - 8) + 'px'; m.style.top = Math.min(y, innerHeight - m.offsetHeight - 8) + 'px';
+  const go = m.querySelector('button:not(:disabled)'); if (go) go.focus();
+  m.addEventListener('keydown', k => { const all = [...m.querySelectorAll('button:not(:disabled)')], i = all.indexOf(document.activeElement);
+    if (k.key === 'Escape') { k.preventDefault(); closeTabMenu(); t.tabEl.focus(); } else if (k.key === 'ArrowDown' || k.key === 'ArrowUp') { k.preventDefault(); all[(i + (k.key === 'ArrowDown' ? 1 : -1) + all.length) % all.length].focus(); } });
+}
+addEventListener('pointerdown', e => { if (tabMenuEl && !tabMenuEl.contains(e.target)) closeTabMenu(); }, true); addEventListener('blur', closeTabMenu);
+async function settleTab(t) {                             // edits that are still open in a tool are applied first, so they go along
+  if (!toolOpen() || tool.t !== t) return t;
+  if (!EDITORS.has(tool.id)) return (await leaveTool()) ? t : null;
+  let g = null; try { g = toolDoc().querySelector('#go'); } catch (e) { g = null; }
+  if (!g || g.disabled) { closeTool(); return t; }
+  const at = tabs.indexOf(t); g.click();
+  for (let i = 0; i < 600; i++) { await new Promise(z => setTimeout(z, 100)); if (tabs[at] && tabs[at] !== t && !toolOpen()) return tabs[at]; if (dlg.open) return null; }
+  return null;
+}
+let detaching = false;
+async function detachTab(t0, at) {
+  if (detaching || !tabs.includes(t0)) return; if (!canDetach()) return;
+  detaching = true;
+  try {
+    const t = await settleTab(t0); if (!t) { toast('The tab stays here: finish or apply the open changes first.', true); return; }
+    const file = t.file, doc = { name: t.name, mod: t.mod, bytes: await file.arrayBuffer(), desk: t.handle && t.handle.desk || null, dirty: !!t.dirty, cur: t.cur, zoom: t.zoom, layout: t.layout, rot: t.rot,
+      lastTool: t.lastTool || null, session: liveSession(t) ? { ...t.session, file: null } : null, undo: t.undo || null };
+    const word = await DESK.newWindow(at || null); if (!word) { toast('A new window could not be opened.', true); return; }
+    const ch = new BroadcastChannel('dilia-tab-' + word);
+    const ok = await new Promise(res => { const end = setTimeout(() => res(false), 60000);
+      ch.onmessage = e => { if (e.data === 'ready') ch.postMessage(doc); else if (e.data === 'have') { clearTimeout(end); res(true); } else if (e.data === 'no') { clearTimeout(end); res(false); } }; });
+    if (ok && tabs.includes(t) && t.file === file) { ch.postMessage('closed'); await closeTab(t, true); }
+    else toast(t.name + ' stays in this window.', true);
+    ch.close();
+  } catch (e) { toast('The tab could not be moved. It stays here.', true); } finally { detaching = false; }
+}
+function takeTab(word) {                                  // the new window's side
+  const ch = new BroadcastChannel('dilia-tab-' + word); let mine = null;
+  ch.onmessage = async e => {
+    if (e.data === 'closed') { ch.close(); return; }
+    const d = e.data; if (!d || !(d.bytes instanceof ArrayBuffer) || mine) return; mine = d;
+    let t = null; try { t = await openOne(new File([d.bytes], d.name, { type: 'application/pdf', lastModified: d.mod }), d.desk ? deskHandle(d.desk, d.name) : null, { dirty: d.dirty }); } catch (x) { t = null; }
+    if (!t) { ch.postMessage('no'); return; }
+    t.lastTool = d.lastTool; if (d.undo) t.undo = d.undo; if (d.session) t.session = { ...d.session, file: t.file };
+    t.layout = d.layout; t.zoom = d.zoom; t.rot = d.rot; laySel.value = t.layout; t.pages.forEach(p => { if (p.page) dims(t, p, p.page); }); relayout(t, false); goTo(t, Math.min(d.cur, t.n)); updPage(); mark(t);
+    ch.postMessage('have');
+  };
+  ch.postMessage('ready');
+}
+function tellFiles() { if (DESK && DESK.files) DESK.files(tabs.map(t => t.handle && t.handle.desk).filter(Boolean)); }   // a file that is open already is shown in its own window
 let hadDoc = false;                      // a PDF has been open in this visit: the empty screen after closing keeps the focus workspace, not the old landing page
 let blankEl = null;                      // an empty "New tab": the start screen in its own tab, filled when a file is opened
 function blankActive() { return !!blankEl && blankEl.getAttribute('aria-selected') === 'true'; }
@@ -199,7 +263,7 @@ async function closeTab(t, force) {
   const i = tabs.indexOf(t); if (i < 0) return;
   if (tool.box && !tool.box.hidden && (tool.t === t || tabs.length === 1)) closeTool();   // the open tool belongs to this PDF: shut it first, or its old page stays on the empty start screen
   t.pages.forEach(release); t.doc.destroy(); t.wrap.remove(); t.tabEl.remove(); tabs.splice(i, 1);
-  keepSoon();
+  keepSoon(); tellFiles();
   if (T === t) { T = null; if (tabs.length) activate(tabs[Math.min(i, tabs.length - 1)]); else if (blankEl) { showBlank(); stopSpeak(); } else { app.dataset.state = 'start'; document.title = WS.title; panel.textContent = ''; showRecent(); stopSpeak(); } }
 }
 
@@ -1084,7 +1148,7 @@ $('#rTools').addEventListener('click', toolsMenu);
 $('#rEdit').addEventListener('click', () => { if (T) openTool('edit'); });
 
 /* ---------- save: over the original file when the browser allows it, otherwise a download ---------- */
-function mark(t) { keepSoon(); if (t === T) setTimeout(deckStatus, 0); t.tabEl.firstChild.textContent = (t.dirty ? '• ' : '') + t.name.replace(/\.pdf$/i, ''); t.tabEl.title = t.name + (t.dirty ? ' (not saved)' : ''); if (t === T) document.title = (t.dirty ? '• ' : '') + t.name + ' - Dilia PDF'; }
+function mark(t) { keepSoon(); tellFiles(); if (t === T) setTimeout(deckStatus, 0); t.tabEl.firstChild.textContent = (t.dirty ? '• ' : '') + t.name.replace(/\.pdf$/i, ''); t.tabEl.title = t.name + (t.dirty ? ' (not saved)' : ''); if (t === T) document.title = (t.dirty ? '• ' : '') + t.name + ' - Dilia PDF'; }
 function downloadCopy(t) { const u = URL.createObjectURL(t.file); save(u, t.name); setTimeout(() => URL.revokeObjectURL(u), 5000); }
 async function writeTo(h, t) { const w = await h.createWritable(); await w.write(t.file); await w.close(); }
 async function saveDoc(t, as) {
@@ -1228,6 +1292,7 @@ if (!DESK && window.DiliaHandoff) (async () => {     // a PDF dropped or chosen 
   const pdfs = (fs || []).filter(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf');
   try { if (pdfs.length) await openFiles(pdfs.map(file => ({ file }))); else if (!WS.tool || /^reload$/.test((performance.getEntriesByType('navigation')[0] || {}).type || '')) { const back = await keptTabs(); if (back.length && !tabs.length) { back.back = true; await openFiles(back); if (WS.tool && !WS.done && toolOk(WS.tool) && !NODOC.has(WS.tool) && T && !toolOpen()) { WS.done = true; openTool(WS.tool); } } } } finally { clear(); }   // a tool address opened with documents kept from earlier: that tool opens on the open document
 })();
+if (DESK && DESK.onTake) DESK.onTake(takeTab);
 if (DESK) DESK.onOpen(f => { if (f.bytes) openOne(new File([f.bytes], f.name, { type: 'application/pdf', lastModified: f.mod }), deskHandle(f.id, f.name)).catch(() => toast('That file could not be opened.', true)); });
 if ('launchQueue' in window) launchQueue.setConsumer(async p => { for (const h of p.files || []) { try { await openOne(await h.getFile(), h); } catch (e) { toast('That file could not be opened.', true); } } });
 let installEvt = null;
@@ -1508,8 +1573,8 @@ setDeck(dk.open); drawDeck(); deckStatus();
     rail.querySelectorAll('.rdt[data-tool]').forEach(b => { const on = open && b.dataset.tool === tool.id; b.classList.toggle('on', on); b.setAttribute('aria-current', on ? 'true' : 'false'); });
     const tg = open && !ed ? toolGo() : null, tl = tg ? tg.textContent.replace(/\s+/g, ' ').trim() : '';
     go.hidden = (!T && !(open && NODOC.has(tool.id))) || !!ready.box || (open && !ed && !tl) || (!open && app.classList.contains('tooling'));
-    const label = ed ? 'Apply & preview' : tl ? tl : T && T.dirty ? 'Preview & download' : saveWord(T);
-    go.textContent = ''; go.append(svgI(ed || (!tl && T && T.dirty) ? EYE : tl ? RI.ok : RI.dl), el('span', '', label)); go.title = label + (ed || tl ? '' : ' (Ctrl+S)');
+    const label = ed ? 'Apply & preview' : tl ? tl : !DESK && T && T.dirty ? 'Preview & download' : saveWord(T);
+    go.textContent = ''; go.append(svgI(ed || (!tl && !DESK && T && T.dirty) ? EYE : tl ? RI.ok : RI.dl), el('span', '', label)); go.title = label + (ed || tl ? '' : ' (Ctrl+S)');
     go.classList.toggle('off', !!(open && (ed ? (toolGo() || { disabled: true }).disabled : tg && tg.disabled))); go.setAttribute('aria-disabled', go.classList.contains('off') ? 'true' : 'false');
   }
   function setFocus(on) {

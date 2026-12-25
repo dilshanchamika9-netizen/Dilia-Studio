@@ -234,5 +234,6 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await ea.evaluate(({ dialog }) => { dialog.showMessageBoxSync = () => 0; });
   await Promise.race([ea.close().catch(() => {}), sleep(5000)]);
   try { ea.process().kill('SIGKILL'); } catch (e) {}
+  console.log('FAILS', fails); { const r = require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'window-test.js')], { stdio: 'pipe', env: process.env, timeout: 480000 }); console.log(String(r.stdout || '') + String(r.stderr || '').slice(0, 1500)); if (r.status !== 0) fails.push('window-test'); }   // tabs in their own windows
   console.log('FAILS', fails); process.exit(fails.length ? 1 : 0);
 })().catch(e => { console.log('CRASH', e.message); console.log('FAILS', fails); process.exit(2); });

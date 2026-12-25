@@ -10,6 +10,9 @@ contextBridge.exposeInMainWorld('diliaDesktop', {
     ipcRenderer.on('dilia-open', (_e, f) => cb({ id: String(f.id), name: String(f.name), mod: +f.mod || Date.now(), bytes: buf(f.bytes) }));
     ipcRenderer.send('dilia-ready');
   },
+  onTake(cb) { if (typeof cb === 'function') ipcRenderer.once('dilia-take', (_e, word) => cb(String(word))); },          // this window was opened for a tab of another window
+  newWindow: at => ipcRenderer.invoke('dilia-new-window', at && typeof at === 'object' ? { x: +at.x, y: +at.y } : null),   // a window for one tab; returns the word both pages use
+  files: ids => ipcRenderer.send('dilia-files', Array.isArray(ids) ? ids.map(String) : []),
   open: () => ipcRenderer.invoke('dilia-open-dialog'),
   write: (id, bytes) => ipcRenderer.invoke('dilia-write', String(id), buf(bytes)),
   saveAs: (name, bytes) => ipcRenderer.invoke('dilia-save-as', String(name || 'document.pdf'), buf(bytes)),

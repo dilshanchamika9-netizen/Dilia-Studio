@@ -206,6 +206,7 @@
 
   function mount() {
     const bar = $('.rfbar'); if (!bar) return;
+    const strip = $('#rtabs'); if (strip && !strip.__wheel) { strip.__wheel = true; strip.addEventListener('wheel', e => { if (strip.scrollWidth > strip.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); strip.scrollLeft += e.deltaY; } }, { passive: false }); }   // more tabs than fit: the mouse wheel moves the strip
     if (doc.parentNode !== bar) bar.prepend(doc, undo);
     const go = bar.querySelector('#rGo'); if (go && save.nextSibling !== go) go.before(save);
   }

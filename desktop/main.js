@@ -51,12 +51,15 @@ let P = { zoom: 1, motion: 'system' };
 function loadPrefs() { try { const j = JSON.parse(fs.readFileSync(PREFS(), 'utf8')); if (ZOOMS.includes(j.zoom)) P.zoom = j.zoom; if (MOTIONS.includes(j.motion)) P.motion = j.motion; } catch (e) { /* defaults */ } }
 
 /* ---------- window ---------- */
-let win = null, content = null, dockView = null, topView = null, ready = false, full = false;
-const pending = [];
+// Several windows can be open (a tab opened in its own window). Each has its own title bar, side bar and page, kept together in one object.
+const wins = new Set(); let last = null;                     // every open window; the one used last
+const alive = () => { if (last && wins.has(last)) return last; last = [...wins].pop() || null; return last; };
+const byContent = wc => [...wins].find(W => W.content.webContents === wc) || null;
+const byView = (k, wc) => [...wins].find(W => W[k].webContents === wc) || null;
 const prefs = extra => Object.assign({ contextIsolation: true, sandbox: true, nodeIntegration: false, nodeIntegrationInSubFrames: false,
   nodeIntegrationInWorker: false, webSecurity: true, allowRunningInsecureContent: false, spellcheck: false, devTools: !app.isPackaged, webviewTag: false, safeDialogs: true }, extra);
-function layout() {
-  if (!win || win.isDestroyed()) return;
+function layout(W) {
+  const { win, topView, dockView, content, full } = W; if (win.isDestroyed()) return;
   const [w, h] = win.getContentSize(), d = full ? 0 : DOCKW, t = full ? 0 : TOPH;
   topView.setBounds({ x: 0, y: 0, width: w, height: t });
   dockView.setBounds({ x: 0, y: t, width: d, height: Math.max(0, h - t) });
@@ -68,35 +71,37 @@ const areaOf = u => { try { const p = new URL(u).pathname; if (AREA.has(p)) retu
   else { try { const f = path.join(SITE, path.normalize(p).replace(/^([\\/])+/, ''), p.endsWith('/') ? 'index.html' : ''); if (f.startsWith(SITE) && /class="[^"]*\brapp\b/.test(fs.readFileSync(f, 'utf8').slice(0, 20000))) a = 'studio'; } catch (e) { a = null; } }
   AREA.set(p, a); return a; } catch (e) { return null; } };
 const activeOf = u => { try { const p = new URL(u).pathname; return Object.keys(NAV).find(k => NAV[k] === p) || null; } catch (e) { return null; } };
-function createWindow(startUrl) {
+function createWindow(startUrl, o = {}) {
   const wa = require('electron').screen.getPrimaryDisplay().workArea, small = wa.width < 1440 || wa.height < 900;   // never taller or wider than the screen (Windows scaling makes screens smaller than they look)
-  win = new BrowserWindow({
-    width: Math.min(1440, wa.width), height: Math.min(900, wa.height), minWidth: 720, minHeight: 520, show: false, backgroundColor: '#f4f6fa', title: 'Dilia PDF',
+  const win = new BrowserWindow({
+    ...(o.bounds || { width: Math.min(1440, wa.width), height: Math.min(900, wa.height) }), minWidth: 720, minHeight: 520, show: false, backgroundColor: '#f4f6fa', title: 'Dilia PDF',
     titleBarStyle: 'hidden', titleBarOverlay: Object.assign({ height: TOPH }, WINBTN.light),
     icon: path.join(__dirname, 'build', 'icon.png'), webPreferences: prefs({ devTools: false })
   });
-  content = new WebContentsView({ webPreferences: prefs({ preload: path.join(__dirname, 'preload.js') }) });
-  dockView = new WebContentsView({ webPreferences: prefs({ preload: path.join(__dirname, 'shell-preload.js') }) });
-  topView = new WebContentsView({ webPreferences: prefs({ preload: path.join(__dirname, 'shell-preload.js') }) });
+  const content = new WebContentsView({ webPreferences: prefs({ preload: path.join(__dirname, 'preload.js') }) });
+  const dockView = new WebContentsView({ webPreferences: prefs({ preload: path.join(__dirname, 'shell-preload.js') }) });
+  const topView = new WebContentsView({ webPreferences: prefs({ preload: path.join(__dirname, 'shell-preload.js') }) });
+  const W = { win, content, dockView, topView, ready: false, full: false, pending: [], take: o.take || null, files: new Set() }; wins.add(W); last = W;
+  win.on('focus', () => { last = W; });
   win.contentView.addChildView(content); win.contentView.addChildView(dockView); win.contentView.addChildView(topView);
   win.loadURL('about:blank');
-  if (small) win.maximize();
-  layout(); win.on('resize', layout);
-  let shown = false; const show = () => { if (!shown && win) { shown = true; layout(); win.show(); } };
+  if (small && !o.bounds) win.maximize();
+  layout(W); win.on('resize', () => layout(W));
+  let shown = false; const show = () => { if (!shown && !win.isDestroyed()) { shown = true; layout(W); win.show(); } };
   content.webContents.once('did-finish-load', show); content.webContents.once('did-fail-load', show); setTimeout(show, 4000);
-  win.on('closed', () => { win = null; content = null; dockView = null; topView = null; ready = false; });
+  win.on('closed', () => { wins.delete(W); if (last === W) last = null; });
   // Closing the window asks the content page first (a child view is not asked by the window itself), so unsaved changes still get the question.
   let closing = false;
-  win.on('close', e => { if (closing || !content || content.webContents.isDestroyed()) return; e.preventDefault(); closing = true; content.webContents.close({ waitForBeforeUnload: true }); });
-  content.webContents.once('destroyed', () => { if (win && !win.isDestroyed()) win.destroy(); });
+  win.on('close', e => { if (closing || content.webContents.isDestroyed()) return; e.preventDefault(); closing = true; content.webContents.close({ waitForBeforeUnload: true }); });
+  content.webContents.once('destroyed', () => { if (!win.isDestroyed()) win.destroy(); });
   const wc = content.webContents, dc = dockView.webContents, tc = topView.webContents;
-  const hide = f => { full = f; layout(); };
+  const hide = f => { W.full = f; layout(W); };
   wc.on('enter-html-full-screen', () => hide(true)); wc.on('leave-html-full-screen', () => hide(false));
   for (const v of [dc, tc]) { v.on('will-navigate', e => e.preventDefault()); v.setWindowOpenHandler(() => ({ action: 'deny' })); }
   const mark = () => { const id = activeOf(wc.getURL()) || areaOf(wc.getURL()); if (!id) return; for (const v of [dc, tc]) if (!v.isDestroyed()) v.send('dilia-active', id); };
   wc.on('did-navigate', mark); dc.on('did-finish-load', mark); tc.on('did-finish-load', mark);
-  wc.on('page-title-updated', (_e, t) => { if (win && !win.isDestroyed() && t) win.setTitle(t); });   // the window title follows the open page (file name in the PDF workspace)
-  wc.on('did-navigate', () => { ready = false; });   // a new page was loaded: it says when it is ready for files
+  wc.on('page-title-updated', (_e, t) => { if (!win.isDestroyed() && t) win.setTitle(t); });   // the window title follows the open page (file name in the PDF workspace)
+  wc.on('did-navigate', () => { W.ready = false; W.files.clear(); });   // a new page was loaded: it says when it is ready for files
   wc.on('dom-ready', () => {                                // the app look on website pages (app only: the live site keeps its own), text size and motion
     const site = !/^\/app\//.test(new URL(wc.getURL()).pathname);
     if (site) { wc.insertCSS(SKIN_CSS()).catch(() => {}); wc.executeJavaScript(SKIN_JS(), true).catch(() => {}); }
@@ -113,84 +118,100 @@ function createWindow(startUrl) {
     if (r === 0) e.preventDefault();                         // preventDefault here = ignore the page's objection and close
     else closing = false;                                    // Cancel: the window stays
   });
-  wc.session.on('will-download', (_e, item) => {              // images, zip and text results from the tools: ask where to save
-    item.setSaveDialogOptions({ title: 'Save', defaultPath: path.join(app.getPath('downloads'), item.getFilename()) });
-  });
   let asking = false;                                        // the window crashed or froze: say so and offer a reload, instead of leaving a blank window
   wc.on('render-process-gone', async (_e, d) => {
-    if (!win || asking || d.reason === 'clean-exit') return; asking = true;
+    if (win.isDestroyed() || asking || d.reason === 'clean-exit') return; asking = true;
     const r = await dialog.showMessageBox(win, { type: 'error', buttons: ['Reload', 'Close'], defaultId: 0, cancelId: 1, noLink: true, title: 'Dilia PDF',
       message: 'The window stopped working.', detail: 'Changes you had not saved are lost. Files you saved are not affected. (' + d.reason + ')' });
-    asking = false; if (!win) return;
-    if (r.response === 0) { ready = false; wc.reload(); } else win.destroy();
+    asking = false; if (win.isDestroyed()) return;
+    if (r.response === 0) { W.ready = false; wc.reload(); } else win.destroy();
   });
   wc.on('unresponsive', async () => {
-    if (!win || asking) return; asking = true;
+    if (win.isDestroyed() || asking) return; asking = true;
     const r = await dialog.showMessageBox(win, { type: 'warning', buttons: ['Wait', 'Reload'], defaultId: 0, cancelId: 0, noLink: true, title: 'Dilia PDF',
       message: 'Dilia PDF is not responding.', detail: 'Wait if a big file is still loading. Reload loses changes you had not saved.' });
-    asking = false; if (win && r.response === 1) { ready = false; wc.reload(); }
+    asking = false; if (!win.isDestroyed() && r.response === 1) { W.ready = false; wc.reload(); }
   });
   dc.loadURL(ORIGIN + '/app/dock.html'); tc.loadURL(ORIGIN + '/app/top.html'); wc.loadURL(startUrl);
+  return W;
 }
 function openOutside(url) {
   try { const u = new URL(url); if (u.protocol === 'https:') shell.openExternal(u.href); } catch (e) { /* ignore anything else */ }
 }
 
 /* ---------- open files ---------- */
-async function send(p) {
+async function send(p, to) {
   if (!isPdfPath(p)) return false;
   let st; try { st = await fsp.stat(p); } catch (e) { return false; }
   if (!st.isFile()) return false;
-  if (st.size > MAXF) { if (win) dialog.showMessageBox(win, { type: 'info', message: path.basename(p) + ' is over 500 MB, which is too big to open.' }); return true; }
+  const id0 = idOf(p), W = [...wins].find(x => x.files.has(id0)) || to || alive(); if (!W) return false;   // a file that is open already: its own window shows it
+  if (st.size > MAXF) { dialog.showMessageBox(W.win, { type: 'info', message: path.basename(p) + ' is over 500 MB, which is too big to open.' }); return true; }
   const data = await fsp.readFile(p), id = remember(p);
   const msg = { id, name: path.basename(p), mod: st.mtimeMs, bytes: data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) };
-  if (win && content && ready) content.webContents.send('dilia-open', msg);
-  else { pending.push(msg); if (win && content && !content.webContents.getURL().startsWith(START)) content.webContents.loadURL(START); }   // from Home or another tool: go to the PDF workspace
+  if (!wins.has(W)) return false;
+  if (W.files.has(id0) && W !== to) focus(W);
+  if (W.ready) W.content.webContents.send('dilia-open', msg);
+  else { W.pending.push(msg); if (!W.content.webContents.getURL().startsWith(START)) W.content.webContents.loadURL(START); }   // from Home or another tool: go to the PDF workspace
   return true;
 }
 const argPdfs = argv => argv.slice(1).filter(a => !a.startsWith('-') && isPdfPath(path.resolve(a))).map(a => path.resolve(a));
-function focus() { if (!win) return; if (win.isMinimized()) win.restore(); win.focus(); }
+function focus(W) { if (!W) return; if (W.win.isMinimized()) W.win.restore(); W.win.focus(); last = W; }
 
-app.on('second-instance', (_e, argv) => { focus(); argPdfs(argv).forEach(send); });
+app.on('second-instance', (_e, argv) => { focus(alive()); argPdfs(argv).forEach(p => send(p)); });
 
 ipcMain.on('dilia-ready', e => {
-  if (!win || !content || e.sender !== content.webContents) return;
-  ready = true; pending.splice(0).forEach(m => content.webContents.send('dilia-open', m));
+  const W = byContent(e.sender); if (!W) return;
+  W.ready = true; if (W.take) { e.sender.send('dilia-take', W.take); W.take = null; }
+  W.pending.splice(0).forEach(m => e.sender.send('dilia-open', m));
 });
-const fromApp = e => win && content && e.sender === content.webContents && e.senderFrame === content.webContents.mainFrame && e.senderFrame.url.startsWith(ORIGIN + '/');
+const fromApp = e => { const W = byContent(e.sender); return W && e.senderFrame === e.sender.mainFrame && e.senderFrame.url.startsWith(ORIGIN + '/') ? W : null; };
+/* A tab in its own window: the page asks for a window and gets a one-time word; the two pages then hand the document over directly
+   (same origin, BroadcastChannel), and the first one closes its tab only after the second one says that it has the document. */
+ipcMain.handle('dilia-new-window', (e, at) => {
+  const W = fromApp(e); if (!W || !e.senderFrame.url.startsWith(START) || wins.size >= 12) return null;
+  const S = require('electron').screen, b = W.win.isMaximized() || W.win.isFullScreen() ? W.win.getNormalBounds() : W.win.getBounds();
+  const pt = at && Number.isFinite(at.x) && Number.isFinite(at.y) ? { x: Math.round(at.x), y: Math.round(at.y) } : null;
+  const wa = S.getDisplayNearestPoint(pt || { x: b.x + 40, y: b.y + 40 }).workArea, width = Math.min(b.width, wa.width), height = Math.min(b.height, wa.height);
+  const fit = (v, lo, hi) => Math.round(Math.max(lo, Math.min(hi, v)));
+  const x = fit(pt ? pt.x - 200 : b.x + 40, wa.x, wa.x + wa.width - width), y = fit(pt ? pt.y - 26 : b.y + 40, wa.y, wa.y + wa.height - height);
+  const take = crypto.randomBytes(16).toString('hex'); createWindow(START, { bounds: { x, y, width, height }, take });
+  return take;
+});
+ipcMain.on('dilia-files', (e, ids) => { const W = fromApp(e); if (W && Array.isArray(ids)) W.files = new Set(ids.filter(x => typeof x === 'string').slice(0, 200)); });   // which known files this window has open
 ipcMain.on('dilia-go', (e, id) => {                          // side bar: only fixed targets, only from the side bar page
-  if (!win || !dockView || e.sender !== dockView.webContents || !e.senderFrame.url.startsWith(ORIGIN + '/app/dock.html') || typeof id !== 'string' || !Object.prototype.hasOwnProperty.call(NAV, id)) return;
-  if (content.webContents.getURL() === ORIGIN + NAV[id]) return;
-  content.webContents.loadURL(ORIGIN + NAV[id]);
+  const W = byView('dockView', e.sender); if (!W || !e.senderFrame.url.startsWith(ORIGIN + '/app/dock.html') || typeof id !== 'string' || !Object.prototype.hasOwnProperty.call(NAV, id)) return;
+  if (W.content.webContents.getURL() === ORIGIN + NAV[id]) return;
+  W.content.webContents.loadURL(ORIGIN + NAV[id]);
 });
 ipcMain.on('dilia-search', e => {                           // title bar search: the open page's own search (Ctrl K); Settings has none, so Home opens
-  if (!win || !topView || e.sender !== topView.webContents || !content) return;
-  const wc = content.webContents, key = () => { wc.focus(); wc.sendInputEvent({ type: 'keyDown', keyCode: 'K', modifiers: ['control'] }); wc.sendInputEvent({ type: 'keyUp', keyCode: 'K', modifiers: ['control'] }); };
+  const W = byView('topView', e.sender); if (!W) return;
+  const wc = W.content.webContents, key = () => { wc.focus(); wc.sendInputEvent({ type: 'keyDown', keyCode: 'K', modifiers: ['control'] }); wc.sendInputEvent({ type: 'keyUp', keyCode: 'K', modifiers: ['control'] }); };
   if (wc.getURL() === ORIGIN + NAV.settings) { wc.once('did-finish-load', () => setTimeout(key, 50)); wc.loadURL(ORIGIN + NAV.home); } else key();
 });
 ipcMain.on('dilia-area', (e, id) => {                      // a kit tool page says which side bar item it belongs to
-  if (!fromApp(e) || !['pixel', 'qr', 'calc', 'text'].includes(id)) return;
-  for (const v of [dockView, topView]) if (v && !v.webContents.isDestroyed()) v.webContents.send('dilia-active', id);
+  const W = fromApp(e); if (!W || !['pixel', 'qr', 'calc', 'text'].includes(id)) return;
+  for (const v of [W.dockView, W.topView]) if (!v.webContents.isDestroyed()) v.webContents.send('dilia-active', id);
 });
 ipcMain.on('dilia-theme', (e, dark) => {                     // the window buttons follow the light or dark theme
-  if (!win || win.isDestroyed() || !topView || e.sender !== topView.webContents) return;
-  try { win.setTitleBarOverlay(Object.assign({ height: TOPH }, dark ? WINBTN.dark : WINBTN.light)); } catch (x) { /* not on this system */ }
-  win.setBackgroundColor(dark ? WINBTN.dark.color : WINBTN.light.color);
+  const W = byView('topView', e.sender); if (!W || W.win.isDestroyed()) return;
+  try { W.win.setTitleBarOverlay(Object.assign({ height: TOPH }, dark ? WINBTN.dark : WINBTN.light)); } catch (x) { /* not on this system */ }
+  W.win.setBackgroundColor(dark ? WINBTN.dark.color : WINBTN.light.color);
 });
-const fromSettings = e => content && e.sender === content.webContents && e.senderFrame === content.webContents.mainFrame && e.senderFrame.url === ORIGIN + NAV.settings;
+const fromSettings = e => !!fromApp(e) && e.senderFrame.url === ORIGIN + NAV.settings;
 ipcMain.handle('dilia-prefs-get', () => ({ zoom: P.zoom, motion: P.motion, version: app.getVersion() }));
 ipcMain.handle('dilia-prefs-set', (e, k, v) => {
   if (!fromSettings(e)) return false;
   if (k === 'zoom' && ZOOMS.includes(v)) P.zoom = v; else if (k === 'motion' && MOTIONS.includes(v)) P.motion = v; else return false;
   try { fs.writeFileSync(PREFS(), JSON.stringify(P)); } catch (x) { /* not critical */ }
-  if (k === 'zoom') content.webContents.setZoomFactor(P.zoom); else content.webContents.reload();
+  if (k === 'zoom') for (const W of wins) { if (!W.content.webContents.isDestroyed()) W.content.webContents.setZoomFactor(P.zoom); }
+  else e.sender.reload();   // motion: other windows follow on their next page, a reload there could lose work
   return true;
 });
 ipcMain.handle('dilia-open-dialog', async e => {
-  if (!fromApp(e)) return false;
-  const r = await dialog.showOpenDialog(win, { title: 'Open PDF', properties: ['openFile', 'multiSelections'], filters: [{ name: 'PDF', extensions: ['pdf'] }] });
+  const W = fromApp(e); if (!W) return false;
+  const r = await dialog.showOpenDialog(W.win, { title: 'Open PDF', properties: ['openFile', 'multiSelections'], filters: [{ name: 'PDF', extensions: ['pdf'] }] });
   if (r.canceled) return false;
-  for (const p of r.filePaths) await send(p);
+  for (const p of r.filePaths) await send(p, W);
   return true;
 });
 async function writeSafe(p, bytes) {                         // write next to the file, then swap, so a failed save never damages it
@@ -205,18 +226,18 @@ ipcMain.handle('dilia-write', async (e, id, bytes) => {
   return true;
 });
 ipcMain.handle('dilia-save-as', async (e, name, bytes) => {
-  if (!fromApp(e) || !(bytes instanceof ArrayBuffer) || !isPdfBytes(bytes)) throw new Error('refused');
+  const W = fromApp(e); if (!W || !(bytes instanceof ArrayBuffer) || !isPdfBytes(bytes)) throw new Error('refused');
   const clean = (String(name).replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/\.pdf$/i, '') || 'document') + '.pdf';
-  const r = await dialog.showSaveDialog(win, { title: 'Save as', defaultPath: clean, filters: [{ name: 'PDF', extensions: ['pdf'] }] });
+  const r = await dialog.showSaveDialog(W.win, { title: 'Save as', defaultPath: clean, filters: [{ name: 'PDF', extensions: ['pdf'] }] });
   if (r.canceled || !r.filePath) return null;
   const p = /\.pdf$/i.test(r.filePath) ? r.filePath : r.filePath + '.pdf';
   await writeSafe(p, bytes);
   return { id: remember(p), name: path.basename(p) };
 });
 ipcMain.handle('dilia-reopen', async (e, id) => {
-  if (!fromApp(e)) return false;
+  const W = fromApp(e); if (!W) return false;
   const k = known.get(id); if (!k) return false;
-  return send(k.path);
+  return send(k.path, W);
 });
 ipcMain.handle('dilia-forget', (e, id) => {
   if (!fromApp(e)) return false;
@@ -273,14 +294,17 @@ app.whenReady().then(() => {
   ses.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*', 'ftp://*/*'] }, (_d, cb) => cb({ cancel: true }));   // no network at all
   const allowed = (perm, details) => perm === 'clipboard-sanitized-write' || perm === 'fullscreen' ||
     (perm === 'media' && details && Array.isArray(details.mediaTypes) && details.mediaTypes.length > 0 && details.mediaTypes.every(t => t === 'video'));
-  ses.setPermissionRequestHandler((wc, perm, cb, details) => cb(!!win && !!content && wc === content.webContents && allowed(perm, details)));
+  ses.setPermissionRequestHandler((wc, perm, cb, details) => cb(!!byContent(wc) && allowed(perm, details)));
   ses.setPermissionCheckHandler((_wc, perm, origin) => origin === ORIGIN && (perm === 'clipboard-sanitized-write' || perm === 'media' || perm === 'fullscreen'));
+  ses.on('will-download', (_e, item) => {              // images, zip and text results from the tools: ask where to save
+    item.setSaveDialogOptions({ title: 'Save', defaultPath: path.join(app.getPath('downloads'), item.getFilename()) });
+  });
   app.on('web-contents-created', (_e, wc) => {
     wc.on('will-attach-webview', ev => ev.preventDefault());
     wc.setWindowOpenHandler(({ url }) => { openOutside(url); return { action: 'deny' }; });
   });
   const args = argPdfs(process.argv);
   createWindow(args.length ? START : HOME);
-  args.forEach(send);
+  args.forEach(p => send(p));
 });
 app.on('window-all-closed', () => app.quit());
