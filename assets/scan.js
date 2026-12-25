@@ -56,7 +56,7 @@ async function start() { doc = { id: uid(), name: 'Scan ' + today(), created: Da
 async function render(p, o = {}) {
   const im = await pixels(p.orig), key = p.id + ':' + (p.ver = (p.ver || 0) + 1); p.key = key;
   const r = await ask({ op: 'page', key, data: im.data, w: im.w, h: im.h, quad: o.quad ? o.quad.map(q => [q[0] * im.w, q[1] * im.h]) : null, look: p.look, rot: p.rot || 0 }, [im.data]);
-  p.quad = r.quad.map(q => [q[0] / im.w, q[1] / im.h]); p.sure = r.sure; p.hand = !!o.quad; p.paper = r.paper; p.soft = r.sharp !== null && r.sharp < .25; await finish(p, r.img);
+  p.quad = r.quad.map(q => [q[0] / im.w, q[1] / im.h]); p.sure = r.sure; p.hand = !!o.quad; p.paper = r.paper; p.soft = r.sharp !== null && r.sharp < .3; await finish(p, r.img);
 }
 async function relook(p) {
   let r = await ask({ op: 'look', key: p.key, look: p.look, rot: p.rot || 0 }); if (r.miss) return render(p, { quad: p.quad, }).then(() => {});
@@ -70,7 +70,7 @@ async function add(files, at) {                                      // photos f
   const list = [...files].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif|bmp|gif|avif)$/i.test(f.name || '')); if (!list.length) { if (files.length) toast('Choose photos: JPG, PNG or WebP.', true); return; }
   if (!doc) await start(); show('doc'); const d = doc;
   for (const f of list) { const p = { id: uid(), doc: d.id, orig: f.slice(0, f.size, f.type), look: d.look || 'auto', rot: 0, busy: 1 }; if (at === undefined) pages.push(p); else pages.splice(at++, 0, p); pending++; draw();
-    queue(async () => { try { if (p.gone) return; await render(p); p.busy = 0; await saveDoc(); } catch (e) { const heic = /heic|heif/i.test((f.type || '') + (f.name || '')); pages = pages.filter(x => x !== p); toast(heic ? 'This browser cannot open HEIC photos. Turn it into a JPG with HEIC to JPG first.' : `${f.name || 'The photo'} could not be read.`, true); } finally { pending--; draw(); camCount(); } }); }
+    queue(async () => { try { if (p.gone) return; await render(p); p.busy = 0; await saveDoc(); if (cam.open && p.soft) camSay(`Page ${pages.indexOf(p) + 1} looks blurred. Hold still and take it again.`); } catch (e) { const heic = /heic|heif/i.test((f.type || '') + (f.name || '')); pages = pages.filter(x => x !== p); toast(heic ? 'This browser cannot open HEIC photos. Turn it into a JPG with HEIC to JPG first.' : `${f.name || 'The photo'} could not be read.`, true); } finally { pending--; draw(); camCount(); } }); }
 }
 
 /* ---------- list of scans ---------- */
@@ -112,8 +112,9 @@ async function camera(re) {
     const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 4032 }, height: { ideal: 3024 }, frameRate: { ideal: 30 } } }); if (!cam.open) { s.getTracks().forEach(t => t.stop()); return; }
     stream = s; vid.srcObject = s; await vid.play(); const t = s.getVideoTracks()[0], cap = t.getCapabilities ? t.getCapabilities() : {}; photo = null; if (typeof ImageCapture === 'function') try { photo = new ImageCapture(t); } catch (e) { photo = null; }
     if (Array.isArray(cap.focusMode) && cap.focusMode.includes('continuous')) t.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+    if (!photo && cap.width && cap.width.max > vid.videoWidth * 1.2) try { await t.applyConstraints({ width: { ideal: cap.width.max }, height: { ideal: cap.height ? cap.height.max : 3024 } }); await new Promise(r => setTimeout(r, 250)); } catch (e) { /* stays as it is */ }
     frame(); $('#cT').hidden = !cap.torch; $('#cS').disabled = false; const big = Math.max(vid.videoWidth, vid.videoHeight); root.dataset.cam = vid.videoWidth + 'x' + vid.videoHeight + (photo ? '+photo' : '');
-    camSay(PHONE && !photo && big < 1900 ? 'This browser gives a small picture. For sharper pages press Camera app.' : 'Keep all four corners inside the frame'); $('#cS').focus({ preventScroll: true });
+    camSay(PHONE && !photo && big < 2500 ? 'Hold the phone still. For the sharpest page press Camera app.' : 'Keep all four corners inside the frame'); $('#cS').focus({ preventScroll: true });
     t.addEventListener('ended', () => { if (stream === s) camSay('The camera stopped. Close and open it again, or press Camera app.'); });
   } catch (e) { camSay(e && e.name === 'NotAllowedError' ? 'The camera is blocked. Allow it in the browser settings, or press Camera app.' : e && e.name === 'NotFoundError' ? 'No camera found. Close this and choose photos instead.' : 'The camera did not start. Press Camera app instead.'); }
   finally { starting = false; }
@@ -127,12 +128,22 @@ function camOff() { if (stream) stream.getTracks().forEach(t => t.stop()); strea
 cam.addEventListener('close', camOff); addEventListener('pagehide', camOff);
 document.addEventListener('visibilitychange', () => { if (document.hidden && stream) { camOff(); if (cam.open) camSay('The camera paused. Press the round button to go on.'); $('#cS').dataset.wake = 1; } });
 let snapping = false;
+/* no still photos in this browser: look at six frames in a row and keep the sharpest one, because a hand always shakes a little */
+async function sharpest() {
+  const w = vid.videoWidth, h = vid.videoHeight, c = document.createElement('canvas'), g = c.getContext('2d'), s = Math.min(560, w, h), t = document.createElement('canvas'), q = t.getContext('2d', { willReadFrequently: true }); c.width = w; c.height = h; t.width = t.height = s; let best = -1;
+  for (let i = 0; i < 6; i++) {
+    if (i) await new Promise(r => { let done = false; const f = () => { if (!done) { done = true; r(); } }; if (vid.requestVideoFrameCallback) vid.requestVideoFrameCallback(f); setTimeout(f, 90); });
+    q.drawImage(vid, (w - s) / 2, (h - s) / 2, s, s, 0, 0, s, s); const d = q.getImageData(0, 0, s, s).data; let x = 0, y = 0; for (let v = 2; v < s - 2; v += 2) for (let u = 2; u < s - 2; u += 2) { const p = (v * s + u) * 4 + 1, a = d[p + 4] - d[p - 4], b = d[p + s * 4] - d[p - s * 4]; x += a * a; y += b * b; }
+    const v = Math.min(x, y); if (v > best) { best = v; g.drawImage(vid, 0, 0); }
+  }
+  const b = await blobOf(c, 'image/jpeg', .95); c.width = t.width = 0; return b;
+}
 async function shoot() {
   if ($('#cS').dataset.wake) { delete $('#cS').dataset.wake; const n = shots; cam.close(); await camera(retake); shots = n; camCount(); return; }
   if (!stream || snapping) return; snapping = true; const f = $('#cFl'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); if (navigator.vibrate) navigator.vibrate(20);
   try {
     let b = null; if (photo) try { const o = {}, c = photo.getPhotoCapabilities ? await photo.getPhotoCapabilities() : null; if (c && c.imageWidth && c.imageWidth.max) { o.imageWidth = Math.min(4608, c.imageWidth.max); if (c.imageHeight) o.imageHeight = Math.round(o.imageWidth * c.imageHeight.max / c.imageWidth.max); } b = await Promise.race([photo.takePhoto(o), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 4000))]); } catch (e) { photo = null; b = null; }
-    if (!b || !b.size) { const c = document.createElement('canvas'); c.width = vid.videoWidth; c.height = vid.videoHeight; c.getContext('2d').drawImage(vid, 0, 0); b = await blobOf(c, 'image/jpeg', .95); c.width = 0; }
+    if (!b || !b.size) b = await sharpest();
     await took([b]);
   } catch (e) { camSay('That photo did not work. Try again.'); } finally { snapping = false; }
 }
