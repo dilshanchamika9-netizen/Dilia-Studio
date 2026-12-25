@@ -51,7 +51,7 @@ async def main():
                     st = await pg.evaluate("[...document.querySelectorAll('a[href*=\"apps.microsoft.com\"]')].map(a=>[a.href,a.target,a.rel])")
                     ok(len(st) == 2 and all(h == 'https://apps.microsoft.com/detail/9P8PSN4PBZ5H' and t == '_blank' and 'noopener' in r for h,t,r in st), f'store links {st}')
                     # owner 25 Dec 2026: Dilia Scan opens the page, Check has a live panel, the Store sits further down
-                    ok(await pg.inner_text('h1') == 'Paper in.\nPDF out.' and await pg.get_attribute('.fx-main', 'href') == 'scan-to-pdf/#camera', 'scan is not first')
+                    ok(await pg.inner_text('h1') == 'Paper in.\nPDF out.' and await pg.get_attribute('.fx-main', 'href') == 'scan-to-pdf/#scCam', 'scan is not first')
                     ok(await pg.evaluate("document.querySelector('.fx-main').getBoundingClientRect().bottom") < 800, 'scan button not on the first screen')
                     ok(await pg.evaluate("[...document.querySelectorAll('header .links>*')].map(a=>a.textContent.trim()).join()") == 'Tools,Scan,Life,Play,Pulse,Check', 'menu order')
                     y = await pg.evaluate("['.fx-hero','#pl-drop','.fx-check','#h-today','.st-ms'].map(q=>document.querySelector(q).getBoundingClientRect().top)"); ok(y == sorted(y) and y[4] > 3000, f'order of the page {y}')
