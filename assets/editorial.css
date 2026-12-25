@@ -316,3 +316,6 @@ html[data-theme=dark] .st-hero{background:#f4f6fb;color:#0b1220}html[data-theme=
 .hero-row{align-items:center}.st-hero{height:64px}
 .ed-right .st-seal{display:block}
 @media(pointer:coarse){.pl-src span{display:none}}                          /* phones have no Ctrl key */
+.scanrow{margin-top:34px;display:flex;align-items:center;gap:16px;padding:16px 20px;border-radius:22px;background:var(--ed-card);box-shadow:0 0 0 1px var(--ed-line);color:var(--ed-mut);text-decoration:none}.scanrow:hover{box-shadow:0 0 0 1.5px var(--ed-ink)}.scanrow+.pdfx-grid{margin-top:14px}
+.scanrow i{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:#e5007d;color:#fff}.scanrow svg{width:28px;height:28px}.scanrow span{flex:1;min-width:0}.scanrow b{display:block;font:750 19px/1.25 var(--font);color:var(--ed-ink)}.scanrow small{font-size:15px;line-height:1.4}.scanrow em{flex:none;font:650 15px/1 var(--font);font-style:normal;color:var(--ed-ink);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:640px){.scanrow{padding:14px;gap:12px}.scanrow em{display:none}}

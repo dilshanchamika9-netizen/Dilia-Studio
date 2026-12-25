@@ -60,7 +60,7 @@ with sync_playwright() as p:
     vis = pg.evaluate("[...document.querySelectorAll('input[type=text],input[type=search]')].filter(i=>i.offsetParent).length")
     ok(vis == 1, f'D1: Home shows {vis} search boxes')
     ok(pg.evaluate("(()=>{const b=document.querySelector('header .sbtn');return b.classList.contains('only') && b.querySelector('.sl').offsetWidth===0})()"), 'D1: Home header search is not icon-only')
-    ok(pg.inner_text('h1') == 'Paper in.\nPDF out.' and pg.inner_text('#h-pdf').startswith('Every PDF tool.'), 'D2: Home opens with Dilia Scan, the PDF workspace comes second (owner 25 Dec 2026)')
+    ok(pg.inner_text('h1').startswith('Every PDF tool.'), 'D2: Home headline is not the PDF-first one (owner 5 Dec and 25 Dec 2026: the first screen of Home stays as it is)')
     ok(pg.locator('.planet').count() == 0 and 'Point at a planet' not in pg.content(), 'D3: planets still on Home')
     ok(pg.locator('.ed-demo').is_visible(), 'D2: live demo missing at 1440')
     dt = pg.inner_text('#t-date'); ok('AH' not in dt and 'Jumada' not in dt and 'Day ' not in dt, f'D5: date line for an en-US visitor: {dt}')

@@ -9,16 +9,17 @@ I = dict(cam='M4 8h3l2-3h6l2 3h3v11H4zM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.5
 def ib(id, icon, label, cls=''): return f'<button type="button" class="sci{" " + cls if cls else ""}" id="{id}">{ic(I[icon])}<span>{label}</span></button>'
 LOOKS = [('auto', 'Clean colour'), ('bw', 'Black and white'), ('grey', 'Grey'), ('light', 'Soft'), ('photo', 'Original'), ('screen', 'Screen photo')]
 
-PICTURE = '''<svg class="scpic" viewBox="0 0 560 420" aria-hidden="true"><rect class="tb" width="560" height="420" rx="28"/>
-<g class="was"><path class="sh" d="M66 118 250 74l44 262-200 42z"/><path class="pg" d="M58 108 244 66l42 262-200 40z"/><path class="gl" d="M58 108 244 66l22 140L74 268z"/><g class="ln"><path d="m84 140 96-22M89 170l138-32M93 194l138-32M97 218l138-31M101 242l100-23M107 280l138-31M111 304l138-30M115 328l78-17"/></g></g>
-<g class="ar"><path d="M312 210h36M336 196l14 14-14 14"/></g>
-<g class="now"><rect class="pg" x="374" y="78" width="150" height="212" rx="3"/><g class="ln"><path d="M392 108h74M392 134h114M392 154h114M392 174h114M392 194h82M392 226h114M392 246h114M392 266h62"/></g><circle class="ok" cx="524" cy="290" r="25"/><path class="tk" d="m513 290 8 8 14-15"/></g></svg>'''
 
 BODY = '''<link rel="stylesheet" href="../assets/hub.css"><link rel="stylesheet" href="../assets/scan.css"><div class="hb sc" id="scan" data-state="start">
 <section class="schero" id="scStart"><div class="wrap"><div class="scsay"><p class="sckick">Dilia Scan</p><h1>Scan to PDF</h1><p class="hblead">Photograph your papers. The sides adjust by themselves, shadows disappear, and all pages become one PDF to share.</p>
 <div class="scgo"><button type="button" class="hbgo" id="scCam">''' + ic(I['cam']) + '''Scan with camera</button><button type="button" class="sc2" id="scPick">''' + ic(I['pics']) + '''Choose photos</button></div>
 <div class="sckinds"><button type="button" class="sc2" id="scId">''' + ic(I['card']) + '''ID card</button><button type="button" class="sc2" id="scPass">''' + ic(I['book']) + '''Passport</button><button type="button" class="sc2" id="scBook">''' + ic(I['open']) + '''Book</button></div>
-<p class="scfree">Free. No watermark, no account, nothing uploaded.</p></div>''' + PICTURE + '''</div></section>
+<p class="scfree">Free. No watermark, no account, nothing uploaded.</p></div><div class="fx-stage" id="fx-stage">
+    <div class="fx-shade" aria-hidden="true"></div>
+    <div class="fx-paper" id="fx-paper"><img src="../assets/home/scan-before.webp" width="760" height="1075" alt="A photographed delivery note with a hand's shadow across it" fetchpriority="high"><img class="fx-clean" id="fx-clean" src="../assets/home/scan-after.webp" width="760" height="1075" alt="The same page after the scan: white paper, clear text, stamp and signature in colour"><i class="fx-beam" id="fx-beam" aria-hidden="true"></i></div>
+    <svg class="fx-net" id="fx-net" aria-hidden="true"><path/><circle r="9"/><circle r="9"/><circle r="9"/><circle r="9"/></svg>
+    <div class="fx-ctl"><span id="fx-st">Photo</span><input type="range" id="fx-r" min="0" max="100" value="0" aria-label="Move from the photo to the finished scan"><span>Scan</span></div>
+  </div></div></section>
 
 <section class="scdoc wrap" id="scDoc" hidden aria-labelledby="scH">
 <div class="schead"><button type="button" class="sc2" id="scHome">''' + ic(I['back']) + '''All scans</button><h2 class="vh" id="scH" role="heading" aria-level="1">Pages of this scan</h2><label class="vh" for="scName">Name of this scan</label><input id="scName" type="text" maxlength="80" autocomplete="off" spellcheck="false"><button type="button" class="sc2 scfo" id="scFo">''' + ic(I['folder']) + '''<span>No folder</span></button><p id="scSum" role="status"></p></div>
@@ -117,7 +118,7 @@ BODY = '''<link rel="stylesheet" href="../assets/hub.css"><link rel="stylesheet"
 <dialog class="scd scsm" id="dAsk" aria-labelledby="aH"><h2 id="aH"></h2><p id="aP"></p><div class="scgo"><button type="button" class="hbgo" id="aY"></button><button type="button" class="sc2" id="aN">Keep</button></div></dialog>
 <div id="scPrint" aria-hidden="true"></div>
 <div class="toasts" id="toasts" aria-live="polite"></div><div class="dropveil" id="veil" aria-hidden="true"><div><svg><use href="#mark"/></svg><p>Drop your photos</p></div></div>'''
-JS = ''.join(f'<script src="../assets/{f}"></script>' for f in ('vendor/Sortable.min.js', 'kit.js', 'scan-pdf.js', 'scan-edit.js', 'scan-vault.js', 'scan.js'))
+JS = ''.join(f'<script src="../assets/{f}"></script>' for f in ('vendor/Sortable.min.js', 'kit.js', 'scan-pdf.js', 'scan-edit.js', 'scan-vault.js', 'scan.js', 'scan-show.js'))
 TITLE = 'Scan to PDF - Free Document Scanner Online | Dilia Scan'
 DESC = 'Scan papers with your phone camera and share one PDF. Sides adjust by themselves, shadows disappear. Free, no watermark, no sign-up, nothing uploaded.'
 def write(ns):

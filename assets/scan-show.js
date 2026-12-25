@@ -1,5 +1,5 @@
-// Home hero and the live Check panel. The hero shows one real page: the photo, and what the Dilia Scan engine made of it. Nothing here reads files or uses the camera.
-{
+// Scan page: one real page, the photo and what the scan engine made of it. Nothing here reads files or uses the camera.
+if (document.getElementById('fx-stage')) {
   const $ = id => document.getElementById(id), stage = $('fx-stage'), paper = $('fx-paper'), shade = stage.querySelector('.fx-shade'), clean = $('fx-clean'), beam = $('fx-beam'), net = $('fx-net'), r = $('fx-r'), st = $('fx-st');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, W = 380, H = 537.5, ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t), part = (t, a, b) => ease((t - a) / (b - a));
   // four corners -> the matrix that lays the flat sheet onto them
@@ -9,6 +9,7 @@
   }
   let t = 0;
   function draw() {
+    if (!stage.clientWidth) return;            // hidden while a scan is open
     const w = stage.clientWidth, h = stage.clientHeight, room = h - 84, k = Math.min(room / H, w * .92 / W, 1.24), pw = W * k, ph = H * k, x = (w - pw) / 2, y = (h - 64 - ph) / 2 + 4;
     const flat = [[x, y], [x + pw, y], [x + pw, y + ph], [x, y + ph]], s = Math.min(w / 640, 1.05), cx = w / 2, cy = (h - 64) / 2;
     const lying = [[-.36, -.46], [.42, -.37], [.53, .43], [-.52, .50]].map(([u, v]) => [cx + u * pw * 1.06, cy + v * ph * .98]), m = part(t, .22, .52), q = lying.map((p, i) => [p[0] + (flat[i][0] - p[0]) * m, p[1] + (flat[i][1] - p[1]) * m]);
@@ -23,15 +24,5 @@
   new ResizeObserver(draw).observe(stage); set(calm ? 1 : 0);
   if (!calm) Promise.all([...paper.querySelectorAll('img')].map(i => i.decode().catch(() => {}))).then(() => { const o = new IntersectionObserver(e => { if (e[0].isIntersecting) { o.disconnect(); setTimeout(() => { if (!raf && t === 0) play(); }, 700); } }, { threshold: .35 }); o.observe(stage); });
   // the lamp over the desk follows the pointer
-  const hero = stage.closest('.fx-hero'); if (!calm && matchMedia('(pointer: fine)').matches) hero.addEventListener('pointermove', e => { const b = hero.getBoundingClientRect(); hero.style.setProperty('--lx', (e.clientX - b.left) / b.width * 100 + '%'); hero.style.setProperty('--ly', (e.clientY - b.top) / b.height * 100 + '%'); }, { passive: true });
-
-  /* ---------- Check: what this device answers right now ---------- */
-  const key = $('iv-key'), kb = key.parentElement, dot = $('iv-dot'), say = (id, x) => { $('cv-' + id).textContent = x; }, NAME = { ' ': 'Space', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Escape: 'Esc', Control: 'Ctrl', Backspace: 'Back', Delete: 'Del', CapsLock: 'Caps' };
-  addEventListener('keydown', e => { if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type !== 'range') return; const n = NAME[e.key] || (e.key.length === 1 ? e.key.toUpperCase() : e.key); if (n.length > 9) return; key.textContent = n; kb.classList.add('on'); say('key', 'This key works. Test all of them'); });
-  addEventListener('keyup', () => kb.classList.remove('on'));
-  addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; dot.style.left = 8 + 84 * e.clientX / innerWidth + '%'; dot.style.top = 12 + 76 * e.clientY / innerHeight + '%'; }, { passive: true });
-  addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') say('mouse', ['Left', 'Middle', 'Right'][e.button] ? ['Left', 'Middle', 'Right'][e.button] + ' button works' : 'Side button works'); else say('touch', 'Touch works. Test every corner'); }, { passive: true });
-  const size = () => { $('iv-scr').textContent = Math.round(screen.width * devicePixelRatio) + ' × ' + Math.round(screen.height * devicePixelRatio); }; size(); addEventListener('resize', size);
-  if (!navigator.maxTouchPoints) say('touch', 'No touch screen found here');
-  addEventListener('gamepadconnected', () => say('pad', 'Gamepad found. Test the buttons'));
+  const hero = stage.closest('.schero'); if (!calm && matchMedia('(pointer: fine)').matches) hero.addEventListener('pointermove', e => { const b = hero.getBoundingClientRect(); hero.style.setProperty('--lx', (e.clientX - b.left) / b.width * 100 + '%'); hero.style.setProperty('--ly', (e.clientY - b.top) / b.height * 100 + '%'); }, { passive: true });
 }
