@@ -5,7 +5,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 def ic(d): return f'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 I = dict(cam='M4 8h3l2-3h6l2 3h3v11H4zM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7', pics='M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.500 9h.01', x='M6 6l12 12M18 6 6 18', back='m15 18-6-6 6-6', next='m9 18 6-6-6-6', left='M4 12a8 8 0 1 0 2.300-5.700M4 4v5h5', right='M20 12a8 8 0 1 1-2.300-5.700M20 4v5h-5',
          bin='M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', crop='M7 3v14h14M3 7h14v14', plus='M12 5v14M5 12h14', torch='M13 3 6 13h5l-1 8 7-10h-5z', share='M12 15V4M8 8l4-4 4 4M5 13v6h14v-6', save='M12 4v11M8 11l4 4 4-4M5 19h14', look='M12 4a8 8 0 1 0 0 16zM12 4a8 8 0 0 1 0 16', phone='M8 3h8v18H8zM11 18h2',
-         card='M3 5h18v14H3zM7 10.500a2 2 0 1 0 4 0 2 2 0 0 0-4 0M6 16c.5-2 5.500-2 6 0M15 10h3M15 14h3', book='M5 3h14v18H5zM9 9.500a3 3 0 1 0 6 0 3 3 0 0 0-6 0M9 17h6', pen='M4 20l1-4L16 5l3 3L8 19zM13 20h7')
+         card='M3 5h18v14H3zM7 10.500a2 2 0 1 0 4 0 2 2 0 0 0-4 0M6 16c.5-2 5.500-2 6 0M15 10h3M15 14h3', book='M5 3h14v18H5zM9 9.500a3 3 0 1 0 6 0 3 3 0 0 0-6 0M9 17h6', pen='M4 20l1-4L16 5l3 3L8 19zM13 20h7', erase='M9 19 4 14 14 4l6 6-9 9zM9 9l6 6M9 19h11', text='M5 6V4h14v2M12 4v16M9 20h6', draw='M4 18c3-9 5-11 7-9s-4 8-1 9 4-6 6-6 1 5 4 5', undo='M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3', zoom='M4 10.500a6.500 6.500 0 1 0 13 0 6.500 6.500 0 0 0-13 0M15.500 15.500 20 20M10.500 7.500v6M7.500 10.500h6', half='M4 5h16v14H4zM12 3v18M15 9h2M15 12h2', print='M7 9V4h10v5M7 16H4V9h16v7h-3M7 13h10v7H7z', edit='M5 19h14M7 15l1-3 8-8 2 2-8 8z')
 def ib(id, icon, label, cls=''): return f'<button type="button" class="sci{" " + cls if cls else ""}" id="{id}">{ic(I[icon])}<span>{label}</span></button>'
 LOOKS = [('auto', 'Clean colour'), ('bw', 'Black and white'), ('grey', 'Grey'), ('light', 'Soft'), ('photo', 'Original')]
 
@@ -33,6 +33,8 @@ BODY = '''<link rel="stylesheet" href="../assets/hub.css"><link rel="stylesheet"
 <h2>Questions</h2><h3>The sides are not right. What do I do?</h3><p>Open the page and press Sides. Drag a corner or a whole side to the edge of the paper. A small circle shows the spot enlarged.</p>
 <h3>How do I copy an ID card or a passport?</h3><p>Press ID card, photograph the front, then the back. Both sides come on one A4 page in the real size of the card. For a passport press Passport and photograph the page with your photo.</p>
 <h3>Can I sign a page?</h3><p>Yes. Open the page and press Sign. Draw your signature, or photograph one on white paper, then drag it to its place. It is a picture of your signature, not a certified digital signature.</p>
+<h3>Can I remove a mark or a finger from the scan?</h3><p>Yes. Open the page, press Erase and rub over it. The paper around it fills the place. It works best on plain paper, and it cannot bring back words that were hidden.</p>
+<h3>How do I hide a number or a name?</h3><p>Press Draw, choose Cover and drag a box over it. In the PDF you share, the covered part is gone, not only hidden. Your own scan on this device keeps the original photo.</p>
 <h3>Are my documents uploaded?</h3><p>No. The photo is worked out on your own device, and the scans and saved signatures stay in this browser until you delete them. We have no copy, so save important scans as a PDF.</p>
 <h3>Which look should I choose?</h3><p>Clean colour suits most papers and keeps stamps and signatures in colour. Black and white makes the smallest file. Original changes nothing except the shape.</p>
 <h3>Does it work on a computer?</h3><p>Yes. Choose photos you already have, or drop them on this page.</p>
@@ -48,10 +50,12 @@ BODY = '''<link rel="stylesheet" href="../assets/hub.css"><link rel="stylesheet"
 <div class="cbot"><button type="button" class="cbtn" id="cApp">''' + ic(I['phone']) + '''<span>Camera app</span></button><button type="button" class="cshut" id="cS" aria-label="Take the photo"><i></i></button><button type="button" class="cdone" id="cD" disabled><img id="cThumb" alt="" hidden><b id="cN">0</b><span>Done</span></button></div></dialog>
 
 <dialog class="scd sced" id="dEd" aria-label="Edit page"><div class="etop"><button type="button" class="sci" id="eX">''' + ic(I['back']) + '''<span>Back</span></button><div class="epg">''' + ib('ePrev', 'back', 'Previous page', 'only') + '''<p id="eT" role="status"></p>''' + ib('eNext', 'next', 'Next page', 'only') + '''</div><button type="button" class="hbgo" id="eSh">''' + ic(I['share']) + '''Share</button></div>
-<div class="eview"><img id="eI" alt="Scanned page"><p class="ewarn" id="eW" hidden></p><div class="spin" id="eB" hidden></div></div>
+<div class="eview"><img id="eI" alt="Scanned page"><p class="ewarn" id="eW" hidden></p><div class="spin" id="eB" hidden></div>
+<div class="ecp" id="eCp" hidden><canvas id="cpC" aria-hidden="true"></canvas><i id="cpL"></i><span>Photo</span><span>Scan</span><input id="cpR" type="range" min="0" max="100" value="50" aria-label="Compare the photo with the scan"></div>
+<button type="button" class="ecb" id="eCb" aria-pressed="false">''' + ic(I['half']) + '''Compare</button></div>
 <div class="efaces" id="eF" role="group" aria-label="Side of the card" hidden><button type="button" aria-pressed="true">Front</button><button type="button" aria-pressed="false">Back</button></div>
 <div class="elooks" role="radiogroup" aria-label="Look">''' + ''.join(f'<button type="button" role="radio" aria-checked="false" data-look="{k}"><canvas width="90" height="110" aria-hidden="true"></canvas><span>{n}</span></button>' for k, n in LOOKS) + '''</div>
-<div class="ebar" role="toolbar" aria-label="Page actions">''' + ib('eCrop', 'crop', 'Sides') + ib('eSg', 'pen', 'Sign') + ib('eL', 'left', 'Turn left') + ib('eR', 'right', 'Turn right') + ib('eRe', 'cam', 'Retake') + ib('eDel', 'bin', 'Delete') + '''</div></dialog>
+<div class="ebar roll" role="toolbar" aria-label="Page actions">''' + ib('eCrop', 'crop', 'Sides') + ib('eL', 'left', 'Turn left') + ib('eR', 'right', 'Turn right') + ib('eEr', 'erase', 'Erase') + ib('eTx', 'text', 'Text') + ib('eDw', 'draw', 'Draw') + ib('eSg', 'pen', 'Sign') + ib('eRe', 'cam', 'Retake') + ib('eDel', 'bin', 'Delete') + '''</div></dialog>
 
 <dialog class="scd scsd" id="dSd" aria-label="Adjust the sides"><div class="etop"><button type="button" class="sci" id="sX">''' + ic(I['x']) + '''<span>Cancel</span></button><p>Adjust the sides</p><button type="button" class="hbgo" id="sOk">Apply</button></div>
 <div class="sview" id="sV"><canvas id="sC"></canvas><div id="sH"></div><canvas id="sZ" width="132" height="132" hidden aria-hidden="true"></canvas></div>
@@ -65,21 +69,32 @@ BODY = '''<link rel="stylesheet" href="../assets/hub.css"><link rel="stylesheet"
 <label class="gkeep"><input type="checkbox" id="gKeep">Remember it on this device</label><p id="gS" role="status"></p>
 <div class="scgo"><button type="button" class="hbgo" id="gUse" disabled>Use this signature</button><button type="button" class="sc2" id="gPh">''' + ic(I['cam']) + '''Photo of a signature</button><button type="button" class="sc2" data-close>Cancel</button></div></dialog>
 
-<dialog class="scd sced" id="dPl" aria-label="Place the signature"><div class="etop"><button type="button" class="sci" id="pX">''' + ic(I['x']) + '''<span>Cancel</span></button><p>Signature</p><button type="button" class="hbgo" id="pOk">Apply</button></div>
+<dialog class="scd sced" id="dPl" aria-label="Place text and signatures"><div class="etop"><button type="button" class="sci" id="pX">''' + ic(I['x']) + '''<span>Cancel</span></button><p>Place it</p><button type="button" class="hbgo" id="pOk">Apply</button></div>
 <div class="eview" id="pV"><div class="pstage" id="pS"><img id="pI" alt="The page"></div></div>
 <p class="phint">Drag to move it. The round handle turns it and changes the size.</p>
-<div class="ebar">''' + ib('pAdd', 'plus', 'Add another') + ib('pDel', 'bin', 'Remove') + '''</div></dialog>
+<div class="ebar">''' + ib('pTx', 'text', 'Add text') + ib('pAdd', 'pen', 'Add signature') + ib('pEd', 'edit', 'Edit text') + ib('pDel', 'bin', 'Remove') + '''</div></dialog>
+
+<dialog class="scd scsm" id="dTx" aria-labelledby="xH"><h2 id="xH">Text</h2><label class="vh" for="xT">Text for the page</label><textarea id="xT" rows="3" maxlength="600" dir="auto" placeholder="Type here"></textarea>
+<div class="gink"><button type="button" data-tc="black" aria-pressed="true"><i></i>Black</button><button type="button" data-tc="blue" aria-pressed="false"><i></i>Blue</button><button type="button" data-tc="red" aria-pressed="false"><i></i>Red</button><button type="button" id="xDay">Today's date</button></div>
+<div class="scgo"><button type="button" class="hbgo" id="xUse" disabled>Add text</button><button type="button" class="sc2" data-close>Cancel</button></div></dialog>
+
+<dialog class="scd sced" id="dDw" aria-labelledby="dH"><div class="etop"><button type="button" class="sci" id="dX">''' + ic(I['x']) + '''<span>Cancel</span></button><p id="dH">Erase</p><button type="button" class="hbgo" id="dOk">Apply</button></div>
+<div class="dview" id="dV"><canvas id="dC" role="img"></canvas></div><p class="phint" id="dHint"></p>
+<div class="dopt"><div class="dgrp" id="dTl" role="group" aria-label="Tool"><button type="button" data-t="pen">Pen</button><button type="button" data-t="hi">Highlight</button><button type="button" data-t="box">Cover</button></div><div class="dgrp dcol" id="dCo" role="group" aria-label="Colour"></div><div class="dgrp dwid" id="dWd" role="group" aria-label="Width"><button type="button" aria-label="Thin"><i></i></button><button type="button" aria-label="Medium"><i></i></button><button type="button" aria-label="Thick"><i></i></button></div></div>
+<div class="ebar">''' + ib('dUn', 'undo', 'Undo') + ib('dZo', 'zoom', 'Zoom') + '''</div></dialog>
 
 <dialog class="scd scsm" id="dLk" aria-labelledby="lH"><h2 id="lH">Look for all pages</h2><div class="llist">''' + ''.join(f'<button type="button" data-all="{k}">{n}</button>' for k, n in LOOKS) + '''</div><button type="button" class="sc2" data-close>Cancel</button></dialog>
 
 <dialog class="scd scsm" id="dOut" aria-labelledby="oH"><h2 id="oH">Share or save</h2><label for="oN">File name</label><input id="oN" type="text" maxlength="80" autocomplete="off" spellcheck="false">
 <div id="oWw" hidden><label for="oW">Pages</label><select id="oW"><option value="all">All pages</option><option value="one">Only this page</option></select></div>
 <div class="orow"><div><label for="oF">File type</label><select id="oF"><option value="pdf">PDF, all pages together</option><option value="jpg">JPG, one picture per page</option></select></div><div id="oPw"><label for="oP">Page size</label><select id="oP"><option value="auto">As scanned</option><option value="a4">A4</option><option value="letter">Letter</option></select></div><div><label for="oQ">Quality</label><select id="oQ"><option value="small">Small file</option><option value="normal" selected>Normal</option><option value="best">Best for printing</option></select></div></div>
-<p id="oS" role="status"></p><div class="scgo"><button type="button" class="hbgo" id="oShare" disabled>''' + ic(I['share']) + '''Share</button><button type="button" class="sc2" id="oSave" disabled>''' + ic(I['save']) + '''Save</button><button type="button" class="sc2" data-close>Close</button></div></dialog>
+<div id="oKw"><label for="oK">Password (optional)</label><input id="oK" type="text" maxlength="60" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="oKh"><p id="oKh">Without it nobody can open the PDF. We cannot recover it.</p></div>
+<p id="oS" role="status"></p><div class="scgo"><button type="button" class="hbgo" id="oShare" disabled>''' + ic(I['share']) + '''Share</button><button type="button" class="sc2" id="oSave" disabled>''' + ic(I['save']) + '''Save</button><button type="button" class="sc2" id="oPrint">''' + ic(I['print']) + '''Print</button><button type="button" class="sc2" data-close>Close</button></div></dialog>
 
 <dialog class="scd scsm" id="dAsk" aria-labelledby="aH"><h2 id="aH"></h2><p id="aP"></p><div class="scgo"><button type="button" class="hbgo" id="aY"></button><button type="button" class="sc2" id="aN">Keep</button></div></dialog>
+<div id="scPrint" aria-hidden="true"></div>
 <div class="toasts" id="toasts" aria-live="polite"></div><div class="dropveil" id="veil" aria-hidden="true"><div><svg><use href="#mark"/></svg><p>Drop your photos</p></div></div>'''
-JS = ''.join(f'<script src="../assets/{f}"></script>' for f in ('vendor/Sortable.min.js', 'kit.js', 'scan-pdf.js', 'scan.js'))
+JS = ''.join(f'<script src="../assets/{f}"></script>' for f in ('vendor/Sortable.min.js', 'kit.js', 'scan-pdf.js', 'scan-edit.js', 'scan.js'))
 TITLE = 'Scan to PDF - Free Document Scanner Online | Dilia Scan'
 DESC = 'Scan papers with your phone camera and share one PDF. Sides adjust by themselves, shadows disappear. Free, no watermark, no sign-up, nothing uploaded.'
 def write(ns):

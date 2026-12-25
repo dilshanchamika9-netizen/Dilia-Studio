@@ -42,6 +42,13 @@ with sync_playwright() as p:
     pg.click('#scGrid button'); pg.wait_for_timeout(900); pg.click('#eSg'); b = pg.locator('#gC').bounding_box(); pg.mouse.move(b['x'] + 40, b['y'] + 120); pg.mouse.down()
     for i in range(30): pg.mouse.move(b['x'] + 40 + i * 6, b['y'] + 100 + (i % 8) * 7)
     pg.mouse.up(); pg.check('#gKeep'); pg.click('#gUse'); pg.wait_for_selector('#dPl[open] .mk'); pg.click('#pOk'); pg.wait_for_timeout(2500); st = pg.evaluate("window.__scan.pages[0].marks.length+','+!!window.__scan.pages[0].base+','+document.getElementById('eB').hidden"); ck(f'{name}: a drawn signature is on the page', st == '1,true,true', st)
+    pg.click('#eEr'); pg.wait_for_selector('#dDw[open]'); pg.wait_for_timeout(500); b = pg.locator('#dC').bounding_box(); X, Y, W, H = b['x'], b['y'], b['width'], b['height']; pg.mouse.move(X + W * .32, Y + H * .3); pg.mouse.down(); pg.mouse.move(X + W * .68, Y + H * .3, steps=8); pg.mouse.up(); pg.wait_for_timeout(1500); pg.click('#dOk'); pg.wait_for_timeout(3000)
+    pg.click('#eTx'); pg.fill('#xT', 'Paid'); pg.click('#xUse'); pg.wait_for_selector('#dPl[open] .mk'); pg.click('#pOk'); pg.wait_for_timeout(3000); st = pg.evaluate("(p=>p.rub.length+','+p.marks.length+','+document.getElementById('eB').hidden)(window.__scan.pages[0])"); ck(f'{name}: erase and text on a page', st == '1,2,true', st)
+    pg.click('#eSh'); pg.fill('#oK', 'abc'); pg.wait_for_timeout(1500)
+    for _ in range(150):
+        if not pg.is_disabled('#oSave'): break
+        pg.wait_for_timeout(100)
+    ck(f'{name}: PDF locked with a password', 'locked' in pg.inner_text('#oS') and pg.evaluate("(async()=>new TextDecoder('latin1').decode(await window.__scan.made[0].arrayBuffer()).includes('/Encrypt'))()"), pg.inner_text('#oS'))
     ck(f'{name}: scan page has no script errors', not errs, errs)
     br.close()
 print('ALL PASS' if not fails else 'FAILED: ' + '; '.join(fails)); sys.exit(1 if fails else 0)
