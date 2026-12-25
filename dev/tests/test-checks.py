@@ -75,7 +75,8 @@ shutil.copy(_src, os.path.join(_tmp, 't.webp')); _jsrc = _src[:-5] + '.jpg'; shu
 os.remove(os.path.join(_tmp, 't.jpg')); expect('missing share jpg caught', gim, 'share image missing'); shutil.copy(_jsrc, os.path.join(_tmp, 't.jpg'))
 open(os.path.join(_tmp, 't.jpg'), 'wb').write(open(_src, 'rb').read()); expect('webp renamed to jpg caught', gim, 'not a JPEG'); shutil.copy(_jsrc, os.path.join(_tmp, 't.jpg'))
 open(os.path.join(_tmp, 't.jpg'), 'wb').write(open(_jsrc, 'rb').read() + b'0' * (310 * 1024)); expect('oversize share jpg caught', gim, 'share image is'); shutil.copy(_jsrc, os.path.join(_tmp, 't.jpg'))
-_jb = bytearray(open(_jsrc, 'rb').read()); _k = _jb.find(b'\xff\xc0'); _jb[_k + 5:_k + 7] = (500).to_bytes(2, 'big'); open(os.path.join(_tmp, 't.jpg'), 'wb').write(bytes(_jb)); expect('wrong share jpg size caught', gim, 'must be 1200x630'); shutil.copy(_jsrc, os.path.join(_tmp, 't.jpg'))
+_jb = bytearray(open(_jsrc, 'rb').read()); _k = next(k for k in (_jb.find(b'\xff\xc0\x00\x11'), _jb.find(b'\xff\xc2\x00\x11')) if k > 0);   # baseline or progressive
+_jb[_k + 5:_k + 7] = (500).to_bytes(2, 'big'); open(os.path.join(_tmp, 't.jpg'), 'wb').write(bytes(_jb)); expect('wrong share jpg size caught', gim, 'must be 1200x630'); shutil.copy(_jsrc, os.path.join(_tmp, 't.jpg'))
 p = copy.deepcopy(gim); p['image'] = 'other.webp'; expect('wrong image name caught', p, 'must be named t.webp')
 p = copy.deepcopy(gim); del p['image_alt']; expect('missing alt caught', p, 'image_alt')
 p = copy.deepcopy(gim); p['image_alt'] = 'pic'; expect('too short alt caught', p, 'image_alt')
