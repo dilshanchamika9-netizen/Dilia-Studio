@@ -64,5 +64,21 @@ with sync_playwright() as p:
         pg.wait_for_timeout(100)
     st = pg.evaluate("window.__scan.pages.map(p=>p.w<p.h).join()"); ck(f'{name}: an open book becomes two pages', st == 'true,true', st)
     ck(f'{name}: scan page has no script errors', not errs, errs)
+    if name == 'webkit':                                                    # the same engine at iPhone size, with touch
+        ph = br.new_context(**p.devices['iPhone 15']); g = ph.new_page(); bad = []; g.on('pageerror', lambda e: bad.append(str(e)[:200])); fits = "()=>document.documentElement.scrollWidth<=innerWidth+1"
+        inside = "s=>[...document.querySelectorAll(s)].filter(b=>{const r=b.getBoundingClientRect();return r.width&&(r.left<-1||r.right>innerWidth+1||r.bottom>innerHeight+1||r.height<44)}).map(b=>b.id||b.textContent.trim())"
+        g.goto(B + 'scan-to-pdf/'); g.wait_for_timeout(500); ck('iPhone: start page fits', g.evaluate(fits)); g.set_input_files('#scFile', [str(FX / 'scan-invoice.jpg'), str(FX / 'scan-1.jpg')])
+        for _ in range(600):
+            if g.evaluate('window.__scan.pages.length===2&&window.__scan.pages.every(p=>!p.busy)'): break
+            g.wait_for_timeout(100)
+        ck('iPhone: two pages, bar inside the screen', g.evaluate('window.__scan.pages.every(p=>p.sure)') and g.evaluate(fits) and g.evaluate(inside, '.scbar button') == [], g.evaluate(inside, '.scbar button'))
+        g.tap('#scGrid li:nth-child(1) button'); g.wait_for_timeout(1200); ck('iPhone: page screen', g.evaluate(inside, '#dEd .etop button,#eCb') == [] and g.locator('#eI').bounding_box()['height'] > 200, g.evaluate(inside, '#dEd .etop button,#eCb'))
+        g.locator('#eDw').scroll_into_view_if_needed(); g.tap('#eDw'); g.wait_for_selector('#dDw[open]'); g.wait_for_timeout(500); ck('iPhone: drawing screen', g.evaluate(inside, '#dDw button') == [] and g.locator('#dC').bounding_box()['height'] > 250, g.evaluate(inside, '#dDw button')); g.tap('#dX')
+        g.locator('#eSg').scroll_into_view_if_needed(); g.tap('#eSg'); g.wait_for_timeout(300); ck('iPhone: signature window', g.evaluate(inside, '#dSg button') == [], g.evaluate(inside, '#dSg button')); g.tap('#dSg [data-close]'); g.tap('#eX'); g.tap('#scOut'); g.wait_for_timeout(300); g.select_option('#oF', 'xlsx')
+        for _ in range(1200):
+            if not g.is_disabled('#oSave'): break
+            g.wait_for_timeout(100)
+        ck('iPhone: Excel from two pages', g.evaluate("(window.__scan.made||[]).length===1&&window.__scan.made[0].name.endsWith('.xlsx')&&window.__scan.made[0].size>4000"), g.inner_text('#oS')); g.tap('#dOut [data-close]')
+        g.evaluate("()=>{Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia:()=>Promise.reject(new DOMException('x','NotAllowedError'))},configurable:true})}"); g.tap('#scMore'); g.wait_for_timeout(400); ck('iPhone: camera refused, the camera app is offered', 'blocked' in g.inner_text('#cM') and g.evaluate(inside, '#dCam button') == [], g.inner_text('#cM') + str(g.evaluate(inside, '#dCam button'))); ck('iPhone: no script errors', not bad, bad); ph.close()
     br.close()
 print('ALL PASS' if not fails else 'FAILED: ' + '; '.join(fails)); sys.exit(1 if fails else 0)
