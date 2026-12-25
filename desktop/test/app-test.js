@@ -51,7 +51,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   ck('Ctrl+C copies selected text to the Windows clipboard', clip && clip.includes(want), [clip, want]);
   ck('desktop look: website header hidden', await w.evaluate(() => getComputedStyle(document.querySelector('.nav')).display) === 'none');
   ck('no Node in page', await w.evaluate(() => typeof require === 'undefined' && typeof process === 'undefined'));
-  ck('bridge has fixed functions only', await w.evaluate(() => Object.keys(diliaDesktop).sort().join()) === 'dropped,forget,onOpen,open,prefs,print,printers,reopen,saveAs,write');
+  ck('bridge has fixed functions only', await w.evaluate(() => Object.keys(diliaDesktop).sort().join()) === 'dropped,files,forget,newWindow,onOpen,onTake,open,prefs,print,printers,reopen,saveAs,write');
   ck('strict CSP header served', /default-src 'none'.*wasm-unsafe-eval/.test(await w.evaluate(() => fetch(location.href).then(r => r.headers.get('content-security-policy')))));
   ck('network blocked', await w.evaluate(() => fetch('https://example.com').then(() => false, () => true)));
   const st = await w.evaluate(() => fetch('/%2e%2e/%2e%2e/main.js').then(r => r.status, () => 0)); ck('path traversal refused', [0, 403, 404].includes(st), st);

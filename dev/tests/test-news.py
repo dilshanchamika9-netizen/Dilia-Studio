@@ -70,6 +70,10 @@ async def main():
             await ctx.close()
         if any(sum(p['date'] == x for p in POSTS) > 3 for x in dates[:3]):
             ctx, pg, errs = await mk(br); await pg.goto(B + 'news/'); await pg.click('.pdm >> nth=0'); ok(await pg.evaluate("document.getElementById('parch').open"), 'more from this day opens the archive'); await ctx.close()
+        for w, h in ((1484, 698), (1366, 650), (1024, 768), (1920, 940)):    # the story and its buttons fit into one screen on a computer
+            ctx, pg, errs = await mk(br, w); await pg.set_viewport_size({'width': w, 'height': h}); await pg.goto(B + 'news/'); await pg.wait_for_timeout(250)
+            bad = await pg.evaluate("[...document.querySelectorAll('.ped')].filter(e => { document.querySelectorAll('.ped').forEach(o => { o.hidden = o !== e; }); const p = e.getBoundingClientRect(), f = e.querySelector('.pedb').getBoundingClientRect(), x = [...e.querySelectorAll('.pbt')].some(t => t.lastChild.getBoundingClientRect().bottom > f.top + 1) || f.bottom > p.bottom || p.bottom > innerHeight; return x; }).map(e => e.querySelector('h2').textContent)")
+            ok(not bad, f'{w}x{h}: the story fits into one screen {bad}'); await ctx.close()
         import xml.etree.ElementTree as ET
         f = ET.parse(ROOT / 'news' / 'feed.xml').getroot().find('channel').findall('item'); ok(len(f) == min(30, N) and all((ROOT / 'news' / x.find('link').text.rstrip('/').split('/')[-1] / 'index.html').exists() for x in f) and f[0].find('title').text in order, 'RSS feed: valid, newest first, every link has a page')
         ctx, pg, errs = await mk(br); await pg.goto(B + 'news/#policy'); await pg.wait_for_timeout(300)
