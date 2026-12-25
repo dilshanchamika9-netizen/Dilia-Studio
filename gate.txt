@@ -1,0 +1,797 @@
+commit b4cefef7cd4ef334e46f6d7140ebfa8299af8f37  ref refs/heads/staging  run 51824657471  Fri Dec 25 18:23:27 UTC 2026
+Gate lane: full (every check)
+
+=== Gate lane rules: the light lane never swallows a non-news change
+ok   story release is the news lane 
+ok   nothing changed is the full lane 
+ok   story plus a workflow file is full 
+ok   story plus the gate script is full 
+ok   story plus the generator is full 
+ok   story plus news css is full 
+ok   story plus a tool page is full 
+ok   story plus the service worker is full 
+ok   check script alone is full 
+ok   headers file is full 
+ok   lookalike folder is full 
+ok   path trick is full 
+ok   other sitemap is full 
+ok   desktop app is full 
+FAILS []
+--- PASS
+
+=== Library pages link to every tool in plain HTML
+--- IN ANOTHER PART
+
+=== Static security gate
+--- IN ANOTHER PART
+
+=== Bundled libraries are the newest release (or accepted with a reason)
+OK  pdf-lib                      have 1.17.1     newest 1.17.1
+OK  pdfjs-dist                   have 6.5.438    newest 6.5.438
+OLD sortablejs                   have 1.15.2     newest 1.15.7
+OLD pako                         have 2.1.0      newest 3.0.3
+OK  utif                         have 3.1.0      newest 3.1.0
+OK  upng-js                      have 2.1.0      newest 2.1.0
+OK  gifenc                       have 1.0.3      newest 1.0.3
+OK  gifuct-js                    have 2.1.2      newest 2.1.2
+OK  @jsquash/avif                have 2.1.1      newest 2.1.1
+OK  @jsquash/webp                have 1.5.0      newest 1.5.0
+OK  svgo                         have 4.1.0      newest 4.1.0
+OK  qrcode-generator             have 2.0.4      newest 2.0.4
+OK  jsqr                         have 1.4.0      newest 1.4.0
+OK  tesseract.js                 have 7.0.0      newest 7.0.0
+OK  @neslinesli93/qpdf-wasm      have 0.3.1      newest 0.3.1
+OK  libheif-js                   have 1.23.7     newest 1.23.7
+OK  scanic-ml                    have 0.3.0      newest 0.3.0
+OK  onnxruntime-web              have 1.31.1     newest 1.31.1
+version-check: OK
+--- PASS
+
+=== Whole-site audit (links, anchors, ids, page basics, CSP meta)
+--- IN ANOTHER PART
+
+=== Generated pages match their sources
+--- IN ANOTHER PART
+
+=== Pulse story rules (quotes, sources, allegation wording, disclosure)
+68 stories checked
+PULSE RULES OK
+--- PASS
+
+=== Pulse rule checks catch bad stories
+--- IN ANOTHER PART
+
+=== Calculator maths
+--- IN ANOTHER PART
+
+=== All pages: security policy, errors, no outside requests
+401 pages checked, 0 with problems
+--- PASS
+
+=== Calculator pages
+--- IN ANOTHER PART
+
+=== Invoice maths
+--- IN ANOTHER PART
+
+=== Invoice generator page
+59 checks, 0 failed
+--- PASS
+
+=== Resume builder page
+--- IN ANOTHER PART
+
+=== What's new and Roadmap pages
+--- IN ANOTHER PART
+
+=== Dilia PDF landing pages and their claims
+ok   dilia-pdf/ heading
+ok   dilia-pdf/ title: Free PDF Editor Online - No Upload, No Account | Dilia PDF
+ok   dilia-pdf/ description length 137
+ok   dilia-pdf/ canonical
+ok   dilia-pdf/ link http://127.0.0.1:8766/compress-pdf/ -> 200
+ok   dilia-pdf/ link http://127.0.0.1:8766/contact/ -> 200
+ok   dilia-pdf/ link http://127.0.0.1:8766/edit-pdf-without-uploading/ -> 200
+ok   dilia-pdf/ link http://127.0.0.1:8766/edit-pdf/ -> 200
+ok   dilia-pdf/ link http://127.0.0.1:8766/fill-pdf-form/ -> 200
+ok   dilia-pdf/ link http://127.0.0.1:8766/free-pdf-editor-for-windows/ -> 200
+ok   dilia-pdf/ link http://127.0.0.1:8766/free-pdf-editor/ -> 200
+ok   dilia-pdf/ link http://127.0.0.1:8766/merge-pdf/ -> 200
+ok   dilia-pdf/ link http://127.0.0.1:8766/ocr-pdf/ -> 200
+ok   dilia-pdf/ link http://127.0.0.1:8766/offline-pdf-editor/ -> 200
+ok   dilia-pdf/ link http://127.0.0.1:8766/pdf-reader/ -> 200
+ok   dilia-pdf/ link http://127.0.0.1:8766/pdf-to-word/ -> 200
+ok   dilia-pdf/ link http://127.0.0.1:8766/pdf/ -> 200
+ok   dilia-pdf/ link http://127.0.0.1:8766/protect-pdf/ -> 200
+ok   dilia-pdf/ link http://127.0.0.1:8766/redact-pdf/ -> 200
+ok   dilia-pdf/ link http://127.0.0.1:8766/sign-pdf/ -> 200
+ok   dilia-pdf/ link http://127.0.0.1:8766/split-pdf/ -> 200
+ok   dilia-pdf/ footer links Dilia PDF
+ok   free-pdf-editor/ heading
+ok   free-pdf-editor/ title: Free PDF Editor - Make a PDF Editable Online | Dilia PDF
+ok   free-pdf-editor/ description length 126
+ok   free-pdf-editor/ canonical
+ok   free-pdf-editor/ link http://127.0.0.1:8766/create-fillable-pdf-form/ -> 200
+ok   free-pdf-editor/ link http://127.0.0.1:8766/dilia-pdf/ -> 200
+ok   free-pdf-editor/ link http://127.0.0.1:8766/edit-pdf-without-uploading/ -> 200
+ok   free-pdf-editor/ link http://127.0.0.1:8766/edit-pdf/ -> 200
+ok   free-pdf-editor/ link http://127.0.0.1:8766/fill-pdf-form/ -> 200
+ok   free-pdf-editor/ link http://127.0.0.1:8766/free-pdf-editor-for-windows/ -> 200
+ok   free-pdf-editor/ link http://127.0.0.1:8766/ocr-pdf/ -> 200
+ok   free-pdf-editor/ link http://127.0.0.1:8766/pdf-to-word/ -> 200
+ok   free-pdf-editor/ footer links Dilia PDF
+ok   edit-pdf-without-uploading/ heading
+ok   edit-pdf-without-uploading/ title: Edit a PDF Without Uploading It - Free and Private | Dilia
+ok   edit-pdf-without-uploading/ description length 118
+ok   edit-pdf-without-uploading/ canonical
+ok   edit-pdf-without-uploading/ link http://127.0.0.1:8766/dilia-pdf/ -> 200
+ok   edit-pdf-without-uploading/ link http://127.0.0.1:8766/edit-pdf/ -> 200
+ok   edit-pdf-without-uploading/ link http://127.0.0.1:8766/free-pdf-editor-for-windows/ -> 200
+ok   edit-pdf-without-uploading/ link http://127.0.0.1:8766/how-privacy-works/ -> 200
+ok   edit-pdf-without-uploading/ link http://127.0.0.1:8766/merge-pdf/ -> 200
+ok   edit-pdf-without-uploading/ footer links Dilia PDF
+ok   offline-pdf-editor/ heading
+ok   offline-pdf-editor/ title: Free Offline PDF Editor - Works Without Internet | Dilia PDF
+ok   offline-pdf-editor/ description length 123
+ok   offline-pdf-editor/ canonical
+ok   offline-pdf-editor/ link http://127.0.0.1:8766/dilia-pdf/ -> 200
+ok   offline-pdf-editor/ link http://127.0.0.1:8766/edit-pdf-without-uploading/ -> 200
+ok   offline-pdf-editor/ link http://127.0.0.1:8766/edit-pdf/ -> 200
+ok   offline-pdf-editor/ link http://127.0.0.1:8766/free-pdf-editor-for-windows/ -> 200
+ok   offline-pdf-editor/ link http://127.0.0.1:8766/pdf-reader/ -> 200
+ok   offline-pdf-editor/ footer links Dilia PDF
+ok   free-pdf-editor-for-windows/ heading
+ok   free-pdf-editor-for-windows/ title: Free PDF Editor for Windows - Offline, No Upload | Dilia PDF
+ok   free-pdf-editor-for-windows/ description length 139
+ok   free-pdf-editor-for-windows/ canonical
+ok   free-pdf-editor-for-windows/ link http://127.0.0.1:8766/changelog/ -> 200
+ok   free-pdf-editor-for-windows/ link http://127.0.0.1:8766/contact/ -> 200
+ok   free-pdf-editor-for-windows/ link http://127.0.0.1:8766/dilia-pdf/ -> 200
+ok   free-pdf-editor-for-windows/ link http://127.0.0.1:8766/edit-pdf-without-uploading/ -> 200
+ok   free-pdf-editor-for-windows/ link http://127.0.0.1:8766/how-privacy-works/ -> 200
+ok   free-pdf-editor-for-windows/ link http://127.0.0.1:8766/offline-pdf-editor/ -> 200
+ok   free-pdf-editor-for-windows/ link http://127.0.0.1:8766/pdf-reader/ -> 200
+ok   free-pdf-editor-for-windows/ link http://127.0.0.1:8766/pdf/ -> 200
+ok   free-pdf-editor-for-windows/ footer links Dilia PDF
+ok   old Windows address redirects
+ok   home page links Dilia PDF
+ok   make-a-pdf-editable has a heading and real content (2510 chars)
+ok   make-a-pdf-editable names no other company: []
+ok   make-a-pdf-editable links Dilia PDF
+ok   make-a-pdf-editable link http://127.0.0.1:8766/blog/ -> 200
+ok   make-a-pdf-editable link http://127.0.0.1:8766/blog/edit-pdf-text-free/ -> 200
+ok   make-a-pdf-editable link http://127.0.0.1:8766/blog/fill-pdf-form-online/ -> 200
+ok   make-a-pdf-editable link http://127.0.0.1:8766/blog/make-scanned-pdf-searchable/ -> 200
+ok   make-a-pdf-editable link http://127.0.0.1:8766/dilia-pdf/ -> 200
+ok   make-a-pdf-editable link http://127.0.0.1:8766/edit-pdf-without-uploading/ -> 200
+ok   make-a-pdf-editable link http://127.0.0.1:8766/edit-pdf/ -> 200
+ok   make-a-pdf-editable link http://127.0.0.1:8766/free-pdf-editor/ -> 200
+ok   make-a-pdf-editable link http://127.0.0.1:8766/pdf-to-word/ -> 200
+ok   make-a-pdf-editable link http://127.0.0.1:8766/redact-pdf/ -> 200
+ok   make-a-pdf-editable link http://127.0.0.1:8766/tools.html -> 200
+ok   free-pdf-editor-no-watermark has a heading and real content (1865 chars)
+ok   free-pdf-editor-no-watermark names no other company: []
+ok   free-pdf-editor-no-watermark links Dilia PDF
+ok   free-pdf-editor-no-watermark link http://127.0.0.1:8766/blog/ -> 200
+ok   free-pdf-editor-no-watermark link http://127.0.0.1:8766/blog/edit-pdf-privately/ -> 200
+ok   free-pdf-editor-no-watermark link http://127.0.0.1:8766/blog/make-a-pdf-editable/ -> 200
+ok   free-pdf-editor-no-watermark link http://127.0.0.1:8766/blog/safe-online-pdf-tools/ -> 200
+ok   free-pdf-editor-no-watermark link http://127.0.0.1:8766/dilia-pdf/ -> 200
+ok   free-pdf-editor-no-watermark link http://127.0.0.1:8766/edit-pdf-without-uploading/ -> 200
+ok   free-pdf-editor-no-watermark link http://127.0.0.1:8766/edit-pdf/ -> 200
+ok   free-pdf-editor-no-watermark link http://127.0.0.1:8766/free-pdf-editor/ -> 200
+ok   free-pdf-editor-no-watermark link http://127.0.0.1:8766/tools.html -> 200
+ok   edit-pdf-privately has a heading and real content (2067 chars)
+ok   edit-pdf-privately names no other company: []
+ok   edit-pdf-privately links Dilia PDF
+ok   edit-pdf-privately link http://127.0.0.1:8766/blog/ -> 200
+ok   edit-pdf-privately link http://127.0.0.1:8766/blog/do-online-pdf-tools-upload-your-files/ -> 200
+ok   edit-pdf-privately link http://127.0.0.1:8766/blog/protect-pdf-with-password/ -> 200
+ok   edit-pdf-privately link http://127.0.0.1:8766/blog/redact-pdf-properly/ -> 200
+ok   edit-pdf-privately link http://127.0.0.1:8766/dilia-pdf/ -> 200
+ok   edit-pdf-privately link http://127.0.0.1:8766/edit-pdf-without-uploading/ -> 200
+ok   edit-pdf-privately link http://127.0.0.1:8766/edit-pdf/ -> 200
+ok   edit-pdf-privately link http://127.0.0.1:8766/free-pdf-editor/ -> 200
+ok   edit-pdf-privately link http://127.0.0.1:8766/redact-pdf/ -> 200
+ok   edit-pdf-privately link http://127.0.0.1:8766/tools.html -> 200
+ok   edit-pdf-on-windows-free has a heading and real content (1951 chars)
+ok   edit-pdf-on-windows-free names no other company: []
+ok   edit-pdf-on-windows-free links Dilia PDF
+ok   edit-pdf-on-windows-free link http://127.0.0.1:8766/blog/ -> 200
+ok   edit-pdf-on-windows-free link http://127.0.0.1:8766/blog/free-pdf-editor-no-watermark/ -> 200
+ok   edit-pdf-on-windows-free link http://127.0.0.1:8766/blog/make-a-pdf-editable/ -> 200
+ok   edit-pdf-on-windows-free link http://127.0.0.1:8766/blog/merge-pdf-files/ -> 200
+ok   edit-pdf-on-windows-free link http://127.0.0.1:8766/dilia-pdf/ -> 200
+ok   edit-pdf-on-windows-free link http://127.0.0.1:8766/edit-pdf-without-uploading/ -> 200
+ok   edit-pdf-on-windows-free link http://127.0.0.1:8766/edit-pdf/ -> 200
+ok   edit-pdf-on-windows-free link http://127.0.0.1:8766/free-pdf-editor/ -> 200
+ok   edit-pdf-on-windows-free link http://127.0.0.1:8766/tools.html -> 200
+ok   edit-pdf-on-phone has a heading and real content (1725 chars)
+ok   edit-pdf-on-phone names no other company: []
+ok   edit-pdf-on-phone links Dilia PDF
+ok   edit-pdf-on-phone link http://127.0.0.1:8766/blog/ -> 200
+ok   edit-pdf-on-phone link http://127.0.0.1:8766/blog/compress-pdf-for-email/ -> 200
+ok   edit-pdf-on-phone link http://127.0.0.1:8766/blog/fill-pdf-form-online/ -> 200
+ok   edit-pdf-on-phone link http://127.0.0.1:8766/blog/sign-pdf-without-printing/ -> 200
+ok   edit-pdf-on-phone link http://127.0.0.1:8766/compress-pdf/ -> 200
+ok   edit-pdf-on-phone link http://127.0.0.1:8766/dilia-pdf/ -> 200
+ok   edit-pdf-on-phone link http://127.0.0.1:8766/edit-pdf-without-uploading/ -> 200
+ok   edit-pdf-on-phone link http://127.0.0.1:8766/edit-pdf/ -> 200
+ok   edit-pdf-on-phone link http://127.0.0.1:8766/free-pdf-editor/ -> 200
+ok   edit-pdf-on-phone link http://127.0.0.1:8766/tools.html -> 200
+ok   convert-pdf-to-word-and-edit has a heading and real content (1732 chars)
+ok   convert-pdf-to-word-and-edit names no other company: []
+ok   convert-pdf-to-word-and-edit links Dilia PDF
+ok   convert-pdf-to-word-and-edit link http://127.0.0.1:8766/blog/ -> 200
+ok   convert-pdf-to-word-and-edit link http://127.0.0.1:8766/blog/extract-tables-from-pdf-to-excel/ -> 200
+ok   convert-pdf-to-word-and-edit link http://127.0.0.1:8766/blog/make-a-pdf-editable/ -> 200
+ok   convert-pdf-to-word-and-edit link http://127.0.0.1:8766/blog/make-scanned-pdf-searchable/ -> 200
+ok   convert-pdf-to-word-and-edit link http://127.0.0.1:8766/dilia-pdf/ -> 200
+ok   convert-pdf-to-word-and-edit link http://127.0.0.1:8766/edit-pdf-without-uploading/ -> 200
+ok   convert-pdf-to-word-and-edit link http://127.0.0.1:8766/edit-pdf/ -> 200
+ok   convert-pdf-to-word-and-edit link http://127.0.0.1:8766/free-pdf-editor/ -> 200
+ok   convert-pdf-to-word-and-edit link http://127.0.0.1:8766/pdf-to-word/ -> 200
+ok   convert-pdf-to-word-and-edit link http://127.0.0.1:8766/tools.html -> 200
+ok   create-a-fillable-pdf-form has a heading and real content (1827 chars)
+ok   create-a-fillable-pdf-form names no other company: []
+ok   create-a-fillable-pdf-form links Dilia PDF
+ok   create-a-fillable-pdf-form link http://127.0.0.1:8766/blog/ -> 200
+ok   create-a-fillable-pdf-form link http://127.0.0.1:8766/blog/fill-pdf-form-online/ -> 200
+ok   create-a-fillable-pdf-form link http://127.0.0.1:8766/blog/make-a-pdf-editable/ -> 200
+ok   create-a-fillable-pdf-form link http://127.0.0.1:8766/blog/sign-pdf-without-printing/ -> 200
+ok   create-a-fillable-pdf-form link http://127.0.0.1:8766/create-fillable-pdf-form/ -> 200
+ok   create-a-fillable-pdf-form link http://127.0.0.1:8766/dilia-pdf/ -> 200
+ok   create-a-fillable-pdf-form link http://127.0.0.1:8766/edit-pdf-without-uploading/ -> 200
+ok   create-a-fillable-pdf-form link http://127.0.0.1:8766/fill-pdf-form/ -> 200
+ok   create-a-fillable-pdf-form link http://127.0.0.1:8766/free-pdf-editor/ -> 200
+ok   create-a-fillable-pdf-form link http://127.0.0.1:8766/tools.html -> 200
+ok   add-text-to-a-pdf has a heading and real content (1813 chars)
+ok   add-text-to-a-pdf names no other company: []
+ok   add-text-to-a-pdf links Dilia PDF
+ok   add-text-to-a-pdf link http://127.0.0.1:8766/add-text-to-pdf/ -> 200
+ok   add-text-to-a-pdf link http://127.0.0.1:8766/blog/ -> 200
+ok   add-text-to-a-pdf link http://127.0.0.1:8766/blog/edit-pdf-text-free/ -> 200
+ok   add-text-to-a-pdf link http://127.0.0.1:8766/blog/make-a-pdf-editable/ -> 200
+ok   add-text-to-a-pdf link http://127.0.0.1:8766/blog/sign-pdf-without-printing/ -> 200
+ok   add-text-to-a-pdf link http://127.0.0.1:8766/dilia-pdf/ -> 200
+ok   add-text-to-a-pdf link http://127.0.0.1:8766/edit-pdf-without-uploading/ -> 200
+ok   add-text-to-a-pdf link http://127.0.0.1:8766/free-pdf-editor/ -> 200
+ok   add-text-to-a-pdf link http://127.0.0.1:8766/tools.html -> 200
+ok   blog index lists the new guides
+ok   editing sent no POST/PUT: []
+ok   editing made no outside request: []
+ok   no request carries the file name, text or any body
+saved text: UNIQUEBODY9137 TYPEDTEXT4471
+ok   saved file has the original and typed text
+ok   saved file has no watermark text
+ok   no console errors: []
+seo pages: all checks passed
+--- PASS
+
+=== Hostile PDF guard
+--- IN ANOTHER PART
+
+=== No upload: file contents never leave the device (134 file tools, real operations, service worker)
+--- IN ANOTHER PART
+
+=== Hostile files: names, metadata, SVG and text never become page markup; ZIP names and limits
+135 file-tool pages checked with hostile files, 80 runs with the main button, 0 problems
+--- PASS
+
+=== Compress PDF: target size and presets
+--- IN ANOTHER PART
+
+=== Pictures from Home, Wi-Fi card, messages that stay
+--- IN ANOTHER PART
+
+=== Fill forms: My details
+PASS My details button present on the fill-form page
+PASS 14 fields found 14
+PASS first name filled Alex
+PASS last name filled
+PASS email filled
+PASS phone filled
+PASS existing value NOT overwritten Existing Co
+PASS street address filled
+PASS city, postcode, country filled
+PASS full name filled from first+last Alex Example
+PASS bank account name NOT filled
+PASS father's name NOT filled
+PASS comments NOT filled
+PASS multiline address field filled
+PASS formVals recorded (will be saved into PDF) ['Mailing_Address_Lines', 'Full_Name', 'Country', 'Postcode', 'City', 'Street_Address', 'Mobile_Phone', 'Email_Address', 'Last_Name', 'First_Name']
+PASS stored on this device only (localStorage)
+PASS undo removes the autofill in one step
+PASS remembered after reload
+PASS forget empties the form
+PASS forget removes the stored copy
+PASS unticked: nothing stored
+PASS saved PDF contains the filled values (earlier typed Temp kept, not overwritten) {'First_Name': 'Temp', 'Last_Name': 'Example', 'Email_Address': 'd@example.com', 'Mobile_Phone': None}
+PASS no button on other editors
+PASS no console errors
+FAILS []
+--- PASS
+
+=== Reader: Comments panel
+--- IN ANOTHER PART
+
+=== Reader: zoom, print dialog, copy, highlight, OCR prompt, Edit button (APP-01..08)
+--- IN ANOTHER PART
+
+=== Reader: remove a page with X, Ctrl+Z undo
+10/10 remove-page checks passed
+--- PASS
+
+=== Reader batch 1: Menu, empty New tab, close cross on panels, Save as button, PDF to Word in the app
+--- IN ANOTHER PART
+
+=== Reader batch 2: drag tabs, attach a file to a PDF, search highlight exact
+--- IN ANOTHER PART
+
+=== Reader: ready screen after Apply, edits stay editable (Back to editing, Your changes)
+PASS desktop: ready screen shows
+PASS desktop: heading
+PASS desktop: website button is Download
+PASS desktop: Save as and Print
+PASS desktop: Back to editing shown
+PASS desktop: change list names the edit
+PASS desktop: next tools shown
+PASS desktop: final view has a box per page
+PASS desktop: final view page fills the width (readable)
+PASS desktop: final view header visible at the top
+PASS desktop: zoom in shows a percent
+PASS desktop: zoomed page scrolls sideways inside the view
+PASS desktop: fit width resets
+PASS desktop: nothing cut off at the right
+PASS desktop: download has the edit
+PASS desktop: button confirms
+PASS desktop: ribbon says Download
+PASS desktop: changed file: Download opens the final view first
+PASS desktop: reopened final view keeps the change list
+PASS desktop: saved file: Download goes straight to the file
+PASS desktop: Ctrl S on a changed file opens the final view
+PASS desktop: Ctrl + zooms the final view
+PASS desktop: Ctrl S again downloads
+PASS desktop: ready screen closed
+PASS desktop: edit is live again
+PASS desktop: it is selected
+PASS desktop: changed text saved
+PASS desktop: old text gone
+PASS desktop: new item saved
+PASS desktop: original text kept
+PASS desktop: no duplicate
+PASS desktop: list now 2 changes
+PASS desktop: back to editing keeps both items
+PASS desktop: Esc closes ready screen
+PASS desktop: page numbers show ready screen
+PASS desktop: page numbers: no change list
+PASS desktop: stale session not reused
+PASS phone: ready screen shows
+PASS phone: heading
+PASS phone: website button is Download
+PASS phone: Save as and Print
+PASS phone: Back to editing shown
+PASS phone: change list names the edit
+PASS phone: next tools shown
+PASS phone: final view has a box per page
+PASS phone: final view page fills the width (readable)
+PASS phone: final view header visible at the top
+PASS phone: zoom in shows a percent
+PASS phone: zoomed page scrolls sideways inside the view
+PASS phone: fit width resets
+PASS phone: nothing cut off at the right
+PASS phone: download has the edit
+PASS phone: button confirms
+PASS phone: ribbon says Download
+PASS phone: dock says Download
+PASS phone: changed file: Download opens the final view first
+PASS phone: reopened final view keeps the change list
+PASS phone: saved file: Download goes straight to the file
+PASS phone: ready screen closed
+PASS phone: edit is live again
+PASS phone: it is selected
+PASS phone: changed text saved
+PASS phone: old text gone
+PASS phone: new item saved
+PASS phone: original text kept
+PASS phone: no duplicate
+PASS phone: list now 2 changes
+PASS phone: back to editing keeps both items
+PASS phone: Esc closes ready screen
+PASS phone: page numbers show ready screen
+PASS phone: page numbers: no change list
+PASS phone: stale session not reused
+PASS no page errors
+PASS no CSP errors
+ALL PASS
+--- PASS
+
+=== One PDF workspace: every PDF tool address opens it with the tool ready
+--- IN ANOTHER PART
+
+=== Stage B: tools inside the workspace (no frame), apply, reopen, keys, theme, phone, frame fallback
+--- IN ANOTHER PART
+
+=== Drop: a PDF dragged in from the file manager opens as a tab (real drag events)
+PASS dropped PDF opens as a tab: ['ten.pdf']
+--- PASS
+
+=== Stage B: frame fallback still edits, applies and reopens (ready screen suite on frames)
+--- IN ANOTHER PART
+
+=== Reader: command deck (ribbon tabs, pins, Ctrl K search) and phone thumb dock
+--- IN ANOTHER PART
+
+=== Reader: A4 paper default, page size in the bottom bar, print dialog layout
+PASS Windows app in Dubai with English (US): A4
+PASS paper choice is at the top, next to the printer
+PASS dialog buttons are one height
+PASS dialog buttons line up
+PASS website in Dubai: A4
+PASS page size shown in the bottom bar
+PASS New York, English (US): Letter
+PASS London: A4
+PASS an old Letter setting the person never chose moves to A4
+PASS a size the person picked is kept
+PASS no page errors
+ALL PASS
+--- PASS
+
+=== PDF to Excel: invoice table, every value in its own cell
+--- IN ANOTHER PART
+
+=== PDF to Excel: fills, lines, text colour and pictures kept
+--- IN ANOTHER PART
+
+=== Theme follows the device setting, saved choice wins
+PASS device dark, nothing saved -> dark
+PASS live change to light follows
+PASS live change back to dark follows
+PASS toggle to light
+PASS after a manual choice the device no longer decides
+PASS saved light wins over device dark after reload
+PASS device light, nothing saved -> light
+PASS saved dark wins over device light
+ALL PASS
+--- PASS
+
+=== Home page and Life/Play hubs
+--- IN ANOTHER PART
+
+=== Tools workspace (Image, QR, Calc, Text): rail, tabs keep work, Send to, drop anywhere, Back, refresh, phone, dark
+--- IN ANOTHER PART
+
+=== Closing PDFs: the tool closes with its PDF, the empty screen keeps the workspace look
+PASS [1366] direct visit opens the editor layout with the tool start screen
+PASS [1366] last PDF closed: start screen, tool closed, no Back button
+PASS [1366] empty screen is the workspace look
+PASS [1366] a new PDF opens again
+PASS [1366] two PDFs open
+PASS [1366] closing one keeps the other open
+PASS [390] direct visit opens the editor layout with the tool start screen
+PASS [390] last PDF closed: start screen, tool closed, no Back button
+PASS [390] empty screen is the workspace look
+PASS [390] a new PDF opens again
+PASS [390] two PDFs open
+PASS [390] closing one keeps the other open
+PASS no page errors
+ALL PASS
+--- PASS
+
+=== Paste a screenshot (Ctrl+V) in the editor: it lands on the page, selected, undo removes it
+--- IN ANOTHER PART
+
+=== Your data page and Pulse stale notice
+--- IN ANOTHER PART
+
+=== Installed Dilia PDF app offline: all 44 tools open and run without internet
+PASS offline worker controls the page
+PASS 53 tools listed
+PASS every tool opens offline with no failed request
+PASS compress runs offline and gives the result
+PASS grayscale runs offline and gives the result
+ALL PASS
+--- PASS
+
+=== Home search: tapping a result opens it (Safari behaviour)
+--- IN ANOTHER PART
+
+=== Country-year holiday pages
+--- IN ANOTHER PART
+
+=== Visit counting only on allowed pages
+223 checks, 0 failed
+--- PASS
+
+=== PDF tools survive a lost connection
+--- IN ANOTHER PART
+
+=== Convert: PDF to Word, PowerPoint, PNG, AI to PDF and the Convert page
+--- IN ANOTHER PART
+
+=== Editor: Annotate and Shapes menus, page bar (delete, zoom, rotate, insert page)
+ok   page bar shown on every page
+ok   "+" add-page button before each page and after the last
+ok   annot menu opens and shows underline
+ok   annot menu opens and shows strike
+ok   shapes menu opens and shows ellipse
+ok   shapes menu opens and shows line
+ok   shapes menu opens and shows arrow
+ok   shapes menu opens and shows box
+ok   Shapes button shows as active while a shape tool is on
+ok   a plain click with a shape tool draws nothing
+ok   clicking again still draws nothing
+ok   after one drag the tool returns to Select
+ok   a click after drawing does not add a second shape
+ok   six marks created (['underline', 'strike', 'ellipse', 'line', 'arrow', 'box'])
+ok   ellipse fill colour and line colour set separately
+ok   page-bar zoom in works (100% -> 125%)
+ok   page-bar zoom out works
+ok   delete removes the page
+ok   undo brings the page back
+ok   blank page inserted as page 2
+ok   shapes menu opens and shows box
+ok   rotated page shows turned on screen
+ok   shapes menu opens and shows box
+ok   pointer mapped through the rotation (x=19, y=344)
+ok   saved file has 3 pages (3)
+ok   page order P1, blank, P2 (['P1 tex', '', 'P2 tex'])
+ok   page 1 turned 90 ([90, 0, 0])
+ok   blank page takes the size of the page it was inserted before (520)
+ok   page 1 marks saved as drawings (6 paths)
+ok   box on the blank page saved
+ok   deleted page is gone
+ok   form field survives the page changes (Kept)
+ok   nothing changed: Download disabled
+ok   a rotation alone enables Download
+ok   rotate left saved as 270 ([0, 270, 0])
+ok   the last page cannot be deleted
+ok   Shapes menu has 24 shapes (24)
+ok   19 shapes drawn (19)
+ok   next shape reuses the last fill and line colour (['shape', 'para', '#8ef0a8', '#7a5cff'])
+ok   shapes visible on the page
+ok   No fill clears the inside
+ok   19 shapes saved as paths (19)
+ok   fill colour in the file (['#000000', '#8ef0a8', '#8ef0a8', '#8ef0a8'])
+ok   line colour in the file (['#7a5cff', '#7a5cff', '#7a5cff', '#7a5cff'])
+ok   Shapes menu fits a phone screen
+ok   arrow picked on phone
+ok   no page errors []
+47/47 passed
+--- PASS
+
+=== Editor: drag a page to a new place, keys, auto-scroll, Undo, saved order
+--- IN ANOTHER PART
+
+=== Redact: form fields on redacted pages are removed, other pages keep theirs
+--- IN ANOTHER PART
+
+=== Editor stage 2: end handles, insert pages from a PDF, move pages, links, create form fields, phone toolbar
+ok   selected line shows two end handles
+ok   end point dragged, start kept ([[37.5, 125], [162.5, 175]], scale 1.6)
+ok   Insert page here offers Blank page and Pages from a PDF
+ok   two pages inserted (5)
+ok   link without address blocks saving
+ok   link with https address allows saving
+ok   new field name avoids the existing Text1
+ok   a name already in the PDF blocks saving
+ok   unique name allows saving
+ok   page order with inserted and moved pages (['A1', 'B1', 'B2', 'A3', 'A2'])
+ok   web link saved ([{'page': 1, 'url': 'https://getdilia.com/', 'dest': None}, {'page': 1, 'url': None, 'dest': 4}])
+ok   page link jumps to page 4
+ok   text field created (['Text1', 'Full name', 'TextBox1', 'Check1', 'Dropdown1'])
+ok   text box is multi-line
+ok   checkbox created
+ok   dropdown choices (['Dropdown1', 'PDFDropdown', ['Red', 'Green', 'Blue'], None])
+ok   phone toolbar wraps, nothing off screen ([0, 0])
+ok   no page errors []
+18/18 passed
+--- PASS
+
+=== Editor colours: eyedropper from the page, white, white-out colour, selection frame
+--- IN ANOTHER PART
+
+=== Edit text keeps the PDF font and weight (regression: pdf.js 6 font names)
+--- IN ANOTHER PART
+
+=== Edit text on many Chrome font families: unchanged part looks identical
+29/29 edit-matrix checks passed
+--- PASS
+
+=== Director Review 02 defects D1-D18 stay fixed
+--- IN ANOTHER PART
+
+=== File-name rule: downloads keep the uploaded name
+--- IN ANOTHER PART
+
+=== Light/dark switch on every page family
+487 checks, ok
+--- PASS
+
+=== Daily puzzles: one answer, 400 days
+--- IN ANOTHER PART
+
+=== Merge rules
+--- IN ANOTHER PART
+
+=== Play: hub and daily games played through
+486 checks, 0 failed
+--- PASS
+
+=== Ghost Race: both games raced, bad links refused
+--- IN ANOTHER PART
+
+=== Dilia Scan engine: finds, flattens and cleans 84 difficult photos
+--- IN ANOTHER PART
+
+=== Dilia Scan: camera, pages, sides, looks, PDF, share, text, Word, Excel, library, password, backup, books
+in part 1
+--- PASS
+
+=== Dilia Check: eight device tests, report, microphone on one page only, phone menu
+check: 373 ok, 0 failed
+--- PASS
+
+=== Holidays today, sitemap dates, news tags
+--- IN ANOTHER PART
+
+=== Where is it now?: clues for every city, won and lost
+--- IN ANOTHER PART
+
+=== Arcade rules: snake, typing score, word lists
+arcade rules OK
+--- PASS
+
+=== Arcade: snake, reaction time, typing test
+--- IN ANOTHER PART
+
+=== Party tools: fair random picks
+--- IN ANOTHER PART
+
+=== Party tools: wheel, picker, teams, dice, coin, numbers
+172 checks, 0 failed
+--- PASS
+
+=== Party tools 2: bingo, quiz, scoreboard, Secret Santa
+--- IN ANOTHER PART
+
+=== Card games: rules and solvers
+--- IN ANOTHER PART
+
+=== Card games: FreeCell, Pyramid, TriPeaks
+220 checks, 0 failed
+--- PASS
+
+=== Chess: rules, perft, engine
+--- IN ANOTHER PART
+
+=== Chess: page
+--- IN ANOTHER PART
+
+=== Checkers and reversi: rules and computer
+BOARD GAMES OK
+--- PASS
+
+=== Checkers and reversi: pages
+--- IN ANOTHER PART
+
+=== Ludo: rules and computer
+--- IN ANOTHER PART
+
+=== Ludo: page
+FAILS [] ok 26
+--- PASS
+
+=== Backgammon: rules and computer
+--- IN ANOTHER PART
+
+=== Crossword engine
+--- IN ANOTHER PART
+
+=== Chess puzzles verified
+CHESS PUZZLES OK 440
+--- PASS
+
+=== Holiday planner: engine
+--- IN ANOTHER PART
+
+=== Holiday planner: page
+--- IN ANOTHER PART
+
+=== Festival dates
+FESTIVALS OK 291
+--- PASS
+
+=== Life pages
+--- IN ANOTHER PART
+
+=== Visitor defaults, one holiday count, honest Pulse wording, no layout jumps
+--- IN ANOTHER PART
+
+=== Puzzle rules
+PUZZLES OK
+--- PASS
+
+=== Arcade and puzzle pages
+--- IN ANOTHER PART
+
+=== Win celebration
+--- IN ANOTHER PART
+
+=== Life time pages
+FAILS [] ok 59
+--- PASS
+
+=== Team leave engine
+--- IN ANOTHER PART
+
+=== Team leave page
+--- IN ANOTHER PART
+
+=== Year planner page
+FAILS [] ok 24
+--- PASS
+
+=== Pack engine
+--- IN ANOTHER PART
+
+=== Booklet, packing, documents
+--- IN ANOTHER PART
+
+=== News fetch script
+FAILS [] ok 22
+--- PASS
+
+=== News page
+--- IN ANOTHER PART
+
+=== Accessibility: axe on the key templates, light and dark, 1440 and 390 (zero serious/critical)
+--- IN ANOTHER PART
+
+=== Lighthouse: SEO 100 and accessibility 95+ on every template (performance reported)
+/                                         SEO 100  A11y 100  BP 100  Perf  88  LCP  3.3s  CLS 0.001
+/tools.html                               SEO 100  A11y 100  BP   0  Perf   0  LCP  0.0s  CLS 0.000
+/pdf/                                     SEO 100  A11y  98  BP   0  Perf   0  LCP  0.0s  CLS 0.000
+/merge-pdf/                               SEO 100  A11y 100  BP 100  Perf  52  LCP  5.2s  CLS 0.303
+/compress-pdf/                            SEO 100  A11y 100  BP 100  Perf  51  LCP  5.5s  CLS 0.303
+/edit-pdf/                                SEO 100  A11y 100  BP 100  Perf  52  LCP  5.4s  CLS 0.303
+/sign-pdf/                                SEO 100  A11y 100  BP 100  Perf  54  LCP  5.1s  CLS 0.303
+/compress-image/                          SEO 100  A11y 100  BP 100  Perf  85  LCP  3.8s  CLS 0.003
+/qr-code-generator/                       SEO 100  A11y 100  BP 100  Perf  69  LCP  5.2s  CLS 0.003
+/word-counter/                            SEO 100  A11y 100  BP 100  Perf  94  LCP  2.7s  CLS 0.003
+/percentage-calculator/                   SEO 100  A11y 100  BP 100  Perf  89  LCP  2.7s  CLS 0.131
+/invoice-generator/                       SEO 100  A11y  98  BP 100  Perf  71  LCP  2.9s  CLS 0.507
+/resume-builder/                          SEO 100  A11y  98  BP 100  Perf  71  LCP  2.9s  CLS 0.507
+/free-pdf-editor-for-windows/             SEO 100  A11y 100  BP 100  Perf  97  LCP  2.4s  CLS 0.000
+/dilia-pdf/                               SEO 100  A11y 100  BP 100  Perf  97  LCP  2.4s  CLS 0.000
+/free-pdf-editor/                         SEO 100  A11y 100  BP 100  Perf  97  LCP  2.4s  CLS 0.000
+/edit-pdf-without-uploading/              SEO 100  A11y 100  BP   0  Perf   0  LCP  0.0s  CLS 0.000
+/offline-pdf-editor/                      SEO 100  A11y 100  BP   0  Perf   0  LCP  0.0s  CLS 0.000
+/life/                                    SEO 100  A11y 100  BP 100  Perf  92  LCP  2.9s  CLS 0.006
+/public-holidays/                         SEO 100  A11y 100  BP 100  Perf  91  LCP  3.3s  CLS 0.000
+/public-holidays/germany/2027/            SEO 100  A11y 100  BP   0  Perf   0  LCP  0.0s  CLS 0.000
+/world-clock/                             SEO 100  A11y  96  BP 100  Perf  91  LCP  3.3s  CLS 0.000
+/trip-planner/                            SEO 100  A11y 100  BP 100  Perf  92  LCP  3.2s  CLS 0.000
+/play/                                    SEO 100  A11y 100  BP 100  Perf  92  LCP  2.9s  CLS 0.000
+/daily-sudoku/                            SEO 100  A11y 100  BP 100  Perf  93  LCP  2.9s  CLS 0.000
+/solitaire/                               SEO 100  A11y 100  BP 100  Perf  90  LCP  2.7s  CLS 0.043
+/check/                                   SEO 100  A11y 100  BP 100  Perf  95  LCP  2.7s  CLS 0.027
+/keyboard-test/                           SEO 100  A11y 100  BP 100  Perf  94  LCP  2.9s  CLS 0.000
+/webcam-test/                             SEO 100  A11y 100  BP 100  Perf  95  LCP  2.7s  CLS 0.000
+/scan-to-pdf/                             SEO 100  A11y 100  BP 100  Perf  81  LCP  4.7s  CLS 0.000
+/speaker-test/                            SEO 100  A11y 100  BP 100  Perf  95  LCP  2.7s  CLS 0.000
+/ghost-race/                              SEO 100  A11y 100  BP 100  Perf  93  LCP  2.9s  CLS 0.000
+/where-is-it-now/                         SEO 100  A11y 100  BP 100  Perf  96  LCP  2.7s  CLS 0.000
+/public-holidays-today/                   SEO 100  A11y 100  BP 100  Perf  91  LCP  3.3s  CLS 0.001
+/news/                                    SEO 100  A11y 100  BP 100  Perf  74  LCP  5.0s  CLS 0.000
+/news/dell-ai-backlog-132-billion/        SEO 100  A11y 100  BP 100  Perf  92  LCP  3.1s  CLS 0.000
+/news/openai-codex-research-decisions-16-times/ SEO 100  A11y 100  BP 100  Perf  90  LCP  3.4s  CLS 0.000
+/blog/                                    SEO 100  A11y 100  BP 100  Perf  96  LCP  2.6s  CLS 0.000
+/blog/merge-pdf-files/                    SEO 100  A11y 100  BP 100  Perf  97  LCP  2.3s  CLS 0.000
+/privacy/                                 SEO 100  A11y 100  BP 100  Perf  96  LCP  2.4s  CLS 0.000
+40 templates, 0 failed
+--- PASS
+
+GATE PASSED
+
+PART 2 OF 3: PASSED, goes live when every part passes
