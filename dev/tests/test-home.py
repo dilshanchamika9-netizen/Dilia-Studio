@@ -64,7 +64,13 @@ async def main():
                     # Today: life card shows a holiday (UAE time zone in this test), read card is a real guide
                     ok(await pg.get_attribute('#t-read', 'href') != 'blog/', 'guide of the day missing')
                     lt = await pg.inner_text('#t-lt'); ok(any(x in lt for x in (' in ', ' today', ' tomorrow')) and 'United Arab Emirates' in await pg.inner_text('#t-sub'), f'next holiday card: {lt}')
-                    gs = await pg.evaluate("[...new Set([...document.querySelectorAll('#mu a, .kit, .tdc, #t-read')].map(a=>a.href))]")
+                    # the big card shows Pulse's top story of today with its picture and the next two (same daily set as the Pulse page)
+                    await pg.evaluate("document.getElementById('h-today').scrollIntoView()"); await pg.wait_for_timeout(900)
+                    import json as _j, datetime as _d
+                    TP = _j.loads(urllib.request.urlopen('http://127.0.0.1:8766/news/top.json').read()); dd = await pg.evaluate("(() => { const n = new Date(); return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 864e5; })()"); k0 = max(0, dd - _d.date.fromisoformat(TP['day']).toordinal() + 719163); w0 = [TP['set'][int(k0 * min(TP['top'], len(TP['set'])) + j) % len(TP['set'])] for j in range(3)]
+                    ok(await pg.inner_text('#t-nt') == w0[0]['t'] and (await pg.get_attribute('#t-big', 'href')) == 'news/' + w0[0]['s'] + '/', 'Pulse top story on Home'); ok(await pg.locator('#t-nimg img').count() == w0[0]['i'], 'Pulse picture on Home'); ok(await pg.locator('#t-next strong').all_inner_texts() == [x['t'] for x in w0[1:]], 'the next two stories')
+                    ok(await pg.locator('#t-board svg text').count() >= 4 and 'Daily path #' in await pg.inner_text('#t-pz'), 'daily path card shows the board')
+                    gs = await pg.evaluate("[...new Set([...document.querySelectorAll('#mu a, .kit, a.tdc, #t-pulse a, #t-read')].map(a=>a.href))]")
                     for h in gs:
                         try: code = urllib.request.urlopen(h).status
                         except Exception as e: code = str(e)

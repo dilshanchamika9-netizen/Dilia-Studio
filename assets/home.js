@@ -62,13 +62,14 @@
       box.replaceChildren(s); };
     if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); draw(); } }, { rootMargin: '400px' }); io.observe(box); } else draw();
   }
-  // Pulse: a real headline with its picture, another one every day (from our own news feed, read when the block comes near).
+  // Pulse: today's top story with its picture and the next two, the same daily set as the Pulse front page (news-ui.js).
   if ('IntersectionObserver' in window) { const card = $('t-pulse'), io = new IntersectionObserver(async es => { if (!es.some(e => e.isIntersecting)) return; io.disconnect();
-    try { const r = await fetch('news/feed.xml'); if (!r.ok) return; const items = [...new DOMParser().parseFromString(await r.text(), 'text/xml').querySelectorAll('item')]; if (!items.length) return;
-      const g = (n, q) => (n.querySelector(q) || {}).textContent || '', day = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5, first = new Date(g(items[0], 'pubDate')), it = items[Math.max(0, day(now) - day(first)) % items.length];
-      const slug = (/\/news\/([a-z0-9-]+)\/$/.exec(g(it, 'link')) || [])[1]; if (!slug) return;
-      $('t-nt').textContent = g(it, 'title'); $('t-nd').textContent = new Date(g(it, 'pubDate')).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) + ' · with sources'; card.href = 'news/' + slug + '/';
-      const im = new Image(); im.alt = ''; im.decoding = 'async'; im.onload = () => { $('t-npic').replaceChildren(im); $('t-npic').classList.add('ph'); }; im.src = 'news/img/' + slug + '.webp'; } catch (e) { /* the general card stays */ } }, { rootMargin: '400px' }); io.observe(card); }
+    try { const r = await fetch('news/top.json'); if (!r.ok) return; const D = await r.json(), N = D.set.length; if (!N) return;
+      const day = Math.max(0, Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5 - Date.parse(D.day + 'T00:00:00Z') / 864e5), at = j => D.set[(day * Math.min(D.top, N) + j) % N];
+      const pic = (s, box) => { if (!s.i) return; const im = new Image(); im.alt = ''; im.decoding = 'async'; im.onload = () => box.replaceChildren(im); im.src = 'news/img/' + s.s + '.webp'; };
+      const a = at(0); $('t-nt').textContent = a.t; $('t-nd').textContent = a.d; $('t-big').href = 'news/' + a.s + '/'; pic(a, $('t-nimg'));
+      $('t-next').replaceChildren(...[1, 2].filter(j => j < N).map(j => { const s = at(j), l = el('a', ''), p = el('span', 'tth'), w = el('span', ''); l.href = 'news/' + s.s + '/'; w.append(el('strong', '', s.t), el('i', '', s.k)); l.append(p, w); pic(s, p); return l; }));
+    } catch (e) { /* the general card stays */ } }, { rootMargin: '500px' }); io.observe(card); }
   // Read: one guide a day.
   const gd = pickDay(GUIDES, 7); $('t-read').href = 'blog/' + gd[0] + '/'; $('t-rt').textContent = gd[1];
   // Life: next public holiday where this device is. Country from the time zone, then the browser language.
