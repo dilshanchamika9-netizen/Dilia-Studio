@@ -26,7 +26,7 @@ self.onmessage = async e => {
       }
       const f = C.flatten(img, q, { bows }); flat = { key: m.key, img: f };
       const sharp = C.sharpness(f.w > 1300 ? C.shrink(f, 1240, Math.round(1240 * f.h / f.w)) : f), out = looks(m.key, m.look, m.rot || 0);
-      return send(id, { quad: q, sure, sharp, paper: f.paper, img: pack(out) }, [out.data.buffer]);
+      return send(id, { quad: q, sure, sharp, cut: f.cut, paper: f.paper, img: pack(out) }, [out.data.buffer]);
     }
     if (m.op === 'look') { if (!flat || flat.key !== m.key) return send(id, { miss: 1 }); const out = looks(m.key, m.look, m.rot || 0); return send(id, { paper: flat.img.paper, img: pack(out) }, [out.data.buffer]); }
     if (m.op === 'tiles') {                             // small previews of every look

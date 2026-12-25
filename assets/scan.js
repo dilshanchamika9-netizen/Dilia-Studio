@@ -52,11 +52,13 @@ const saveDoc = () => { if (!doc) return Promise.resolve(); doc.updated = Date.n
 const clean = p => { const { busy, ...r } = p; return r; };
 async function start() { doc = { id: uid(), name: 'Scan ' + today(), created: Date.now(), updated: Date.now(), pages: [], look: 'auto' }; pages = []; const used = new Set((await all('docs')).map(d => d.name)); let n = 2, b = doc.name; while (used.has(doc.name)) doc.name = b + ' (' + n++ + ')'; $('#scName').value = doc.name; if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); }
 
+/* the paper runs out of the photo. A picture that is paper on all four sides was cropped before, so that is no mistake */
+const cutSay = c => { if (!c || !c.some(Boolean) || c.every(Boolean)) return ''; const l = ['top', 'right side', 'bottom', 'left side'].filter((_, i) => c[i]); return l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0]; };
 /* one photo -> one page. o: {quad, keep} */
 async function render(p, o = {}) {
   const im = await pixels(p.orig), key = p.id + ':' + (p.ver = (p.ver || 0) + 1); p.key = key;
   const r = await ask({ op: 'page', key, data: im.data, w: im.w, h: im.h, quad: o.quad ? o.quad.map(q => [q[0] * im.w, q[1] * im.h]) : null, look: p.look, rot: p.rot || 0 }, [im.data]);
-  p.quad = r.quad.map(q => [q[0] / im.w, q[1] / im.h]); p.sure = r.sure; p.hand = !!o.quad; p.paper = r.paper; p.soft = r.sharp !== null && r.sharp < .3; await finish(p, r.img);
+  p.quad = r.quad.map(q => [q[0] / im.w, q[1] / im.h]); p.sure = r.sure; p.hand = !!o.quad; p.paper = r.paper; p.soft = r.sharp !== null && r.sharp < .3; p.cut = o.quad ? '' : cutSay(r.cut); await finish(p, r.img);
 }
 async function relook(p) {
   let r = await ask({ op: 'look', key: p.key, look: p.look, rot: p.rot || 0 }); if (r.miss) return render(p, { quad: p.quad, }).then(() => {});
@@ -70,7 +72,7 @@ async function add(files, at) {                                      // photos f
   const list = [...files].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif|bmp|gif|avif)$/i.test(f.name || '')); if (!list.length) { if (files.length) toast('Choose photos: JPG, PNG or WebP.', true); return; }
   if (!doc) await start(); show('doc'); const d = doc;
   for (const f of list) { const p = { id: uid(), doc: d.id, orig: f.slice(0, f.size, f.type), look: d.look || 'auto', rot: 0, busy: 1 }; if (at === undefined) pages.push(p); else pages.splice(at++, 0, p); pending++; draw();
-    queue(async () => { try { if (p.gone) return; await render(p); p.busy = 0; await saveDoc(); if (cam.open && p.soft) camSay(`Page ${pages.indexOf(p) + 1} looks blurred. Hold still and take it again.`); } catch (e) { const heic = /heic|heif/i.test((f.type || '') + (f.name || '')); pages = pages.filter(x => x !== p); toast(heic ? 'This browser cannot open HEIC photos. Turn it into a JPG with HEIC to JPG first.' : `${f.name || 'The photo'} could not be read.`, true); } finally { pending--; draw(); camCount(); } }); }
+    queue(async () => { try { if (p.gone) return; await render(p); p.busy = 0; await saveDoc(); if (cam.open && (p.cut || p.soft)) camSay(p.cut ? `Page ${pages.indexOf(p) + 1}: the ${p.cut} of the paper is cut off. Move back and take it again.` : `Page ${pages.indexOf(p) + 1} looks blurred. Hold still and take it again.`); } catch (e) { const heic = /heic|heif/i.test((f.type || '') + (f.name || '')); pages = pages.filter(x => x !== p); toast(heic ? 'This browser cannot open HEIC photos. Turn it into a JPG with HEIC to JPG first.' : `${f.name || 'The photo'} could not be read.`, true); } finally { pending--; draw(); camCount(); } }); }
 }
 
 /* ---------- list of scans ---------- */
@@ -90,13 +92,13 @@ function sure(h, p, yes) { return new Promise(ok => { const d = $('#dAsk'); $('#
 const grid = $('#scGrid');
 function draw() {
   if (!doc) return; const keep = document.activeElement && document.activeElement.closest('#scGrid li');
-  pages.forEach((p, i) => { let li = document.getElementById('p-' + p.id); const sig = [p.busy, p.ver, i, pages.length, p.sure, p.soft].join(); if (!li) { li = document.createElement('li'); li.id = 'p-' + p.id; li.dataset.id = p.id; } if (grid.children[i] !== li) grid.insertBefore(li, grid.children[i] || null); if (li.dataset.sig === sig) return; li.dataset.sig = sig;
-    const note = p.busy ? '' : !p.sure ? 'Check the sides' : p.soft ? 'Blurred?' : '';
+  pages.forEach((p, i) => { let li = document.getElementById('p-' + p.id); const sig = [p.busy, p.ver, i, pages.length, p.sure, p.soft, p.cut].join(); if (!li) { li = document.createElement('li'); li.id = 'p-' + p.id; li.dataset.id = p.id; } if (grid.children[i] !== li) grid.insertBefore(li, grid.children[i] || null); if (li.dataset.sig === sig) return; li.dataset.sig = sig;
+    const note = p.busy ? '' : !p.sure ? 'Check the sides' : p.cut ? 'Cut off?' : p.soft ? 'Blurred?' : '';
     li.innerHTML = p.busy ? `<div class="pb"><i class="spin"></i><span>Working…</span></div><b>${i + 1}</b>` : `<button type="button" aria-label="Page ${i + 1}${note ? ', ' + note.replace('?', '') : ''}. Open"><img alt="" src="${url(p, 'thumb')}" width="${p.w}" height="${p.h}"></button>${note ? `<em>${note}</em>` : ''}<b>${i + 1}</b>`;
     const b = li.querySelector('button'); if (b) b.addEventListener('click', () => p.sure || p.hand ? edit(p) : sides(p)); });
   for (const li of [...grid.children]) if (!pages.some(p => p.id === li.dataset.id)) li.remove(); if (keep && !document.contains(keep) && grid.firstElementChild) (grid.querySelector('button') || $('#scMore')).focus();
   const bad = pages.filter(p => !p.busy && !p.sure).length; $('#scSum').textContent = !pages.length ? 'No pages yet.' : pending ? `Working on ${plural(pending, 'page')}…` : plural(pages.length, 'page') + (bad ? `. ${bad === 1 ? 'One page needs' : bad + ' pages need'} a look at the sides.` : ', in the order shown. Drag to move a page.');
-  const ready = pages.length && !pending; $('#scOut').disabled = $('#scLook').disabled = !ready;
+  const ready = pages.length && !pending; $('#scOut').disabled = $('#scLook').disabled = $('#eSh').disabled = !ready;
 }
 Sortable.create(grid, { animation: 180, delay: 140, delayOnTouchOnly: true, ghostClass: 'ghost', onEnd() { const o = [...grid.children].map(l => l.dataset.id); pages.sort((a, b) => o.indexOf(a.id) - o.indexOf(b.id)); draw(); saveDoc(); } });
 
@@ -162,11 +164,11 @@ $('#scFile').addEventListener('change', e => add([...e.target.files])); Kit.drop
 
 /* ---------- one page ---------- */
 const ed = $('#dEd'); let cur = null, tick = 0;
-const busy = v => { $('#eB').hidden = !v; $$('#dEd .ebar button, #dEd .elooks button').forEach(b => { b.disabled = v; }); };
+const busy = v => { $('#eB').hidden = !v; $$('#dEd .ebar button, #dEd .elooks button, #eSh').forEach(b => { b.disabled = v; }); };
 function edit(p) { cur = p; if (!ed.open) ed.showModal(); paint(); tiles(); }
 function paint() {
   const p = cur, i = pages.indexOf(p); $('#eT').textContent = `Page ${i + 1} of ${pages.length}`; $('#eI').src = url(p, 'out'); $('#eI').alt = `Scanned page ${i + 1}, ${LOOK[p.look].toLowerCase()}`; $('#ePrev').disabled = i < 1; $('#eNext').disabled = i >= pages.length - 1;
-  const w = $('#eW'); w.hidden = p.sure && !p.soft; w.textContent = !p.sure ? 'The sides are not certain. Press Sides to check them.' : 'This page looks blurred. Retake it for sharper text.';
+  const w = $('#eW'); w.hidden = p.sure && !p.soft && !p.cut; w.textContent = !p.sure ? 'The sides are not certain. Press Sides to check them.' : p.cut ? `The ${p.cut} of the paper is outside the photo. Press Retake and hold the phone higher.` : 'This page looks blurred. Retake it for sharper text.';
   $$('.elooks button').forEach(b => { b.setAttribute('aria-checked', b.dataset.look === p.look); b.tabIndex = b.dataset.look === p.look ? 0 : -1; });
 }
 async function tiles() {                                             // the five looks as small pictures of this very page
@@ -222,19 +224,20 @@ const lk = $('#dLk'); $('#scLook').addEventListener('click', () => lk.showModal(
 $$('[data-all]').forEach(b => b.addEventListener('click', () => { lk.close(); doc.look = b.dataset.all; const l = pages.filter(p => p.look !== doc.look); if (!l.length) return; for (const p of l) { p.busy = 1; pending++; queue(async () => { try { p.look = b.dataset.all; await relook(p); } catch (e) { toast('One page could not be changed.', true); } p.busy = 0; pending--; draw(); }); } draw(); queue(saveDoc); }));
 
 /* ---------- share and save ---------- */
-const out = $('#dOut'), Q = { small: [1500, .6], normal: [2340, .74], best: [3300, .86] }; let made = null, making = 0;
-$('#scOut').addEventListener('click', () => { $('#oN').value = doc.name; out.showModal(); make(); });
-['oF', 'oP', 'oQ'].forEach(i => $('#' + i).addEventListener('change', make)); $('#oN').addEventListener('change', make);
+const out = $('#dOut'), Q = { small: [1500, .6], normal: [2340, .74], best: [3300, .86] }; let made = null, making = 0, only = null;
+function share(p) { only = p || null; $('#oWw').hidden = !p || pages.length < 2; $('#oW').value = 'all'; if (p) { $('#oW').options[0].textContent = `All ${pages.length} pages`; $('#oW').options[1].textContent = `Only page ${pages.indexOf(p) + 1}`; } $('#oN').value = doc.name; out.showModal(); make(); }
+$('#scOut').addEventListener('click', () => share()); $('#eSh').addEventListener('click', () => share(cur));
+['oF', 'oP', 'oQ', 'oW'].forEach(i => $('#' + i).addEventListener('change', make)); $('#oN').addEventListener('change', make);
 async function make() {                                              // made before the button is pressed: phones only allow sharing straight after a tap
   const n = ++making, type = $('#oF').value, mode = $('#oP').value, [side, q] = Q[$('#oQ').value], base = Kit.cleanName($('#oN').value, 'scan', 'pdf').replace(/\.pdf$/i, ''); $('#oPw').hidden = type !== 'pdf'; made = null; $('#oShare').disabled = $('#oSave').disabled = true; $('#oS').textContent = 'Making the file…';
   try {
-    const res = []; for (let i = 0; i < pages.length; i++) {
-      const p = pages[i]; if (pages.length > 1) $('#oS').textContent = `Making page ${i + 1} of ${pages.length}…`;
+    const list = only && $('#oW').value === 'one' ? [only] : [...pages], res = []; for (let i = 0; i < list.length; i++) {
+      const p = list[i]; if (list.length > 1) $('#oS').textContent = `Making page ${i + 1} of ${list.length}…`;
       const b = await createImageBitmap(p.out); if (n !== making) return; const c = scaled(b, b.width, b.height, side); if (b.close) b.close(); const w = c.width, h = c.height;
       if (type === 'pdf' && p.look === 'bw' && ScanPDF.canPack()) res.push({ bytes: await ScanPDF.grey2(c.getContext('2d').getImageData(0, 0, w, h)), kind: 'grey2', w, h, paper: p.paper }); else { const j = await blobOf(c, 'image/jpeg', q); res.push(type === 'pdf' ? { bytes: new Uint8Array(await j.arrayBuffer()), kind: 'jpeg', w, h, paper: p.paper } : j); } c.width = 0; if (n !== making) return;
     }
     const files = type === 'pdf' ? [new File([ScanPDF.write(res, base, mode)], base + '.pdf', { type: 'application/pdf' })] : res.map((j, i) => new File([j], res.length > 1 ? `${base} ${i + 1}.jpg` : base + '.jpg', { type: 'image/jpeg' }));
-    made = files; const total = files.reduce((a, f) => a + f.size, 0), can = !!(navigator.canShare && navigator.canShare({ files })); $('#oS').textContent = `${plural(pages.length, 'page')}, ${kb(total)}.` + (can ? '' : ' This browser has no share menu. Save the file, then send it.'); $('#oShare').hidden = !can; $('#oShare').disabled = !can; $('#oSave').disabled = false; $('#oSave').className = can ? 'sc2' : 'hbgo';
+    made = files; const total = files.reduce((a, f) => a + f.size, 0), can = !!(navigator.canShare && navigator.canShare({ files })); $('#oS').textContent = `${plural(list.length, 'page')}, ${kb(total)}.` + (can ? '' : ' This browser has no share menu. Save the file, then send it.'); $('#oShare').hidden = !can; $('#oShare').disabled = !can; $('#oSave').disabled = false; $('#oSave').className = can ? 'sc2' : 'hbgo';
   } catch (e) { if (n === making) $('#oS').textContent = 'The file could not be made. Choose a smaller quality and try again.'; }
 }
 $('#oShare').addEventListener('click', async () => { if (!made) return; try { await navigator.share({ files: made, title: made[0].name }); out.close(); } catch (e) { if (e.name !== 'AbortError') $('#oS').textContent = 'Sharing did not open. Save the file, then send it.'; } });

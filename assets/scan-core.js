@@ -179,6 +179,19 @@ function grow(im, r) {
   return changed ? { q, border } : null;
 }
 
+/* A side that lies close to the border of the photo, with the same paper on both sides of it, is no side: the paper runs out of the photo there. Move it to the border. The lightest point on each side is compared, so a line of text does not look like an edge. */
+function toBorder(im, q, agree) {
+  const W = im.w, H = im.h, near = Math.min(W, H) * .055, on = [0, 0, 0, 0], B = [p => p[1], p => W - p[0], p => H - p[1], p => p[0]], L = [[[0, 0], [W, 0]], [[W, 0], [W, H]], [[W, H], [0, H]], [[0, H], [0, 0]]]; let out = q;
+  const px = (x, y) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return null; const k = (y * W + x) * 4; return [im.data[k], im.data[k + 1], im.data[k + 2]]; };
+  for (let i = 0; i < 4; i++) {
+    const a = q[i], b = q[(i + 1) % 4], e = B.findIndex(f => f(a) < near && f(b) < near); if (e < 0) continue; const len = dist(a, b), nx = (b[1] - a[1]) / len, ny = -(b[0] - a[0]) / len, d = []; let far = 0;
+    for (let s = 0; s < 60; s++) { const t = .06 + .88 * s / 59, x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t, gap = B[e]([x, y]); far = Math.max(far, gap); if (gap < 4) continue; const best = sg => { let v = null, m = -1; for (let r = 3; r <= 15; r++) { const c = px(x + nx * r * sg, y + ny * r * sg); if (c && c[0] + c[1] + c[2] > m) { m = c[0] + c[1] + c[2]; v = c; } } return v; }, u = best(1), v = best(-1); if (u && v) d.push((Math.abs(u[0] - v[0]) + Math.abs(u[1] - v[1]) + Math.abs(u[2] - v[2])) / Math.max(60, u[0] + u[1] + u[2], v[0] + v[1] + v[2])); }
+    d.sort((x, y) => x - y); if (api.trace) api.trace('border', i, e, far.toFixed(0), d.length, d.length && d[d.length * .7 | 0].toFixed(3)); if (far > 3 && (agree && agree[i] > .9 || d.length < 12 || d[d.length * .7 | 0] > .08)) continue;
+    const l = line(...L[e]), x = cross(l, line(q[(i + 3) % 4], a)), y = cross(l, line(q[(i + 2) % 4], b)); if (!x || !y) continue; const n = out.map(p => [...p]); n[i] = x; n[(i + 1) % 4] = y; if (convex(n)) { out = n; on[i] = 1; }
+  }
+  return on.some(Boolean) ? { q: out, on } : null;
+}
+
 /* ---------- find the page ----------
    net(rgba224) is the small corner model (DocCornerNet, MIT). It looks at the whole photo, then closer, then mirrored; every answer is measured on the photo itself and the best measured one wins. */
 const SIDE = 900;
@@ -199,6 +212,7 @@ function find(img, net) {
   let r = best(); if (!r) return { q: null, sure: false, p: first.p };
   if (r.own && model && r.total < model.total * (model.score < .45 ? 1.05 : P.over)) r = model;                                                                         // the lines overrule the model only when the model's sides are clearly weak
   for (let t = 0; t < 2; t++) { const g = grow(sm, r); if (!g) break; r = { ...r, q: g.q, border: g.border, grown: 1 }; }
+  const b = toBorder(sm, r.q, r.agree); if (b) r = { ...r, q: b.q, border: (r.border || [0, 0, 0, 0]).map((v, i) => v || b.on[i]) };
   let q = scaleQ(r.q, 1 / k);
   if (k < .75) {                                        // once more on a sharper copy, only a few pixels to each side
     const f = fit(img, 2000), g = f.w / img.w, z = snap(f, scaleQ(q, g), .006, 1);
@@ -250,6 +264,11 @@ function shape(q, w, h) {                               // true width : height o
   const tall = r < 1, v = tall ? 1 / r : r, hit = PAPERS.find(s => v >= s[2] && v <= s[3]);
   return hit ? { r: tall ? 1 / hit[1] : hit[1], paper: hit[0] } : { r, paper: '' };
 }
+/* which sides of the paper lie on the border of the photo (or beyond it)? There the paper goes on where nobody can see it */
+function cutSides(q, w, h) {
+  const m = Math.max(2, Math.min(w, h) * .005), on = [p => p[1] <= m, p => p[0] >= w - m, p => p[1] >= h - m, p => p[0] <= m], far = Math.min(w, h) * .02, out = [p => p[1] < -far, p => p[0] > w + far, p => p[1] > h + far, p => p[0] < -far];
+  return [0, 1, 2, 3].map(i => { const a = q[i], b = q[(i + 1) % 4]; return on.some(f => f(a) && f(b)) || out.some((f, k) => k === i && (f(a) || f(b))); });
+}
 function flatten(img, q, opt) {
   opt = opt || {}; const { data, w, h } = img, sh = opt.shape || shape(q, w, h), r = sh.r;
   const lw = Math.max(dist(q[0], q[1]), dist(q[3], q[2])), lh = Math.max(dist(q[0], q[3]), dist(q[1], q[2])); let W = Math.max(lw, lh * r), H = W / r; const k = Math.min(1, (opt.max || 3300) / Math.max(W, H)); W = Math.max(16, Math.round(W * k)); H = Math.max(16, Math.round(H * k));
@@ -271,7 +290,7 @@ function flatten(img, q, opt) {
       out[o] = data[p] * a + data[p + px] * b + data[p + py] * c + data[p + px + py] * d; out[o + 1] = data[p + 1] * a + data[p + px + 1] * b + data[p + py + 1] * c + data[p + px + py + 1] * d; out[o + 2] = data[p + 2] * a + data[p + px + 2] * b + data[p + py + 2] * c + data[p + px + py + 2] * d; out[o + 3] = 255;
     }
   }
-  return { data: out, w: W, h: H, paper: sh.paper };
+  return { data: out, w: W, h: H, paper: sh.paper, cut: cutSides(q, w, h) };
 }
 function turn(img, deg) {
   deg = ((deg % 360) + 360) % 360; if (!deg) return img; const { data, w, h } = img, s = new Uint32Array(data.buffer, data.byteOffset, w * h), W = deg === 180 ? w : h, H = deg === 180 ? h : w, d = new Uint32Array(W * H);
@@ -337,13 +356,14 @@ function clean(img, look, opt) {
   const px = Math.max(w, h), S = blur(Yv, w, h, Math.max(1, Math.round(px / 1500))), F = blur(Yv, w, h, Math.max(1, Math.round(px / 2600)));
   const gh = new Uint32Array(200); let gn = 0; for (let i = 0; i < n; i += 7) { const d = top - F[i]; if (d > 0 && data[i * 4 + 3]) { gh[Math.min(199, d * 400 | 0)]++; gn++; } } let g50 = 0; for (let v = 0, a = 0; v < 200; v++) { a += gh[v]; if (a >= gn * .5) { g50 = v / 400; break; } }
   const grain = clamp(g50 * 1.5, .012, .06), n1 = grain * .85, n2 = grain * 2.2;                                                             // below n1 it is paper, above n2 it is ink
+  const sp = specks(F, data, top, w, h, n1, n2, px);
   let dk = 0; { const need = n * .012; for (let v = 0, a = 0; v < 256; v++) { a += hist[v]; if (a >= need) { dk = v / 159.375; break; } } } const lo = clamp(dk, .12, .5), k = 1 / (top - lo), light = look === 'light', amt = light ? .5 : 1.1, POW = light ? .95 : .66;
   const lp = Math.min(lo, .14), kp = 1 / (top - lp), tone = d => { d = d < 0 ? 0 : d > 1 ? 1 : d; return Math.pow(d, POW); };
   for (let y = 0, i = 0, p = 0; y < h; y++) {
     const gy = clamp((y + .5) / cell - .5, 0, ch - 1), iy = Math.min(Math.max(0, ch - 2), gy | 0), fy = gy - iy, r0 = iy * cw, r1 = Math.min(ch - 1, iy + 1) * cw;
     for (let x = 0; x < w; x++, i++, p += 4) {
       out[p + 3] = 255; const xa = ix[x], xb = cw < 2 ? xa : xa + 1, t = fx[x], P0 = (pic[r0 + xa] * (1 - t) + pic[r0 + xb] * t) * (1 - fy) + (pic[r1 + xa] * (1 - t) + pic[r1 + xb] * t) * fy, soft = top - F[i];
-      let g = (soft - n1) / (n2 - n1); if (g <= 0 && !P0) { out[p] = out[p + 1] = out[p + 2] = 255; continue; } g = g < 0 ? 0 : g > 1 ? 1 : g; g = g * g * (3 - 2 * g);
+      let g = sp[i] ? 0 : (soft - n1) / (n2 - n1); if (g <= 0 && !P0) { out[p] = out[p + 1] = out[p + 2] = 255; continue; } g = g < 0 ? 0 : g > 1 ? 1 : g; g = g * g * (3 - 2 * g);
       const Y = Yv[i] + (Yv[i] - S[i]) * amt, a = g * (1 - P0); let l = 1 - tone((top - Y) * k) * a - P0 * clamp((top - Yv[i] - (Yv[i] - S[i]) * .5) * kp, 0, 1);                       // ink: pale pen strokes are lifted, not lost; pictures: as they are
       if (l < 0) l = 0;
       if (look === 'bw') { l = (l - .4) / .36; l = l < 0 ? 0 : l > 1 ? 1 : l; out[p] = out[p + 1] = out[p + 2] = l * l * (3 - 2 * l) * 255; continue; }
@@ -353,8 +373,24 @@ function clean(img, look, opt) {
       out[p] = one(cr); out[p + 1] = one(cg); out[p + 2] = one(cb);
     }
   }
-  edges(out, w, h); for (let i = 0, p = 3; i < n; i++, p += 4) if (!data[p]) out[p - 3] = out[p - 2] = out[p - 1] = 255;
+  edges(out, w, h, img.cut || []); for (let i = 0, p = 3; i < n; i++, p += 4) if (!data[p]) out[p - 3] = out[p - 2] = out[p - 1] = 255;
   return { data: out, w, h, paper: img.paper };
+}
+/* Grey specks come from rough paper and from print showing through. Ink has a dark heart: start there, follow the stroke as far as it goes, then take a thin rim for soft edges. A pale line without a heart stays when it runs on as a line, or when it lies next to ink: the middle bar of a pale E must never go. Returns 1 for every point that is a speck. */
+function specks(F, data, top, w, h, n1, n2, px) {
+  const n = w * h, st = new Uint8Array(n), q = new Int32Array(n), hi = n2 * 1.45, mid = n1 + (n2 - n1) * .55, rim = Math.max(2, Math.round(px / 700)), unit = Math.max(3, px / 520); let b = 0, a = 0;
+  const near = (i, f) => { const x = i % w, y = (i - x) / w; for (let e = y ? -1 : 0; e <= (y < h - 1 ? 1 : 0); e++) for (let k = x ? -1 : 0; k <= (x < w - 1 ? 1 : 0); k++) if (e || k) f(i + e * w + k); };
+  for (let i = 0; i < n; i++) { if (!data[i * 4 + 3]) { st[i] = 9; continue; } if (top - F[i] > hi) { st[i] = 3; q[b++] = i; } }
+  while (a < b) near(q[a++], j => { if (!st[j] && top - F[j] > mid) { st[j] = 3; q[b++] = j; } });
+  // how close is the next ink? A coarse map: every cell that holds ink, and its neighbours
+  const cs = Math.max(4, Math.round(unit * 3)), gw = Math.ceil(w / cs), gh = Math.ceil(h / cs), G = new Uint8Array(gw * gh); for (let k = 0; k < b; k++) { const x = q[k] % w; G[((q[k] - x) / w / cs | 0) * gw + (x / cs | 0)] = 1; }
+  const byInk = (x0, y0, x1, y1) => { for (let y = Math.max(0, (y0 / cs | 0) - 1); y <= Math.min(gh - 1, (y1 / cs | 0) + 1); y++) for (let x = Math.max(0, (x0 / cs | 0) - 1); x <= Math.min(gw - 1, (x1 / cs | 0) + 1); x++) if (G[y * gw + x]) return true; return false; };
+  // pale lines with no dark heart: a pencil, a dry pen
+  const L = new Int32Array(n - b); for (let s = 0; s < n; s++) { if (st[s] || top - F[s] <= mid) continue; let c = 0, d = 0, peak = 0, x0 = w, x1 = 0, y0 = h, y1 = 0; L[d++] = s; st[s] = 1;
+    while (c < d) { const i = L[c++], x = i % w, y = (i - x) / w; if (top - F[i] > peak) peak = top - F[i]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; near(i, j => { if (!st[j] && top - F[j] > mid) { st[j] = 1; L[d++] = j; } }); }
+    const len = Math.hypot(x1 - x0 + 1, y1 - y0 + 1); if (len > unit * 9 && d / len < unit * 1.6 || peak > n2 * .85 && byInk(x0, y0, x1, y1)) for (let k = 0; k < d; k++) { st[L[k]] = 3; q[b++] = L[k]; } }
+  let from = 0; for (let r = 0; r < rim; r++) { const to = b; for (let k = from; k < to; k++) near(q[k], j => { if (st[j] < 3 && top - F[j] > n1) { st[j] = 3; q[b++] = j; } }); from = to; }
+  for (let i = 0; i < n; i++) st[i] = st[i] < 3 && top - F[i] > n1 ? 1 : 0; return st;
 }
 function blur(a, w, h, r) {                             // box blur, twice
   let s = a; for (let k = 0; k < 2; k++) { const t = new Float32Array(w * h), o = new Float32Array(w * h), d = 2 * r + 1;
@@ -363,13 +399,14 @@ function blur(a, w, h, r) {                             // box blur, twice
     for (let y = 0; y < h; y++) { const A = Math.min(h - 1, y + r) * w, B = Math.max(0, y - r) * w, O = y * w; for (let x = 0; x < w; x++) { col[x] += t[A + x]; o[O + x] = col[x] / d; col[x] -= t[B + x]; } } s = o; }
   return s;
 }
-function edges(d, w, h) {                               // a thin strip of table left along a side turns white; anything that reaches further into the page stays
+function edges(d, w, h, cut) {                          // a thin strip of table left along a side turns white; anything that reaches further into the page stays
   const D = Math.max(3, Math.round(Math.min(w, h) * .012));
   const go = (n, at) => { for (let i = 0; i < n; i++) { let e = 0; while (e <= D) { const p = at(i, e); if (d[p] + d[p + 1] + d[p + 2] > 660) break; e++; } if (e && e <= D) for (let k = 0; k < e; k++) { const p = at(i, k); d[p] = d[p + 1] = d[p + 2] = 255; } } };
-  go(w, (i, e) => (e * w + i) * 4); go(w, (i, e) => ((h - 1 - e) * w + i) * 4); go(h, (i, e) => (i * w + e) * 4); go(h, (i, e) => (i * w + w - 1 - e) * 4);
+  // a side on the border of the photo has no table behind it: what is dark there is printed on the paper
+  if (!cut[0]) go(w, (i, e) => (e * w + i) * 4); if (!cut[2]) go(w, (i, e) => ((h - 1 - e) * w + i) * 4); if (!cut[3]) go(h, (i, e) => (i * w + e) * 4); if (!cut[1]) go(h, (i, e) => (i * w + w - 1 - e) * 4);
   // a bit of table or finger in a corner: a dark patch that starts at the corner and ends within a few percent of it
   const C = Math.round(Math.min(w, h) * .055), q = new Int32Array(C * C);
-  for (const [X, Y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+  for (const [X, Y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { if (cut[Y ? 2 : 0] || cut[X ? 1 : 3]) continue;
     const seen = new Uint8Array(C * C), at = (x, y) => ((Y ? h - 1 - y : y) * w + (X ? w - 1 - x : x)) * 4, dark = (x, y) => { const p = at(x, y); return d[p] + d[p + 1] + d[p + 2] < 690; }; let n = 0, i = 0, out = false;
     const push = (x, y) => { if (x < 0 || y < 0) return; if (x >= C || y >= C) { out = true; return; } const k = y * C + x; if (!seen[k] && dark(x, y)) { seen[k] = 1; q[n++] = k; } };
     for (let e = 0; e < C * .7; e++) { push(e, 0); push(0, e); push(e, 2); push(2, e); }
@@ -383,6 +420,6 @@ function sharpness(img) {                               // 0 = blurred. Compares
   return res.length ? Math.min(...res) : null;
 }
 
-const api = { P, clamp, dist, shrink, fit, area, convex, order, cross, line, scaleQ, snapSide, snap, shapes, grow, find, bows, homography, shape, flatten, turn, paperMap, clean, sharpness, LOOKS };
+const api = { P, clamp, dist, shrink, fit, area, convex, order, cross, line, scaleQ, snapSide, snap, shapes, grow, toBorder, find, bows, homography, shape, flatten, cutSides, turn, paperMap, clean, sharpness, LOOKS };
 root.ScanCore = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof self !== 'undefined' ? self : globalThis);
