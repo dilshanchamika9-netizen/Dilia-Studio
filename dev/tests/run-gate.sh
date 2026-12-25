@@ -2,7 +2,10 @@
 # Release gate: everything that must pass before a change reaches the live site. Same script locally and in CI.
 set -u
 cd "$(dirname "$0")/../.."
-fail=0; step() { echo; echo "=== $1"; shift; if "$@"; then echo "--- PASS"; else echo "--- FAIL: $*"; fail=1; fi; }
+# GitHub runs the list in GATE_PARTS machines side by side (each takes every n-th check); without the setting one run does them all.
+PARTS="${GATE_PARTS:-1}"; PART="${GATE_PART:-1}"; N=0
+mine() { N=$((N + 1)); [ $((N % PARTS)) = $((PART - 1)) ]; }
+fail=0; step() { echo; echo "=== $1"; if ! mine; then echo "--- IN ANOTHER PART"; return; fi; shift; if "$@"; then echo "--- PASS"; else echo "--- FAIL: $*"; fail=1; fi; }
 python3 dev/tests/serve.py & SRV=$!; trap 'kill $SRV 2>/dev/null' EXIT; sleep 1
 # Gate lane (dev/tests/lane.py): a change that only touches Pulse stories and their generated pages runs the light lane;
 # anything else runs every check. GATE_FULL=1 forces the full lane. If the change list cannot be read, the full lane runs.
@@ -25,8 +28,8 @@ if [ "$(fp)" != "$before" ]; then echo "--- FAIL: rebuilding pages changed files
 step "Pulse story rules (quotes, sources, allegation wording, disclosure)" python3 dev/check-posts.py
 step "Pulse rule checks catch bad stories" python3 dev/tests/test-checks.py
 # the scanner has the longest test (about 8 minutes): it runs beside the others and is judged at its own step further down
-SCAN=; if [ "$LANE" = full ]; then python3 dev/tests/test-scan.py > /tmp/gate-scan.txt 2>&1 & SCAN=$!; fi
-scan_result() { wait "$SCAN"; local r=$?; cat /tmp/gate-scan.txt; return $r; }
+SCAN=; if [ "$LANE" = full ] && [ "$PART" = 1 ]; then python3 dev/tests/test-scan.py > /tmp/gate-scan.txt 2>&1 & SCAN=$!; fi
+scan_result() { [ "$PART" = 1 ] || { echo "in part 1"; return 0; }; wait "$SCAN"; local r=$?; cat /tmp/gate-scan.txt; return $r; }
 fstep "Calculator maths" node dev/tests/test-calcmath.js
 step "All pages: security policy, errors, no outside requests" python3 dev/tests/test-sweep.py
 fstep "Calculator pages" python3 dev/tests/test-calc.py
@@ -82,7 +85,7 @@ fstep "Merge rules" node dev/tests/test-merge.js
 fstep "Play: hub and daily games played through" python3 dev/tests/test-play.py
 fstep "Ghost Race: both games raced, bad links refused" python3 dev/tests/test-ghost.py
 fstep "Dilia Scan engine: finds, flattens and cleans 84 difficult photos" node dev/tests/test-scancore.js
-fstep "Dilia Scan: camera, pages, sides, looks, PDF, share, text, Word, Excel, library, password, backup, books" scan_result
+if [ "$LANE" = full ]; then echo; echo "=== Dilia Scan: camera, pages, sides, looks, PDF, share, text, Word, Excel, library, password, backup, books"; if scan_result; then echo "--- PASS"; else echo "--- FAIL: test-scan.py"; fail=1; fi; fi
 fstep "Dilia Check: eight device tests, report, microphone on one page only, phone menu" python3 dev/tests/test-check.py
 fstep "Holidays today, sitemap dates, news tags" python3 dev/tests/test-today.py
 fstep "Where is it now?: clues for every city, won and lost" python3 dev/tests/test-where.py

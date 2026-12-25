@@ -11,7 +11,9 @@ permissions: { contents: write, pages: write }
 jobs:
   gate:
     runs-on: ubuntu-latest
-    timeout-minutes: 70   # Stage B added the workspace-tool checks (about 15 min)
+    timeout-minutes: 70
+    strategy: { fail-fast: false, matrix: { part: [1, 2, 3] } }   # one list, three machines side by side; all three must pass
+    env: { GATE_PARTS: 3, GATE_PART: '${{ matrix.part }}' }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0 }
@@ -25,11 +27,13 @@ jobs:
         run: |
           rc=0; : > /tmp/gate.txt
           bash dev/tests/run-gate.sh >> /tmp/gate.txt 2>&1 || rc=1
+          if [ "$GATE_PART" = 1 ]; then
           { echo; echo "=== Known vulnerabilities in vendored libraries"; } >> /tmp/gate.txt
           if python3 dev/vendor-audit.py >> /tmp/gate.txt 2>&1; then echo "--- PASS" >> /tmp/gate.txt; else echo "--- FAIL" >> /tmp/gate.txt; rc=1; fi
           { echo; echo "=== Secret scan"; } >> /tmp/gate.txt
           if detect-secrets scan --all-files --exclude-lines 'getRandomValues' $(git ls-files | grep -v '^assets/vendor/' | grep -v '^desktop/package-lock.json$' | grep -v '^dev/vendor-hashes.json$') | python3 -c "import sys,json;d=json.load(sys.stdin)['results'];print(d or 'no secrets');sys.exit(1 if d else 0)" >> /tmp/gate.txt 2>&1; then echo "--- PASS" >> /tmp/gate.txt; else echo "--- FAIL" >> /tmp/gate.txt; rc=1; fi
-          { echo; [ $rc = 0 ] && echo "OVERALL: PASSED, will go live" || echo "OVERALL: FAILED, blocked from going live"; } >> /tmp/gate.txt
+          fi
+          { echo; [ $rc = 0 ] && echo "PART $GATE_PART OF $GATE_PARTS: PASSED, goes live when every part passes" || echo "OVERALL: FAILED, blocked from going live"; } >> /tmp/gate.txt
           cat /tmp/gate.txt
           [ $rc = 0 ] || { echo "::error::$(grep -E '^--- FAIL' /tmp/gate.txt | tr '\n' ' ' | cut -c1-900)"; exit 1; }
       - name: Save report
@@ -38,7 +42,7 @@ jobs:
           mkdir -p /tmp/rep && cd /tmp/rep && git init -q -b gate-reports
           { echo "commit $GITHUB_SHA  ref $GITHUB_REF  run $GITHUB_RUN_ID  $(date -u)"; cat /tmp/gate.txt 2>/dev/null || echo "gate did not run"; } > gate.txt
           git add gate.txt && git -c user.name=dilia-ci -c user.email=ci@users.noreply.github.com commit -qm "gate report" || echo "::error::report commit failed"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:gate-reports 2>/tmp/push.txt || echo "::error::report push failed: $(tail -2 /tmp/push.txt | tr '\n' ' ')"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:gate-reports$([ "$GATE_PART" = 1 ] || echo "-$GATE_PART")" 2>/tmp/push.txt || echo "::error::report push failed: $(tail -2 /tmp/push.txt | tr '\n' ' ')"
   promote:
     needs: gate
     if: github.event_name == 'push' && github.ref == 'refs/heads/staging'
