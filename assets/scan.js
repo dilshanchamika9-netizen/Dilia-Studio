@@ -245,6 +245,7 @@ $('#oSave').addEventListener('click', () => { if (!made) return; made.forEach((f
 out.addEventListener('close', () => { making++; });
 
 addEventListener('beforeunload', e => { if (pending) e.preventDefault(); });
+if (location.hash === '#camera') { history.replaceState(null, '', location.pathname + location.search); camera(); }                     // the home page button leads straight to the camera
 library(); const idle = window.requestIdleCallback || (f => setTimeout(f, 1500)); $('#scCam').addEventListener('pointerenter', () => worker(), { once: true });
 /* keep the engine files for a lost connection (sw.js saves files under assets/) */
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => idle(() => navigator.serviceWorker.register(new URL('../sw.js', location.href).href, { scope: new URL('../', location.href).href }).then(() => navigator.serviceWorker.ready).then(r => r.active && r.active.postMessage({ keep: ['scan-worker.js', 'scan-core.js', 'vendor/scan/corners.wasm', 'vendor/scan/corners.bin'].map(f => ROOT + f) })).catch(() => {})));
