@@ -930,7 +930,7 @@ dict(
  image_alt='Woman researcher watches a robot arm place blank cards on experiment steps.',
 ),
 dict(
- slug="spacex-starship-flight-16-both-stages-caught", scene="typo", badge="2 of 2", date="2026-12-25", topic="Tech", kicker="Space",
+ slug="spacex-starship-flight-16-both-stages-caught", scene="typo", image="spacex-starship-flight-16-both-stages-caught.webp", image_alt="A tall silver rocket is held by the arms of a launch tower at sunset, with a second rocket part lying beside it.", badge="2 of 2", date="2026-12-25", topic="Tech", kicker="Space",
  title="SpaceX catches both parts of its Starship rocket for the first time",
  desc="The booster came back on 21 December and the ship a day later. SpaceX says no orbital launch system had been recovered in full before.",
  art={"kind": "stat", "value": "22 hours", "label": "in space before the ship came home"},
@@ -998,7 +998,7 @@ dict(
  rules_ack="2026-12-02",
 ),
 dict(
- slug="us-chip-export-bill-trump-will-sign-china-truce", scene="typo", badge="331-0", date="2026-12-25", topic="Policy", kicker="Trade",
+ slug="us-chip-export-bill-trump-will-sign-china-truce", scene="typo", image="us-chip-export-bill-trump-will-sign-china-truce.webp", image_alt="A glowing computer chip lies in a locked glass case on a harbour quay in front of a container ship.", badge="331-0", date="2026-12-25", topic="Policy", kicker="Trade",
  title="Trump to sign AI chip limits for China, one day after a longer trade truce",
  desc="Congress passed tighter limits on AI chips for China, 331 to 0 in the House. A trade truce between the two countries now runs until 10 July 2027.",
  art={"kind": "stat", "value": "331-0", "label": "House vote on the Export Controls Modernization Act"},
@@ -1104,7 +1104,7 @@ dict(
  rules_ack="2026-12-02",
 ),
 dict(
- slug="google-gemini-helium-nano-banana-3-free-app", scene="typo", badge="Helium", date="2026-12-25", topic="AI", kicker="Launch",
+ slug="google-gemini-helium-nano-banana-3-free-app", scene="typo", image="google-gemini-helium-nano-banana-3-free-app.webp", image_alt="A hand lifts a red teapot out of a painting and leaves a white gap, while the rest stays the same.", badge="Helium", date="2026-12-25", topic="AI", kicker="Launch",
  title="Google adds a faster Gemini and an image tool that edits single objects",
  desc="Gemini Helium also reaches free users in the Gemini app. Nano Banana 3 changes one thing in a picture and leaves the rest alone.",
  art={"kind": "stat", "value": "40%", "label": "less text for the same score, Google says"},
@@ -1137,7 +1137,7 @@ dict(
  rules_ack="2026-12-02",
 ),
 dict(
- slug="amazon-vistra-12-small-nuclear-reactors-pennsylvania", scene="typo", badge="12", date="2026-12-25", topic="Business", kicker="Energy",
+ slug="amazon-vistra-12-small-nuclear-reactors-pennsylvania", scene="typo", image="amazon-vistra-12-small-nuclear-reactors-pennsylvania.webp", image_alt="Twelve small round power buildings stand by a river, with one old cooling tower far behind.", badge="12", date="2026-12-25", topic="Business", kicker="Energy",
  title="Amazon backs a plan for 12 small nuclear reactors in Pennsylvania",
  desc="Vistra and X-energy will study 960 megawatts of new nuclear power. Amazon also buys power from the old plant next door for 20 years.",
  art={"kind": "stat", "value": "12", "label": "small reactors in the plan"},
@@ -1169,7 +1169,7 @@ dict(
  rules_ack="2026-12-02",
 ),
 dict(
- slug="new-york-data-center-pause-law-2027", scene="typo", badge="36 MW", date="2026-12-25", topic="Policy", kicker="Energy",
+ slug="new-york-data-center-pause-law-2027", scene="typo", image="new-york-data-center-pause-law-2027.webp", image_alt="A large windowless hall with still cranes behind a closed gate, and an official with a clipboard in front.", badge="36 MW", date="2026-12-25", topic="Policy", kicker="Energy",
  title="New York extends its pause on giant data centers and ends their tax breaks",
  desc="A new state law stops permits for data centers of 36 megawatts or more for longer. Lawmakers say the pause lasts through 2027.",
  art={"kind": "stat", "value": "36", "label": "megawatts, the size from which the pause counts"},
@@ -1273,7 +1273,7 @@ dict(
  rules_ack="2026-12-02",
 ),
 dict(
- slug="palo-alto-networks-to-buy-terra-security-ai-hackers", scene="typo", badge="Deal", date="2026-12-25", topic="Business", kicker="Deal",
+ slug="palo-alto-networks-to-buy-terra-security-ai-hackers", scene="typo", image="palo-alto-networks-to-buy-terra-security-ai-hackers.webp", image_alt="A robot in a dark hoodie works on a giant padlock while a security guard takes notes.", badge="Deal", date="2026-12-25", topic="Business", kicker="Deal",
  title="Palo Alto Networks to buy a startup whose AI breaks into companies on purpose",
  desc="Terra Security's AI agents attack a company's systems to find the holes before criminals do. The price is not public.",
  art={"kind": "stat", "value": "75,000", "label": "customers of Palo Alto Networks"},
