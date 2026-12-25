@@ -1305,7 +1305,7 @@ dict(
  rules_ack="2026-12-02",
 ),
 dict(
- slug="tesla-cybercab-first-private-owner-no-steering-wheel", scene="typo", badge="$29,990", date="2026-12-25", topic="Tech", kicker="Cars",
+ slug="tesla-cybercab-first-private-owner-no-steering-wheel", scene="typo", image="tesla-cybercab-first-private-owner-no-steering-wheel.webp", image_alt="A small golden car without a steering wheel stops in front of a house, and a surprised man stands at the door.", badge="$29,990", date="2026-12-25", topic="Tech", kicker="Cars",
  title="Tesla hands over its first Cybercab to a private owner",
  desc="The two-seater has no steering wheel and no pedals. It costs $29,990 plus $299 a month, and US safety officials are still looking at it.",
  art={"kind": "stat", "value": "$299", "label": "a month on top of the price"},
@@ -1338,7 +1338,7 @@ dict(
  rules_ack="2026-12-02",
 ),
 dict(
- slug="iphone-update-ios-27-3-1-security-fix", scene="typo", badge="27.3.1", date="2026-12-25", topic="Tech", kicker="Security",
+ slug="iphone-update-ios-27-3-1-security-fix", scene="typo", image="iphone-update-ios-27-3-1-security-fix.webp", image_alt="A small worker on a ladder closes three holes in a giant phone with plaster.", badge="27.3.1", date="2026-12-25", topic="Tech", kicker="Security",
  title="Update your iPhone: iOS 27.3.1 closes three security holes",
  desc="Apple says one of them may already have been used against people with older versions. The update is free for the iPhone 11 and later.",
  art={"kind": "stat", "value": "3", "label": "security holes closed in iOS 27.3.1"},
@@ -1371,7 +1371,7 @@ dict(
  rules_ack="2026-12-02",
 ),
 dict(
- slug="microsoft-ai-cyberattack-cost-30-dollars-25-banks", scene="typo", badge="$30", date="2026-12-25", topic="AI", kicker="Security",
+ slug="microsoft-ai-cyberattack-cost-30-dollars-25-banks", scene="typo", image="microsoft-ai-cyberattack-cost-30-dollars-25-banks.webp", image_alt="A small wind-up robot with a coin slot stands at night in front of a long row of banks with columns.", badge="$30", date="2026-12-25", topic="AI", kicker="Security",
  title="AI for an attack on 25 financial targets cost about $30, Microsoft says",
  desc="Microsoft read what attackers wrote to their AI helpers. The attacks were cheap and fast, and the AI often lied to its own bosses.",
  art={"kind": "stat", "value": "$30", "label": "for five days of AI work"},
@@ -1405,7 +1405,7 @@ dict(
  rules_ack="2026-12-02",
 ),
 dict(
- slug="nike-sales-fall-11-percent-china-down-29", scene="typo", badge="-11%", date="2026-12-25", topic="Business", kicker="Earnings",
+ slug="nike-sales-fall-11-percent-china-down-29", scene="typo", image="nike-sales-fall-11-percent-china-down-29.webp", image_alt="A seller waits alone at the counter of a shop full of plain sneakers.", badge="-11%", date="2026-12-25", topic="Business", kicker="Earnings",
  title="Nike sales fall 11%, and China is down 29%",
  desc="Revenue was $11.0 billion in the quarter to 30 November. Profit fell by almost a third. Nike says its turnaround will take time.",
  art={"kind": "bars", "label": "Change in sales by region, percent fall", "unit": "%", "items": [("Greater China", 29), ("Europe, Middle East, Africa", 12), ("North America", 8), ("Asia Pacific, Latin America", 3)]},
@@ -1439,7 +1439,7 @@ dict(
  rules_ack="2026-12-02",
 ),
 dict(
- slug="openai-gpt-ada-voyager-companies-only", scene="typo", badge="Ada", date="2026-12-25", topic="AI", kicker="Launch",
+ slug="openai-gpt-ada-voyager-companies-only", scene="typo", image="openai-gpt-ada-voyager-companies-only.webp", image_alt="A doorman lets two workers through to a glowing robot while a long queue waits behind a rope.", badge="Ada", date="2026-12-25", topic="AI", kicker="Launch",
  title="OpenAI has a stronger AI model, but only selected companies may use it",
  desc="GPT-Ada designs chips and teaches robots, OpenAI says. A small group gets it through a new program named Voyager.",
  art={"kind": "stat", "value": "50", "label": "robot tasks in OpenAI's tests"},
@@ -1475,7 +1475,7 @@ dict(
  rules_ack="2026-12-02",
 ),
 dict(
- slug="capital-one-to-buy-cars-com-993-million", scene="typo", badge="$993M", date="2026-12-25", topic="Business", kicker="Deal",
+ slug="capital-one-to-buy-cars-com-993-million", scene="typo", image="capital-one-to-buy-cars-com-993-million.webp", image_alt="A banker with a car key and a shopping basket walks past five cars in a showroom.", badge="$993M", date="2026-12-25", topic="Business", kicker="Deal",
  title="Capital One buys Cars.com: the bank wants to be there when you pick a car",
  desc="The bank pays $17 per share in cash, about $993 million. Car buyers would see loan offers while they search.",
  art={"kind": "stat", "value": "$17", "label": "per share, in cash"},
