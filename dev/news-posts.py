@@ -1508,7 +1508,7 @@ dict(
  rules_ack="2026-12-02",
 ),
 dict(
- slug="curiosity-mars-rover-longest-surface-mission-record", scene="typo", badge="5,112", date="2026-12-25", topic="Innovation", kicker="Space",
+ slug="curiosity-mars-rover-longest-surface-mission-record", scene="typo", image="curiosity-mars-rover-longest-surface-mission-record.webp", image_alt="A six-wheeled rover on a red hill holds its camera arm out to take a picture of itself.", badge="5,112", date="2026-12-25", topic="Innovation", kicker="Space",
  title="Curiosity is now the longest-working machine on the surface of Mars",
  desc="The NASA rover landed in 2012 and has worked for 5,112 Martian days. The old record was one day shorter.",
  art={"kind": "stat", "value": "5,112", "label": "Martian days at work"},
@@ -1541,7 +1541,7 @@ dict(
  rules_ack="2026-12-02",
 ),
 dict(
- slug="nasa-artemis-3-moon-rocket-rolls-to-launch-pad", scene="typo", badge="28 Dec", date="2026-12-25", topic="Innovation", kicker="Space",
+ slug="nasa-artemis-3-moon-rocket-rolls-to-launch-pad", scene="typo", image="nasa-artemis-3-moon-rocket-rolls-to-launch-pad.webp", image_alt="A tall orange and white rocket without its tip rides on a slow crawler while a snail moves beside it.", badge="28 Dec", date="2026-12-25", topic="Innovation", kicker="Space",
  title="NASA's next Moon rocket moves to the launch pad on 28 December",
  desc="The trip is about 6 kilometres and can take up to 12 hours. Then comes a test of a part that leaked before two earlier flights.",
  art={"kind": "stat", "value": "12", "label": "hours at most for the trip to the pad"},
@@ -1573,7 +1573,7 @@ dict(
  rules_ack="2026-12-02",
 ),
 dict(
- slug="micron-record-quarter-63-6-billion-ai-memory", scene="typo", badge="$63.6B", date="2026-12-25", topic="Markets", kicker="Earnings",
+ slug="micron-record-quarter-63-6-billion-ai-memory", scene="typo", image="micron-record-quarter-63-6-billion-ai-memory.webp", image_alt="A belt full of memory chips runs from a factory into the open mouth of a smiling data center.", badge="$63.6B", date="2026-12-25", topic="Markets", kicker="Earnings",
  title="Micron's sales are more than four times last year's, thanks to AI",
  desc="The memory chip maker took in $63.6 billion in one quarter and kept $47.2 billion as profit. It expects even more next quarter.",
  art={"kind": "bars", "label": "Micron revenue per quarter, billion dollars", "unit": "B", "items": [("Year before", 13.6), ("Last quarter", 54.2), ("This quarter", 63.6)]},
@@ -1606,7 +1606,7 @@ dict(
  rules_ack="2026-12-02",
 ),
 dict(
- slug="google-year-in-search-2026-uae-saudi-egypt", scene="typo", badge="Top 10", date="2026-12-25", topic="Tech", kicker="Search",
+ slug="google-year-in-search-2026-uae-saudi-egypt", scene="typo", image="google-year-in-search-2026-uae-saudi-egypt.webp", image_alt="A giant magnifying glass over a desert city at dusk, with a football, a cricket bat, a paper plane and a cake.", badge="Top 10", date="2026-12-25", topic="Tech", kicker="Search",
  title="What the UAE, Saudi Arabia and Egypt searched for in 2026",
  desc="Football leads all three lists. In the UAE, a war, a flight map and GTA 6 follow. In Saudi Arabia and Egypt, AI chatbots made the top ten.",
  art={"kind": "stat", "value": "No. 1", "label": "World Cup 2026, in the UAE and Saudi Arabia"},
@@ -1636,7 +1636,7 @@ dict(
  rules_ack="2026-12-02",
 ),
 dict(
- slug="hera-asteroid-mission-extended-benguella-2028", scene="typo", badge="12 km", date="2026-12-25", topic="Innovation", kicker="Space",
+ slug="hera-asteroid-mission-extended-benguella-2028", scene="typo", image="hera-asteroid-mission-extended-benguella-2028.webp", image_alt="A small spacecraft with two solar wings waves goodbye to two grey rocks and flies to one big dark rock.", badge="12 km", date="2026-12-25", topic="Innovation", kicker="Space",
  title="Europe's asteroid mission gets a second trip, to a rock nobody knows",
  desc="Hera has fuel left. After its current work it will fly to Benguella, an asteroid about 12 kilometres wide, and pass it in May 2028.",
  art={"kind": "stat", "value": "2028", "label": "the year Hera passes Benguella"},
@@ -1667,7 +1667,7 @@ dict(
  rules_ack="2026-12-02",
 ),
 dict(
- slug="europe-plans-own-astronaut-transport-esa-rome", scene="typo", badge="€260M", date="2026-12-25", topic="Innovation", kicker="Space",
+ slug="europe-plans-own-astronaut-transport-esa-rome", scene="typo", image="europe-plans-own-astronaut-transport-esa-rome.webp", image_alt="Three engineers draw plans in an old hall, with a wooden model of a space capsule on the table.", badge="€260M", date="2026-12-25", topic="Innovation", kicker="Space",
  title="Europe wants to fly its own astronauts to space",
  desc="ESA's member states agreed in Rome to prepare it. €260 million is moved to exploration work. The big decision comes in 2028.",
  art={"kind": "bars", "label": "Where the money goes, million euros", "unit": "M", "items": [("Crew transport", 100), ("Robots on the Moon", 100), ("Modules for Artemis", 60)]},
@@ -1697,7 +1697,7 @@ dict(
  rules_ack="2026-12-02",
 ),
 dict(
- slug="bepicolombo-two-spacecraft-mercury-sunshield-stuck", scene="typo", badge="2 in 1", date="2026-12-25", topic="Innovation", kicker="Space",
+ slug="bepicolombo-two-spacecraft-mercury-sunshield-stuck", scene="typo", image="bepicolombo-two-spacecraft-mercury-sunshield-stuck.webp", image_alt="Two spacecraft above a grey cratered planet, one of them under a shield shaped like a big sun hat.", badge="2 in 1", date="2026-12-25", topic="Innovation", kicker="Space",
  title="Two spacecraft now circle Mercury, but one still wears its sunshield",
  desc="After 8 years of travel, the European and Japanese spacecraft have split up. A shield that should have come off seems to be still attached.",
  art={"kind": "stat", "value": "8", "label": "years of travel to Mercury"},
@@ -1728,7 +1728,7 @@ dict(
  rules_ack="2026-12-02",
 ),
 dict(
- slug="dubai-skills-platform-ai-learning-uae-pass", scene="typo", badge="Dubai", date="2026-12-25", topic="AI", kicker="UAE",
+ slug="dubai-skills-platform-ai-learning-uae-pass", scene="typo", image="dubai-skills-platform-ai-learning-uae-pass.webp", image_alt="People of different ages follow a small robot up a staircase of books toward a modern city.", badge="Dubai", date="2026-12-25", topic="AI", kicker="UAE",
  title="Dubai launches one learning platform for everyone, starting with its own staff",
  desc="AI builds a learning path for each person, and UAE PASS is the key. Students and residents come later, without a date.",
  art={"kind": "stat", "value": "1", "label": "learning record for a whole career"},
@@ -1755,7 +1755,7 @@ dict(
  rules_ack="2026-12-02",
 ),
 dict(
- slug="meta-muse-india-whatsapp-competition-complaint", scene="typo", badge="India", date="2026-12-25", topic="Policy", kicker="Competition",
+ slug="meta-muse-india-whatsapp-competition-complaint", scene="typo", image="meta-muse-india-whatsapp-competition-complaint.webp", image_alt="A robot sits at a desk with a thick stack of paper while three sad robots wait outside a locked glass door.", badge="India", date="2026-12-25", topic="Policy", kicker="Competition",
  title="A complaint in India wants to stop Meta's AI helper on WhatsApp",
  desc="A non-profit alleges that Meta shuts out rival AI helpers and then offers its own. The regulator has not decided anything.",
  art={"kind": "stat", "value": "505", "label": "pages in the complaint"},

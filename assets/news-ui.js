@@ -32,6 +32,18 @@
   fromHash();
 })();
 // The edition: five beats per story, then the next story. Buttons, arrow keys and a sideways swipe.
+// The page holds the stories of the last seven days, newest first. Every day shows another set: on the day of a release the new
+// stories lead, on the days after it the ones not shown yet, and once all were shown the week goes round again.
+(() => {
+  const root = document.getElementById('pedition'); if (!root) return;
+  const D = root.dataset, all = [...root.querySelectorAll('.ped')], btn = [...root.querySelectorAll('.ppk')], N = all.length, S = Math.min(+D.top, N); if (!N) return;
+  const now = new Date(), today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5, k = Math.max(0, today - Date.parse(D.day + 'T00:00:00Z') / 864e5);
+  const set = Array.from({ length: S }, (_, j) => (k * S + j) % N);
+  if (k) { const s = document.getElementById('ptd'), t = document.createElement('time'); t.dateTime = new Date(today * 864e5).toISOString().slice(0, 10); t.textContent = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }); s.replaceChildren('The top stories for ', t, '.'); }
+  all.forEach((e, i) => { if (!set.includes(i)) { e.remove(); btn[i].remove(); } });
+  set.forEach((i, n) => { all[i].parentNode.append(all[i]); btn[i].parentNode.append(btn[i]); btn[i].hidden = false; btn[i].querySelector('b').textContent = n + 1; });
+  root.querySelectorAll('.pdm').forEach(a => a.addEventListener('click', e => { e.preventDefault(); const x = document.getElementById('parch'); x.open = true; x.scrollIntoView({ block: 'start', behavior: 'smooth' }); }));
+})();
 (() => {
   const eds = [...document.querySelectorAll('.ped')], picks = [...document.querySelectorAll('.ppk')], say = document.getElementById('psay'); if (!eds.length) return;
   let i = 0, b = 0;

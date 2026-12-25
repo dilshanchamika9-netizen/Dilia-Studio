@@ -162,6 +162,7 @@
 :root[data-theme=dark] .ppk[aria-pressed=true]{background:#131b30}
 :root[data-theme=dark] .ppk small{color:var(--text)}
 :root[data-theme=dark] .phub .pday h3{color:var(--ink)}
+:root[data-theme=dark] .pdm{color:var(--ink)}
 :root[data-theme=dark] .pdc{color:var(--ink)}
 :root[data-theme=dark] .pdc small{color:var(--muted)}
 :root[data-theme=dark] .pendb{background:#2c00ff26}

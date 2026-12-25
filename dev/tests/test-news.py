@@ -1,17 +1,20 @@
 """Dilia Pulse (news) front page and story pages (port 8766). No outside requests are allowed."""
-import asyncio, sys, re, pathlib, html
+import asyncio, sys, re, pathlib, html, datetime as dt
 from playwright.async_api import async_playwright
 ROOT = pathlib.Path(__file__).resolve().parents[2]; B = 'http://127.0.0.1:8766/'
 ns = {}; exec((ROOT / 'dev' / 'news-posts.py').read_text(), ns); POSTS = ns['POSTS']; N = len(POSTS)
+NEW = dt.datetime.fromisoformat(max(p['date'] for p in POSTS)).replace(tzinfo=dt.timezone.utc); TOP = 6
+POOL = [p for p in POSTS if p.get('beats') and (NEW.date() - dt.date.fromisoformat(p['date'])).days <= 7]
 fails = []; n_ok = 0
 def ok(c, m):
     global n_ok
     if c: n_ok += 1
     else: fails.append(m); print('FAIL', m)
-async def mk(br, w=1366, theme='light'):
+async def mk(br, w=1366, theme='light', day=0):
     ctx = await br.new_context(viewport={'width': w, 'height': 900})
     await ctx.add_init_script(f"try{{localStorage.setItem('dilia-theme','{theme}')}}catch(e){{}}")
     pg = await ctx.new_page(); errs = []
+    await pg.clock.set_fixed_time(NEW + dt.timedelta(days=day, hours=9))      # the edition depends on the date
     pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' or 'Content Security' in m.text else None)
     pg.on('request', lambda r: errs.append('OUTSIDE ' + r.url) if not r.url.startswith((B, 'data:', 'blob:')) else None)
     pg.on('request', lambda r: errs.append('OLD DATA ' + r.url) if 'news.json' in r.url else None)
@@ -25,11 +28,11 @@ async def main():
         ok(all(u.startswith('https://') for _, u in p['sources']) and len(p['sources']) >= 1, f'{p["slug"]}: https sources')
     async with async_playwright() as pw:
         br = await pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
-        dates = sorted({p['date'] for p in POSTS}, reverse=True); ED = [p for p in POSTS if p['date'] == dates[0]]; W = 'Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen Twenty Twenty-one Twenty-two Twenty-three Twenty-four Twenty-five Twenty-six Twenty-seven Twenty-eight Twenty-nine Thirty'.split()
+        dates = sorted({p['date'] for p in POSTS}, reverse=True); FR = [p for p in POSTS if p['date'] == dates[0]]; ED = POOL[:TOP]; W = 'Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen Twenty Twenty-one Twenty-two Twenty-three Twenty-four Twenty-five Twenty-six Twenty-seven Twenty-eight Twenty-nine Thirty'.split()
         for w in (1366, 390):
             ctx, pg, errs = await mk(br, w); await pg.goto(B + 'news/'); await pg.wait_for_timeout(300); t = f'[{w}]'
             ok((await pg.inner_text('h1')).startswith(W[len(ED)] + (' story.' if len(ED) == 1 else ' stories.')), f'{t} headline counts the edition: {await pg.inner_text("h1")!r}')
-            ok(await pg.locator('.ped').count() == len(ED) == await pg.locator('.ppk').count(), f'{t} the edition is every story of the newest date'); order = await pg.locator('.pedt').evaluate_all('a => a.map(x => x.textContent)'); ok(sorted(order) == sorted(p['title'] for p in ED), f'{t} edition titles')
+            ok(await pg.locator('.ped').count() == len(ED) == await pg.locator('.ppk').count(), f'{t} the edition shows {len(ED)} top stories'); order = await pg.locator('.pedt').evaluate_all('a => a.map(x => x.textContent)'); ok(len(set(order)) == len(order) and sum(x in [p['title'] for p in FR] for x in order) == min(TOP, len(FR)), f'{t} new stories lead on the day of the release'); ED = [p for x in order for p in POOL if p['title'] == x]
             by = {p['title']: p for p in ED}; ok(await pg.locator('.pbk:visible').is_disabled(), f'{t} Back is off at the start')
             for i, ti in enumerate(order):                                  # Next walks through every beat of every story, in order
                 for k, (lab, big, text) in enumerate(by[ti]['beats']):
@@ -42,7 +45,7 @@ async def main():
             await pg.focus('.pnx:visible'); await pg.keyboard.press('ArrowRight'); ok(await pg.locator('.pbt:visible').get_attribute('data-b') == '1' and by[order[0]]['beats'][1][2] in await pg.text_content('#psay'), f'{t} arrow key, and the beat is read out'); await pg.keyboard.press('ArrowLeft'); ok(await pg.locator('.pbt:visible').get_attribute('data-b') == '0', f'{t} arrow back')
             if len(ED) > 1: await pg.click('.ppk >> nth=1'); ok(await pg.inner_text('.ped:visible .pedt') == order[1], f'{t} story button'); await pg.click('.pbk:visible'); ok(await pg.inner_text('.ped:visible .pedt') == order[0] and await pg.locator('.pbt:visible').get_attribute('data-b') == '4', f'{t} Back returns to the story before')
             await pg.click('.ped:visible .psteps button >> nth=2'); ok(await pg.locator('.pbt:visible').get_attribute('data-b') == '2', f'{t} step button'); href = await pg.get_attribute('.ped:visible .pedb a', 'href'); ok(href == by[order[0]]['slug'] + '/', f'{t} full story link')
-            ok(await pg.evaluate("[...document.querySelectorAll('.pday')].map(d => d.querySelector('time').getAttribute('datetime')).join()") == ','.join(reversed(dates[:3])) and await pg.locator('.pdc').count() == sum(p['date'] in dates[:3] for p in POSTS), f'{t} last three editions on the line')
+            ok(await pg.evaluate("[...document.querySelectorAll('.pday')].map(d => d.querySelector('time').getAttribute('datetime')).join()") == ','.join(reversed(dates[:3])) and await pg.locator('.pdc').count() == sum(min(3, sum(p['date'] == x for p in POSTS)) for x in dates[:3]), f'{t} last three editions on the line')
             ok(await pg.locator('.pimgf').count() == 0 or await pg.evaluate("[...document.querySelectorAll('.pimgf')].every(i => i.alt.length >= 20 && i.parentNode.querySelector('.pai'))"), f'{t} every AI picture on the front page is labelled')
             # archive: closed at first, a section or a search opens it and hides the edition
             ok(not await pg.evaluate("document.getElementById('parch').open") and await pg.locator('#pgrid .pcd').count() == N, f'{t} archive holds all {N} stories, closed')
@@ -56,14 +59,25 @@ async def main():
             await pg.evaluate("Object.defineProperty(navigator, 'clipboard', { value: { writeText: t => { window.__c = t; return Promise.resolve(); } }, configurable: true })"); await pg.click('#prss'); await pg.wait_for_timeout(100); ok(await pg.evaluate('window.__c') == 'https://getdilia.com/news/feed.xml' and await pg.inner_text('#prssm') == 'Copied.', f'{t} RSS link copied')
             ok(await pg.locator('nav.links a.opt:has-text("Pulse")').get_attribute('href') == '../news/', f'{t} menu Pulse points to news'); ok(not errs, f'{t} errors {errs[:3]}'); await ctx.close()
         ctx = await br.new_context(java_script_enabled=False); pg = await ctx.new_page(); await pg.goto(B + 'news/'); ok(await pg.locator('.ped:visible').count() == 1 and await pg.locator('.pdc').count() >= 3 and await pg.locator('.pbt:visible').count() == 1, 'front page is readable without scripts'); await ctx.close()
+        seen, before, need = set(), None, -(-len(FR) // TOP)            # another set every day; every new story gets its day at the top
+        for k in range(12):
+            ctx, pg, errs = await mk(br, 390 if k % 2 else 1366, day=k); await pg.goto(B + 'news/'); await pg.wait_for_timeout(120)
+            now = await pg.locator('.pedt').evaluate_all('a => a.map(x => x.textContent)'); d = (NEW + dt.timedelta(days=k)).strftime('%-d %B')
+            ok(len(set(now)) == min(TOP, len(POOL)) == await pg.locator('.ppk:visible').count(), f'day {k}: {len(now)} top stories'); ok(await pg.locator('.ppk b').all_inner_texts() == [str(x + 1) for x in range(len(now))], f'day {k}: numbered from 1')
+            ok(before is None or len(POOL) < 2 * TOP or not set(now) & set(before), f'day {k}: no story of the day before {set(now) & set(before or [])}'); ok(d in await pg.inner_text('#ptd'), f'day {k}: says {d}'); ok(not errs, f'day {k}: {errs[:2]}')
+            seen |= set(now); before = now
+            if k == need - 1: ok({p['title'] for p in FR} <= seen, f'all {len(FR)} new stories were on top after {need} days')
+            await ctx.close()
+        if any(sum(p['date'] == x for p in POSTS) > 3 for x in dates[:3]):
+            ctx, pg, errs = await mk(br); await pg.goto(B + 'news/'); await pg.click('.pdm >> nth=0'); ok(await pg.evaluate("document.getElementById('parch').open"), 'more from this day opens the archive'); await ctx.close()
         import xml.etree.ElementTree as ET
-        f = ET.parse(ROOT / 'news' / 'feed.xml').getroot().find('channel').findall('item'); ok(len(f) == min(20, N) and all((ROOT / 'news' / x.find('link').text.rstrip('/').split('/')[-1] / 'index.html').exists() for x in f) and f[0].find('title').text in order, 'RSS feed: valid, newest first, every link has a page')
+        f = ET.parse(ROOT / 'news' / 'feed.xml').getroot().find('channel').findall('item'); ok(len(f) == min(30, N) and all((ROOT / 'news' / x.find('link').text.rstrip('/').split('/')[-1] / 'index.html').exists() for x in f) and f[0].find('title').text in order, 'RSS feed: valid, newest first, every link has a page')
         ctx, pg, errs = await mk(br); await pg.goto(B + 'news/#policy'); await pg.wait_for_timeout(300)
         ok(await pg.locator('#pgrid .pcd:visible').count() == sum(p['topic'] == 'Policy' for p in POSTS), 'opens on #policy'); await ctx.close()
         ctx, pg, errs = await mk(br); await pg.goto(B + 'news/#nonsense<b>'); await pg.wait_for_timeout(300)
         ok(await pg.locator('#pedition').is_visible(), 'unknown hash falls back to the edition'); ok(not errs, f'hash errors {errs[:2]}'); await ctx.close()
         # story page
-        p = POSTS[1]; ctx, pg, errs = await mk(br); await pg.goto(B + f'news/{p["slug"]}/'); await pg.wait_for_timeout(300)
+        p = next(q for q in POSTS if not q.get('image')); ctx, pg, errs = await mk(br); await pg.goto(B + f'news/{p["slug"]}/'); await pg.wait_for_timeout(300)
         ok(await pg.inner_text('h1') == p['title'], 'story title'); ok(await pg.locator('.pfacts li').count() == len(p['facts']), 'key facts')
         ok(await pg.locator('.psrcs a').count() == len(p['sources']), 'sources listed'); a = pg.locator('.psrcs a').first
         ok(await a.get_attribute('target') == '_blank' and 'noopener' in await a.get_attribute('rel'), 'source links open safely')

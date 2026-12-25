@@ -110,33 +110,40 @@ for old in d.iterdir():                                                    # rem
     if old.is_dir() and old.name != 'img' and old.name not in {p['slug'] for p in POSTS}: [f.unlink() for f in old.iterdir()]; old.rmdir()
 h, t = shell(1, 'Dilia Pulse: tech and business news', 'Dilia Pulse: tech, AI, business and markets news written from company filings and official sources, with every source listed.')
 DATES = sorted({p['date'] for p in POSTS}, reverse=True)
-EDITION = [p for p in POSTS if p['date'] == DATES[0]]                      # the edition: every story of the newest date
-for p in EDITION: assert len(p.get('beats') or []) == 5, p['slug'] + ': the edition needs beats (see check-posts.py)'
+TOP = 6                                                                    # top stories per day; news-ui.js picks another set every day
+def mixed(ps):                                                             # one topic after the other, so a day's set is never all AI
+    by = {}; [by.setdefault(p['topic'], []).append(p) for p in ps]; out = []
+    while any(by.values()): out += [q.pop(0) for q in by.values() if q]
+    return out
+WEEK = [x for x in DATES if (dt.date.fromisoformat(DATES[0]) - dt.date.fromisoformat(x)).days <= 7]
+EDITION = [p for x in WEEK for p in mixed([q for q in POSTS if q['date'] == x and q.get('beats')])]   # newest first, then the rest of the last seven days
+for p in POSTS:
+    if p['date'] == DATES[0]: assert len(p.get('beats') or []) == 5, p['slug'] + ': the edition needs beats (see check-posts.py)'
 WORDS = ['', 'One story', 'Two stories', 'Three stories', 'Four stories', 'Five stories', 'Six stories', 'Seven stories', 'Eight stories', 'Nine stories', 'Ten stories', 'Eleven stories', 'Twelve stories', 'Thirteen stories', 'Fourteen stories', 'Fifteen stories', 'Sixteen stories', 'Seventeen stories', 'Eighteen stories', 'Nineteen stories', 'Twenty stories', 'Twenty-one stories', 'Twenty-two stories', 'Twenty-three stories', 'Twenty-four stories', 'Twenty-five stories', 'Twenty-six stories', 'Twenty-seven stories', 'Twenty-eight stories', 'Twenty-nine stories', 'Thirty stories']
-def pic(p, first=False): return art(p, big=first) + ('<span class="pai">AI illustration</span>' if first and p.get('image') else '')
+def pic(p, first=False): return art(p, big=first) + ('<span class="pai">AI illustration</span>' if p.get('image') else '')
 def edition(i, p):
-    n = len(EDITION)
     steps = ''.join(f'<button type="button" data-b="{k}" aria-label="Beat {k + 1} of 5: {EA(b[0])}"><i></i></button>' for k, b in enumerate(p['beats']))
     beats = ''.join(f'<div class="pbt{" on" if k == 0 else ""}" data-b="{k}"><p class="pbl">{E(b[0])}</p><p class="pbb">{E(b[1])}</p><p class="pbx">{E(b[2])}</p></div>' for k, b in enumerate(p['beats']))
-    return (f'<article class="ped s-{SEC(p)}" data-i="{i}"{"" if i == 0 else " hidden"} aria-labelledby="ped{i}"><span class="pimg">{pic(p, i == 0)}</span><div class="pedp"><h2 id="ped{i}" class="pedt">{E(p["title"])}</h2>'
+    return (f'<article class="ped s-{SEC(p)}" data-i="{i}" data-d="{p["date"]}"{"" if i == 0 else " hidden"} aria-labelledby="ped{i}"><span class="pimg">{pic(p, i == 0)}</span><div class="pedp"><h2 id="ped{i}" class="pedt">{E(p["title"])}</h2>'
             f'<div class="psteps">{steps}</div><div class="pbeats">{beats}</div><div class="pedb"><button type="button" class="pnx">Next</button><button type="button" class="pbk">Back</button><a href="{p["slug"]}/">Read the full story</a></div></div></article>')
-def pick(i, p): return f'<button type="button" class="ppk" data-i="{i}" aria-pressed="{"true" if i == 0 else "false"}"><b>{i + 1}</b><span><strong>{E(p["title"])}</strong><small>{E(p["topic"])}, {MINS(p)} min read</small></span></button>'
+def pick(i, p): return f'<button type="button" class="ppk" data-i="{i}"{"" if i < TOP else " hidden"} aria-pressed="{"true" if i == 0 else "false"}"><b>{i + 1}</b><span><strong>{E(p["title"])}</strong><small>{E(p["topic"])}, {dt.date.fromisoformat(p["date"]).strftime("%-d %b")}, {MINS(p)} min read</small></span></button>'
 LINE = DATES[:3]; span = (dt.date.fromisoformat(LINE[0]) - dt.date.fromisoformat(LINE[-1])).days
 def day(k, day_):
     ps = [p for p in POSTS if p['date'] == day_]
     return (f'<div class="pday{" now" if k == len(LINE) - 1 else ""}"><i aria-hidden="true"></i><h3><time datetime="{day_}">{dt.date.fromisoformat(day_).strftime("%-d %b")}</time></h3>'
-            + ''.join(f'<a class="pdc" href="{p["slug"]}/"><span class="pimg">{art(p)}</span><strong>{E(p["title"])}</strong><small>{E(p["topic"])}</small></a>' for p in ps) + '</div>')
+            + ''.join(f'<a class="pdc" href="{p["slug"]}/"><span class="pimg">{art(p)}</span><strong>{E(p["title"])}</strong><small>{E(p["topic"])}</small></a>' for p in ps[:3])
+            + (f'<a class="pdm" href="#parch">{len(ps) - 3} more from this day</a>' if len(ps) > 3 else '') + '</div>')
 LONG = [p for p in POSTS if p['date'] not in LINE and MINS(p) >= 3][:2]
-n = len(EDITION)
+n = min(TOP, len(EDITION))
 hub = f'''<main class="ws-page pulse phub">
 {mast('', 'hub')}
-<div id="pedition">
-<section class="pwrap ptop"><div class="phd"><h1>{WORDS[n] if n < len(WORDS) else str(n) + " stories"}.<br>Then you’re done.</h1><p>The edition of <time datetime="{DATES[0]}">{FDS(DATES[0])}</time>. Tech and business news in five short beats, written from the source.</p></div>
+<div id="pedition" data-day="{DATES[0]}" data-top="{TOP}">
+<section class="pwrap ptop"><div class="phd"><h1>{WORDS[n] if n < len(WORDS) else str(n) + " stories"}.<br>Then you’re done.</h1><p><span id="ptd">The top stories of <time datetime="{DATES[0]}">{FDS(DATES[0])}</time>.</span> New ones every day. Tech and business news in five short beats, written from the source.</p></div>
 <div class="peds">{''.join(edition(i, p) for i, p in enumerate(EDITION))}</div>
 <div class="ppks" role="group" aria-label="Stories in this edition">{''.join(pick(i, p) for i, p in enumerate(EDITION))}</div>
 <p class="vh" id="psay" role="status"></p></section>
 <section class="pwrap pwk"><h2>{"The week on one line" if span <= 7 else "The last editions on one line"}</h2><div class="pline">{''.join(day(k, x) for k, x in enumerate(reversed(LINE)))}</div></section>
-<section class="pwrap pend"><div class="pendb"><div><h2>That is the edition.</h2><p>No endless feed. Follow by RSS, or come back when the next edition is out.</p><button type="button" id="prss" data-u="https://getdilia.com/news/feed.xml">Copy the RSS link</button><span id="prssm" role="status"></span></div>
+<section class="pwrap pend"><div class="pendb"><div><h2>That is today’s set.</h2><p>No endless feed. Follow by RSS, or come back tomorrow for the next set.</p><button type="button" id="prss" data-u="https://getdilia.com/news/feed.xml">Copy the RSS link</button><span id="prssm" role="status"></span></div>
 {('<div><h3>Worth a longer read</h3>' + ''.join(f'<a href="{p["slug"]}/">{E(p["title"])}</a>' for p in LONG) + '</div>') if LONG else ''}</div></section>
 </div>
 <section class="pwrap parch"><details id="parch"><summary><span id="pgh">Every story so far</span> <small id="pcnt">{len(POSTS)}</small></summary>
@@ -148,7 +155,7 @@ import email.utils
 RFC = lambda s: email.utils.format_datetime(dt.datetime.combine(dt.date.fromisoformat(s), dt.time(12), dt.timezone.utc))
 (d / 'feed.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Dilia Pulse</title><link>https://getdilia.com/news/</link><description>Tech and business news, written from the source.</description><language>en</language>'
     '<atom:link href="https://getdilia.com/news/feed.xml" rel="self" type="application/rss+xml"/>\n'
-    + ''.join(f'<item><title>{E(p["title"])}</title><link>https://getdilia.com/news/{p["slug"]}/</link><guid isPermaLink="true">https://getdilia.com/news/{p["slug"]}/</guid><pubDate>{RFC(p["date"])}</pubDate><category>{E(p["topic"])}</category><description>{E(p["desc"])}</description></item>\n' for p in POSTS[:20]) + '</channel></rss>\n')
+    + ''.join(f'<item><title>{E(p["title"])}</title><link>https://getdilia.com/news/{p["slug"]}/</link><guid isPermaLink="true">https://getdilia.com/news/{p["slug"]}/</guid><pubDate>{RFC(p["date"])}</pubDate><category>{E(p["topic"])}</category><description>{E(p["desc"])}</description></item>\n' for p in POSTS[:30]) + '</channel></rss>\n')
 (d / 'index.html').write_text(h + hub + t)
 
 # ---------- story pages ----------
