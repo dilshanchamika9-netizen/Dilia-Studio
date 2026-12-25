@@ -138,7 +138,7 @@ n = min(TOP, len(EDITION))
 hub = f'''<main class="ws-page pulse phub">
 {mast('', 'hub')}
 <div id="pedition" data-day="{DATES[0]}" data-top="{TOP}">
-<section class="pwrap ptop"><div class="phd"><h1>{WORDS[n] if n < len(WORDS) else str(n) + " stories"}.<br>Then you’re done.</h1><p><span id="ptd">The top stories of <time datetime="{DATES[0]}">{FDS(DATES[0])}</time>.</span> New ones every day. Tech and business news in five short beats, written from the source.</p></div>
+<section class="pwrap ptop"><div class="phd"><h1>{WORDS[n] if n < len(WORDS) else str(n) + " stories"}. <br>Then you’re done.</h1><p><span id="ptd">The top stories of <time datetime="{DATES[0]}">{FDS(DATES[0])}</time>.</span> New ones every day. Tech and business news in five short beats, written from the source.</p></div>
 <div class="peds">{''.join(edition(i, p) for i, p in enumerate(EDITION))}</div>
 <div class="ppks" role="group" aria-label="Stories in this edition">{''.join(pick(i, p) for i, p in enumerate(EDITION))}</div>
 <p class="vh" id="psay" role="status"></p></section>

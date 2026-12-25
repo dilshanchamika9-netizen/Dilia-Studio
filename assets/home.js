@@ -47,13 +47,28 @@
   const pickDay = (list, salt) => list[((key + salt) * 2654435761 >>> 0) % list.length];
   // Tools: one live tool a day, same for everyone.
   const tod = pickDay(ready.slice().sort((a, b) => (a.id < b.id ? -1 : 1)), 0);
-  $('t-tool').href = diliaUrl(tod); $('t-tn').textContent = tod.name; $('t-td').textContent = tod.desc;
+  $('t-tool').href = diliaUrl(tod); $('t-tn').textContent = tod.name; $('t-td').textContent = tod.desc; if (window.diliaIcon) $('t-tpic').innerHTML = diliaIcon(tod.icon);
   // Play: today's path number and size.
   if (window.DiliaPlayGen) {
     const G = DiliaPlayGen, k = G.dayKey(now), sz = [7, 5, 5, 6, 6, 6, 7][G.weekday(k)];
     $('t-pz').textContent = 'Daily path #' + G.dayNo(k);
     $('t-pzd').textContent = sz + ' × ' + sz + ' today · same board for everyone';
+    const box = $('t-board'), draw = () => {          // today's real board with its numbers (the way through is not shown)
+      let b = null; try { b = G.makePath(k); } catch (e) { return; }
+      const c = 40, w = b.n * c, NS = 'http://www.w3.org/2000/svg', mk = (n, a, p) => { const e = document.createElementNS(NS, n); for (const x in a) e.setAttribute(x, a[x]); p.append(e); return e; };
+      const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', `0 0 ${w} ${w}`);
+      for (let i = 0; i < b.n * b.n; i++) { const x = i % b.n * c, y = (i / b.n | 0) * c; mk('rect', { x: x + 2, y: y + 2, width: c - 4, height: c - 4, rx: 8 }, s);
+        if (b.clues[i]) { mk('circle', { cx: x + c / 2, cy: y + c / 2, r: 13 }, s); mk('text', { x: x + c / 2, y: y + c / 2 + 5 }, s).textContent = b.clues[i]; } }
+      box.replaceChildren(s); };
+    if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); draw(); } }, { rootMargin: '400px' }); io.observe(box); } else draw();
   }
+  // Pulse: a real headline with its picture, another one every day (from our own news feed, read when the block comes near).
+  if ('IntersectionObserver' in window) { const card = $('t-pulse'), io = new IntersectionObserver(async es => { if (!es.some(e => e.isIntersecting)) return; io.disconnect();
+    try { const r = await fetch('news/feed.xml'); if (!r.ok) return; const items = [...new DOMParser().parseFromString(await r.text(), 'text/xml').querySelectorAll('item')]; if (!items.length) return;
+      const g = (n, q) => (n.querySelector(q) || {}).textContent || '', day = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5, first = new Date(g(items[0], 'pubDate')), it = items[Math.max(0, day(now) - day(first)) % items.length];
+      const slug = (/\/news\/([a-z0-9-]+)\/$/.exec(g(it, 'link')) || [])[1]; if (!slug) return;
+      $('t-nt').textContent = g(it, 'title'); $('t-nd').textContent = new Date(g(it, 'pubDate')).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) + ' · with sources'; card.href = 'news/' + slug + '/';
+      const im = new Image(); im.alt = ''; im.decoding = 'async'; im.onload = () => { $('t-npic').replaceChildren(im); $('t-npic').classList.add('ph'); }; im.src = 'news/img/' + slug + '.webp'; } catch (e) { /* the general card stays */ } }, { rootMargin: '400px' }); io.observe(card); }
   // Read: one guide a day.
   const gd = pickDay(GUIDES, 7); $('t-read').href = 'blog/' + gd[0] + '/'; $('t-rt').textContent = gd[1];
   // Life: next public holiday where this device is. Country from the time zone, then the browser language.
@@ -82,6 +97,7 @@
       const days = Math.round((next.dt - today) / 864e5);
       $('t-lt').textContent = next.name + (days === 0 ? ' is today' : days === 1 ? ' is tomorrow' : ' in ' + days + ' days');
       $('t-sub').textContent = next.dt.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + regionName(cc);
+      { const a = document.createElement('i'), b = document.createElement('u'); a.textContent = next.dt.getDate(); b.textContent = next.dt.toLocaleDateString('en-GB', { month: 'long' }); $('t-lpic').replaceChildren(a, b); }
     } catch (e) { /* leave the general card */ }
   }
   (async () => {
