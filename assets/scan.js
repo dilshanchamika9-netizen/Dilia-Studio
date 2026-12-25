@@ -8,8 +8,8 @@ const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`, today = () => new Dat
 const toast = (m, bad) => { const d = $$('dialog[open]').pop(); (d || document.body).append($('#toasts')); Kit.toast(m, bad); };      // a message must also be seen above an open window
 
 /* ---------- the database: one record per scan, one per page ---------- */
-let db = null, mem = { docs: new Map(), pages: new Map() };          // mem is used when the browser refuses storage (private windows)
-const open = new Promise(ok => { let r; try { r = indexedDB.open('dilia-scan', 1); } catch (e) { return ok(); } r.onupgradeneeded = () => { r.result.createObjectStore('docs', { keyPath: 'id' }); r.result.createObjectStore('pages', { keyPath: 'id' }); }; r.onsuccess = () => { db = r.result; db.onversionchange = () => db.close(); ok(); }; r.onerror = r.onblocked = () => ok(); });
+let db = null, mem = { docs: new Map(), pages: new Map(), signs: new Map() };          // mem is used when the browser refuses storage (private windows)
+const open = new Promise(ok => { let r; try { r = indexedDB.open('dilia-scan', 2); } catch (e) { return ok(); } r.onupgradeneeded = () => { for (const n of ['docs', 'pages', 'signs']) if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n, { keyPath: 'id' }); }; r.onsuccess = () => { db = r.result; db.onversionchange = () => db.close(); ok(); }; r.onerror = r.onblocked = () => ok(); });
 const tx = (s, mode, f) => new Promise((ok, no) => { const t = db.transaction(s, mode), q = f(t.objectStore(s)); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(t.error || new Error('storage')); });
 let warned = false;
 async function put(s, o) { await open; if (!db) { mem[s].set(o.id, o); return; } try { await tx(s, 'readwrite', x => x.put(o)); } catch (e) { mem[s].set(o.id, o); if (!warned) { warned = true; toast('This browser has no space left for scans. Save your PDF before you close the page.', true); } } }
@@ -54,25 +54,63 @@ async function start() { doc = { id: uid(), name: 'Scan ' + today(), created: Da
 
 /* the paper runs out of the photo. A picture that is paper on all four sides was cropped before, so that is no mistake */
 const cutSay = c => { if (!c || !c.some(Boolean) || c.every(Boolean)) return ''; const l = ['top', 'right side', 'bottom', 'left side'].filter((_, i) => c[i]); return l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0]; };
-/* one photo -> one page. o: {quad, keep} */
+/* cards and passports: one or two photos on one A4 page, printed in their real size (ISO 7810: ID-1 cards, ID-3 passports) */
+const KIND = { id: { ratio: 85.6 / 54, faces: ['Front', 'Back'] }, pass: { ratio: 125 / 88, faces: ['Page'] } };
+const mmOf = (k, f) => { const wide = f.w >= f.h; return k === 'id' ? wide ? [85.6, 54] : [54, 85.6] : wide ? [125, 88] : [125, 176]; };      // an upright passport is wide with one page and tall with both
+/* one photo -> one page (or one face of a card). o: {quad} */
 async function render(p, o = {}) {
   const im = await pixels(p.orig), key = p.id + ':' + (p.ver = (p.ver || 0) + 1); p.key = key;
-  const r = await ask({ op: 'page', key, data: im.data, w: im.w, h: im.h, quad: o.quad ? o.quad.map(q => [q[0] * im.w, q[1] * im.h]) : null, look: p.look, rot: p.rot || 0 }, [im.data]);
+  const r = await ask({ op: 'page', key, data: im.data, w: im.w, h: im.h, quad: o.quad ? o.quad.map(q => [q[0] * im.w, q[1] * im.h]) : null, look: p.look, rot: p.rot || 0, ratio: p.face ? KIND[p.face].ratio : 0 }, [im.data]);
   p.quad = r.quad.map(q => [q[0] / im.w, q[1] / im.h]); p.sure = r.sure; p.hand = !!o.quad; p.paper = r.paper; p.soft = r.sharp !== null && r.sharp < .3; p.cut = o.quad ? '' : cutSay(r.cut); await finish(p, r.img);
 }
-async function relook(p) {
-  let r = await ask({ op: 'look', key: p.key, look: p.look, rot: p.rot || 0 }); if (r.miss) return render(p, { quad: p.quad, }).then(() => {});
+async function look1(p) {
+  const r = await ask({ op: 'look', key: p.key, look: p.look, rot: p.rot || 0 }); if (r.miss) { const { sure, hand, cut } = p; await render(p, { quad: p.quad }); Object.assign(p, { sure, hand, cut }); return; }
   p.ver++; await finish(p, r.img);
 }
+async function relook(p) { if (!p.parts) return look1(p); for (const f of p.parts) { f.look = p.look; await look1(f); } await compose(p); }
 async function finish(p, im) {
-  const c = canvasOf(im); p.w = im.w; p.h = im.h; p.out = await blobOf(c, 'image/jpeg', .92); const t = scaled(c, im.w, im.h, 560); p.thumb = await blobOf(t, 'image/jpeg', .85); if (t !== c) t.width = 0; c.width = 0;
+  const c = canvasOf(im); if (p.face) { p.w = im.w; p.h = im.h; p.out = await blobOf(c, 'image/jpeg', .95); c.width = 0; return; }
+  await done(p, c);
+}
+async function compose(p) {                                          // the faces of a card on one white A4 page, 300 dots per inch
+  const mm = 300 / 25.4, c = document.createElement('canvas'); c.width = 2480; c.height = 3508; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 2480, 3508); g.imageSmoothingQuality = 'high'; let y = 50;
+  for (const f of p.parts) {
+    const [w, h] = mmOf(p.kind, f), X = (210 - w) / 2 * mm, Y = y * mm, W = w * mm, H = h * mm, R = 3.2 * mm, b = await createImageBitmap(f.out), s = scaled(b, b.width, b.height, Math.max(W, H)); if (b.close) b.close();
+    g.save(); g.beginPath(); g.moveTo(X + R, Y); g.arcTo(X + W, Y, X + W, Y + H, R); g.arcTo(X + W, Y + H, X, Y + H, R); g.arcTo(X, Y + H, X, Y, R); g.arcTo(X, Y, X + W, Y, R); g.clip(); g.drawImage(s, X - W * .004, Y - H * .004, W * 1.008, H * 1.008); g.restore(); s.width = 0; y += h + 16;
+  }
+  p.ver = (p.ver || 0) + 1; p.paper = 'A4'; p.sure = p.parts.every(f => f.sure || f.hand); p.hand = false; p.soft = p.parts.some(f => f.soft); p.cut = (p.parts.find(f => f.cut) || { cut: '' }).cut; await done(p, c);
+}
+async function done(p, c, base) {                                    // signatures go on top; the clean page underneath is kept, so they can be moved later
+  if (p.marks && p.marks.length) { p.base = base || await blobOf(c, 'image/jpeg', .95); await stamp(c, p.marks); } else delete p.base;
+  p.w = c.width; p.h = c.height; p.out = await blobOf(c, 'image/jpeg', .92); const t = scaled(c, p.w, p.h, 560); p.thumb = await blobOf(t, 'image/jpeg', .85); if (t !== c) t.width = 0; c.width = 0;
   if (pages.includes(p) || !p.gone) await put('pages', clean(p));
 }
+/* a mark: {cx, cy: middle, parts of the page; s: width as a part of the longer side; ar: height / width; rot: degrees; img: PNG; ink} */
+async function stamp(c, marks) {
+  const g = c.getContext('2d'), L = Math.max(c.width, c.height); g.imageSmoothingQuality = 'high';
+  for (const m of marks) { const b = await createImageBitmap(m.img), w = m.s * L; g.save(); g.translate(m.cx * c.width, m.cy * c.height); g.rotate(m.rot * Math.PI / 180); g.drawImage(b, -w / 2, -w * m.ar / 2, w, w * m.ar); g.restore(); if (b.close) b.close(); }
+}
+const photosIn = files => { const list = [...files].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif|bmp|gif|avif)$/i.test(f.name || '')); if (!list.length && files.length) toast('Choose photos: JPG, PNG or WebP.', true); return list; };
+const failed = f => toast(/heic|heif/i.test((f.type || '') + (f.name || '')) ? 'This browser cannot open HEIC photos. Turn it into a JPG with HEIC to JPG first.' : `${f.name || 'The photo'} could not be read.`, true);
+const newFace = (kind, f, look) => ({ id: uid(), face: kind, orig: f.slice(0, f.size, f.type), look, rot: 0 });
+async function addCard(files, kind) {                                // photos become faces: two for each card, one for each passport
+  const list = photosIn(files), n = KIND[kind].faces.length; if (!list.length) return []; if (!doc) await start(); show('doc'); const got = [];
+  for (let i = 0; i < list.length; i += n) { const p = { id: uid(), doc: doc.id, kind, parts: [], look: 'photo', rot: 0, busy: 1 }; pages.push(p); got.push(p); faces(p, list.slice(i, i + n)); } return got;
+}
+function faces(p, files, at) {                                       // at: replace this face; without it the photos are added
+  p.busy = 1; pending++; draw();
+  return queue(async () => {
+    for (const file of files) { if (p.gone) break; const f = newFace(p.kind, file, p.look); try { await render(f); if (at === undefined) p.parts.push(f); else p.parts[at] = f; if (cam.open && !retake) { const nm = KIND[p.kind].faces[p.parts.indexOf(f)].toLowerCase(); if (f.cut || f.soft || !f.sure || small(f)) camSay(!f.sure ? `The edges of the ${nm} are hard to see. Use a table with another colour.` : f.cut ? `The ${nm} is cut off. Move back and take it again later with Retake.` : small(f) ? `The ${nm} is small in the photo. Go closer next time.` : `The ${nm} looks blurred. Hold still.`); } } catch (e) { failed(file); } }
+    try { if (p.parts.length && !p.gone) await compose(p); else pages = pages.filter(x => x !== p); await saveDoc(); } catch (e) { toast('The page could not be made.', true); if (!p.out) pages = pages.filter(x => x !== p); }
+    p.busy = 0; pending--; draw(); camCount();
+  });
+}
+const small = f => Math.max(f.w, f.h) < 640;
 async function add(files, at) {                                      // photos from the camera or the disk, in order
-  const list = [...files].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif|bmp|gif|avif)$/i.test(f.name || '')); if (!list.length) { if (files.length) toast('Choose photos: JPG, PNG or WebP.', true); return; }
+  const list = photosIn(files); if (!list.length) return;
   if (!doc) await start(); show('doc'); const d = doc;
   for (const f of list) { const p = { id: uid(), doc: d.id, orig: f.slice(0, f.size, f.type), look: d.look || 'auto', rot: 0, busy: 1 }; if (at === undefined) pages.push(p); else pages.splice(at++, 0, p); pending++; draw();
-    queue(async () => { try { if (p.gone) return; await render(p); p.busy = 0; await saveDoc(); if (cam.open && (p.cut || p.soft)) camSay(p.cut ? `Page ${pages.indexOf(p) + 1}: the ${p.cut} of the paper is cut off. Move back and take it again.` : `Page ${pages.indexOf(p) + 1} looks blurred. Hold still and take it again.`); } catch (e) { const heic = /heic|heif/i.test((f.type || '') + (f.name || '')); pages = pages.filter(x => x !== p); toast(heic ? 'This browser cannot open HEIC photos. Turn it into a JPG with HEIC to JPG first.' : `${f.name || 'The photo'} could not be read.`, true); } finally { pending--; draw(); camCount(); } }); }
+    queue(async () => { try { if (p.gone) return; await render(p); p.busy = 0; await saveDoc(); if (cam.open && (p.cut || p.soft)) camSay(p.cut ? `Page ${pages.indexOf(p) + 1}: the ${p.cut} of the paper is cut off. Move back and take it again.` : `Page ${pages.indexOf(p) + 1} looks blurred. Hold still and take it again.`); } catch (e) { pages = pages.filter(x => x !== p); failed(f); } finally { pending--; draw(); camCount(); } }); }
 }
 
 /* ---------- list of scans ---------- */
@@ -86,7 +124,7 @@ async function openDoc(id) { const d = await get('docs', id); if (!d) return; do
 function show(s) { root.dataset.state = s; $('#scStart').hidden = $('#scText').hidden = s !== 'start'; $('#scDoc').hidden = s !== 'doc'; if (s === 'start') library(); else $('#scLib').hidden = true; scrollTo(0, 0); }
 $('#scHome').addEventListener('click', async () => { await job; await saveDoc(); if (doc && !pages.length) await del('docs', doc.id); doc = null; pages = []; show('start'); });
 $('#scName').addEventListener('change', e => { if (doc) { doc.name = e.target.value.trim() || doc.name; e.target.value = doc.name; saveDoc(); } });
-function sure(h, p, yes) { return new Promise(ok => { const d = $('#dAsk'); $('#aH').textContent = h; $('#aP').textContent = p; $('#aY').textContent = yes; let v = false; $('#aY').onclick = () => { v = true; d.close(); }; $('#aN').onclick = () => d.close(); d.onclose = () => ok(v); d.showModal(); $('#aN').focus(); }); }
+function sure(h, p, yes, no) { return new Promise(ok => { const d = $('#dAsk'); $('#aN').textContent = no || 'Keep'; $('#aH').textContent = h; $('#aP').textContent = p; $('#aY').textContent = yes; let v = false; $('#aY').onclick = () => { v = true; d.close(); }; $('#aN').onclick = () => d.close(); d.onclose = () => ok(v); d.showModal(); $('#aN').focus(); }); }
 
 /* ---------- page grid ---------- */
 const grid = $('#scGrid');
@@ -95,7 +133,7 @@ function draw() {
   pages.forEach((p, i) => { let li = document.getElementById('p-' + p.id); const sig = [p.busy, p.ver, i, pages.length, p.sure, p.soft, p.cut].join(); if (!li) { li = document.createElement('li'); li.id = 'p-' + p.id; li.dataset.id = p.id; } if (grid.children[i] !== li) grid.insertBefore(li, grid.children[i] || null); if (li.dataset.sig === sig) return; li.dataset.sig = sig;
     const note = p.busy ? '' : !p.sure ? 'Check the sides' : p.cut ? 'Cut off?' : p.soft ? 'Blurred?' : '';
     li.innerHTML = p.busy ? `<div class="pb"><i class="spin"></i><span>Working…</span></div><b>${i + 1}</b>` : `<button type="button" aria-label="Page ${i + 1}${note ? ', ' + note.replace('?', '') : ''}. Open"><img alt="" src="${url(p, 'thumb')}" width="${p.w}" height="${p.h}"></button>${note ? `<em>${note}</em>` : ''}<b>${i + 1}</b>`;
-    const b = li.querySelector('button'); if (b) b.addEventListener('click', () => p.sure || p.hand ? edit(p) : sides(p)); });
+    const b = li.querySelector('button'); if (b) b.addEventListener('click', () => { if (p.sure || p.hand) return edit(p); if (p.parts) face = Math.max(0, p.parts.findIndex(f => !f.sure && !f.hand)); sides(p); }); });
   for (const li of [...grid.children]) if (!pages.some(p => p.id === li.dataset.id)) li.remove(); if (keep && !document.contains(keep) && grid.firstElementChild) (grid.querySelector('button') || $('#scMore')).focus();
   const bad = pages.filter(p => !p.busy && !p.sure).length; $('#scSum').textContent = !pages.length ? 'No pages yet.' : pending ? `Working on ${plural(pending, 'page')}…` : plural(pages.length, 'page') + (bad ? `. ${bad === 1 ? 'One page needs' : bad + ' pages need'} a look at the sides.` : ', in the order shown. Drag to move a page.');
   const ready = pages.length && !pending; $('#scOut').disabled = $('#scLook').disabled = $('#eSh').disabled = !ready;
@@ -103,11 +141,15 @@ function draw() {
 Sortable.create(grid, { animation: 180, delay: 140, delayOnTouchOnly: true, ghostClass: 'ghost', onEnd() { const o = [...grid.children].map(l => l.dataset.id); pages.sort((a, b) => o.indexOf(a.id) - o.indexOf(b.id)); draw(); saveDoc(); } });
 
 /* ---------- camera ---------- */
-const cam = $('#dCam'), vid = $('#cV'), PHONE = matchMedia('(pointer: coarse)').matches; let stream = null, shots = 0, retake = null, starting = false, photo = null;
+const cam = $('#dCam'), vid = $('#cV'), PHONE = matchMedia('(pointer: coarse)').matches; let stream = null, shots = 0, mode = 'doc', half = null, retake = null, starting = false, photo = null;
 const camSay = t => { $('#cM').textContent = t; };
+const ASK = { doc: 'Keep all four corners inside the frame', id: 'Front of the card inside the frame', pass: 'The page with the photo inside the frame' };
+function setMode(m) { mode = m; cam.dataset.mode = m; $$('#cK button').forEach(b => { const on = b.dataset.kind === m; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; }); frame(); }
+const askNow = () => retake && retake.i ? 'Back of the card inside the frame' : half ? 'Now the back of the card' : ASK[mode];
+$$('#cK button').forEach((b, i, l) => { b.addEventListener('click', () => { if (b.dataset.kind === mode) return; half = null; setMode(b.dataset.kind); if (stream) camSay(askNow()); }); b.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const n = l[(i + d + l.length) % l.length]; n.focus(); n.click(); }); });
 function camCount() { $('#cN').textContent = shots; $('#cD').disabled = !shots; const p = pages.filter(x => x.thumb && !x.busy).pop(), i = $('#cThumb'); if (shots && p) { i.src = url(p, 'thumb'); i.hidden = false; } else i.hidden = true; }
-async function camera(re) {
-  retake = re || null; shots = 0; camCount(); worker(); ask({ op: 'warm' }).catch(() => {});
+async function camera(re, kind) {                                     // re: {p, i} takes that page (or that face of a card) again
+  retake = re || null; half = null; shots = 0; setMode(re ? re.p.kind || 'doc' : kind || 'doc'); $('#cK').hidden = !!re; camCount(); worker(); ask({ op: 'warm' }).catch(() => {});
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { snapApp(); return; }
   if (starting) return; starting = true; cam.showModal(); $('#cS').disabled = true; $('#cT').hidden = true; camSay('Starting the camera. Choose Allow if the browser asks.');
   try {
@@ -116,14 +158,15 @@ async function camera(re) {
     if (Array.isArray(cap.focusMode) && cap.focusMode.includes('continuous')) t.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
     if (!photo && cap.width && cap.width.max > vid.videoWidth * 1.2) try { await t.applyConstraints({ width: { ideal: cap.width.max }, height: { ideal: cap.height ? cap.height.max : 3024 } }); await new Promise(r => setTimeout(r, 250)); } catch (e) { /* stays as it is */ }
     frame(); $('#cT').hidden = !cap.torch; $('#cS').disabled = false; const big = Math.max(vid.videoWidth, vid.videoHeight); root.dataset.cam = vid.videoWidth + 'x' + vid.videoHeight + (photo ? '+photo' : '');
-    camSay(PHONE && !photo && big < 2500 ? 'Hold the phone still. For the sharpest page press Camera app.' : 'Keep all four corners inside the frame'); $('#cS').focus({ preventScroll: true });
+    camSay(PHONE && !photo && big < 2500 && mode === 'doc' ? 'Hold the phone still. For the sharpest page press Camera app.' : askNow()); $('#cS').focus({ preventScroll: true });
     t.addEventListener('ended', () => { if (stream === s) camSay('The camera stopped. Close and open it again, or press Camera app.'); });
   } catch (e) { camSay(e && e.name === 'NotAllowedError' ? 'The camera is blocked. Allow it in the browser settings, or press Camera app.' : e && e.name === 'NotFoundError' ? 'No camera found. Close this and choose photos instead.' : 'The camera did not start. Press Camera app instead.'); }
   finally { starting = false; }
 }
 function frame() {                                                     // the corners sit inside the picture itself, clear of the buttons
   const W = cam.clientWidth, H = cam.clientHeight, w = vid.videoWidth, h = vid.videoHeight; if (!w || !W) return; const k = Math.min(W / w, H / h), x = (W - w * k) / 2, y = (H - h * k) / 2, m = Math.min(w, h) * k * .05;
-  $('.cframe').style.inset = `${Math.max(y + m, 80)}px ${x + m}px ${Math.max(y + m, 184)}px`;
+  let t = Math.max(y + m, 80), b = Math.max(y + m, 236), l = x + m; const K = KIND[mode]; if (K) { const fw = Math.min(W - 2 * l, (H - t - b) * K.ratio), fh = fw / K.ratio; l = (W - fw) / 2; t += (H - t - b - fh) / 2; b = H - t - fh; }
+  $('.cframe').style.inset = `${t}px ${l}px ${b}px`;
 }
 vid.addEventListener('resize', frame); addEventListener('resize', frame);
 function camOff() { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; photo = null; vid.srcObject = null; $('#cT').setAttribute('aria-pressed', 'false'); }
@@ -141,57 +184,73 @@ async function sharpest() {
   const b = await blobOf(c, 'image/jpeg', .95); c.width = t.width = 0; return b;
 }
 async function shoot() {
-  if ($('#cS').dataset.wake) { delete $('#cS').dataset.wake; const n = shots; cam.close(); await camera(retake); shots = n; camCount(); return; }
-  if (!stream || snapping) return; snapping = true; const f = $('#cFl'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); if (navigator.vibrate) navigator.vibrate(20);
+  if ($('#cS').dataset.wake) { delete $('#cS').dataset.wake; const n = shots, h = half; cam.close(); await camera(retake, mode); shots = n; half = h; camCount(); camSay(askNow()); return; }
+  if (!stream || snapping) return; snapping = true; const m = mode, h = half; const f = $('#cFl'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); if (navigator.vibrate) navigator.vibrate(20);
   try {
     let b = null; if (photo) try { const o = {}, c = photo.getPhotoCapabilities ? await photo.getPhotoCapabilities() : null; if (c && c.imageWidth && c.imageWidth.max) { o.imageWidth = Math.min(4608, c.imageWidth.max); if (c.imageHeight) o.imageHeight = Math.round(o.imageWidth * c.imageHeight.max / c.imageWidth.max); } b = await Promise.race([photo.takePhoto(o), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 4000))]); } catch (e) { photo = null; b = null; }
     if (!b || !b.size) b = await sharpest();
-    await took([b]);
+    await took([b], m, h);
   } catch (e) { camSay('That photo did not work. Try again.'); } finally { snapping = false; }
 }
-async function took(files) {
-  if (retake) { const p = retake; retake = null; if (cam.open) cam.close(); await swap(p, files[0]); return; }
+async function took(files, m = mode, h = half) {                  // m, h: what was chosen when the button was pressed
+  if (retake) { const { p, i } = retake; retake = null; if (cam.open) cam.close(); await swap(p, files[0], i); return; }
+  if (m !== 'doc') {
+    if (h) { const p = h; half = null; faces(p, files); camSay('Both sides taken. Next card, or press Done.'); return; }
+    const l = await addCard(files, m); if (!l.length) return; shots += l.length; if (m === 'id' && mode === 'id' && files.length === 1) half = l[0]; camCount(); camSay(mode !== m ? askNow() : half ? 'Now the back of the card. No back? Press Done.' : 'Passport taken. Next one, or press Done.'); return;
+  }
   shots += files.length; add(files); camCount(); if (cam.open) camSay(`Page ${shots} taken. Next page, or press Done.`);
 }
 $('#cS').addEventListener('click', shoot); $('#cX').addEventListener('click', () => cam.close()); $('#cD').addEventListener('click', () => cam.close());
 $('#cT').addEventListener('click', async e => { const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true', t = stream && stream.getVideoTracks()[0]; if (!t) return; try { await t.applyConstraints({ advanced: [{ torch: on }] }); b.setAttribute('aria-pressed', on); } catch (x) { b.hidden = true; } });
+let handing = false; cam.addEventListener('close', () => { if (!handing) half = null; handing = false; });
 const snapApp = () => { $('#scSnap').value = ''; $('#scSnap').click(); };
-$('#cApp').addEventListener('click', () => { cam.close(); snapApp(); });
-$('#scSnap').addEventListener('change', e => { const f = [...e.target.files]; if (f.length) took(f); });
+$('#cApp').addEventListener('click', () => { handing = true; cam.close(); snapApp(); });
+$('#scSnap').addEventListener('change', async e => { const f = [...e.target.files]; if (!f.length) return; await took(f); if (half) backAsk(half); });
 $('#scCam').addEventListener('click', () => camera()); $('#scMore').addEventListener('click', () => camera());
-const pick = () => { $('#scFile').value = ''; $('#scFile').click(); }; $('#scPick').addEventListener('click', pick); $('#scMoreP').addEventListener('click', pick);
-$('#scFile').addEventListener('change', e => add([...e.target.files])); Kit.dropAnywhere(f => { if (!$('dialog[open]')) add([...f]); });
+let want = 'doc'; const pick = k => { want = k; $('#scFile').value = ''; $('#scFile').click(); }; $('#scPick').addEventListener('click', () => pick('doc')); $('#scMoreP').addEventListener('click', () => pick('doc'));
+$('#scFile').addEventListener('change', e => { const f = [...e.target.files]; want === 'doc' ? add(f) : addCard(f, want); });
+/* ID card and passport: camera or photos */
+const kd = $('#dKd'); let kk = 'id'; const kind = k => { kk = k; $('#kH').textContent = k === 'id' ? 'ID card' : 'Passport'; $('#kP').textContent = k === 'id' ? 'Front and back come on one A4 page, in the real size of the card. Choosing photos? Take the front first, then the back.' : 'The page with your photo comes on one A4 page, in its real size.'; kd.showModal(); };
+$('#scId').addEventListener('click', () => kind('id')); $('#scPass').addEventListener('click', () => kind('pass')); $('#kC').addEventListener('click', () => { kd.close(); camera(null, kk); }); $('#kF').addEventListener('click', () => { kd.close(); pick(kk); });
+async function backAsk(p) { half = null; if (await sure('Now the back?', 'Take a photo of the back of the card. It comes on the same page.', 'Take the back', 'Not needed')) { half = p; mode = 'id'; snapApp(); } }
+ Kit.dropAnywhere(f => { if (!$('dialog[open]')) add([...f]); });
 
 /* ---------- one page ---------- */
-const ed = $('#dEd'); let cur = null, tick = 0;
+const ed = $('#dEd'); let cur = null, tick = 0, face = 0;                // face: which side of a card the tools work on
+const src = () => cur.parts ? cur.parts[face] || cur.parts[0] : cur;
 const busy = v => { $('#eB').hidden = !v; $$('#dEd .ebar button, #dEd .elooks button, #eSh').forEach(b => { b.disabled = v; }); };
-function edit(p) { cur = p; if (!ed.open) ed.showModal(); paint(); tiles(); }
+function edit(p) { if (cur !== p) face = 0; cur = p; if (p.parts && face >= p.parts.length) face = 0; if (!ed.open) ed.showModal(); paint(); tiles(); }
 function paint() {
   const p = cur, i = pages.indexOf(p); $('#eT').textContent = `Page ${i + 1} of ${pages.length}`; $('#eI').src = url(p, 'out'); $('#eI').alt = `Scanned page ${i + 1}, ${LOOK[p.look].toLowerCase()}`; $('#ePrev').disabled = i < 1; $('#eNext').disabled = i >= pages.length - 1;
-  const w = $('#eW'); w.hidden = p.sure && !p.soft && !p.cut; w.textContent = !p.sure ? 'The sides are not certain. Press Sides to check them.' : p.cut ? `The ${p.cut} of the paper is outside the photo. Press Retake and hold the phone higher.` : 'This page looks blurred. Retake it for sharper text.';
-  $$('.elooks button').forEach(b => { b.setAttribute('aria-checked', b.dataset.look === p.look); b.tabIndex = b.dataset.look === p.look ? 0 : -1; });
+  const w = $('#eW'), q = src(), okay = q.sure || (p.parts && q.hand), tiny = p.parts && small(q); w.hidden = okay && !q.soft && !q.cut && !tiny; w.textContent = !okay ? 'The sides are not certain. Press Sides to check them.' : q.cut ? `The ${q.cut} of the ${p.kind === 'id' ? 'card' : p.kind ? 'passport' : 'paper'} is outside the photo. Press Retake and hold the phone higher.` : tiny ? 'This side is small in the photo. Retake it from closer for sharper text.' : 'This page looks blurred. Retake it for sharper text.';
+  $('#eF').hidden = p.kind !== 'id'; $$('#eF button').forEach((b, i) => { const has = p.parts && p.parts[i]; b.textContent = has ? KIND.id.faces[i] : 'Add the back'; b.setAttribute('aria-pressed', !!has && i === face); });
+  $$('.elooks button').forEach(b => { b.setAttribute('aria-checked', b.dataset.look === p.look); b.tabIndex = b.dataset.look === p.look ? 0 : -1; if (b.dataset.look === p.look) { const l = b.parentNode; if (b.offsetLeft < l.scrollLeft || b.offsetLeft + b.offsetWidth > l.scrollLeft + l.clientWidth) l.scrollLeft = b.offsetLeft - (l.clientWidth - b.offsetWidth) / 2; } });
 }
 async function tiles() {                                             // the five looks as small pictures of this very page
-  const p = cur, n = ++tick; await queue(async () => { try { let r = await ask({ op: 'tiles', key: p.key, rot: p.rot || 0 }); if (r.miss) { if (n !== tick) return; const im = await pixels(p.orig); p.key = p.id + ':t' + n; await ask({ op: 'page', key: p.key, data: im.data, w: im.w, h: im.h, quad: p.quad.map(q => [q[0] * im.w, q[1] * im.h]), look: 'photo', rot: 0 }, [im.data]); r = await ask({ op: 'tiles', key: p.key, rot: p.rot || 0 }); }
+  const p = src(), n = ++tick; await queue(async () => { try { let r = await ask({ op: 'tiles', key: p.key, rot: p.rot || 0 }); if (r.miss) { if (n !== tick) return; const im = await pixels(p.orig); p.key = p.id + ':t' + n; await ask({ op: 'page', key: p.key, data: im.data, w: im.w, h: im.h, quad: p.quad.map(q => [q[0] * im.w, q[1] * im.h]), look: 'photo', rot: 0, ratio: p.face ? KIND[p.face].ratio : 0 }, [im.data]); r = await ask({ op: 'tiles', key: p.key, rot: p.rot || 0 }); }
     if (n !== tick || r.miss) return; $$('.elooks canvas').forEach((c, i) => { const t = r.tiles[i], s = canvasOf(t), k = Math.max(90 / t.w, 110 / t.h), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.fillStyle = '#fff'; g.fillRect(0, 0, 90, 110); g.drawImage(s, 0, 0, t.w * k, t.h * k); s.width = 0; }); } catch (e) { /* the names stay */ } });
 }
 async function change(f) { const p = cur; if (!p || p.busy) return; busy(true); await queue(async () => { try { await f(p); await saveDoc(); } catch (e) { toast('That did not work. The page stays as it was.', true); } }); busy(false); if (cur === p && ed.open) paint(); draw(); }
 $$('.elooks button').forEach((b, i, l) => { b.addEventListener('click', () => { if (cur.look !== b.dataset.look) change(p => { p.look = b.dataset.look; return relook(p); }); }); b.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const n = l[(i + d + l.length) % l.length]; n.focus(); n.click(); }); });
-const rotate = d => change(async p => { p.rot = ((p.rot || 0) + d + 360) % 360; await relook(p); }).then(tiles);
+const rotate = d => change(async p => {
+  const f = src(); f.rot = ((f.rot || 0) + d + 360) % 360; if (p.parts) { await look1(f); await compose(p); return; }
+  for (const m of p.marks || []) { const { cx, cy } = m; m.cx = d > 0 ? 1 - cy : cy; m.cy = d > 0 ? cx : 1 - cx; m.rot = (m.rot + d + 360) % 360; } await relook(p);
+}).then(tiles);
+$$('#eF button').forEach((b, i) => b.addEventListener('click', () => { if (cur.parts[i]) { face = i; paint(); tiles(); } else { const p = cur; ed.close(); camera({ p, i }); } }));
 $('#eL').addEventListener('click', () => rotate(-90)); $('#eR').addEventListener('click', () => rotate(90));
 $('#ePrev').addEventListener('click', () => { const p = pages[pages.indexOf(cur) - 1]; if (p && !p.busy) edit(p); }); $('#eNext').addEventListener('click', () => { const p = pages[pages.indexOf(cur) + 1]; if (p && !p.busy) edit(p); });
 $('#eX').addEventListener('click', () => ed.close()); ed.addEventListener('close', () => { tick++; const li = cur && document.getElementById('p-' + cur.id), b = li && li.querySelector('button'); if (b) b.focus(); });
 $('#eCrop').addEventListener('click', () => sides(cur));
-$('#eRe').addEventListener('click', () => { const p = cur; ed.close(); camera(p); });
+$('#eRe').addEventListener('click', () => { const p = cur, i = p.parts ? face : undefined; ed.close(); camera({ p, i }); });
 $('#eDel').addEventListener('click', async () => { const p = cur; if (!await sure('Delete this page?', `Page ${pages.indexOf(p) + 1} is removed from this scan. This cannot be undone.`, 'Delete')) return; p.gone = 1; const i = pages.indexOf(p); pages = pages.filter(x => x !== p); ed.close(); draw(); await del('pages', p.id); await saveDoc(); if (pages.length) edit(pages[Math.min(i, pages.length - 1)]); });
-async function swap(p, file) { p.orig = file.slice(0, file.size, file.type); p.busy = 1; p.rot = 0; pending++; draw(); await queue(async () => { try { await render(p); } catch (e) { toast('The photo could not be read.', true); } p.busy = 0; pending--; await saveDoc(); draw(); }); edit(p); }
+async function swap(p, file, i) { if (p.parts) { face = i; await faces(p, [file], i); edit(p); return; } p.marks = []; p.orig = file.slice(0, file.size, file.type); p.busy = 1; p.rot = 0; pending++; draw(); await queue(async () => { try { await render(p); } catch (e) { toast('The photo could not be read.', true); } p.busy = 0; pending--; await saveDoc(); draw(); }); edit(p); }
 
 /* ---------- sides ---------- */
 const sd = $('#dSd'), sc = $('#sC'), sz = $('#sZ'), sh = $('#sH'); let sp = null, sq = null, sb = null, sk = 1, drag = null;
 const NAMES = ['Top left corner', 'Top right corner', 'Bottom right corner', 'Bottom left corner', 'Top side', 'Right side', 'Bottom side', 'Left side'];
 sh.innerHTML = NAMES.map((n, i) => `<button type="button" class="${i < 4 ? 'hc' : 'hs'}" data-h="${i}" aria-label="${n}. Move with the arrow keys"></button>`).join('');
 async function sides(p) {
-  sp = p; cur = p; sq = p.quad.map(q => [...q]); if (!sd.open) sd.showModal(); if (sb && sb.close) sb.close(); sb = null;
+  cur = p; p = sp = src(); sq = p.quad.map(q => [...q]); if (!sd.open) sd.showModal(); if (sb && sb.close) sb.close(); sb = null;
   try { sb = await createImageBitmap(p.orig, { imageOrientation: 'from-image' }); } catch (e) { sb = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.src = URL.createObjectURL(p.orig); }); } layout();
 }
 function layout() {
@@ -215,9 +274,64 @@ sh.addEventListener('keydown', e => { const b = e.target.closest('button'), d = 
 sh.addEventListener('focusout', () => { if (!drag) sz.hidden = true; });
 new ResizeObserver(layout).observe($('#sV'));
 $('#sX').addEventListener('click', () => sd.close());
-const redo = q => { const p = sp; sd.close(); if (!ed.open) edit(p); change(x => render(x, q ? { quad: q } : {})).then(tiles); };
-$('#sOk').addEventListener('click', () => { const same = sq.every((q, i) => Math.abs(q[0] - sp.quad[i][0]) + Math.abs(q[1] - sp.quad[i][1]) < 1e-6); if (same && sp.sure) { sd.close(); if (!ed.open) edit(sp); return; } redo(sq); });
+const redo = q => { const f = sp, p = cur; sd.close(); if (!ed.open) edit(p); change(async x => { await render(f, q ? { quad: q } : {}); if (x.parts) await compose(x); }).then(tiles); };
+$('#sOk').addEventListener('click', () => { const same = sq.every((q, i) => Math.abs(q[0] - sp.quad[i][0]) + Math.abs(q[1] - sp.quad[i][1]) < 1e-6); if (same && sp.sure) { sd.close(); if (!ed.open) edit(cur); return; } redo(sq); });
 $('#sAll').addEventListener('click', () => { sq = [[0, 0], [1, 0], [1, 1], [0, 1]]; layout(); }); $('#sAuto').addEventListener('click', () => redo(null));
+
+/* ---------- signature ---------- */
+const sg = $('#dSg'), pad = $('#gC'), pg = pad.getContext('2d'), INK = { black: '#10131a', blue: '#1636b8' }; let strokes = [], pen = null, ink = 'black';
+const line = (g, k) => { g.strokeStyle = g.fillStyle = INK[ink]; g.lineCap = g.lineJoin = 'round'; for (const s of strokes) { if (s.length < 2) { g.beginPath(); g.arc(s[0][0] * k, s[0][1] * k, 1.7 * k, 0, 7); g.fill(); continue; } let a = s[0]; for (let i = 1; i < s.length; i++) { const p = s[i - 1], q = s[i], m = i === s.length - 1 ? q : [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; g.lineWidth = (p[2] + q[2]) / 2 * k; g.beginPath(); g.moveTo(a[0] * k, a[1] * k); g.quadraticCurveTo(p[0] * k, p[1] * k, m[0] * k, m[1] * k); g.stroke(); a = m; } } };
+function ink1() { const d = Math.min(3, devicePixelRatio || 1), w = pad.clientWidth, h = pad.clientHeight; if (!w) return; pad.width = w * d; pad.height = h * d; line(pg, d); $('#gHint').hidden = strokes.length > 0; $('#gUse').disabled = $('#gClr').disabled = !strokes.length; }
+pad.addEventListener('pointerdown', e => { if (pen) return; e.preventDefault(); const r = pad.getBoundingClientRect(); pen = { id: e.pointerId, r, t: e.timeStamp }; strokes.push([[e.clientX - r.left, e.clientY - r.top, 2.8]]); try { pad.setPointerCapture(e.pointerId); } catch (x) { /* fine without */ } ink1(); });
+pad.addEventListener('pointermove', e => { if (!pen || e.pointerId !== pen.id) return; const s = strokes[strokes.length - 1]; for (const v of e.getCoalescedEvents ? e.getCoalescedEvents().concat(e) : [e]) { const x = v.clientX - pen.r.left, y = v.clientY - pen.r.top, l = s[s.length - 1], d = Math.hypot(x - l[0], y - l[1]); if (d < 1.5) continue; const sp = d / Math.max(1, v.timeStamp - pen.t), w = Math.max(1.5, 3.6 - sp * 1.1); s.push([x, y, l[2] * .7 + w * .3]); pen.t = v.timeStamp; } ink1(); });
+for (const n of ['pointerup', 'pointercancel']) pad.addEventListener(n, e => { if (pen && e.pointerId === pen.id) { pen = null; ink1(); } });
+$$('[data-ink]').forEach(b => b.addEventListener('click', () => { ink = b.dataset.ink; $$('[data-ink]').forEach(x => x.setAttribute('aria-pressed', x === b)); ink1(); }));
+$('#gClr').addEventListener('click', () => { strokes = []; ink1(); }); new ResizeObserver(() => { if (sg.open) ink1(); }).observe(pad);
+const trim = (c, min = 1) => {                                       // cut the empty space away; null when there is nothing
+  const g = c.getContext('2d', { willReadFrequently: true }), { width: w, height: h } = c, d = g.getImageData(0, 0, w, h).data, X = new Uint32Array(w), Y = new Uint32Array(h); for (let y = 0, i = 3; y < h; y++) for (let x = 0; x < w; x++, i += 4) if (d[i] > 90) { X[x]++; Y[y]++; }
+  const a = X.findIndex(v => v >= min), b = X.findLastIndex ? X.findLastIndex(v => v >= min) : w - 1 - [...X].reverse().findIndex(v => v >= min), t = Y.findIndex(v => v >= min), u = Y.findLastIndex ? Y.findLastIndex(v => v >= min) : h - 1 - [...Y].reverse().findIndex(v => v >= min); if (a < 0 || t < 0) return null;
+  const m = 6, x = Math.max(0, a - m), y = Math.max(0, t - m), W = Math.min(w, b + m + 1) - x, H = Math.min(h, u + m + 1) - y, o = document.createElement('canvas'); o.width = W; o.height = H; o.getContext('2d').drawImage(c, x, y, W, H, 0, 0, W, H); return o;
+};
+function offEdge(v, w, h) {                                          // table and paper edges reach the border of the photo, a signature does not. Single dots go too
+  const seen = new Uint8Array(w * h), st = new Int32Array(w * h); let big = 0; const parts = [];
+  for (let i = 0; i < w * h; i++) { if (seen[i] || v[i * 4 + 3] < 40) continue; let a = 0, z = 0, edge = false; st[z++] = i; seen[i] = 1; while (a < z) { const q = st[a++], x = q % w, y = q / w | 0; if (!x || !y || x === w - 1 || y === h - 1) edge = true; for (let dy = -1; dy < 2; dy++) for (let dx = -1; dx < 2; dx++) { const X = x + dx, Y = y + dy, n = Y * w + X; if (X >= 0 && Y >= 0 && X < w && Y < h && !seen[n] && v[n * 4 + 3] >= 40) { seen[n] = 1; st[z++] = n; } } } if (!edge) big = Math.max(big, z); parts.push([i, z, edge]); }
+  const keep = new Uint8Array(w * h); for (const [i, z, edge] of parts) { if (edge || z < big * .004) continue; let a = 0, e = 0; st[e++] = i; keep[i] = 1; while (a < e) { const q = st[a++], x = q % w, y = q / w | 0; for (let dy = -1; dy < 2; dy++) for (let dx = -1; dx < 2; dx++) { const X = x + dx, Y = y + dy, n = Y * w + X; if (X >= 0 && Y >= 0 && X < w && Y < h && !keep[n] && v[n * 4 + 3] >= 40) { keep[n] = 1; st[e++] = n; } } } }
+  for (let i = 0; i < w * h; i++) if (!keep[i]) v[i * 4 + 3] = 0;
+}
+async function signs() {
+  const l = (await all('signs')).sort((a, b) => b.made - a.made), ul = $('#gL'); ul.hidden = !l.length; ul.textContent = '';
+  for (const [i, s] of l.entries()) { const li = document.createElement('li'); li.innerHTML = `<button type="button" class="gs" aria-label="Use saved signature ${i + 1}"><img alt=""></button><button type="button" class="ld" aria-label="Delete saved signature ${i + 1}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`; const im = li.querySelector('img'), u = URL.createObjectURL(s.img); im.onload = () => URL.revokeObjectURL(u); im.src = u; li.querySelector('.gs').addEventListener('click', () => { sg.close(); lay({ img: s.img, ar: s.ar, ink: s.ink }); }); li.querySelector('.ld').addEventListener('click', async () => { if (!await sure('Delete this signature?', 'It is removed from this device. Pages that are signed already stay as they are.', 'Delete')) return; await del('signs', s.id); signs(); }); ul.append(li); }
+}
+function signNew() { strokes = []; sg.showModal(); ink1(); signs(); }
+async function useSign(c, col) { const t = trim(c, 1); if (!t || t.width < 12) return false; const s = { id: uid(), img: await blobOf(t, 'image/png'), ar: t.height / t.width, ink: col, made: Date.now() }; if ($('#gKeep').checked) await put('signs', s); sg.close(); lay(s); return true; }
+$('#gUse').addEventListener('click', async () => { const k = 1600 / pad.clientWidth, c = document.createElement('canvas'); c.width = 1600; c.height = Math.round(pad.clientHeight * k); line(c.getContext('2d'), k); await useSign(c, ink); });
+$('#gPh').addEventListener('click', () => { $('#gFile').value = ''; $('#gFile').click(); });
+$('#gFile').addEventListener('change', async e => {                  // a signature on paper: the scan engine whitens the paper, the ink stays
+  const f = photosIn(e.target.files)[0]; if (!f) return; $('#gS').textContent = 'Reading the photo…';
+  try {
+    const good = await queue(async () => { const im = await pixels(f), r = await ask({ op: 'page', key: 'sign' + uid(), data: im.data, w: im.w, h: im.h, quad: [[0, 0], [im.w, 0], [im.w, im.h], [0, im.h]], look: 'bw', rot: 0 }, [im.data]), m = r.img, whole = canvasOf(m), s = scaled(whole, m.w, m.h, 1600), b = Math.round(Math.min(s.width, s.height) * .02), c = document.createElement('canvas'); c.width = s.width - 2 * b; c.height = s.height - 2 * b; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(s, -b, -b); const d = g.getImageData(0, 0, c.width, c.height), v = d.data, C = [1, 3, 5].map(i => parseInt(INK[ink].slice(i, i + 2), 16)); let n = 0; for (let i = 0; i < v.length; i += 4) { const a = Math.max(0, Math.min(255, (225 - v[i + 1]) * 1.45)); v[i] = C[0]; v[i + 1] = C[1]; v[i + 2] = C[2]; v[i + 3] = a; } offEdge(v, c.width, c.height); for (let i = 3; i < v.length; i += 4) if (v[i] > 90) n++; g.putImageData(d, 0, 0); const part = n / (c.width * c.height); return part > .0004 && part < .3 ? c : null; });
+    $('#gS').textContent = ''; if (!good || !await useSign(good, ink)) $('#gS').textContent = 'No signature found. Sign with a dark pen on white paper and fill the photo with it.';
+  } catch (x) { $('#gS').textContent = ''; failed(f); }
+});
+/* place it on the page: drag to move, the round handle turns and resizes */
+const pl = $('#dPl'), ps = $('#pS'), pv = $('#pV'); let list = [], act = -1, grab = null;
+const size0 = () => [ps.clientWidth, ps.clientHeight, Math.max(ps.clientWidth, ps.clientHeight)];
+function lay(m) { const p = cur; if (!pl.open) list = (p.marks || []).map(x => ({ ...x })); if (m) { const n = list.length; list.push({ img: m.img, ar: m.ar, ink: m.ink, cx: .7, cy: Math.max(.2, .84 - n % 5 * .12), s: Math.min(.3 * p.w, .16 * p.h / m.ar) / Math.max(p.w, p.h), rot: 0 }); } act = list.length - 1; $('#pI').src = url(p, p.base ? 'base' : 'out'); if (!pl.open) pl.showModal(); fit(); const b = ps.querySelectorAll('.mk')[act]; if (b) b.focus({ preventScroll: true }); }
+function fit() { if (!pl.open || !cur) return; const r = pv.getBoundingClientRect(), k = Math.min((r.width - 28) / cur.w, (r.height - 28) / cur.h); ps.style.width = Math.round(cur.w * k) + 'px'; ps.style.height = Math.round(cur.h * k) + 'px'; marks(true); }
+new ResizeObserver(fit).observe(pv);
+function marks(fresh) {
+  if (fresh) { const f = document.activeElement && ps.contains(document.activeElement); ps.querySelectorAll('.mk').forEach(b => { URL.revokeObjectURL(b.firstChild.src); b.remove(); }); list.forEach((m, i) => { const b = document.createElement('div'); b.className = 'mk'; b.tabIndex = 0; b.setAttribute('role', 'group'); b.setAttribute('aria-label', `Signature ${i + 1}. Arrow keys move it, plus and minus change the size, Delete removes it`); b.dataset.i = i; const im = document.createElement('img'); im.alt = ''; im.draggable = false; im.src = URL.createObjectURL(m.img); const h = document.createElement('i'); b.append(im, h); ps.append(b); }); if (f && act >= 0) ps.querySelectorAll('.mk')[act].focus({ preventScroll: true }); }
+  const [W, H, L] = size0(); ps.querySelectorAll('.mk').forEach((b, i) => { const m = list[i], w = m.s * L; b.style.cssText = `width:${w}px;height:${w * m.ar}px;left:${m.cx * W}px;top:${m.cy * H}px;transform:translate(-50%,-50%) rotate(${m.rot}deg)`; b.classList.toggle('on', i === act); }); $('#pDel').disabled = act < 0;
+}
+ps.addEventListener('pointerdown', e => { const b = e.target.closest('.mk'); if (!b) { act = -1; marks(); return; } e.preventDefault(); act = +b.dataset.i; b.focus({ preventScroll: true }); const m = list[act], r = ps.getBoundingClientRect(), [W, H] = size0(), X = r.left + m.cx * W, Y = r.top + m.cy * H; grab = { id: e.pointerId, m, x: e.clientX, y: e.clientY, cx: m.cx, cy: m.cy, s: m.s, rot: m.rot, X, Y, turn: e.target.tagName === 'I', d: Math.hypot(e.clientX - X, e.clientY - Y) || 1, a: Math.atan2(e.clientY - Y, e.clientX - X) }; marks(); });
+const lim = (v, a, b) => Math.max(a, Math.min(b, v));
+pl.addEventListener('pointermove', e => { const g = grab; if (!g || e.pointerId !== g.id) return; const [W, H] = size0(), m = g.m; if (g.turn) { m.s = lim(g.s * Math.hypot(e.clientX - g.X, e.clientY - g.Y) / g.d, .04, 1); let a = g.rot + (Math.atan2(e.clientY - g.Y, e.clientX - g.X) - g.a) * 180 / Math.PI; a = (a % 360 + 360) % 360; const q = Math.round(a / 90) * 90; m.rot = Math.abs(a - q) < 5 ? q % 360 : a; } else { m.cx = lim(g.cx + (e.clientX - g.x) / W, 0, 1); m.cy = lim(g.cy + (e.clientY - g.y) / H, 0, 1); } marks(); });
+for (const n of ['pointerup', 'pointercancel']) pl.addEventListener(n, () => { grab = null; });
+ps.addEventListener('focusin', e => { const b = e.target.closest('.mk'); if (b && +b.dataset.i !== act) { act = +b.dataset.i; marks(); } });
+const drop = () => { if (act < 0) return; list.splice(act, 1); act = list.length - 1; marks(true); $('#pOk').focus(); };
+ps.addEventListener('keydown', e => { const m = list[act]; if (!m) return; const s = e.shiftKey ? .05 : .01, d = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[e.key]; if (d) { m.cx = lim(m.cx + d[0], 0, 1); m.cy = lim(m.cy + d[1], 0, 1); } else if (e.key === '+' || e.key === '=') m.s = lim(m.s * 1.08, .04, 1); else if (e.key === '-') m.s = lim(m.s / 1.08, .04, 1); else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); return drop(); } else return; e.preventDefault(); marks(); });
+$('#eSg').addEventListener('click', () => cur.marks && cur.marks.length ? lay() : signNew()); $('#pAdd').addEventListener('click', signNew); $('#pDel').addEventListener('click', drop); $('#pX').addEventListener('click', () => pl.close());
+$('#pOk').addEventListener('click', () => { const l = list; pl.close(); change(async p => { p.marks = l; const base = p.base || p.out, b = await createImageBitmap(base), c = document.createElement('canvas'); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); if (b.close) b.close(); p.ver++; await done(p, c, base); }); });
 
 /* ---------- look for all pages ---------- */
 const lk = $('#dLk'); $('#scLook').addEventListener('click', () => lk.showModal()); $$('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
@@ -233,8 +347,8 @@ async function make() {                                              // made bef
   try {
     const list = only && $('#oW').value === 'one' ? [only] : [...pages], res = []; for (let i = 0; i < list.length; i++) {
       const p = list[i]; if (list.length > 1) $('#oS').textContent = `Making page ${i + 1} of ${list.length}…`;
-      const b = await createImageBitmap(p.out); if (n !== making) return; const c = scaled(b, b.width, b.height, side); if (b.close) b.close(); const w = c.width, h = c.height;
-      if (type === 'pdf' && p.look === 'bw' && ScanPDF.canPack()) res.push({ bytes: await ScanPDF.grey2(c.getContext('2d').getImageData(0, 0, w, h)), kind: 'grey2', w, h, paper: p.paper }); else { const j = await blobOf(c, 'image/jpeg', q); res.push(type === 'pdf' ? { bytes: new Uint8Array(await j.arrayBuffer()), kind: 'jpeg', w, h, paper: p.paper } : j); } c.width = 0; if (n !== making) return;
+      const b = await createImageBitmap(p.out); if (n !== making) return; const c = scaled(b, b.width, b.height, p.kind ? side * 1.5 : side); if (b.close) b.close(); const w = c.width, h = c.height;
+      if (type === 'pdf' && p.look === 'bw' && !(p.marks || []).some(m => m.ink !== 'black') && ScanPDF.canPack()) res.push({ bytes: await ScanPDF.grey2(c.getContext('2d').getImageData(0, 0, w, h)), kind: 'grey2', w, h, paper: p.paper }); else { const j = await blobOf(c, 'image/jpeg', q); res.push(type === 'pdf' ? { bytes: new Uint8Array(await j.arrayBuffer()), kind: 'jpeg', w, h, paper: p.paper } : j); } c.width = 0; if (n !== making) return;
     }
     const files = type === 'pdf' ? [new File([ScanPDF.write(res, base, mode)], base + '.pdf', { type: 'application/pdf' })] : res.map((j, i) => new File([j], res.length > 1 ? `${base} ${i + 1}.jpg` : base + '.jpg', { type: 'image/jpeg' }));
     made = files; const total = files.reduce((a, f) => a + f.size, 0), can = !!(navigator.canShare && navigator.canShare({ files })); $('#oS').textContent = `${plural(list.length, 'page')}, ${kb(total)}.` + (can ? '' : ' This browser has no share menu. Save the file, then send it.'); $('#oShare').hidden = !can; $('#oShare').disabled = !can; $('#oSave').disabled = false; $('#oSave').className = can ? 'sc2' : 'hbgo';

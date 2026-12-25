@@ -32,6 +32,16 @@ with sync_playwright() as p:
             pg.wait_for_timeout(100)
         ck(f'{name}: the scan PDF is made', pg.evaluate("(async()=>{const b=new TextDecoder('latin1').decode(await window.__scan.made[0].arrayBuffer());return b.startsWith('%PDF-1.4')&&b.includes('/Count 3')&&b.length>60000})()"), pg.inner_text('#oS'))
         pg.click('#dOut [data-close]'); pg.reload(); pg.wait_for_timeout(900); ck(f'{name}: the scan is kept after a reload', '3 pages' in pg.inner_text('#scan'), '')
+    pg.goto(B + 'scan-to-pdf/'); pg.click('#scId')
+    with pg.expect_file_chooser() as fc: pg.click('#kF')
+    fc.value.set_files([str(FX / f'scan-card-{i}.jpg') for i in (1, 2)])
+    for _ in range(300):
+        if pg.evaluate('window.__scan.pages.length===1&&!window.__scan.pages[0].busy'): break
+        pg.wait_for_timeout(100)
+    st = pg.evaluate("window.__scan.pages.map(p=>[p.w,p.h,p.parts.length,p.sure].join()).join()"); ck(f'{name}: both sides of a card on one A4 page', st == '2480,3508,2,true', st)
+    pg.click('#scGrid button'); pg.wait_for_timeout(900); pg.click('#eSg'); b = pg.locator('#gC').bounding_box(); pg.mouse.move(b['x'] + 40, b['y'] + 120); pg.mouse.down()
+    for i in range(30): pg.mouse.move(b['x'] + 40 + i * 6, b['y'] + 100 + (i % 8) * 7)
+    pg.mouse.up(); pg.check('#gKeep'); pg.click('#gUse'); pg.wait_for_selector('#dPl[open] .mk'); pg.click('#pOk'); pg.wait_for_timeout(2500); st = pg.evaluate("window.__scan.pages[0].marks.length+','+!!window.__scan.pages[0].base+','+document.getElementById('eB').hidden"); ck(f'{name}: a drawn signature is on the page', st == '1,true,true', st)
     ck(f'{name}: scan page has no script errors', not errs, errs)
     br.close()
 print('ALL PASS' if not fails else 'FAILED: ' + '; '.join(fails)); sys.exit(1 if fails else 0)

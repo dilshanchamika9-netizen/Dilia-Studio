@@ -4,7 +4,8 @@ import pathlib, re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 def ic(d): return f'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 I = dict(cam='M4 8h3l2-3h6l2 3h3v11H4zM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7', pics='M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.500 9h.01', x='M6 6l12 12M18 6 6 18', back='m15 18-6-6 6-6', next='m9 18 6-6-6-6', left='M4 12a8 8 0 1 0 2.300-5.700M4 4v5h5', right='M20 12a8 8 0 1 1-2.300-5.700M20 4v5h-5',
-         bin='M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', crop='M7 3v14h14M3 7h14v14', plus='M12 5v14M5 12h14', torch='M13 3 6 13h5l-1 8 7-10h-5z', share='M12 15V4M8 8l4-4 4 4M5 13v6h14v-6', save='M12 4v11M8 11l4 4 4-4M5 19h14', look='M12 4a8 8 0 1 0 0 16zM12 4a8 8 0 0 1 0 16', phone='M8 3h8v18H8zM11 18h2')
+         bin='M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', crop='M7 3v14h14M3 7h14v14', plus='M12 5v14M5 12h14', torch='M13 3 6 13h5l-1 8 7-10h-5z', share='M12 15V4M8 8l4-4 4 4M5 13v6h14v-6', save='M12 4v11M8 11l4 4 4-4M5 19h14', look='M12 4a8 8 0 1 0 0 16zM12 4a8 8 0 0 1 0 16', phone='M8 3h8v18H8zM11 18h2',
+         card='M3 5h18v14H3zM7 10.500a2 2 0 1 0 4 0 2 2 0 0 0-4 0M6 16c.5-2 5.500-2 6 0M15 10h3M15 14h3', book='M5 3h14v18H5zM9 9.500a3 3 0 1 0 6 0 3 3 0 0 0-6 0M9 17h6', pen='M4 20l1-4L16 5l3 3L8 19zM13 20h7')
 def ib(id, icon, label, cls=''): return f'<button type="button" class="sci{" " + cls if cls else ""}" id="{id}">{ic(I[icon])}<span>{label}</span></button>'
 LOOKS = [('auto', 'Clean colour'), ('bw', 'Black and white'), ('grey', 'Grey'), ('light', 'Soft'), ('photo', 'Original')]
 
@@ -16,6 +17,7 @@ PICTURE = '''<svg class="scpic" viewBox="0 0 560 420" aria-hidden="true"><rect c
 BODY = '''<link rel="stylesheet" href="../assets/hub.css"><link rel="stylesheet" href="../assets/scan.css"><div class="hb sc" id="scan" data-state="start">
 <section class="schero" id="scStart"><div class="wrap"><div class="scsay"><p class="sckick">Dilia Scan</p><h1>Scan to PDF</h1><p class="hblead">Photograph your papers. The sides adjust by themselves, shadows disappear, and all pages become one PDF to share.</p>
 <div class="scgo"><button type="button" class="hbgo" id="scCam">''' + ic(I['cam']) + '''Scan with camera</button><button type="button" class="sc2" id="scPick">''' + ic(I['pics']) + '''Choose photos</button></div>
+<div class="sckinds"><button type="button" class="sc2" id="scId">''' + ic(I['card']) + '''ID card</button><button type="button" class="sc2" id="scPass">''' + ic(I['book']) + '''Passport</button></div>
 <p class="scfree">Free. No watermark, no account, nothing uploaded.</p></div>''' + PICTURE + '''</div></section>
 
 <section class="scdoc wrap" id="scDoc" hidden aria-labelledby="scH">
@@ -29,27 +31,44 @@ BODY = '''<link rel="stylesheet" href="../assets/hub.css"><link rel="stylesheet"
 <section class="wrap sctext" id="scText"><h2>How it works</h2><ol><li>Press Scan with camera and hold the phone above the paper, so all four corners are in the picture.</li><li>Take the photo. The sides adjust by themselves and the paper turns white. Go on with the next page.</li><li>Press Done, check the pages, then share or save the PDF.</li></ol>
 <h2>For a sharp scan</h2><ul><li>Use a table that is darker than the paper. White paper on a white table is the hardest case.</li><li>Daylight from the side is best. A lamp behind you puts your own shadow on the page.</li><li>Fill most of the picture with the paper, and hold still for a second.</li></ul>
 <h2>Questions</h2><h3>The sides are not right. What do I do?</h3><p>Open the page and press Sides. Drag a corner or a whole side to the edge of the paper. A small circle shows the spot enlarged.</p>
-<h3>Are my documents uploaded?</h3><p>No. The photo is worked out on your own device, and the scans stay in this browser until you delete them. We have no copy, so save important scans as a PDF.</p>
+<h3>How do I copy an ID card or a passport?</h3><p>Press ID card, photograph the front, then the back. Both sides come on one A4 page in the real size of the card. For a passport press Passport and photograph the page with your photo.</p>
+<h3>Can I sign a page?</h3><p>Yes. Open the page and press Sign. Draw your signature, or photograph one on white paper, then drag it to its place. It is a picture of your signature, not a certified digital signature.</p>
+<h3>Are my documents uploaded?</h3><p>No. The photo is worked out on your own device, and the scans and saved signatures stay in this browser until you delete them. We have no copy, so save important scans as a PDF.</p>
 <h3>Which look should I choose?</h3><p>Clean colour suits most papers and keeps stamps and signatures in colour. Black and white makes the smallest file. Original changes nothing except the shape.</p>
 <h3>Does it work on a computer?</h3><p>Yes. Choose photos you already have, or drop them on this page.</p>
 <h3>Can I make the text searchable?</h3><p>Yes. Save the PDF, then open <a href="../ocr-pdf/">Recognise text (OCR)</a>. It reads English.</p></section>
 </div>
 
-<input id="scFile" class="vh" type="file" accept="image/*" multiple tabindex="-1" aria-label="Choose photos"><input id="scSnap" class="vh" type="file" accept="image/*" capture="environment" tabindex="-1" aria-label="Take a photo with the camera app">
+<input id="scFile" class="vh" type="file" accept="image/*" multiple tabindex="-1" aria-label="Choose photos"><input id="gFile" class="vh" type="file" accept="image/*" tabindex="-1" aria-label="Photo of a signature"><input id="scSnap" class="vh" type="file" accept="image/*" capture="environment" tabindex="-1" aria-label="Take a photo with the camera app">
 
 <dialog class="scd sccam" id="dCam" aria-label="Camera"><video id="cV" playsinline muted></video><div class="cframe" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="cflash" id="cFl" aria-hidden="true"></div>
 <div class="ctop"><button type="button" class="cbtn" id="cX">''' + ic(I['x']) + '''<span>Close</span></button><button type="button" class="cbtn" id="cT" aria-pressed="false" hidden>''' + ic(I['torch']) + '''<span>Light</span></button></div>
 <p class="cmsg" id="cM" role="status"></p>
+<div class="ckind" id="cK" role="radiogroup" aria-label="What do you scan?"><button type="button" role="radio" data-kind="doc" aria-checked="true">Document</button><button type="button" role="radio" data-kind="id" aria-checked="false">ID card</button><button type="button" role="radio" data-kind="pass" aria-checked="false">Passport</button></div>
 <div class="cbot"><button type="button" class="cbtn" id="cApp">''' + ic(I['phone']) + '''<span>Camera app</span></button><button type="button" class="cshut" id="cS" aria-label="Take the photo"><i></i></button><button type="button" class="cdone" id="cD" disabled><img id="cThumb" alt="" hidden><b id="cN">0</b><span>Done</span></button></div></dialog>
 
 <dialog class="scd sced" id="dEd" aria-label="Edit page"><div class="etop"><button type="button" class="sci" id="eX">''' + ic(I['back']) + '''<span>Back</span></button><div class="epg">''' + ib('ePrev', 'back', 'Previous page', 'only') + '''<p id="eT" role="status"></p>''' + ib('eNext', 'next', 'Next page', 'only') + '''</div><button type="button" class="hbgo" id="eSh">''' + ic(I['share']) + '''Share</button></div>
 <div class="eview"><img id="eI" alt="Scanned page"><p class="ewarn" id="eW" hidden></p><div class="spin" id="eB" hidden></div></div>
+<div class="efaces" id="eF" role="group" aria-label="Side of the card" hidden><button type="button" aria-pressed="true">Front</button><button type="button" aria-pressed="false">Back</button></div>
 <div class="elooks" role="radiogroup" aria-label="Look">''' + ''.join(f'<button type="button" role="radio" aria-checked="false" data-look="{k}"><canvas width="90" height="110" aria-hidden="true"></canvas><span>{n}</span></button>' for k, n in LOOKS) + '''</div>
-<div class="ebar" role="toolbar" aria-label="Page actions">''' + ib('eCrop', 'crop', 'Sides') + ib('eL', 'left', 'Turn left') + ib('eR', 'right', 'Turn right') + ib('eRe', 'cam', 'Retake') + ib('eDel', 'bin', 'Delete') + '''</div></dialog>
+<div class="ebar" role="toolbar" aria-label="Page actions">''' + ib('eCrop', 'crop', 'Sides') + ib('eSg', 'pen', 'Sign') + ib('eL', 'left', 'Turn left') + ib('eR', 'right', 'Turn right') + ib('eRe', 'cam', 'Retake') + ib('eDel', 'bin', 'Delete') + '''</div></dialog>
 
 <dialog class="scd scsd" id="dSd" aria-label="Adjust the sides"><div class="etop"><button type="button" class="sci" id="sX">''' + ic(I['x']) + '''<span>Cancel</span></button><p>Adjust the sides</p><button type="button" class="hbgo" id="sOk">Apply</button></div>
 <div class="sview" id="sV"><canvas id="sC"></canvas><div id="sH"></div><canvas id="sZ" width="132" height="132" hidden aria-hidden="true"></canvas></div>
 <div class="ebar"><button type="button" class="sci" id="sAuto">''' + ic(I['crop']) + '''<span>Find sides</span></button><button type="button" class="sci" id="sAll">''' + ic(I['pics']) + '''<span>Whole photo</span></button></div></dialog>
+
+<dialog class="scd scsm" id="dKd" aria-labelledby="kH"><h2 id="kH">ID card</h2><p id="kP"></p><div class="scgo"><button type="button" class="hbgo" id="kC">''' + ic(I['cam']) + '''Scan with camera</button><button type="button" class="sc2" id="kF">''' + ic(I['pics']) + '''Choose photos</button><button type="button" class="sc2" data-close>Cancel</button></div></dialog>
+
+<dialog class="scd scsm" id="dSg" aria-labelledby="gH"><h2 id="gH">Your signature</h2><ul class="gl" id="gL" hidden></ul>
+<div class="gpad"><canvas id="gC" role="img" aria-label="Draw your signature here"></canvas><span id="gHint" aria-hidden="true">Sign here</span></div>
+<div class="gink"><button type="button" data-ink="black" aria-pressed="true"><i></i>Black</button><button type="button" data-ink="blue" aria-pressed="false"><i></i>Blue</button><button type="button" id="gClr" disabled>Clear</button></div>
+<label class="gkeep"><input type="checkbox" id="gKeep">Remember it on this device</label><p id="gS" role="status"></p>
+<div class="scgo"><button type="button" class="hbgo" id="gUse" disabled>Use this signature</button><button type="button" class="sc2" id="gPh">''' + ic(I['cam']) + '''Photo of a signature</button><button type="button" class="sc2" data-close>Cancel</button></div></dialog>
+
+<dialog class="scd sced" id="dPl" aria-label="Place the signature"><div class="etop"><button type="button" class="sci" id="pX">''' + ic(I['x']) + '''<span>Cancel</span></button><p>Signature</p><button type="button" class="hbgo" id="pOk">Apply</button></div>
+<div class="eview" id="pV"><div class="pstage" id="pS"><img id="pI" alt="The page"></div></div>
+<p class="phint">Drag to move it. The round handle turns it and changes the size.</p>
+<div class="ebar">''' + ib('pAdd', 'plus', 'Add another') + ib('pDel', 'bin', 'Remove') + '''</div></dialog>
 
 <dialog class="scd scsm" id="dLk" aria-labelledby="lH"><h2 id="lH">Look for all pages</h2><div class="llist">''' + ''.join(f'<button type="button" data-all="{k}">{n}</button>' for k, n in LOOKS) + '''</div><button type="button" class="sc2" data-close>Cancel</button></dialog>
 

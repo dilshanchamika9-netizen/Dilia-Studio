@@ -23,8 +23,10 @@ self.onmessage = async e => {
         let n = null; try { if (!net) net = load(); n = await net; } catch (err) { net = null; }
         found = n ? C.find(img, n) : { q: null, sure: false };
         q = found.q || whole(img); sure = !!(found.q && found.sure); if (sure) bows = C.bows(img, q);
+        if (!found.q && m.ratio) { let W = img.w * .84, H = W / m.ratio; if (H > img.h * .84) { H = img.h * .84; W = H * m.ratio; } const x = (img.w - W) / 2, y = (img.h - H) / 2; q = [[x, y], [x + W, y], [x + W, y + H], [x, y + H]]; }      // nothing found: the frame shown in the camera
       }
-      const f = C.flatten(img, q, { bows }); flat = { key: m.key, img: f };
+      const g = m.ratio ? C.shape(q, img.w, img.h).r : 0, f = C.flatten(img, q, { bows, shape: g ? { r: g < 1 ? 1 / m.ratio : m.ratio, paper: '' } : null });      // cards and passports have a known shape
+      flat = { key: m.key, img: f };
       const sharp = C.sharpness(f.w > 1300 ? C.shrink(f, 1240, Math.round(1240 * f.h / f.w)) : f), out = looks(m.key, m.look, m.rot || 0);
       return send(id, { quad: q, sure, sharp, cut: f.cut, paper: f.paper, img: pack(out) }, [out.data.buffer]);
     }
