@@ -354,6 +354,7 @@ function clean(img, look, opt) {
   // the paper sits at 1. Its grain is measured on a softened copy, where strokes and lines stay but grain almost disappears
   let peak = 100; for (let v = 100; v < 230; v++) if (hist[v] > hist[peak]) peak = v; const top = clamp(peak / 159.375, .8, 1.15);
   const px = Math.max(w, h), S = blur(Yv, w, h, Math.max(1, Math.round(px / 1500))), F = blur(Yv, w, h, Math.max(1, Math.round(px / 2600)));
+  folds(Yv, S, F, rg, bg, pic, map, w, h, top, px);
   const gh = new Uint32Array(200); let gn = 0; for (let i = 0; i < n; i += 7) { const d = top - F[i]; if (d > 0 && data[i * 4 + 3]) { gh[Math.min(199, d * 400 | 0)]++; gn++; } } let g50 = 0; for (let v = 0, a = 0; v < 200; v++) { a += gh[v]; if (a >= gn * .5) { g50 = v / 400; break; } }
   const grain = clamp(g50 * 1.5, .012, .06), n1 = grain * .85, n2 = grain * 2.2;                                                             // below n1 it is paper, above n2 it is ink
   const sp = specks(F, data, top, w, h, n1, n2, px);
@@ -375,6 +376,15 @@ function clean(img, look, opt) {
   }
   edges(out, w, h, img.cut || []); for (let i = 0, p = 3; i < n; i++, p += 4) if (!data[p]) out[p - 3] = out[p - 2] = out[p - 1] = 255;
   return { data: out, w, h, paper: img.paper };
+}
+/* Folds and soft shade that the coarse map is too wide for. What stays dark over a width no pen has, only a little darker than the paper and without colour, is shade: lift it. Printed fields that are darker or coloured are left alone. */
+function folds(Y, S, F, rg, bg, pic, map, w, h, top, px) {
+  const s = 4, W = Math.ceil(w / s), H = Math.ceil(h / s), n = W * H, R = Math.max(2, Math.round(px / 150 / s)), { cw, ch, cell } = map; let a = new Float32Array(n), col = new Float32Array(n);
+  for (let y = 0, k = 0; y < H; y++) for (let x = 0; x < W; x++, k++) { let m = 0, z = 0, c = 0, e = 0; for (let j = y * s; j < Math.min(h, y * s + s); j++) for (let i = x * s; i < Math.min(w, x * s + s); i++) { const p = j * w + i; if (F[p] > m) m = F[p]; z += F[p]; c += Math.abs(rg[p]) + Math.abs(bg[p]); e++; } a[k] = Math.min(m * .25 + z / e * .75, top); col[k] = c / e; }
+  const run = (src, mx) => { const t = new Float32Array(n), o = new Float32Array(n), f = mx ? Math.max : Math.min; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let v = src[y * W + x]; for (let e = Math.max(0, x - R); e <= Math.min(W - 1, x + R); e++) v = f(v, src[y * W + e]); t[y * W + x] = v; } for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let v = t[y * W + x]; for (let e = Math.max(0, y - R); e <= Math.min(H - 1, y + R); e++) v = f(v, t[e * W + x]); o[y * W + x] = v; } return o; };
+  const c = blur(run(run(a, 1), 0), W, H, Math.max(1, R >> 1)); col = blur(col, W, H, R);
+  const g = new Float32Array(n); for (let k = 0; k < n; k++) { const v = c[k] / top, u = clamp((v - .74) / .08, 0, 1), z = clamp((.075 - col[k]) / .03, 0, 1), q = pic[Math.min(ch - 1, ((k / W | 0) + .5) * s / cell | 0) * cw + Math.min(cw - 1, (k % W + .5) * s / cell | 0)]; g[k] = 1 + (1 / Math.max(.5, v) - 1) * u * z * (1 - q); }
+  for (let y = 0, i = 0; y < h; y++) { const fy = clamp((y + .5) / s - .5, 0, H - 1), iy = Math.min(H - 1, fy | 0), ny = Math.min(H - 1, iy + 1), ty = fy - iy; for (let x = 0; x < w; x++, i++) { const fx = clamp((x + .5) / s - .5, 0, W - 1), ix = fx | 0, nx = Math.min(W - 1, ix + 1), tx = fx - ix, m = (g[iy * W + ix] * (1 - tx) + g[iy * W + nx] * tx) * (1 - ty) + (g[ny * W + ix] * (1 - tx) + g[ny * W + nx] * tx) * ty; if (m > 1.0005) { Y[i] *= m; S[i] *= m; F[i] *= m; } } }
 }
 /* Grey specks come from rough paper and from print showing through. Ink has a dark heart: start there, follow the stroke as far as it goes, then take a thin rim for soft edges. A pale line without a heart stays when it runs on as a line, or when it lies next to ink: the middle bar of a pale E must never go. Returns 1 for every point that is a speck. */
 function specks(F, data, top, w, h, n1, n2, px) {
