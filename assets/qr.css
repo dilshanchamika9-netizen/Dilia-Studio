@@ -39,3 +39,6 @@
 .qr [hidden]{display:none!important}
 
 .qshow{margin-top:6px;background:none;border:0;padding:4px 0;color:inherit;font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;min-height:32px}
+#qCard{margin-top:8px;width:100%}#qCard[hidden]{display:none}
+#qPrint{display:none}
+@media print{body:has(#qPrint)>*:not(#qPrint){display:none!important}body:has(#qPrint){background:#fff!important;margin:0!important;padding:0!important}#qPrint{display:block;box-sizing:border-box;width:120mm;margin:12mm auto 0;padding:10mm 9mm;border:.4mm dashed #999;border-radius:4mm;text-align:center;color:#000;font-family:Inter,Arial,sans-serif;break-inside:avoid}#qPrint img{display:block;width:80mm;height:auto;margin:4mm auto}#qPrint p{margin:0}#qPrint .qph{font-size:30pt;font-weight:800}#qPrint .qpc{font-size:16pt;font-weight:700;margin-bottom:6mm}#qPrint .qpr{margin-top:3mm;font-size:11pt}#qPrint .qpr span{display:block;color:#444}#qPrint .qpr b{font-size:16pt;overflow-wrap:anywhere}#qPrint .qpn{margin-top:6mm;font-size:10pt;color:#444}}

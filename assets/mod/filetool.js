@@ -18,6 +18,9 @@ const ws = $('#ws'), pick = $('#pick'), go = $('#go'), note = $('#note'), prog =
 let doc = null, busy = false, lastUrl = null, thumbUrl = null;     // doc: {name,size,bytes,lib?,js?,count?,status?}
 
 const base = () => doc ? doc.name.replace(/\.pdf$/i, '') : '';
+const keepMsg = m => {                                  // a result the person must be able to read: it stays until the next try or another file
+  let e = $('#stay'); if (!e) { if (!m) return; e = document.createElement('p'); e.id = 'stay'; e.className = 'stay'; e.setAttribute('role', 'status'); note.after(e); }
+  e.textContent = m; e.hidden = !m; };
 const showErr = m => { if (errBox) { errBox.textContent = m; errBox.hidden = !m; } };
 const tick = () => new Promise(r => setTimeout(r, 0));
 const lvl = () => document.querySelector('input[name=lv]:checked').value;
@@ -68,7 +71,7 @@ async function load(list) {
   $('#fthumb').innerHTML = '<span>PDF</span>';
   if (doc.js) Kit.renderThumb(doc.js, 0).then(b => { if (doc !== d) return; thumbUrl = URL.createObjectURL(b); $('#fthumb').innerHTML = `<img src="${thumbUrl}" alt="">`; }).catch(() => {});
   ['pw1', 'pw2'].forEach(i => { if ($('#' + i)) $('#' + i).value = ''; });
-  clearDone(); showErr(''); render();
+  clearDone(); showErr(''); keepMsg(''); render();
 }
 
 /* ---------- drawing ---------- */
@@ -332,7 +335,7 @@ async function run() {
 }
 go.addEventListener('click', async () => {
   if (busy || go.disabled) return;
-  busy = true; go.disabled = true; ws.classList.add('working'); prog.style.width = '6%'; showErr('');
+  busy = true; go.disabled = true; ws.classList.add('working'); prog.style.width = '6%'; showErr(''); keepMsg('');
   try {
     await tick();
     const r = await run();
@@ -345,7 +348,7 @@ go.addEventListener('click', async () => {
     $('#again').href = lastUrl; $('#again').download = r.name; $('#done').hidden = false;
   } catch (e) {
     if (e.wrong) { showErr('That password is not correct. Check it and try again.'); toast('Wrong password.', true); }
-    else if (typeof e.small === 'string') toast(e.small, true);
+    else if (typeof e.small === 'string') { toast(e.small, true); keepMsg(e.small + (MODE === 'compress' ? ' Nothing was downloaded.' : '')); }
     else toast('This did not finish: ' + (e && e.message ? e.message : String(e)) + '.', true);
   }
   busy = false; ws.classList.remove('working');
@@ -356,7 +359,7 @@ go.addEventListener('click', async () => {
 function clearDone() { $('#done').hidden = true; }
 $('#reset').addEventListener('click', () => {
   if (doc && doc.js) doc.js.destroy();
-  doc = null; clearDone(); showErr('');
+  doc = null; clearDone(); showErr(''); keepMsg('');
   ['pw1', 'pw2'].forEach(i => { if ($('#' + i)) $('#' + i).value = ''; });
   render(); scrollTo({ top: 0, behavior: 'smooth' });
 });

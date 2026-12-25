@@ -39,6 +39,7 @@ fstep "Hostile PDF guard" python3 dev/tests/test-guard.py
 fstep "No upload: file contents never leave the device (134 file tools, real operations, service worker)" python3 dev/tests/test-no-upload.py
 fstep "Hostile files: names, metadata, SVG and text never become page markup; ZIP names and limits" python3 dev/tests/test-hostile-content.py
 fstep "Compress PDF: target size and presets" python3 dev/tests/test-compress-target.py
+fstep "Pictures from Home, Wi-Fi card, messages that stay" python3 dev/tests/test-small-fixes.py
 fstep "Fill forms: My details" python3 dev/tests/test-autofill.py
 fstep "Reader: Comments panel" python3 dev/tests/test-comments.py
 fstep "Reader: zoom, print dialog, copy, highlight, OCR prompt, Edit button (APP-01..08)" python3 dev/tests/test-reader-app.py

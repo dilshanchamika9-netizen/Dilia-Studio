@@ -34,7 +34,7 @@ const TYPES = {
 let curType = TYPES[PRESET] ? PRESET : 'url';
 const vals = () => { const o = {}; document.querySelectorAll('#qfields [data-f]').forEach(e => { o[e.dataset.f] = e.type === 'checkbox' ? (e.checked ? 'on' : '') : e.value; }); return o; };
 function drawFields() {
-  const box = $('#qfields'); if (!box) return; box.textContent = '';
+  const box = $('#qfields'); if (!box) return; box.textContent = ''; wifiUi();
   const keep = {};
   TYPES[curType].fields.forEach(f => {
     const w = el('div', 'qf' + (f.chk ? ' c' : '')); const id = 'qf-' + f.id, lab = el('label', f.chk ? 'check' : 'lbl'); lab.htmlFor = id;
@@ -141,7 +141,21 @@ async function refresh() {
     } catch (e) { if (my === seqT) { stat.className = 'qstat'; stat.textContent = ''; } }
   }, 500);
 }
-function setBtns(on) { document.querySelectorAll('[data-dl]').forEach(b => b.disabled = !on); }
+/* a card for the wall or the table: network name, password and the code, one per A4 or Letter page */
+const WCAP = 'SCAN TO JOIN WI-FI';
+function wifiUi() {                                     // the frame text and the card follow the kind of code
+  const c = $('#qCard'), t = $('#qFtext'), w = curType === 'wifi'; if (c) c.hidden = !w;
+  if (t && (t.value === 'SCAN ME' || t.value === WCAP)) t.value = w ? WCAP : 'SCAN ME';
+}
+async function wifiCard() {
+  if (!cur || curType !== 'wifi') return; const v = vals(); let box = $('#qPrint'); if (box) box.remove(); box = el('div'); box.id = 'qPrint';
+  const im = new Image(); im.alt = ''; im.src = URL.createObjectURL(new Blob([cur.svg], { type: 'image/svg+xml' }));
+  const row = (k, t) => { const d = el('div', 'qpr'); d.append(el('span', '', k), el('b', '', t)); return d; };
+  box.append(el('p', 'qph', 'Wi-Fi'), im); if (opt('qFrame', 'none') !== 'label') box.append(el('p', 'qpc', 'Scan to join Wi-Fi')); box.append(row('Network', v.s)); if (v.sec !== 'nopass' && v.pw) box.append(row('Password', v.pw));
+  box.append(el('p', 'qpn', 'Point your phone camera at the code and tap the link that appears.')); document.body.append(box);
+  try { await im.decode(); } catch (e) { /* print shows it when ready */ } print(); setTimeout(() => URL.revokeObjectURL(im.src), 120000);
+}
+function setBtns(on) { const c = $('#qCard'); if (c) c.disabled = !on; document.querySelectorAll('[data-dl]').forEach(b => b.disabled = !on); }
 async function download(kind) {
   if (!cur) return; const base = baseName();
   try {
@@ -221,6 +235,7 @@ if (MODE === 'make') {
     if (f.size > 4e6) { toast('That logo is over 4 MB. Use a smaller file.', true); lf.value = ''; return; }
     const r = new FileReader(); r.onload = () => { logoData = r.result; $('#qLogow').hidden = false; schedule(); }; r.readAsDataURL(f);
   });
+  const card = $('#qCard'); card && card.addEventListener('click', wifiCard);
   $('#qLogoClear') && $('#qLogoClear').addEventListener('click', () => { logoData = null; lf.value = ''; $('#qLogow').hidden = true; schedule(); });
   document.querySelectorAll('[data-dl]').forEach(b => b.addEventListener('click', () => download(b.dataset.dl)));
   setBtns(false); refresh();

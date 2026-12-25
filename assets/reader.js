@@ -1219,6 +1219,9 @@ if (!DESK && window.DiliaHandoff) (async () => {     // a PDF dropped or chosen 
   setTimeout(clear, 8000);
   let fs = null; try { fs = await DiliaHandoff.take(); } catch (e) { fs = null; }
   const pdfs = (fs || []).filter(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf');
+  const pics = (fs || []).filter(f => !pdfs.includes(f)); if (pics.length && WS.tool && NODOC.has(WS.tool)) {      // pictures from Home belong to the tool of this address (Images to PDF)
+    for (let i = 0; i < 100; i++) { let p = document.querySelector('#rToolBody #pick'); if (!p) for (const f of document.querySelectorAll('#rToolBody iframe, .rtool iframe')) try { p = p || f.contentDocument.querySelector('#pick'); } catch (e) { /* not ready */ } if (p && p.ownerDocument.readyState === 'complete') { const dt = new DataTransfer(); pics.forEach(f => dt.items.add(f)); await new Promise(r => setTimeout(r, 150)); p.files = dt.files; p.dispatchEvent(new Event('change', { bubbles: true })); break; } await new Promise(r => setTimeout(r, 100)); }
+  }
   try { if (pdfs.length) await openFiles(pdfs.map(file => ({ file }))); else if (!WS.tool || /^reload$/.test((performance.getEntriesByType('navigation')[0] || {}).type || '')) { const back = await keptTabs(); if (back.length && !tabs.length) { back.back = true; await openFiles(back); if (WS.tool && !WS.done && toolOk(WS.tool) && !NODOC.has(WS.tool) && T && !toolOpen()) { WS.done = true; openTool(WS.tool); } } } } finally { clear(); }   // a tool address opened with documents kept from earlier: that tool opens on the open document
 })();
 if (DESK) DESK.onOpen(f => { if (f.bytes) openOne(new File([f.bytes], f.name, { type: 'application/pdf', lastModified: f.mod }), deskHandle(f.id, f.name)).catch(() => toast('That file could not be opened.', true)); });

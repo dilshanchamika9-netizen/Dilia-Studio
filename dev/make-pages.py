@@ -557,6 +557,7 @@ def qr_main(t):
         body = ('<div class="qr wrap"><section class="qcard" aria-label="Content">' + (qsel(sel=t['qr']) if not t.get('lock') else '') + '<div id="qfields"></div>' + QDESIGN + '</section>'
           '<aside class="qside"><div class="qbox"><div class="qprev" id="qprev" aria-live="polite"></div><p class="qstat" id="qstat" aria-live="polite"></p><div id="qwarn"></div>' + name_field +
           '<div class="qdl"><button class="btn go" type="button" data-dl="png" disabled>Download PNG</button><button class="btn ghost" type="button" data-dl="svg" disabled>SVG</button><button class="btn ghost" type="button" data-dl="pdf" disabled>PDF</button><button class="btn ghost" type="button" data-dl="jpg" disabled>JPG</button></div>'
+          '<button class="btn ghost" type="button" id="qCard" hidden disabled>Print a Wi-Fi card</button>'
           '<p class="note">Static code: the code itself never expires and Dilia does not track scans. The page it opens can still change, move or disappear. SVG and PDF are print ready: print at least 2 cm wide, keep a white border, and test-scan before printing many.</p>' + safe + '</div></aside></div>')
     elif mode == 'bulk':
         body = ('<div class="qr wrap one"><section class="qcard" aria-label="Bulk codes">' + qsel(QBULK, t['qr']) +
