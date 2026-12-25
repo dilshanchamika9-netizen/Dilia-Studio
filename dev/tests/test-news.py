@@ -25,7 +25,7 @@ async def main():
         ok(all(u.startswith('https://') for _, u in p['sources']) and len(p['sources']) >= 1, f'{p["slug"]}: https sources')
     async with async_playwright() as pw:
         br = await pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
-        dates = sorted({p['date'] for p in POSTS}, reverse=True); ED = [p for p in POSTS if p['date'] == dates[0]]; W = 'Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve'.split()
+        dates = sorted({p['date'] for p in POSTS}, reverse=True); ED = [p for p in POSTS if p['date'] == dates[0]]; W = 'Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen Twenty Twenty-one Twenty-two Twenty-three Twenty-four Twenty-five Twenty-six Twenty-seven Twenty-eight Twenty-nine Thirty'.split()
         for w in (1366, 390):
             ctx, pg, errs = await mk(br, w); await pg.goto(B + 'news/'); await pg.wait_for_timeout(300); t = f'[{w}]'
             ok((await pg.inner_text('h1')).startswith(W[len(ED)] + (' story.' if len(ED) == 1 else ' stories.')), f'{t} headline counts the edition: {await pg.inner_text("h1")!r}')

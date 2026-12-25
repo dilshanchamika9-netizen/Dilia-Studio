@@ -112,7 +112,7 @@ h, t = shell(1, 'Dilia Pulse: tech and business news', 'Dilia Pulse: tech, AI, b
 DATES = sorted({p['date'] for p in POSTS}, reverse=True)
 EDITION = [p for p in POSTS if p['date'] == DATES[0]]                      # the edition: every story of the newest date
 for p in EDITION: assert len(p.get('beats') or []) == 5, p['slug'] + ': the edition needs beats (see check-posts.py)'
-WORDS = ['', 'One story', 'Two stories', 'Three stories', 'Four stories', 'Five stories', 'Six stories', 'Seven stories', 'Eight stories', 'Nine stories', 'Ten stories', 'Eleven stories', 'Twelve stories']
+WORDS = ['', 'One story', 'Two stories', 'Three stories', 'Four stories', 'Five stories', 'Six stories', 'Seven stories', 'Eight stories', 'Nine stories', 'Ten stories', 'Eleven stories', 'Twelve stories', 'Thirteen stories', 'Fourteen stories', 'Fifteen stories', 'Sixteen stories', 'Seventeen stories', 'Eighteen stories', 'Nineteen stories', 'Twenty stories', 'Twenty-one stories', 'Twenty-two stories', 'Twenty-three stories', 'Twenty-four stories', 'Twenty-five stories', 'Twenty-six stories', 'Twenty-seven stories', 'Twenty-eight stories', 'Twenty-nine stories', 'Thirty stories']
 def pic(p, first=False): return art(p, big=first) + ('<span class="pai">AI illustration</span>' if first and p.get('image') else '')
 def edition(i, p):
     n = len(EDITION)
