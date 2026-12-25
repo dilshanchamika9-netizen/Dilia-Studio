@@ -47,8 +47,8 @@ async def hub(br, w, theme):
     ok(await pg.locator('#lhchips button').count() == 8 and await pg.locator('#lhchips [aria-pressed=true]').count() == 1, f'[{t}] eight cities, one chosen')
     for c, z in (('Tokyo', 'Asia/Tokyo'), ('London', 'Europe/London'), ('Sydney', 'Australia/Sydney')):
         await pg.click(f'#lhchips [data-c="{c}"]'); await pg.wait_for_timeout(350)
-        want = await pg.evaluate("z => new Intl.DateTimeFormat('en-US',{timeZone:z,hour:'numeric',minute:'2-digit'}).format(Date.now())", z)
-        ok(await pg.inner_text('#lhcity') == c and await pg.inner_text('#lhtime') == want, f'[{t}] {c} time {await pg.inner_text("#lhtime")} want {want}')
+        want = await pg.evaluate("z => new Intl.DateTimeFormat('en-US',{timeZone:z,hour:'numeric',minute:'2-digit'}).format(Date.now())", z); was = await pg.evaluate("z => new Intl.DateTimeFormat('en-US',{timeZone:z,hour:'numeric',minute:'2-digit'}).format(Date.now() - 60000)", z)   # the minute may turn between two readings
+        ok(await pg.inner_text('#lhcity') == c and await pg.inner_text('#lhtime') in (want, was), f'[{t}] {c} time {await pg.inner_text("#lhtime")} want {want}')
         alt = await pg.evaluate("c => SunMath.altitude(Date.now(), ...DiliaCityGeo[c])", c); ph = await pg.inner_text('#lhphase')
         ok(ph.startswith('Daytime' if alt > 6 else 'Low sun' if alt > -.833 else 'Twilight' if alt > -12 else 'Night'), f'[{t}] {c} {ph} at sun height {alt:.1f}')
         ok(re.search(r'(\d+ [A-Z][a-z]{2}|today)', await pg.inner_text('#lhcityhol')), f'[{t}] {c} next holiday {await pg.inner_text("#lhcityhol")}')
