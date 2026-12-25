@@ -1,4 +1,5 @@
 """Cloudflare Web Analytics: ONLY on the pages listed here (owner, 29 Nov 2026, Dilia Studio 06).
+Check pages added on 25 Dec 2026 (owner). The keyboard test stays out (typed text), the webcam and microphone tests too (no outside script beside an open camera or microphone).
 Never on the Home page, on pages that take files or typed text, or in the Dilia PDF app.
 navpass calls apply() after it has put the strict policy on every page; allowed pages get the two extra hosts and the loader."""
 import pathlib, re
@@ -7,6 +8,7 @@ SCRIPT_HOST, SEND_HOST = 'https://static.cloudflareinsights.com', 'https://cloud
 FOLDERS = ('blog/', 'news/', 'public-holidays/')
 PAGES = {'tools.html'} | {f'{d}/index.html' for d in '''privacy pdf image text qr calc convert life play
  day-night-map festival-calendar stopwatch
+ check mouse-test screen-test touch-screen-test speaker-test gamepad-test
  aim-trainer backgammon bingo-caller brick-breaker checkers chess coin-flip connect-four crossword daily-chess-puzzle daily-merge
  daily-minesweeper daily-solitaire dash freecell hop ludo mahjong memory-game merge nonogram
  pong pyramid reaction-time reversi sliding-puzzle snake solitaire spider stack tripeaks word-search'''.split()}

@@ -24,6 +24,9 @@ step "Generated pages match their sources" bash -c 'python3 dev/make-pages.py >/
 if [ "$(fp)" != "$before" ]; then echo "--- FAIL: rebuilding pages changed files (run make-pages.py, make-blog.py and make-news.py, then commit):"; git status --short | head -20; fail=1; fi
 step "Pulse story rules (quotes, sources, allegation wording, disclosure)" python3 dev/check-posts.py
 step "Pulse rule checks catch bad stories" python3 dev/tests/test-checks.py
+# the scanner has the longest test (about 8 minutes): it runs beside the others and is judged at its own step further down
+SCAN=; if [ "$LANE" = full ]; then python3 dev/tests/test-scan.py > /tmp/gate-scan.txt 2>&1 & SCAN=$!; fi
+scan_result() { wait "$SCAN"; local r=$?; cat /tmp/gate-scan.txt; return $r; }
 fstep "Calculator maths" node dev/tests/test-calcmath.js
 step "All pages: security policy, errors, no outside requests" python3 dev/tests/test-sweep.py
 fstep "Calculator pages" python3 dev/tests/test-calc.py
@@ -78,7 +81,7 @@ fstep "Merge rules" node dev/tests/test-merge.js
 fstep "Play: hub and daily games played through" python3 dev/tests/test-play.py
 fstep "Ghost Race: both games raced, bad links refused" python3 dev/tests/test-ghost.py
 fstep "Dilia Scan engine: finds, flattens and cleans 84 difficult photos" node dev/tests/test-scancore.js
-fstep "Dilia Scan: camera, pages, sides, looks, PDF, share, storage" python3 dev/tests/test-scan.py
+fstep "Dilia Scan: camera, pages, sides, looks, PDF, share, text, Word, Excel, library, password, backup, books" scan_result
 fstep "Dilia Check: eight device tests, report, microphone on one page only, phone menu" python3 dev/tests/test-check.py
 fstep "Holidays today, sitemap dates, news tags" python3 dev/tests/test-today.py
 fstep "Where is it now?: clues for every city, won and lost" python3 dev/tests/test-where.py

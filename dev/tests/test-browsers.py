@@ -54,6 +54,15 @@ with sync_playwright() as p:
         if not pg.is_disabled('#oSave'): break
         pg.wait_for_timeout(100)
     ck(f'{name}: PDF locked with a password', 'locked' in pg.inner_text('#oS') and pg.evaluate("(async()=>new TextDecoder('latin1').decode(await window.__scan.made[0].arrayBuffer()).includes('/Encrypt'))()"), pg.inner_text('#oS'))
+    pg.click('#dOut [data-close]'); pg.click('#eX'); pg.click('#scHome'); pg.wait_for_timeout(600)
+    pg.click('#vPw'); pg.fill('#vA', 'secret 77'); pg.fill('#vB', 'secret 77'); pg.click('#vGo'); pg.wait_for_selector('#dVa', state='hidden', timeout=60000); pg.reload(); pg.wait_for_timeout(900); shut = pg.is_visible('#scShut'); pg.click('#vUn'); pg.fill('#vA', 'secret 77'); pg.click('#vGo'); pg.wait_for_selector('#dVa', state='hidden', timeout=60000); pg.wait_for_timeout(900); ck(f'{name}: scans lock and open with a password', shut and pg.locator('#scList li').count() >= 2, str(pg.locator('#scList li').count()))
+    pg.click('#scBook')
+    with pg.expect_file_chooser() as fc: pg.click('#kF')
+    fc.value.set_files(str(FX / 'scan-book.jpg'))
+    for _ in range(900):
+        if pg.evaluate('window.__scan.pages.length===2&&window.__scan.pages.every(p=>!p.busy)'): break
+        pg.wait_for_timeout(100)
+    st = pg.evaluate("window.__scan.pages.map(p=>p.w<p.h).join()"); ck(f'{name}: an open book becomes two pages', st == 'true,true', st)
     ck(f'{name}: scan page has no script errors', not errs, errs)
     br.close()
 print('ALL PASS' if not fails else 'FAILED: ' + '; '.join(fails)); sys.exit(1 if fails else 0)

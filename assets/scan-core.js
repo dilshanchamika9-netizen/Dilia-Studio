@@ -338,9 +338,13 @@ function paperMap(img) {
   { const o = pic.slice(); for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { let v = 0; for (let e = -1; e <= 1; e++) for (let f = -1; f <= 1; f++) v += o[clamp(y + e, 0, ch - 1) * cw + clamp(x + f, 0, cw - 1)]; pic[y * cw + x] = v / 9; } }
   return { m, cw, ch, cell, white, tone, pic };
 }
-const LOOKS = ['auto', 'bw', 'grey', 'light', 'photo'];
+const LOOKS = ['auto', 'bw', 'grey', 'light', 'photo', 'screen'];
+function descreen(img) {                                // a photo of a screen: its dots and rainbow stripes are finer than print, and mostly colour. Brightness is softened a little, colour a lot
+  const { data, w, h } = img, n = w * h, px = Math.max(w, h), Y = new Float32Array(n), R = new Float32Array(n), B = new Float32Array(n); for (let i = 0, p = 0; i < n; i++, p += 4) { const l = data[p] * .299 + data[p + 1] * .587 + data[p + 2] * .114; Y[i] = l; R[i] = data[p] - l; B[i] = data[p + 2] - l; }
+  const q = Math.max(1, Math.round(px / 1700)), y1 = blur(Y, w, h, q), y2 = blur(y1, w, h, q * 2), r = Math.max(3, Math.round(px / 130)), r1 = blur(R, w, h, r), b1 = blur(B, w, h, r), o = new Uint8ClampedArray(n * 4); for (let i = 0; i < n; i++) y1[i] += (y1[i] - y2[i]) * .8; for (let i = 0, p = 0; i < n; i++, p += 4) { const g = -(r1[i] * .299 + b1[i] * .114) / .587; o[p] = y1[i] + r1[i]; o[p + 1] = y1[i] + g; o[p + 2] = y1[i] + b1[i]; o[p + 3] = data[p + 3]; } return { ...img, data: o };
+}
 function clean(img, look, opt) {
-  if (look === 'photo') return img;
+  if (look === 'photo') return img; if (look === 'screen') { img = descreen(img); look = 'auto'; }
   const { data, w, h } = img, map = paperMap(img), { m, cw, ch, cell, pic } = map, n = w * h, Yv = new Float32Array(n), out = new Uint8ClampedArray(n * 4), rg = new Float32Array(n), bg = new Float32Array(n);
   const row = new Float32Array(cw * 3), fx = new Float32Array(w), ix = new Int32Array(w); for (let x = 0; x < w; x++) { const g = clamp((x + .5) / cell - .5, 0, cw - 1.001); ix[x] = Math.min(cw - 2, g | 0); if (cw < 2) ix[x] = 0; fx[x] = cw < 2 ? 0 : g - ix[x]; }
   const hist = new Uint32Array(256);
