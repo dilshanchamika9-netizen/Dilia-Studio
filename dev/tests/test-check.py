@@ -94,9 +94,9 @@ async def hub(br, w):
     await pg.goto(B + 'keyboard-test/'); await pg.click('#ckv [data-s=ok]'); await pg.goto(B + 'check/'); await pg.click('#hclear'); ok('again' in await T('#hclear') and '1 of 8' in await T('#hsum'), 'asks before clearing'); await pg.click('#hclear'); ok(await pg.evaluate("localStorage.getItem('dilia-check-v1')") is None and not await pg.is_visible('#hrep'), 'cleared'); await ctx.close(); ok(not e, f'[{w}] main page errors {e[:3]}')
 OVER = """()=>{const h=document.querySelector('header.nav');if(!h||!h.offsetHeight)return[];const v=[...h.querySelectorAll('.brand .wm .w,.brand svg,.links a,.links button,.wrap>button,.wrap>a.st-nav')].filter(x=>x.getBoundingClientRect().width).map(x=>{const g=document.createRange();g.selectNodeContents(x);const a=x.getBoundingClientRect(),b=x.closest('.links')?g.getBoundingClientRect():a;return{n:x.textContent.trim().slice(0,8)||x.tagName,l:Math.min(a.left,b.left),r:Math.max(a.right,b.right),t:a.top,b:a.bottom}}),o=[];for(let i=0;i<v.length;i++){if(v[i].r>innerWidth+1||v[i].l<0)o.push(v[i].n+' outside');for(let j=i+1;j<v.length;j++){const A=v[i],B=v[j];if(A.l<B.r-1&&B.l<A.r-1&&A.t<B.b-1&&B.t<A.b-1)o.push(A.n+' over '+B.n)}}return o}"""
 async def menu(br):
-    for w in (320, 360, 390, 430, 480, 481, 600, 768, 1024):
+    for w in (320, 360, 390, 430, 480, 481, 600, 640, 641, 700, 768, 1024):
         ctx, pg = await new(br, w)
-        for u in ('', 'check/', 'play/', 'life/', 'news/', 'tools.html', 'qr/', 'blog/'):
+        for u in ('', 'scan-to-pdf/', 'check/', 'play/', 'life/', 'news/', 'tools.html', 'qr/', 'blog/'):
             await pg.goto(B + u); await pg.wait_for_timeout(100); o = await pg.evaluate(OVER); ok(not o, f'[{w}] menu on /{u}: {o[:3]}')
         await pg.goto(B + 'check/'); ok(await pg.get_attribute('nav.links a.area-c', 'aria-current') == 'page', 'Check is marked in the menu'); 
         for u in P: await pg.goto(B + u + '/'); ok(await pg.evaluate('document.documentElement.scrollWidth') <= w, f'[{w}] {u} sideways scroll')
