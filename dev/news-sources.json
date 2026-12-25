@@ -49,7 +49,7 @@
       "bestbuy.com",
       "dollartree.com",
       "top500.org",
-      "claude.com"
+      "claude.com", "esa.int", "wam.ae", "about.fb.com"
     ],
     "host_patterns": [
       "^(investors?|ir|corporate|press|newsroom|news)\\.",
