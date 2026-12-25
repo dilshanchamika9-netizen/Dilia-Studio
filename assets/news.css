@@ -106,7 +106,7 @@
 .ptext{font-size:18px;line-height:1.7;color:#283040}
 .ptext p{margin:0 0 1.05em}
 .ptext h2{margin:1.5em 0 .5em;font:800 23px/1.25 var(--font);font-variation-settings:"wdth" 108;color:#0b1220}
-.ptext>p:first-child::first-letter{float:left;font:800 3.3em/.86 var(--font);margin:.06em .1em 0 0;color:var(--acc-ink)}
+.ptext>p:first-child:not(.prcn)::first-letter,.ptext>.prcn:first-child+p::first-letter{float:left;font:800 3.3em/.86 var(--font);margin:.06em .1em 0 0;color:var(--acc-ink)}
 .pfacts{position:sticky;top:84px;border-radius:18px;padding:18px 20px;background:#ffffff;color:#0b1220;border-top:4px solid var(--acc);box-shadow:0 1px 2px #0b12200f,0 0 0 1px #0b122012,0 18px 40px -28px #0b122040}
 .pfacts h2{display:flex;align-items:center;gap:8px;margin:0 0 10px;font:800 12px/1 var(--font);letter-spacing:.16em;text-transform:uppercase;color:var(--acc-ink)}
 .pfacts h2::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc)}

@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
-<url><loc>https://getdilia.com/news/</loc><lastmod>2026-12-21</lastmod></url>
+<url><loc>https://getdilia.com/news/</loc><lastmod>2026-12-25</lastmod></url>
 <url><loc>https://getdilia.com/news/anthropic-claude-conjectures-catalog-grants/</loc><lastmod>2026-12-18</lastmod></url>
+<url><loc>https://getdilia.com/news/anthropic-claude-opus-5-6-sonnet-5-6-same-price/</loc><lastmod>2026-12-25</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-25</news:publication_date><news:title>Anthropic releases Claude Opus 5.6 and Sonnet 5.6 at the old prices</news:title></news:news></url>
 <url><loc>https://getdilia.com/news/anthropic-claude-ship-approves-code/</loc><lastmod>2026-11-23</lastmod></url>
 <url><loc>https://getdilia.com/news/anthropic-delays-next-model-training-six-weeks/</loc><lastmod>2026-11-30</lastmod></url>
 <url><loc>https://getdilia.com/news/anthropic-ipo-prices-at-83/</loc><lastmod>2026-11-18</lastmod></url>
+<url><loc>https://getdilia.com/news/anthropic-model-8-two-week-speed-limit/</loc><lastmod>2026-12-25</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-25</news:publication_date><news:title>Anthropic barred staff from using its new model to build stronger AI for 14 days</news:title></news:news></url>
 <url><loc>https://getdilia.com/news/anthropic-shares-jump-16-percent-after-training-delay/</loc><lastmod>2026-11-30</lastmod></url>
 <url><loc>https://getdilia.com/news/apple-macos-ai-agent-permissions/</loc><lastmod>2026-11-16</lastmod></url>
 <url><loc>https://getdilia.com/news/best-buy-comparable-sales-highest-in-five-years/</loc><lastmod>2026-11-24</lastmod></url>
-<url><loc>https://getdilia.com/news/blackstone-trust-completes-5-billion-data-centers/</loc><lastmod>2026-12-21</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-21</news:publication_date><news:title>Blackstone trust completes $5 billion data center deal</news:title></news:news></url>
+<url><loc>https://getdilia.com/news/blackstone-trust-completes-5-billion-data-centers/</loc><lastmod>2026-12-21</lastmod></url>
 <url><loc>https://getdilia.com/news/buffett-death-stock-market-what-analysts-say/</loc><lastmod>2026-12-02</lastmod></url>
 <url><loc>https://getdilia.com/news/california-sues-openai-rogue-agents/</loc><lastmod>2026-11-16</lastmod></url>
 <url><loc>https://getdilia.com/news/carnival-full-year-revenue-27-billion/</loc><lastmod>2026-12-19</lastmod></url>
@@ -23,19 +25,21 @@
 <url><loc>https://getdilia.com/news/hpe-record-year-ai-servers/</loc><lastmod>2026-11-23</lastmod></url>
 <url><loc>https://getdilia.com/news/ice-completes-marketaxess-acquisition/</loc><lastmod>2026-12-19</lastmod></url>
 <url><loc>https://getdilia.com/news/micron-revenue-63-billion-fiscal-first-quarter/</loc><lastmod>2026-12-18</lastmod></url>
-<url><loc>https://getdilia.com/news/microsoft-post-quantum-target-end-2027/</loc><lastmod>2026-12-21</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-21</news:publication_date><news:title>Microsoft brings post-quantum target forward to end of 2027</news:title></news:news></url>
+<url><loc>https://getdilia.com/news/microsoft-post-quantum-target-end-2027/</loc><lastmod>2026-12-21</lastmod></url>
 <url><loc>https://getdilia.com/news/microsoft-to-do-retiring/</loc><lastmod>2026-11-18</lastmod></url>
 <url><loc>https://getdilia.com/news/nvidia-rally-fades-dow-tops-50000/</loc><lastmod>2026-11-24</lastmod></url>
 <url><loc>https://getdilia.com/news/nvidia-reinstates-jensen-huang/</loc><lastmod>2026-11-23</lastmod></url>
 <url><loc>https://getdilia.com/news/nvidia-revenue-doubles-115-billion/</loc><lastmod>2026-11-17</lastmod></url>
-<url><loc>https://getdilia.com/news/openai-codex-research-decisions-16-times/</loc><lastmod>2026-12-21</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-21</news:publication_date><news:title>OpenAI says Codex research decisions rose 16 times</news:title></news:news></url>
+<url><loc>https://getdilia.com/news/openai-codex-research-decisions-16-times/</loc><lastmod>2026-12-21</lastmod></url>
 <url><loc>https://getdilia.com/news/openai-gpt-6-2-astra-and-sol/</loc><lastmod>2026-11-17</lastmod></url>
 <url><loc>https://getdilia.com/news/openai-gpt-6-2-billing-error-limits-40-percent-faster/</loc><lastmod>2026-11-27</lastmod></url>
 <url><loc>https://getdilia.com/news/openai-gpt-live-1-2-video-voice/</loc><lastmod>2026-12-19</lastmod></url>
+<url><loc>https://getdilia.com/news/openai-skydive-chatgpt-controls-your-computer/</loc><lastmod>2026-12-25</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-25</news:publication_date><news:title>ChatGPT can now use your computer while you talk to it</news:title></news:news></url>
 <url><loc>https://getdilia.com/news/petrobras-122-billion-plan/</loc><lastmod>2026-11-23</lastmod></url>
 <url><loc>https://getdilia.com/news/rocket-lab-completes-iridium-acquisition/</loc><lastmod>2026-12-18</lastmod></url>
 <url><loc>https://getdilia.com/news/top500-november-2026/</loc><lastmod>2026-11-16</lastmod></url>
 <url><loc>https://getdilia.com/news/us-chip-rule-tsmc-china/</loc><lastmod>2026-11-19</lastmod></url>
+<url><loc>https://getdilia.com/news/us-inflation-november-3-8-percent-spending-recovers/</loc><lastmod>2026-12-25</lastmod><news:news><news:publication><news:name>Dilia Pulse</news:name><news:language>en</news:language></news:publication><news:publication_date>2026-12-25</news:publication_date><news:title>US inflation stays at 3.8% as prices rise only 0.1% in November</news:title></news:news></url>
 <url><loc>https://getdilia.com/news/virginia-oregon-sue-over-grok-images/</loc><lastmod>2026-11-24</lastmod></url>
 <url><loc>https://getdilia.com/news/wall-street-best-week-since-2022/</loc><lastmod>2026-11-27</lastmod></url>
 <url><loc>https://getdilia.com/news/wall-street-rebounds-on-huang-return/</loc><lastmod>2026-11-23</lastmod></url>
