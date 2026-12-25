@@ -31,16 +31,19 @@ html.dapp .uundo:focus-visible{outline:2px solid var(--ui-cyan);outline-offset:2
 html.dapp .rd.focus[data-state=start] .uundo{display:none}
 /* tabs: only shown when more than one PDF is open; + stays */
 html.dapp .rfbar .rtop{flex:1 1 auto;min-width:0;margin-left:6px}   /* the tab strip runs up to the open and print buttons (owner, 22 Dec 2026) */
-html.dapp .rfbar .rtabs{gap:4px;overflow-x:auto;scrollbar-width:none;flex:1 1 auto;min-width:0;max-width:none}
+html.dapp .rfbar .rtabs{gap:4px;overflow-x:auto;scrollbar-width:none;flex:1 1 auto;min-width:0;max-width:none;scroll-padding-right:44px}
 html.dapp .rfbar .rtabs::-webkit-scrollbar{display:none}
 html.dapp .rfbar .rtab{height:30px;border-radius:15px;padding:0 6px 0 12px;font:500 12.5px/30px var(--font);color:var(--ui-muted);background:transparent;border:1px solid var(--ui-line)}
-html.dapp .rfbar .rtab[aria-selected=true]{background:var(--ui-float);color:var(--ui-ink);border-color:var(--ui-mag);font-weight:600;height:48px;border-radius:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:0 8px 0 14px;max-width:340px}
+html.dapp .rfbar .rtab[aria-selected=true]{background:var(--ui-float);color:var(--ui-ink);border-color:var(--ui-mag);font-weight:600;height:48px;border-radius:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:0 8px 0 14px;flex:0 0 auto;max-width:230px}
 html.dapp .rfbar .rtab[aria-selected=true] .rtn{grid-area:1/1;font:700 14px/1.25 var(--font);align-self:end;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.dapp .rfbar .rtab .umeta{display:none}
 html.dapp .rfbar .rtab[aria-selected=true] .umeta{display:block;grid-area:2/1;align-self:start;margin-top:2px;font:400 10px/1 var(--ui-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ui-muted);white-space:nowrap}
 html.dapp .rfbar .rtab[aria-selected=true] .umeta.dirty{color:var(--ui-mag)}
 html.dapp .rfbar .rtab[aria-selected=true] .rtx{grid-area:1/2/3/2}
-html.dapp .rfbar .rtab{flex:none}
+html.dapp .rfbar .rtab{flex:0 1 126px;min-width:104px;max-width:126px;gap:2px;padding:0 3px 0 10px}   /* short names, so many PDFs fit (owner, 25 Dec 2026); the full name shows on hover */
+html.dapp .rfbar .rtab .rtn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+html.dapp .rfbar .rtab .rtx{flex:none;margin-left:auto}
+html.dapp .rfbar .rtab[aria-selected=false] .rtx{width:22px;height:22px;padding:4px}
 html.dapp .rfbar .rtab:hover{background:var(--ui-hover)}
 html.dapp .rfbar .rnew{flex:none;position:sticky;right:0;z-index:2;background:var(--ui-bg)!important;box-shadow:-10px 0 8px var(--ui-bg)}
 html.dapp .rtabm{position:fixed;z-index:200;min-width:200px;padding:6px;border-radius:14px;background:var(--ui-float);border:1px solid var(--ui-line2);box-shadow:var(--ui-shadow);display:grid}
@@ -225,6 +228,7 @@ html.dapp .rstart .rrecent h3{font-family:var(--ui-mono);font-size:11px;letter-s
 html.dapp .rstart .rrl li{background:var(--ui-float);border-color:var(--ui-line)}
 
 /* ================= Image, QR, Calc and Text pages (tws) ================= */
+html.dapp.uconv .lib-hero,html.dapp.uconv #goals,html.dapp.uconv #lib{display:none!important}html.dapp.uconv [hidden]{display:none!important}
 html.dapp.twfx body,html.dapp body[data-tws]{padding-top:0!important;background:var(--ui-bg)}
 html.dapp .twfrail,html.dapp .twfsheet{top:0!important}
 html.dapp.twfsheeton body::after{inset:0!important}

@@ -3,6 +3,28 @@
 (() => {
   if (window.__dapp) return; window.__dapp = true;
   document.documentElement.classList.add('dapp');
+  /* ---------- Convert: the same toolkit screen as Image, QR, Calc and Text (owner, 25 Dec 2026); the website keeps its own page ---------- */
+  (() => {
+    if (!document.body || document.body.dataset.line !== 'convert' || typeof DILIA_LINES === 'undefined' || typeof DILIA_TOOLS === 'undefined') return;
+    const L = DILIA_LINES.find(x => x.id === 'convert'), T = new Map(DILIA_TOOLS.flatMap(([, l]) => l).map(t => [t.id, t])); if (!L) return;
+    const cats = L.cats.map(([n, a, b]) => [n, [...a, ...(b || [])].map(id => T.get(id)).filter(t => t && t.ready)]).filter(c => c[1].length), total = cats.reduce((n, c) => n + c[1].length, 0);
+    const el = (n, c, x) => { const e = document.createElement(n); if (c) e.className = c; if (x) e.textContent = x; return e; }, hue = e => { e.style.setProperty('--hue', '#7a5cff'); e.style.setProperty('--tint', '#efebff'); return e; };
+    const ic = (t, c) => { const s = el('span', c); s.innerHTML = diliaIcon(t.icon); return s; };
+    const css = el('link'); css.rel = 'stylesheet'; css.href = '/assets/tws.css'; const dark = [...document.querySelectorAll('link[rel=stylesheet]')].find(l => /dark\.css/.test(l.href)); if (dark) dark.before(css); else document.head.append(css);
+    document.documentElement.classList.add('twfx', 'uconv');
+    const wrap = el('div', 'tws'), body = el('div', 'twbody'), main = el('div', 'twmain'), home = hue(el('section', 'twhome')); wrap.id = 'tws'; home.setAttribute('aria-label', 'Toolkit');
+    const hd = el('div', 'twhd'), h1 = el('h1', 't1'); h1.append(el('span', 'twgrad', 'Convert'), ' toolkit'); hd.append(h1, el('p', '', total + ' tools. Press a number or type to jump. Nothing is uploaded.'));
+    const fil = el('div', 'twfil'), gal = el('div', 'twgal'); fil.setAttribute('role', 'group'); fil.setAttribute('aria-label', 'Show'); let n = 0; const secs = [];
+    cats.forEach(([name, list]) => { const cl = el('div', 'twcl', name), items = list.map(t => { const a = el('a', 'twt'); a.href = diliaUrl(t); a.dataset.tool = t.id; const w = el('span'); w.append(el('b', '', t.name), el('small', '', t.desc || '')); a.append(ic(t, 'ic'), w); if (++n < 10) { a.dataset.n = n; a.append(el('kbd', '', String(n))); } return a; }); gal.append(cl, ...items); secs.push([name, [cl, ...items]]); });
+    const show = k => { secs.forEach(([name, els]) => els.forEach(e => { e.hidden = k && k !== name; })); fil.querySelectorAll('button').forEach(b => { const on = (b.dataset.k || '') === (k || ''); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); scrollTo(0, 0); };
+    [['', 'All ' + total], ...cats.map(c => [c[0], c[0]])].forEach(([k, l]) => { const b = el('button', '', l); b.type = 'button'; b.dataset.k = k; b.addEventListener('click', () => show(k)); fil.append(b); });
+    hd.append(fil); home.append(hd, gal); main.append(home); body.append(main); wrap.append(body);
+    const rail = hue(el('nav', 'twfrail')); rail.setAttribute('aria-label', 'Tools');
+    ['pdf2word', 'table', 'pdf2ppt', 'pdf2img', 'img2pdf', 'ai2pdf', 'pxheic', 'pxconvert'].map(id => T.get(id)).filter(Boolean).forEach(t => { const a = el('a', 'twft'); a.href = diliaUrl(t); a.dataset.tool = t.id; a.title = t.name + ': ' + (t.desc || ''); a.append(ic(t, 'twfi'), el('span', 'twfl', t.name)); rail.append(a); });
+    const all = el('button', 'twft twfall on'), ai = el('span', 'twfi'); all.type = 'button'; all.title = 'Every tool (Ctrl K to search)'; ai.innerHTML = diliaIcon('M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'); all.append(ai, el('span', 'twfl', 'All tools')); all.addEventListener('click', () => show('')); rail.append(el('span', 'twfsep'), all);
+    const head = document.querySelector('header.nav'); if (head) head.after(wrap); else document.body.prepend(wrap); document.body.append(rail); show('');
+    addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') || document.querySelector('.pal:not([hidden])')) return; if (/^[1-9]$/.test(e.key)) { const a = home.querySelector('.twt[data-n="' + e.key + '"]'); if (a && !a.hidden) { e.preventDefault(); a.click(); } } });
+  })();
   /* ---------- Image tools (photos as cards): big preview with the tool's own before/after after saving, strip, gauge, format chips, totals ---------- */
   (() => {
     const root = document.documentElement; if (!document.body || !document.body.hasAttribute('data-tws')) return;

@@ -41,6 +41,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     ck(id + ' marked as the open page', await dock.evaluate(i => document.querySelector('#dock button[data-go=' + i + ']').getAttribute('aria-current'), id) === 'page');
     if (id !== 'studio' && c) ck(id + ': website header and footer hidden in the app', await c.evaluate(() => [...document.querySelectorAll('.nav, body>footer')].every(e => getComputedStyle(e).display === 'none')));
   }
+  // Convert has the same toolkit screen as the other tabs (1.1.7)
+  { await dock.click('#dock button[data-go=convert]'); await sleep(2500); const c = await content();
+    const v = await c.evaluate(() => ({ h: document.querySelector('.twhome h1').textContent, rail: document.querySelectorAll('.twfrail .twft').length, tiles: document.querySelectorAll('.twgal .twt').length, keys: document.querySelectorAll('.twgal kbd').length, old: getComputedStyle(document.querySelector('.lib-hero')).display, links: [...document.querySelectorAll('.twgal .twt, .twfrail a')].every(x => x.href.startsWith('dilia://app/')), side: document.documentElement.scrollWidth <= innerWidth }));
+    ck('Convert: same toolkit screen (title, floating tools, cards with numbers), website heading gone', v.h === 'Convert toolkit' && v.rail === 9 && v.tiles >= 30 && v.keys === 9 && v.old === 'none' && v.links && v.side, v);
+    ck('Convert: the filter shows one group', await c.evaluate(() => { const b = [...document.querySelectorAll('.twfil button')].find(x => x.textContent === 'To PDF'); b.click(); const s = [...document.querySelectorAll('.twgal .twt')].filter(x => x.offsetParent).length; document.querySelector('.twfall').click(); return s === 4 && [...document.querySelectorAll('.twgal .twt')].filter(x => x.offsetParent).length >= 30; }));
+    await c.keyboard.press('1'); await sleep(3000); ck('Convert: key 1 opens PDF to Word', /pdf-to-word/.test((await content()).url()), (await content()).url()); }
   // a page that only exists on the website
   w = await content(); await w.evaluate(() => { location.href = '/blog/'; }); await sleep(1200); w = await content();
   ck('website-only page explains itself (no blank page)', !!w && /This page is on the website/.test(await w.textContent('h1')), w && w.url());
