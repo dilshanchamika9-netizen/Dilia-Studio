@@ -64,7 +64,7 @@ async def race(br, w, path, solve, name):
     await solve(pg, 100, 6); await pg.clock.run_for(100); ok('ahead' in await pg.inner_text('#race .gr-m') or 'Neck' in await pg.inner_text('#race .gr-m'), f'[{w}] {name}: live line {await pg.inner_text("#race .gr-m")}')
     good = False
     for _ in range(12):                                  # the bars glide to their length; a busy machine needs longer
-        await pg.wait_for_timeout(300); await pg.clock.run_for(50); good = await pg.evaluate("[...document.querySelectorAll('.gr-b')].every(b=>Math.abs(b.firstChild.getBoundingClientRect().width/b.getBoundingClientRect().width*100-parseFloat(b.firstChild.style.width||0))<1)")
+        await pg.clock.run_for(50); await pg.wait_for_timeout(400); good = await pg.evaluate("[...document.querySelectorAll('.gr-b')].every(b=>Math.abs(b.firstChild.getBoundingClientRect().width/b.getBoundingClientRect().width*100-parseFloat(b.firstChild.style.width||0))<1)")
         if good: break
     ok(good, f'[{w}] {name}: bars drawn at their true length')
     await pg.reload(); await pg.clock.run_for(300); await solve(pg, 100); await pg.clock.run_for(300)

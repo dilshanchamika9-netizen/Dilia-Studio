@@ -16,7 +16,7 @@ async def main():
         ck('offline worker controls the page', await pg.evaluate('!!navigator.serviceWorker.controller'))
         await ctx.set_offline(True)
         failed = []
-        pg.on('requestfailed', lambda r: failed.append(r.url.replace(B, '')))
+        pg.on('requestfailed', lambda r: None if 'ERR_ABORTED' in (r.failure or '') else failed.append(r.url.replace(B, '')))   # aborted = this test closed the tool while a slow machine was still loading it; no connection gives another error
         pg.on('response', lambda r: failed.append(f'{r.status} ' + r.url.replace(B, '')) if r.status >= 400 else None)
         await pg.reload(); await pg.wait_for_timeout(2000)
         await pg.set_input_files('input[type=file]', str(FX / 'ten.pdf')); await pg.wait_for_selector('[data-state=doc]', timeout=20000); await pg.wait_for_timeout(1500)
