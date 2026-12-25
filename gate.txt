@@ -1,0 +1,884 @@
+commit b4cefef7cd4ef334e46f6d7140ebfa8299af8f37  ref refs/heads/staging  run 51824657471  Fri Dec 25 18:18:10 UTC 2026
+Gate lane: full (every check)
+
+=== Gate lane rules: the light lane never swallows a non-news change
+--- IN ANOTHER PART
+
+=== Library pages link to every tool in plain HTML
+--- IN ANOTHER PART
+
+=== Static security gate
+security-check: OK (243 vendor files pinned)
+--- PASS
+
+=== Bundled libraries are the newest release (or accepted with a reason)
+--- IN ANOTHER PART
+
+=== Whole-site audit (links, anchors, ids, page basics, CSP meta)
+--- IN ANOTHER PART
+
+=== Generated pages match their sources
+--- PASS
+
+=== Pulse story rules (quotes, sources, allegation wording, disclosure)
+--- IN ANOTHER PART
+
+=== Pulse rule checks catch bad stories
+--- IN ANOTHER PART
+
+=== Calculator maths
+unit OK
+--- PASS
+
+=== All pages: security policy, errors, no outside requests
+--- IN ANOTHER PART
+
+=== Calculator pages
+--- IN ANOTHER PART
+
+=== Invoice maths
+59 checks, 0 failed
+--- PASS
+
+=== Invoice generator page
+--- IN ANOTHER PART
+
+=== Resume builder page
+--- IN ANOTHER PART
+
+=== What's new and Roadmap pages
+info pages: all checks passed
+--- PASS
+
+=== Dilia PDF landing pages and their claims
+--- IN ANOTHER PART
+
+=== Hostile PDF guard
+--- IN ANOTHER PART
+
+=== No upload: file contents never leave the device (134 file tools, real operations, service worker)
+135 file-tool pages checked, 61 run with their main button, 9 of 9 full operations produced a download
+0 problems
+--- PASS
+
+=== Hostile files: names, metadata, SVG and text never become page markup; ZIP names and limits
+--- IN ANOTHER PART
+
+=== Compress PDF: target size and presets
+--- IN ANOTHER PART
+
+=== Pictures from Home, Wi-Fi card, messages that stay
+PASS two pictures from Home are in Images to PDF
+PASS they are handed over once only
+PASS a picture from Home is a page in Scan to PDF
+PASS Wi-Fi page shows the card button, off until a code exists
+PASS card button turns on
+PASS frame text is about Wi-Fi
+PASS code with the caption still scans
+PASS print opens
+PASS card holds name and password, and the caption once
+PASS card is one page
+PASS without a frame the card writes the caption itself
+PASS card is never seen on the screen
+PASS other codes have no Wi-Fi card
+PASS "cannot be smaller" stays on the page
+PASS it goes away with another file
+PASS no page errors
+ALL OK
+--- PASS
+
+=== Fill forms: My details
+--- IN ANOTHER PART
+
+=== Reader: Comments panel
+--- IN ANOTHER PART
+
+=== Reader: zoom, print dialog, copy, highlight, OCR prompt, Edit button (APP-01..08)
+PASS APP-08 Edit text is first on the tool rail
+PASS APP-01 five small pinch events zoom gently (1-8%, was 5 full steps = +75%)
+PASS APP-01 one mouse-wheel notch zooms about 20%
+PASS APP-01 point under the pointer stays put while zooming
+PASS APP-01 pages re-render sharp after zooming
+PASS APP-04 print dialog with live preview opens
+PASS APP-04 dialog has "Pages to print"
+PASS APP-04 dialog has "Current view"
+PASS APP-04 dialog has "Odd pages only"
+PASS APP-04 dialog has "Reverse pages"
+PASS APP-04 dialog has "Fit"
+PASS APP-04 dialog has "Actual size"
+PASS APP-04 dialog has "Shrink oversized pages"
+PASS APP-04 dialog has "Custom scale"
+PASS APP-04 dialog has "Poster"
+PASS APP-04 dialog has "Multiple"
+PASS APP-04 dialog has "Booklet"
+PASS APP-04 dialog has "Auto portrait/landscape"
+PASS APP-04 dialog has "Paper"
+PASS APP-04 dialog has "Document and markups"
+PASS APP-04 dialog has "Form fields only"
+PASS APP-04 dialog has "Summarise comments"
+PASS APP-04 dialog has "greyscale"
+PASS APP-04 dialog has "Save ink/toner"
+PASS APP-04 dialog has "High quality"
+PASS APP-04 dialog has "Scale:"
+PASS APP-04 Auto: the one landscape page is turned to fit portrait A4 (3 of 4 pages are portrait)
+PASS APP-02 Fit: a landscape page alone prints on landscape A4
+PASS APP-02/03 Fit keeps the whole page 6 mm inside every sheet edge
+PASS APP-03 red bottom-edge line is printed, clear of the 6 mm edge
+PASS APP-02 TOTAL row (dark text at the bottom) is printed above the safe edge
+PASS APP-04 Actual size prints at 100%
+PASS APP-04 Custom scale 50%
+PASS APP-04 Multiple: 4 pages on 1 sheet
+PASS APP-04 Booklet: 4 pages = 1 folded sheet, 2 sides
+PASS APP-04 Poster at 200% tiles one page over several sheets
+PASS APP-04 bad page range blocks Print with a message
+PASS APP-04 even pages, reversed
+PASS APP-04 Print sends one image per sheet to the printer
+PASS APP-04 paper size is set for the printer (A4 landscape)
+PASS print leaves no images behind
+PASS APP-04 printed output: 4 pages, no blank extra page
+PASS APP-04 printed output is A4 portrait (Auto, most pages portrait)
+PASS APP-07 selection bar appears (Copy, Highlight, Underline, Strike)
+PASS APP-06 Ctrl+C copies the selected text
+PASS APP-06 right-click menu has Copy, Underline, Strike through
+PASS APP-06 right-click > Copy copies
+PASS APP-07 highlight saved into the PDF as a Highlight annotation with an appearance
+PASS APP-07 tab marked unsaved (Ctrl+S writes it)
+PASS APP-07 highlight covers the selected line
+PASS APP-07 highlight shows on the page (yellow pixels)
+PASS APP-07 underline saved as Underline
+PASS APP-07 strike saved as StrikeOut
+PASS APP-07 Ctrl+Z removes the last mark
+PASS APP-05 page with no text explains why and offers Recognise text
+PASS APP-05 right-click on that page offers OCR
+PASS APP-05 Recognise text opens the OCR tool on this document
+PASS APP-08 Edit opens the edit tool
+PASS no page errors or CSP errors
+FAILS []
+--- PASS
+
+=== Reader: remove a page with X, Ctrl+Z undo
+--- IN ANOTHER PART
+
+=== Reader batch 1: Menu, empty New tab, close cross on panels, Save as button, PDF to Word in the app
+--- IN ANOTHER PART
+
+=== Reader batch 2: drag tabs, attach a file to a PDF, search highlight exact
+PASS three tabs open in the order they were opened
+PASS dragging a tab onto the right half of another puts it after
+PASS the document list follows the tab strip
+PASS the active document did not change
+PASS dragging onto the left half puts it before
+PASS Alt+Right moves the focused tab one place right
+PASS Alt+Left moves it back
+PASS the first tab cannot move further left
+PASS closing the middle tab closes that document
+PASS Attachments panel has an Attach button even with no attachments
+PASS the attached file is listed in the panel
+PASS the document shows as changed (to save)
+PASS the PDF really carries the file with its content
+PASS the PDF still has its pages
+PASS same name again is kept as a second file
+PASS Ctrl+Z takes the last attachment out again
+PASS a file over 50 MB is refused
+PASS search found the word on the page
+PASS every highlight starts and ends where the word does (within 1.5 px)
+PASS no page errors
+
+all passed
+--- PASS
+
+=== Reader: ready screen after Apply, edits stay editable (Back to editing, Your changes)
+--- IN ANOTHER PART
+
+=== One PDF workspace: every PDF tool address opens it with the tool ready
+--- IN ANOTHER PART
+
+=== Stage B: tools inside the workspace (no frame), apply, reopen, keys, theme, phone, frame fallback
+PASS there are tools to test
+PASS rotate: opens inside the workspace with the document
+PASS rotate: closing leaves nothing behind (1)
+PASS rotate: closing leaves nothing behind (2)
+PASS rotate: closing leaves nothing behind (3)
+PASS rotate: reopened three times, one tool area
+PASS rotate: Back while it is still opening leaves nothing behind
+PASS edit: opens inside the workspace with the document
+PASS edit: closing leaves nothing behind (1)
+PASS edit: closing leaves nothing behind (2)
+PASS edit: closing leaves nothing behind (3)
+PASS edit: reopened three times, one tool area
+PASS edit: Back while it is still opening leaves nothing behind
+PASS sign: opens inside the workspace with the document
+PASS sign: closing leaves nothing behind (1)
+PASS sign: closing leaves nothing behind (2)
+PASS sign: closing leaves nothing behind (3)
+PASS sign: reopened three times, one tool area
+PASS sign: Back while it is still opening leaves nothing behind
+PASS compress: opens inside the workspace with the document
+PASS compress: closing leaves nothing behind (1)
+PASS compress: closing leaves nothing behind (2)
+PASS compress: closing leaves nothing behind (3)
+PASS compress: reopened three times, one tool area
+PASS compress: Back while it is still opening leaves nothing behind
+PASS mix: opens inside the workspace with the document
+PASS mix: closing leaves nothing behind (1)
+PASS mix: closing leaves nothing behind (2)
+PASS mix: closing leaves nothing behind (3)
+PASS mix: reopened three times, one tool area
+PASS mix: Back while it is still opening leaves nothing behind
+PASS merge: opens inside the workspace with the document
+PASS merge: closing leaves nothing behind (1)
+PASS merge: closing leaves nothing behind (2)
+PASS merge: closing leaves nothing behind (3)
+PASS merge: reopened three times, one tool area
+PASS merge: Back while it is still opening leaves nothing behind
+PASS pdf2word: opens inside the workspace with the document
+PASS pdf2word: closing leaves nothing behind (1)
+PASS pdf2word: closing leaves nothing behind (2)
+PASS pdf2word: closing leaves nothing behind (3)
+PASS pdf2word: reopened three times, one tool area
+PASS pdf2word: Back while it is still opening leaves nothing behind
+PASS rotate: Apply turns every page in the document
+PASS rotate: the ready screen follows
+PASS rotate: keys inside the tool stay in the tool
+PASS then the native tool opens again
+PASS a tool that fails to start falls back to the frame
+PASS ?native=0 keeps the frame
+PASS dark theme: the tool area is dark
+PASS phone: the tool opens and nothing runs off the side
+PASS img2pdf: opens inside the workspace with its drop area, no PDF needed
+PASS html2pdf: opens inside the workspace with its drop area, no PDF needed
+PASS ai2pdf: opens inside the workspace with its drop area, no PDF needed
+PASS add: same result as the frame
+PASS annotate: same result as the frame
+PASS batch: same result as the frame
+PASS bates: same result as the frame
+PASS booklet: same result as the frame
+PASS bookmarks: same result as the frame
+PASS cleaner: same result as the frame
+PASS compare: same result as the frame
+PASS compress: same result as the frame
+PASS crop: same result as the frame
+PASS delete: same result as the frame
+PASS deskew: same result as the frame
+PASS edit: same result as the frame
+PASS extract: same result as the frame
+PASS extractimg: same result as the frame
+PASS flatten: same result as the frame
+PASS flip: same result as the frame
+PASS forms: same result as the frame
+PASS grayscale: same result as the frame
+PASS headfoot: same result as the frame
+PASS insert: same result as the frame
+PASS linearize: same result as the frame
+PASS makeform: same result as the frame
+PASS merge: same result as the frame
+PASS meta: same result as the frame
+PASS mix: same result as the frame
+PASS noannot: same result as the frame
+PASS number: same result as the frame
+PASS nup: same result as the frame
+PASS ocr: same result as the frame
+PASS overlay: same result as the frame
+PASS pdf2img: same result as the frame
+PASS pdf2png: same result as the frame
+PASS pdf2ppt: same result as the frame
+PASS pdf2word: same result as the frame
+PASS poster: same result as the frame
+PASS protect: same result as the frame
+PASS redact: same result as the frame
+PASS rename: same result as the frame
+PASS reorder: same result as the frame
+PASS repair: same result as the frame
+PASS resize: same result as the frame
+PASS rotate: same result as the frame
+PASS sign: same result as the frame
+PASS split: same result as the frame
+PASS table: same result as the frame
+PASS text: same result as the frame
+PASS unlock: same result as the frame
+PASS watermark: same result as the frame
+PASS no page errors
+ALL PASS
+--- PASS
+
+=== Drop: a PDF dragged in from the file manager opens as a tab (real drag events)
+--- IN ANOTHER PART
+
+=== Stage B: frame fallback still edits, applies and reopens (ready screen suite on frames)
+--- IN ANOTHER PART
+
+=== Reader: command deck (ribbon tabs, pins, Ctrl K search) and phone thumb dock
+PASS desk: editor layout on start screen (rail, no big deck)
+PASS desk: bottom bar hidden on start screen
+PASS desk: every app tool is in All tools on the start screen
+PASS desk: right-click pins a tool
+PASS desk: pins kept after reload
+PASS focus: site menu and footer hidden
+PASS focus: top bar and rail, no ribbon
+PASS focus: logo goes to the site
+PASS focus: no page-wide sideways scroll
+PASS focus: the page area is tall (>= 780 of 860)
+PASS focus: rail starts with the pins, up to 8 tools
+PASS focus: top bar has Open
+PASS focus: top bar has Save as
+PASS focus: top bar has Print
+PASS focus: main button says Download
+PASS desk: bottom bar has page and zoom
+PASS desk: dock hidden on desktop
+PASS focus: All tools opens the drawer
+PASS focus: drawer lists every app tool
+PASS focus: drawer tool opens inside the app, drawer closes
+PASS focus: rail marks the open tool
+PASS focus: Back to document in the top bar
+PASS focus: rail tool opens
+PASS focus: rail marks the open tool
+PASS focus: clicking outside closes the drawer
+PASS desk: Night button works in the bottom bar
+PASS desk: Ctrl K focuses the search box
+PASS desk: site search overlay did not open
+PASS desk: typing comp lists Compress first
+PASS desk: Enter runs it
+PASS desk: no match says so
+PASS desk: Escape closes the list
+PASS desk: Ctrl K runs an action (Fit width)
+PASS focus: right-click in the rail unpins
+PASS desk: status says saved
+PASS desk: status says not saved after a change
+PASS focus: main button offers Preview & download
+PASS closed last tab: workspace stays with the empty start screen
+PASS closed last tab: no tool page left on top
+PASS phone: dock on start screen (All tools reachable before a file)
+PASS phone: deck hidden, dock shown
+PASS phone: slim top bar with the main button
+PASS phone: bottom bar is one row
+PASS phone: dock at the bottom of the app
+PASS phone: All tools opens the sheet
+PASS phone: sheet lists every app tool
+PASS phone: buttons big enough to tap
+PASS phone: sheet search filters
+PASS phone: tapping a tool opens it
+PASS phone: tapping outside closes the sheet
+PASS no page errors
+PASS no CSP errors
+ALL PASS
+--- PASS
+
+=== Reader: A4 paper default, page size in the bottom bar, print dialog layout
+--- IN ANOTHER PART
+
+=== PDF to Excel: invoice table, every value in its own cell
+--- IN ANOTHER PART
+
+=== PDF to Excel: fills, lines, text colour and pictures kept
+PASS picture is carried over
+PASS red heading band
+PASS heading text is white
+PASS yellow group band
+PASS grey band
+PASS plain cells stay unfilled
+PASS data cells have table lines
+PASS outer frame kept (left edge)
+PASS prices are numbers
+PASS blank bordered row between heading and group
+PASS row heights set
+PASS no page errors
+ALL PASS
+--- PASS
+
+=== Theme follows the device setting, saved choice wins
+--- IN ANOTHER PART
+
+=== Home page and Life/Play hubs
+--- IN ANOTHER PART
+
+=== Tools workspace (Image, QR, Calc, Text): rail, tabs keep work, Send to, drop anywhere, Back, refresh, phone, dark
+PASS compress-image: workspace added
+PASS compress-jpg: workspace added
+PASS compress-png: workspace added
+PASS compress-webp: workspace added
+PASS compress-gif: workspace added
+PASS optimize-svg: workspace added
+PASS compress-image-to-size: workspace added
+PASS smallest-image-format: workspace added
+PASS resize-image: workspace added
+PASS crop-image: workspace added
+PASS rotate-image: workspace added
+PASS convert-image: workspace added
+PASS heic-to-jpg: workspace added
+PASS png-to-jpg: workspace added
+PASS jpg-to-png: workspace added
+PASS webp-to-jpg: workspace added
+PASS webp-to-png: workspace added
+PASS jpg-to-webp: workspace added
+PASS heic-to-png: workspace added
+PASS convert-to-avif: workspace added
+PASS image-to-ico: workspace added
+PASS image-to-bmp: workspace added
+PASS image-to-tiff: workspace added
+PASS gif-to-png: workspace added
+PASS watermark-image: workspace added
+PASS meme-generator: workspace added
+PASS blur-image: workspace added
+PASS image-to-gif: workspace added
+PASS remove-image-metadata: workspace added
+PASS qr-code-generator: workspace added
+PASS wifi-qr-code-generator: workspace added
+PASS vcard-qr-code-generator: workspace added
+PASS url-to-qr-code: workspace added
+PASS text-to-qr-code: workspace added
+PASS email-qr-code-generator: workspace added
+PASS sms-qr-code-generator: workspace added
+PASS phone-number-qr-code: workspace added
+PASS whatsapp-qr-code-generator: workspace added
+PASS location-qr-code-generator: workspace added
+PASS calendar-event-qr-code: workspace added
+PASS bitcoin-qr-code-generator: workspace added
+PASS instagram-qr-code-generator: workspace added
+PASS youtube-qr-code-generator: workspace added
+PASS google-review-qr-code: workspace added
+PASS app-store-qr-code: workspace added
+PASS bulk-qr-code-generator: workspace added
+PASS qr-code-reader: workspace added
+PASS word-counter: workspace added
+PASS character-counter: workspace added
+PASS reading-time-calculator: workspace added
+PASS keyword-density-checker: workspace added
+PASS readability-checker: workspace added
+PASS case-converter: workspace added
+PASS uppercase-converter: workspace added
+PASS lowercase-converter: workspace added
+PASS title-case-converter: workspace added
+PASS sentence-case-converter: workspace added
+PASS camel-case-converter: workspace added
+PASS snake-case-converter: workspace added
+PASS text-cleaner: workspace added
+PASS text-list-tools: workspace added
+PASS remove-extra-spaces: workspace added
+PASS remove-line-breaks: workspace added
+PASS remove-empty-lines: workspace added
+PASS remove-accents: workspace added
+PASS slug-generator: workspace added
+PASS reverse-text: workspace added
+PASS sort-lines: workspace added
+PASS remove-duplicate-lines: workspace added
+PASS shuffle-lines: workspace added
+PASS add-line-numbers: workspace added
+PASS add-prefix-suffix: workspace added
+PASS find-and-replace-text: workspace added
+PASS compare-text: workspace added
+PASS lorem-ipsum-generator: workspace added
+PASS text-extractor: workspace added
+PASS extract-emails: workspace added
+PASS extract-urls: workspace added
+PASS extract-numbers: workspace added
+PASS extract-hashtags: workspace added
+PASS text-to-excel: workspace added
+PASS invoice-generator: workspace added
+PASS loan-calculator: workspace added
+PASS compound-interest-calculator: workspace added
+PASS vat-calculator: workspace added
+PASS resume-builder: workspace added
+PASS percentage-calculator: workspace added
+PASS date-difference-calculator: own look kept
+PASS time-zone-converter: own look kept
+PASS add-days-to-date: own look kept
+PASS age-calculator: own look kept
+PASS day-of-the-week-calculator: own look kept
+PASS working-days-calculator: own look kept
+PASS public-holidays: own look kept
+PASS uae-gratuity-calculator: own look kept
+PASS unit-converter: workspace added
+PASS length-converter: workspace added
+PASS weight-converter: workspace added
+PASS temperature-converter: workspace added
+PASS area-converter: workspace added
+PASS volume-converter: workspace added
+PASS speed-converter: workspace added
+PASS time-converter: workspace added
+PASS data-storage-converter: workspace added
+PASS energy-converter: workspace added
+PASS pressure-converter: workspace added
+PASS 106 tools in the four toolkits
+PASS /image/: toolkit page has the workspace
+PASS /qr/: toolkit page has the workspace
+PASS /text/: toolkit page has the workspace
+PASS /calc/: toolkit page has the workspace
+PASS PDF-workspace layout: slim top bar, tool rail, no deck, tabs or right panel
+PASS top bar: the four toolkits and PDF
+PASS rail: this tool is lit
+PASS All tools drawer lists every tool of every toolkit
+PASS drawer closes with Esc
+PASS heading: first word in the toolkit colour
+PASS no step labels in the workspace
+PASS empty: the drop stage has the width, no empty numbers
+PASS file in: settings sit in the side panel, the button is on screen
+PASS after the result: a Next bar
+PASS Next: Resize image opens with the result in it
+PASS title and address follow
+PASS Back returns to the first tool, its work still there
+PASS drawer search finds tools
+PASS a drawer tool opens
+PASS rail lights the open tool
+PASS All shows the toolkit home
+PASS filter by group
+PASS number key opens that tool
+PASS text tool counts
+PASS switching toolkits keeps the typed text
+PASS Send your text to: the next text tool gets it
+PASS at most five tools kept open
+PASS calculator works
+PASS refresh keeps the open tools
+PASS Life tools open as their own page
+PASS a PDF dropped on an image tool opens in the PDF workspace
+PASS a .txt dropped on txexcel stays in that tool and fills its box
+PASS a .txt dropped on txclean stays in that tool and fills its box
+PASS toolkit page shows the toolkit home with one H1
+PASS toolkit page: a card opens the tool
+PASS phone: slim top bar and bottom dock like the PDF editor, no deck, rail or right panel
+PASS phone: nothing runs off the side
+PASS phone: the answer comes first
+PASS dark theme: the deck is dark
+PASS no page errors
+PASS nothing requested from another site
+ALL PASS
+--- PASS
+
+=== Closing PDFs: the tool closes with its PDF, the empty screen keeps the workspace look
+--- IN ANOTHER PART
+
+=== Paste a screenshot (Ctrl+V) in the editor: it lands on the page, selected, undo removes it
+--- IN ANOTHER PART
+
+=== Your data page and Pulse stale notice
+PASS privacy page links to Your data
+PASS lists saved settings
+PASS all dilia- keys erased, other keys untouched
+PASS status says done
+PASS Pulse fresh (1 day old): no stale notice and LATEST label
+PASS Pulse one quiet run (4 days old): no stale notice and LATEST label
+PASS Pulse stale (5 days old): stale notice shown and LAST UPDATE label
+PASS first Tab offers Skip to content
+PASS Enter moves focus into the page content
+PASS no page errors
+ALL PASS
+--- PASS
+
+=== Installed Dilia PDF app offline: all 44 tools open and run without internet
+--- IN ANOTHER PART
+
+=== Home search: tapping a result opens it (Safari behaviour)
+--- IN ANOTHER PART
+
+=== Country-year holiday pages
+
+438 checks, 0 failed
+--- PASS
+
+=== Visit counting only on allowed pages
+--- IN ANOTHER PART
+
+=== PDF tools survive a lost connection
+--- IN ANOTHER PART
+
+=== Convert: PDF to Word, PowerPoint, PNG, AI to PDF and the Convert page
+29 checks, 0 failed
+--- PASS
+
+=== Editor: Annotate and Shapes menus, page bar (delete, zoom, rotate, insert page)
+--- IN ANOTHER PART
+
+=== Editor: drag a page to a new place, keys, auto-scroll, Undo, saved order
+--- IN ANOTHER PART
+
+=== Redact: form fields on redacted pages are removed, other pages keep theirs
+ok   one redaction drawn on page 1
+['keep', 'tick'] []
+ok   3 pages kept
+ok   redacted page has no text any more
+ok   other pages keep their text
+ok   form field on the redacted page is gone, the others stay: ['keep', 'tick']
+ok   values on the other pages are kept
+ok   secret text and field value are not left anywhere in the file: []
+ok   no page errors []
+0 failed
+--- PASS
+
+=== Editor stage 2: end handles, insert pages from a PDF, move pages, links, create form fields, phone toolbar
+--- IN ANOTHER PART
+
+=== Editor colours: eyedropper from the page, white, white-out colour, selection frame
+--- IN ANOTHER PART
+
+=== Edit text keeps the PDF font and weight (regression: pdf.js 6 font names)
+27/27 edit-text font checks passed
+--- PASS
+
+=== Edit text on many Chrome font families: unchanged part looks identical
+--- IN ANOTHER PART
+
+=== Director Review 02 defects D1-D18 stay fixed
+--- IN ANOTHER PART
+
+=== File-name rule: downloads keep the uploaded name
+26 checks, 0 failed
+--- PASS
+
+=== Light/dark switch on every page family
+--- IN ANOTHER PART
+
+=== Daily puzzles: one answer, 400 days
+--- IN ANOTHER PART
+
+=== Merge rules
+merge rules: 0 problems
+--- PASS
+
+=== Play: hub and daily games played through
+--- IN ANOTHER PART
+
+=== Ghost Race: both games raced, bad links refused
+--- IN ANOTHER PART
+
+=== Dilia Scan engine: finds, flattens and cleans 84 difficult photos
+  dark table: 6 of 6
+  wood: 6 of 6
+  grey desk: 6 of 6
+  small in the picture: 6 of 6
+  strong slant: 6 of 6
+  shadow across: 5 of 6
+  white on cream: 6 of 6
+  crumpled: 6 of 6
+  dim light: 5 of 6
+  kraft paper on cream: 6 of 6
+  shadow on cream: 6 of 6
+  one side outside: 4 of 6
+  form on a keyboard: 6 of 6
+  form, keyboard, hand shadow: 5 of 6
+  normal 30 of 30, difficult 49 of 54, sure but wrong 3 of 84, 105 ms each
+50 ok
+--- PASS
+
+=== Dilia Scan: camera, pages, sides, looks, PDF, share, text, Word, Excel, library, password, backup, books
+258 ok
+--- PASS
+
+=== Dilia Check: eight device tests, report, microphone on one page only, phone menu
+--- IN ANOTHER PART
+
+=== Holidays today, sitemap dates, news tags
+--- IN ANOTHER PART
+
+=== Where is it now?: clues for every city, won and lost
+where: 58 ok, 0 failed
+--- PASS
+
+=== Arcade rules: snake, typing score, word lists
+--- IN ANOTHER PART
+
+=== Arcade: snake, reaction time, typing test
+--- IN ANOTHER PART
+
+=== Party tools: fair random picks
+party rng: all checks ok
+--- PASS
+
+=== Party tools: wheel, picker, teams, dice, coin, numbers
+--- IN ANOTHER PART
+
+=== Party tools 2: bingo, quiz, scoreboard, Secret Santa
+--- IN ANOTHER PART
+
+=== Card games: rules and solvers
+cards: 2958 checks, 0 failed
+--- PASS
+
+=== Card games: FreeCell, Pyramid, TriPeaks
+--- IN ANOTHER PART
+
+=== Chess: rules, perft, engine
+--- IN ANOTHER PART
+
+=== Chess: page
+FAILS [] ok 58
+--- PASS
+
+=== Checkers and reversi: rules and computer
+--- IN ANOTHER PART
+
+=== Checkers and reversi: pages
+--- IN ANOTHER PART
+
+=== Ludo: rules and computer
+win rate in 4 players vs three random: random 0.24 casual 0.46 expert 0.70
+LUDO OK
+--- PASS
+
+=== Ludo: page
+--- IN ANOTHER PART
+
+=== Backgammon: rules and computer
+--- IN ANOTHER PART
+
+=== Crossword engine
+CROSSWORD OK 362
+--- PASS
+
+=== Chess puzzles verified
+--- IN ANOTHER PART
+
+=== Holiday planner: engine
+--- IN ANOTHER PART
+
+=== Holiday planner: page
+FAILS [] ok 48
+--- PASS
+
+=== Festival dates
+--- IN ANOTHER PART
+
+=== Life pages
+--- IN ANOTHER PART
+
+=== Visitor defaults, one holiday count, honest Pulse wording, no layout jumps
+PASS America/New_York: world clock has the visitor's city and no other odd default
+PASS America/New_York: day and night map
+PASS America/New_York: flight from
+PASS America/New_York: country card, home is the visitor's, the example is another country
+PASS America/New_York: public-holidays/ country
+PASS America/New_York: team-leave-planner/ country
+PASS America/New_York: printable-year-planner/ country
+PASS America/New_York: life/ country
+PASS America/New_York: a new trip starts at home, no invented destination
+PASS America/New_York: the globe starts at the visitor's city
+PASS America/New_York: no page errors
+PASS Asia/Dubai: world clock has the visitor's city and no other odd default
+PASS Asia/Dubai: day and night map
+PASS Asia/Dubai: flight from
+PASS Asia/Dubai: country card, home is the visitor's, the example is another country
+PASS Asia/Dubai: public-holidays/ country
+PASS Asia/Dubai: team-leave-planner/ country
+PASS Asia/Dubai: printable-year-planner/ country
+PASS Asia/Dubai: life/ country
+PASS Asia/Dubai: a new trip starts at home, no invented destination
+PASS Asia/Dubai: the globe starts at the visitor's city
+PASS Asia/Dubai: no page errors
+PASS Asia/Tokyo: world clock has the visitor's city and no other odd default
+PASS Asia/Tokyo: day and night map
+PASS Asia/Tokyo: flight from
+PASS Asia/Tokyo: country card, home is the visitor's, the example is another country
+PASS Asia/Tokyo: public-holidays/ country
+PASS Asia/Tokyo: team-leave-planner/ country
+PASS Asia/Tokyo: printable-year-planner/ country
+PASS Asia/Tokyo: life/ country
+PASS Asia/Tokyo: a new trip starts at home, no invented destination
+PASS Asia/Tokyo: the globe starts at the visitor's city
+PASS Asia/Tokyo: no page errors
+PASS UTC: world clock has the visitor's city and no other odd default
+PASS UTC: day and night map
+PASS UTC: flight from
+PASS UTC: country card, home is the visitor's, the example is another country
+PASS UTC: public-holidays/ country
+PASS UTC: team-leave-planner/ country
+PASS UTC: printable-year-planner/ country
+PASS UTC: life/ country
+PASS UTC: a new trip starts at home, no invented destination
+PASS UTC: the globe starts at the visitor's city
+PASS UTC: no page errors
+PASS US 2027: same holiday count on all three pages
+PASS ZA 2027: same holiday count on all three pages
+PASS DE 2027: same holiday count on all three pages
+PASS Pulse does not claim a person checks each story
+PASS Daily word is removed (Wordle look, owner decision 24 Dec) and its address goes to Play
+PASS /world-clock/ 390px: does not jump while loading
+PASS /world-clock/ 1440px: does not jump while loading
+PASS /stack/ 390px: does not jump while loading
+PASS /stack/ 1440px: does not jump while loading
+PASS /crossword/ 390px: does not jump while loading
+PASS /crossword/ 1440px: does not jump while loading
+PASS /todays-date-calendars/ 390px: does not jump while loading
+PASS /todays-date-calendars/ 1440px: does not jump while loading
+PASS /country-card/ 390px: does not jump while loading
+PASS /country-card/ 1440px: does not jump while loading
+PASS /daily-path/ 390px: does not jump while loading
+PASS /daily-path/ 1440px: does not jump while loading
+PASS /daily-sudoku/ 390px: does not jump while loading
+PASS /daily-sudoku/ 1440px: does not jump while loading
+PASS /minesweeper/ 390px: does not jump while loading
+PASS /minesweeper/ 1440px: does not jump while loading
+PASS /chess/ 390px: does not jump while loading
+PASS /chess/ 1440px: does not jump while loading
+PASS /age-calculator/ 390px: does not jump while loading
+PASS /age-calculator/ 1440px: does not jump while loading
+PASS /life/ 390px: does not jump while loading
+PASS /life/ 1440px: does not jump while loading
+PASS /news/ 390px: does not jump while loading
+PASS /news/ 1440px: does not jump while loading
+PASS /life/ 390px: does not jump when the font is late
+PASS /life/ 1024px: does not jump when the font is late
+PASS /life/ 1440px: does not jump when the font is late
+PASS /life/ 1920px: does not jump when the font is late
+PASS /play/ 390px: does not jump when the font is late
+PASS /play/ 1024px: does not jump when the font is late
+PASS /play/ 1440px: does not jump when the font is late
+PASS /play/ 1920px: does not jump when the font is late
+PASS /news/ 390px: does not jump when the font is late
+PASS /news/ 1024px: does not jump when the font is late
+PASS /news/ 1440px: does not jump when the font is late
+PASS /news/ 1920px: does not jump when the font is late
+ALL PASS
+--- PASS
+
+=== Puzzle rules
+--- IN ANOTHER PART
+
+=== Arcade and puzzle pages
+--- IN ANOTHER PART
+
+=== Win celebration
+FAILS [] ok 34
+--- PASS
+
+=== Life time pages
+--- IN ANOTHER PART
+
+=== Team leave engine
+--- IN ANOTHER PART
+
+=== Team leave page
+FAILS [] ok 29
+--- PASS
+
+=== Year planner page
+--- IN ANOTHER PART
+
+=== Pack engine
+--- IN ANOTHER PART
+
+=== Booklet, packing, documents
+FAILS [] ok 58
+--- PASS
+
+=== News fetch script
+--- IN ANOTHER PART
+
+=== News page
+--- IN ANOTHER PART
+
+=== Accessibility: axe on the key templates, light and dark, 1440 and 390 (zero serious/critical)
+164 page checks, 0 serious/critical issues
+--- PASS
+
+=== Lighthouse: SEO 100 and accessibility 95+ on every template (performance reported)
+--- IN ANOTHER PART
+
+GATE PASSED
+
+=== Known vulnerabilities in vendored libraries
+vendor-audit (npm advisories): 18 libraries checked, 0 with known vulnerabilities
+--- PASS
+
+=== Secret scan
+no secrets
+--- PASS
+
+PART 1 OF 3: PASSED, goes live when every part passes
